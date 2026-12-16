@@ -7,6 +7,7 @@ import { chooseEdge } from './solver.ts';
 import { regionOptions } from './rules/regionOptions.ts';
 import { EdgeLinks } from './edgeLinks.ts';
 import { stripSupport } from './strip.ts';
+import { componentSweep } from './componentSweep.ts';
 import { coverSupport } from './cover.ts';
 import { JOIN, UNKNOWN, WALL, type State } from './state.ts';
 import type { Labels, Puzzle } from './types.ts';
@@ -491,8 +492,17 @@ function retryTable(state: State, last: number): boolean {
 function tableDeductions(engine: Engine, state: State, deadline?: number, budget = 900): Deduction[] {
   const has = (kind: string) => engine.rules.some(r => r.kind === kind);
   const quotaSweep = has('compass') && !has('range') && !has('boxy') && !has('polyomino') && !has('gemini');
-  const end = Math.min(deadline ?? Infinity, Date.now() + (quotaSweep ? 1650 : budget));
+  const areaSweep = engine.puzzle.clues.every(c => c.type === 'areaNumber' || c.type === 'inequality');
+  const end = Math.min(deadline ?? Infinity, Date.now() + (quotaSweep || areaSweep ? 1650 : budget));
   if (quotaSweep) return stripSupport(engine, state, end);
+  const rose = engine.puzzle.clues.find(c => c.type === 'rose');
+  const range = engine.puzzle.clues.find(c => c.type === 'range');
+  const twoSizes = range?.min !== undefined && range.max === range.min + 1 && has('sizeSeparation');
+  if ((rose && rose.symbolCount > 1 && state.compIds.length * 2 <= engine.grid.activeCount) ||
+      (has('bricky') && (twoSizes || has('loopy')))) {
+    const marks = componentSweep(state, engine.puzzle.clues, end);
+    if (marks.length) return marks;
+  }
   if (engine.puzzle.clues.some(c => c.type === 'solitude' || c.type === 'rose' || c.type === 'gemini' ||
       (c.type === 'areaNumber' && (has('sizeSeparation') || c.value * 2 > engine.grid.activeCount)) ||
       c.type === 'polyomino' || c.type === 'mismatch' || c.type === 'boxy' ||
@@ -821,8 +831,31 @@ function regionCases(engine: Engine, state: State, deadline?: number): Deduction
       if (deadline !== undefined && Date.now() >= deadline) return [];
       const s = state.clone();
       const failure: { rule?: string; cell?: number } = {};
-      const viable = apply(s, choice) && propagate(engine, s, technique === 'match-cases' ? { failure } : { settledRef: { count: 0 } })
+      let viable = apply(s, choice) && propagate(engine, s, technique === 'match-cases' ? { failure } : { settledRef: { count: 0 } })
         && (!s.isComplete() || verify(engine, s.labels()));
+      // Large divisors can have too many connected outlines to list.
+      // Test local edge support at that fixed size. Each trial only runs
+      // propagation, never another comparison or a recursive solve.
+      if (technique === 'match-cases' && viable && Number(choice) > 12 && !s.isComplete()) {
+        for (let pass = 0; pass < 6 && viable; pass++) {
+          const before = s.unknownCount;
+          for (let e = 0; e < g.edges; e++) {
+            if (s.edge[e]) continue;
+            if (deadline !== undefined && Date.now() >= deadline) return [];
+            for (const v of [JOIN, WALL] as const) {
+              const trial = s.clone();
+              if (trial.setEdge(e, v) && propagate(engine, trial, { settledRef: { count: 0 } })
+                  && (!trial.isComplete() || verify(engine, trial.labels()))) continue;
+              viable = s.setEdge(e, v === JOIN ? WALL : JOIN) &&
+                propagate(engine, s, { settledRef: { count: 0 }, failure });
+              break;
+            }
+            if (!viable) break;
+          }
+          if (s.unknownCount === before) break;
+        }
+        if (viable && s.isComplete()) viable = verify(engine, s.labels());
+      }
       if (technique === 'match-cases') {
         const example = s.edge.findIndex((v, e) => !!v && !state.edge[e]);
         areaCases.push({ size: Number(choice), failure: viable ? undefined : failure.rule ?? 'conflict-edge',

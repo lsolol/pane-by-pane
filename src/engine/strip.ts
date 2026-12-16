@@ -105,6 +105,66 @@ export function stripSupport(engine: Engine, state: State, deadline?: number, di
     return { lo, hi: clique ? lo : Math.min(globalMax, comp.hi) };
   });
   const exact = sizes.every(s => s.lo === s.hi);
+  // A saturated area budget names each region. Propagate strict
+  // comparisons along chains before allocating the sweep profiles.
+  if (clique) {
+    for (let round = 0; round < 8; round++) {
+      const prev = masks.slice();
+      for (const comp of comps) {
+        const allowed = comp.cells.reduce((m, c) => m & masks[c], 255);
+        for (const c of comp.cells) masks[c] = allowed;
+      }
+      for (let pass = 0; pass < k; pass++) for (const q of ineq) {
+        const a = q.edge[q.larger], b = q.edge[q.larger === 'a' ? 'b' : 'a'];
+        let big = 0, small = 0;
+        for (let i = 0; i < k; i++) for (let j = 0; j < k; j++)
+          if ((masks[a] & bits[i]) && (masks[b] & bits[j]) && sizes[i].lo > sizes[j].lo) {
+            big |= bits[i];
+            small |= bits[j];
+          }
+        masks[a] &= big;
+        masks[b] &= small;
+      }
+      // Minimum tree connecting a subset of mandatory cells to each
+      // possible root. Ignoring further terminals only weakens the bound.
+      for (let h = 0; h < k; h++) {
+        const bit = bits[h], limit = sizes[h].hi - 1;
+        const fixed = active.filter(c => masks[c] === bit).slice(0, 6);
+        const full = (1 << fixed.length) - 1;
+        const dp = Array.from({length: full + 1}, () => new Int32Array(g.cells));
+        function tree(blocked: number) {
+          for (let subset = 1; subset <= full; subset++) {
+            const d = dp[subset];
+            d.fill(g.cells + 1);
+            if (!(subset & (subset - 1))) d[fixed[31 - Math.clz32(subset)]] = 0;
+            // Merge two subtrees at their common root, then extend the stem.
+            for (let u = (subset - 1) & subset; u; u = (u - 1) & subset) {
+              const v = subset ^ u;
+              if (u > v) continue;
+              for (const c of active) d[c] = Math.min(d[c], dp[u][c] + dp[v][c]);
+            }
+            const queue = active.filter(c => d[c] <= limit);
+            for (const a of queue) for (let j = 0; j < g.adj[a].length; j++) {
+              const b = g.adj[a][j];
+              if (b === blocked || d[b] <= d[a] + 1 || !(masks[b] & bit) || state.edge[g.adjEdge[a][j]] === WALL) continue;
+              d[b] = d[a] + 1;
+              queue.push(b);
+            }
+          }
+          return dp[full];
+        }
+        const cost = tree(-1);
+        for (const c of active) if (cost[c] > limit) masks[c] &= ~bit;
+        if (fixed.length >= 2 && cost[fixed[0]] + 3 >= limit)
+          for (const c of active) if (masks[c] !== bit && (masks[c] & bit)) {
+            if (deadline !== undefined && Date.now() >= deadline) return [];
+            if (tree(c)[fixed[0]] > limit) masks[c] = bit;
+          }
+      }
+      if (active.some(c => !masks[c])) return [];
+      if (prev.every((m,c)=>m===masks[c])) break;
+    }
+  }
   const pair = (a: number, b: number) => 1 << (Math.max(a,b) * (Math.max(a,b) - 1) / 2 + Math.min(a,b));
   const constraints: { cells: number[]; test: (row: Uint8Array) => boolean }[] = [];
   const quotas: { bit: number; total: number; includes: (c: number) => boolean }[] = [];

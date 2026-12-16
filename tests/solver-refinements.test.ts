@@ -10,6 +10,7 @@ import { allPolyominoes, shapeFromName } from '../src/engine/shape.ts';
 import { JOIN, WALL, State } from '../src/engine/state.ts';
 import type { Clue, Puzzle } from '../src/engine/types.ts';
 import { buildWalkthrough } from '../src/engine/walkthrough.ts';
+import { componentSweep } from '../src/engine/componentSweep.ts';
 
 const diff = (a: number, b: number, value: number): Clue => ({ type: 'difference', edge: { a, b }, value });
 
@@ -227,7 +228,9 @@ test('cross-rule walkthrough steps reproduce the reference edges without search 
   const levels: { id: string; puzzle: Puzzle; solution: number[] }[] = JSON.parse(fs.readFileSync(file, 'utf8')).levels;
   for (const [id, tech] of [['0729', 'region-options'], ['0417', 'owner-quota'], ['0662', 'bifurcation'],
     ['0881g', 'both-ways'], ['0300', 'region-cases'], ['1025', 'cover-table'], ['0372', 'match-cases'],
-    ['0276', 'edge-links'], ['0276', 'junction-cases']]) {
+    ['0276', 'edge-links'], ['0276', 'junction-cases'], ['0710', 'strip-support'],
+    ['0864b', 'match-cases'], ['1348', 'cover-table'], ['0999', 'strip-support'],
+    ['0977', 'strip-support'], ['1322', 'strip-support']]) {
     const level = levels.find(l => l.id.endsWith('/' + id))!;
     const trace = buildWalkthrough(level.puzzle);
     assert.ok(trace.solved && !trace.usedSearchFallback, id);
@@ -294,11 +297,20 @@ test('placement and sweep tables preserve every completion of every partial edge
     { width: 3, height: 3, walls: [{ a: 1, b: 4 }], clues: [{ type: 'loopy' }, range(1, 8)] },
     { width: 3, height: 2, walls: [{ a: 0, b: 1 }], clues: [range(3, 3)] },
     { width: 4, height: 2, clues: [range(2, 2), { type: 'watchtower', x: 2, y: 1, count: 4 }] },
+    { width: 4, height: 2, holes: [3], clues: [{ type: 'bricky' }, { type: 'sizeSeparation' }, range(3, 4)] },
     ...([
       [{ type: 'bricky' }, { type: 'sizeSeparation' }, range(2, 4)],
+
       [diff(0, 1, 2), { type: 'rose', symbolCount: 1, symbols: [{ cell: 0, symbol: 0 }, { cell: 5, symbol: 0 }] }],
       [area(0, 1), area(1, 2), area(3, 3), { type: 'inequality', edge: { a: 0, b: 1 }, larger: 'b' }],
       [area(0, 4)], [area(2, 5)],
+      [{ type: 'rose', symbolCount: 2, symbols: [0, 2, 3, 5].map((cell,i) => ({cell, symbol: i % 2})) }],
+      [{ type: 'rose', symbolCount: 3, symbols: [0, 1, 2, 3, 4, 5].map(cell => ({cell, symbol: cell % 3})) }],
+      [area(0, 4), area(4, 4), area(2, 2)],
+      [area(0, 1), area(1, 2), area(5, 3),
+        { type: 'inequality', edge: { a: 0, b: 1 }, larger: 'b' },
+        { type: 'inequality', edge: { a: 1, b: 4 }, larger: 'b' }],
+      [area(0, 2), range(2, 4), { type: 'gemini', edge: { a: 1, b: 2 } }],
       [range(2, 3)], [tile, area(5, 4)], [{ type: 'boxy' }, { type: 'mismatch' }],
       [tile, { type: 'rose', symbolCount: 1, symbols: [1, 3].map(cell => ({ cell, symbol: 0 })) }],
       [{ ...tile, cell: 2 }, { type: 'rose', symbolCount: 1, symbols: [2, 0, 3].map(cell => ({ cell, symbol: 0 })) },
@@ -318,6 +330,11 @@ test('placement and sweep tables preserve every completion of every partial edge
     const cache = new Map<string, Deduction[]>();
     function enumerate(c: number, high: number) {
       if (c < g.cells) {
+        if (!g.active[c]) {
+          labels[c] = -1;
+          enumerate(c + 1, high);
+          return;
+        }
         for (let v = 0; v <= high + 1; v++) {
           labels[c] = v;
           enumerate(c + 1, Math.max(high, v));
@@ -333,6 +350,7 @@ test('placement and sweep tables preserve every completion of every partial edge
         let marks = cache.get(key);
         if (!marks) {
           marks = coverSupport(engine, state, Infinity);
+          marks.push(...componentSweep(state, puzzle.clues));
           for (let d = 0; d < 8; d++) marks.push(...stripSupport(engine, state, undefined, d));
           cache.set(key, marks);
         }

@@ -276,6 +276,13 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
             links[j] = links[j] ? 0 : t.pairs[j];
           }
         const used = row.used | t.used;
+        if (!complete && number && !(used & flags[number.cell])) {
+          // The numbered region is still entirely outside the placed
+          // outlines. Any spare cells must fit at least one more region.
+          let spare = -number.value;
+          for (const c of all) if (!(used & flags[c])) spare++;
+          if (spare < 0 || (spare > 0 && spare < (range?.min ?? 1))) continue;
+        }
         if (packed && !fitsPockets(used)) continue;
         const wtCounts = row.wtCounts.slice();
         for (let j = 0; j < towers.length; j++) {
@@ -357,6 +364,12 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
         }
         if (queue.length !== rem.length || (box && !isRectangle(g.w, rem)) ||
             hooks.some(h => h.placementConflict!(state, state.comp(clue.cell), rem, inside, 1))) continue;
+        let legal = true;
+        for (let e = 0; e < g.edges; e++) if (inside[g.edgeA[e]] && inside[g.edgeB[e]]) {
+          if (state.edge[e] === WALL) { legal = false; break; }
+          r.joins |= flags[e];
+        }
+        if (!legal) continue;
       }
     }
     if (!complete && layer.size <= 800) {
