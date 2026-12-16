@@ -8,7 +8,7 @@ import type { Deduction, Rule } from './rule.ts';
  * Determine whether a puzzle's clues force the solution to have at most 2 regions
  * (and return any known pair of cells that must lie in opposite regions).
  */
-export function detectTwoRegionPair(clues: Clue[], grid: Grid): [number, number] | null {
+export function detectTwoRegionPair(clues: Clue[], grid: Grid, state?: State): [number, number] | null {
   for (const c of clues) {
     if (c.type === 'rose') {
       const counts = new Map<number, number[]>();
@@ -37,11 +37,21 @@ export function detectTwoRegionPair(clues: Clue[], grid: Grid): [number, number]
   for (const a of nums) for (const b of nums) {
     if (a.value !== b.value && a.value + b.value === grid.activeCount) return [a.cell, b.cell];
   }
+  if (twoByRange(clues, grid)) {
+    const e = state?.edge.indexOf(WALL) ?? -1;
+    if (e >= 0) return [grid.edgeA[e], grid.edgeB[e]];
+    for (const c of clues)
+      if (c.type === 'inequality' || c.type === 'difference' || c.type === 'gemini' || c.type === 'delta')
+        return [c.edge.a, c.edge.b];
+  }
   return null;
 }
 
 export function isTwoRegionPuzzle(clues: Clue[], grid: Grid): boolean {
-  if (detectTwoRegionPair(clues, grid) !== null) return true;
+  return twoByRange(clues, grid) || detectTwoRegionPair(clues, grid) !== null;
+}
+
+function twoByRange(clues: Clue[], grid: Grid): boolean {
   let minSize = 1;
   let maxSize = grid.cells;
   for (const c of clues) {

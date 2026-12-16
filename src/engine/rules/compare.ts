@@ -185,6 +185,43 @@ interface Chains {
 
 export class DifferenceRule implements Rule {
   readonly kind = 'difference';
+  private areaSupports?: { count: number; all: bigint; ends: Map<number, bigint> };
+
+  /** With two or three owners, enumerate unordered area totals only.
+   * Each marked pair must realize its difference in the same tuple. */
+  restrictOwnerAreas(state: State, count: number): boolean {
+    const g = state.grid;
+    if (count < 2 || count > 3 || g.activeCount > 200) return true;
+    if (this.areaSupports?.count !== count) {
+      const ends = new Map(this.marks.map(([, d]) => [d, 0n]));
+      if (ends.size > count * (count - 1) / 2) return false;
+      let all = 0n;
+      const include = (areas: number[]) => {
+        const pairs = new Map<number, bigint>();
+        for (const [i, a] of areas.entries()) for (const b of areas.slice(i + 1)) {
+          const d = b - a;
+          pairs.set(d, (pairs.get(d) ?? 0n) | (1n << BigInt(a)) | (1n << BigInt(b)));
+        }
+        for (const d of ends.keys()) if (!pairs.has(d)) return;
+        for (const [d, mask] of ends) ends.set(d, mask | pairs.get(d)!);
+        for (const a of areas) all |= 1n << BigInt(a);
+      };
+      for (let a = 1; a * count <= g.activeCount; a++) {
+        const rest = g.activeCount - a;
+        if (count === 2) include([a, rest]);
+        else for (let b = a; 2 * b <= rest; b++) include([a, b, rest - b]);
+      }
+      this.areaSupports = { count, all, ends };
+    }
+    const { all, ends } = this.areaSupports;
+    for (const c of state.comps.values()) if (!state.restrictAreas(c, all)) return false;
+    for (const [e, d] of this.marks) {
+      const mask = ends.get(d)!;
+      if (!state.restrictAreas(state.comp(g.edgeA[e]), mask) ||
+          !state.restrictAreas(state.comp(g.edgeB[e]), mask)) return false;
+    }
+    return true;
+  }
   private marks: [number, number][];
   private marksAtCell: [number, number, number][][];
   private hasSizeSep: boolean;

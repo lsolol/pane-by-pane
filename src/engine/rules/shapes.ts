@@ -629,7 +629,7 @@ export class MatchRule implements Rule {
     const commonNot = new Set<ShapeKey>();
 
     for (const comp of state.comps.values()) {
-      if (comp.lo > lo) lo = comp.lo;
+      lo = Math.max(lo, comp.lo, comp.cells.length);
       if (comp.hi < hi) hi = comp.hi;
       if (comp.cells.length > 1) {
         let minX = Infinity, maxX = -1, minY = Infinity, maxY = -1;
@@ -694,6 +694,20 @@ export class MatchRule implements Rule {
         pocketGcd = gcdInt(pocketGcd, q.length);
         pockets.push([q.length, Math.abs(balance)]);
       }
+    }
+
+    // Pairwise incompatible components require distinct copies. A greedy
+    // clique suffices for a lower bound, even if it misses a larger one.
+    if (hi > lo && state.edge.includes(WALL)) {
+      const clique: Comp[] = [];
+      for (let e = 0; e < g.edges; e++) {
+        if (state.edge[e] !== WALL) continue;
+        for (const cell of [g.edgeA[e], g.edgeB[e]]) {
+          const c = state.comp(cell);
+          if (clique.every(b => b !== c && state.mergeConflict(b, c))) clique.push(c);
+        }
+      }
+      hi = Math.min(hi, Math.floor(total / clique.length));
     }
 
     // Snap [lo, hi] to divisors of `pocketGcd`

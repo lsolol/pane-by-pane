@@ -1,5 +1,6 @@
 import type { Rule, Deduction } from './rule.ts';
 import type { CompassRule } from './foreign.ts';
+import type { DifferenceRule } from './compare.ts';
 import type { RoseRule } from './rose.ts';
 import { JOIN, WALL, type State } from '../state.ts';
 
@@ -12,6 +13,8 @@ export function ownerQuotas(state: State, rules: Rule[], out: Deduction[]): bool
   const g = state.grid;
   const owners = [...state.comps.values()].filter(c => c.cells.some(x => rose.symbolOf[x] === 0));
   if (!owners.length) return false;
+  const difference = rules.find(r => r.kind === 'difference') as DifferenceRule | undefined;
+  if (difference && !difference.restrictOwnerAreas(state, owners.length)) return false;
   const masks = Array<bigint>(g.cells).fill((1n << BigInt(owners.length)) - 1n);
   const bits = owners.map((o, i) => masks[o.id] = 1n << BigInt(i));
   const minArea = owners.map(c => Math.max(c.cells.length, c.lo));

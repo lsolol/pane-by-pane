@@ -282,3 +282,59 @@ test('Core reach bridges agree with exact area after cutting either exit of a li
     }
   }
 });
+
+import { coverSupport } from '../src/engine/cover.ts';
+import { stripSupport } from '../src/engine/strip.ts';
+
+test('placement and sweep tables preserve every completion of every partial edge pattern', () => {
+  const area = (cell: number, value: number): Clue => ({ type: 'areaNumber', cell, value });
+  const range = (min: number, max: number): Clue => ({ type: 'range', min, max });
+  const tile: Clue = { type: 'polyomino', cell: 1, shape: shapeFromName('I2') };
+  const variants: Puzzle[] = [
+    { width: 3, height: 3, walls: [{ a: 1, b: 4 }], clues: [{ type: 'loopy' }, range(1, 8)] },
+    { width: 3, height: 2, walls: [{ a: 0, b: 1 }], clues: [range(3, 3)] },
+    { width: 4, height: 2, clues: [range(2, 2), { type: 'watchtower', x: 2, y: 1, count: 4 }] },
+    ...([
+      [{ type: 'bricky' }, { type: 'sizeSeparation' }, range(2, 4)],
+      [diff(0, 1, 2), { type: 'rose', symbolCount: 1, symbols: [{ cell: 0, symbol: 0 }, { cell: 5, symbol: 0 }] }],
+      [area(0, 1), area(1, 2), area(3, 3), { type: 'inequality', edge: { a: 0, b: 1 }, larger: 'b' }],
+      [area(0, 4)], [area(2, 5)],
+      [range(2, 3)], [tile, area(5, 4)], [{ type: 'boxy' }, { type: 'mismatch' }],
+      [{ type: 'watchtower', x: 1, y: 1, count: 3 }, tile],
+      [{ type: 'sizeSeparation' }, area(1, 3), range(1, 4)],
+      [{ type: 'sizeSeparation' }, { type: 'rose', symbolCount: 1, symbols: [{ cell: 0, symbol: 0 }, { cell: 5, symbol: 0 }] }],
+    ] as Clue[][]).map(clues => ({ width: 3, height: 2, clues })),
+  ];
+  for (const puzzle of variants) {
+    const engine = createEngine(puzzle);
+    const g = engine.grid;
+    const base = initialState(engine, { propagate: false })!;
+    const labels = new Int32Array(g.cells);
+    const cache = new Map<string, Deduction[]>();
+    function enumerate(c: number, high: number) {
+      if (c < g.cells) {
+        for (let v = 0; v <= high + 1; v++) {
+          labels[c] = v;
+          enumerate(c + 1, Math.max(high, v));
+        }
+        return;
+      }
+      if (!verify(engine, labels)) return;
+      const answer = Array.from(g.edgeA, (a, e) => labels[a] === labels[g.edgeB[e]] ? JOIN : WALL);
+      for (let mask = 0; mask < 1 << g.edges; mask++) {
+        const state = base.clone();
+        for (let e = 0; e < g.edges; e++) if (mask & (1 << e)) assert.ok(state.setEdge(e, answer[e]));
+        const key = state.edge.join('');
+        let marks = cache.get(key);
+        if (!marks) {
+          marks = coverSupport(engine, state, Infinity);
+          for (let d = 0; d < 8; d++) marks.push(...stripSupport(engine, state, undefined, d));
+          cache.set(key, marks);
+        }
+        for (const mark of marks) assert.equal(mark.value, answer[mark.edge]);
+      }
+    }
+    enumerate(1, 0);
+    assert.ok(cache.size, JSON.stringify(puzzle));
+  }
+});

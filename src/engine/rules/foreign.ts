@@ -365,18 +365,25 @@ export class CompassRule implements Rule {
       const comp = state.comp(c.cell);
       const minV = (c.up > 0 ? c.up : 0) + (c.down > 0 ? c.down : 0);
       const minH = (c.left > 0 ? c.left : 0) + (c.right > 0 ? c.right : 0);
-      const minArea = 1 + (minV > minH ? minV : minH);
-      let maxArea = comp.hi;
-      if (c.up >= 0 && c.down >= 0 && c.left >= 0 && c.right >= 0) {
-        const sumMax = 1 + c.up + c.down + c.left + c.right;
-        if (sumMax < maxArea) maxArea = sumMax;
-      } else if (c.up === 0 && c.down === 0 && c.left >= 0 && c.right >= 0) {
-        const exact = 1 + c.left + c.right;
-        if (exact < maxArea) maxArea = exact;
-      } else if (c.left === 0 && c.right === 0 && c.up >= 0 && c.down >= 0) {
-        const exact = 1 + c.up + c.down;
-        if (exact < maxArea) maxArea = exact;
+      // The first step away from the clue stays on one axis. If both
+      // axes need N off-axis cells, N other cells cannot suffice.
+      const minArea = 1 + Math.max(minV, minH) + Number(minV > 0 && minV === minH);
+      // A region fits inside the two half-plane quotas plus the cells on
+      // the dividing line. Missing quotas use the entire active half-plane.
+      let up = 0, down = 0, left = 0, right = 0;
+      for (let cell = 0; cell < g.cells; cell++) {
+        if (!g.active[cell]) continue;
+        const x = cell % g.w, y = Math.floor(cell / g.w);
+        if (x < c.x) left++;
+        if (x > c.x) right++;
+        if (y < c.y) up++;
+        if (y > c.y) down++;
       }
+      const cap = (n: number, quota: number) => quota < 0 ? n : Math.min(n, quota);
+      const v = cap(up, c.up) + cap(down, c.down);
+      const h = cap(left, c.left) + cap(right, c.right);
+      const maxArea = Math.min(comp.hi, 1 + v + h,
+        v + g.activeCount - up - down, h + g.activeCount - left - right);
       if (!state.narrow(comp, minArea, maxArea)) return false;
       if (c.up === 0 && c.eUp >= 0) out.push({ edge: c.eUp, value: WALL, technique: 'compass', tier: 1 });
       if (c.right === 0 && c.eRight >= 0) out.push({ edge: c.eRight, value: WALL, technique: 'compass', tier: 1 });
@@ -421,22 +428,25 @@ export class CompassRule implements Rule {
   }
 
   private cluesShareConflict(a: PreparedCompass, b: PreparedCompass): boolean {
+    // Connectivity requires at least one cell in each intervening
+    // column or row, including the farther clue's own column or row.
+    const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y);
     if (a.x < b.x) {
-      if (a.right >= 0 && b.right >= 0 && a.right < b.right + 1) return true;
-      if (a.left >= 0 && b.left >= 0 && b.left < a.left + 1) return true;
+      if (a.right >= 0 && b.right >= 0 && a.right < b.right + dx) return true;
+      if (a.left >= 0 && b.left >= 0 && b.left < a.left + dx) return true;
     } else if (a.x > b.x) {
-      if (b.right >= 0 && a.right >= 0 && b.right < a.right + 1) return true;
-      if (b.left >= 0 && a.left >= 0 && a.left < b.left + 1) return true;
+      if (b.right >= 0 && a.right >= 0 && b.right < a.right + dx) return true;
+      if (b.left >= 0 && a.left >= 0 && a.left < b.left + dx) return true;
     } else {
       if (a.right >= 0 && b.right >= 0 && a.right !== b.right) return true;
       if (a.left >= 0 && b.left >= 0 && a.left !== b.left) return true;
     }
     if (a.y < b.y) {
-      if (a.down >= 0 && b.down >= 0 && a.down < b.down + 1) return true;
-      if (a.up >= 0 && b.up >= 0 && b.up < a.up + 1) return true;
+      if (a.down >= 0 && b.down >= 0 && a.down < b.down + dy) return true;
+      if (a.up >= 0 && b.up >= 0 && b.up < a.up + dy) return true;
     } else if (a.y > b.y) {
-      if (b.down >= 0 && a.down >= 0 && b.down < a.down + 1) return true;
-      if (b.up >= 0 && a.up >= 0 && a.up < b.up + 1) return true;
+      if (b.down >= 0 && a.down >= 0 && b.down < a.down + dy) return true;
+      if (b.up >= 0 && a.up >= 0 && a.up < b.up + dy) return true;
     } else {
       if (a.down >= 0 && b.down >= 0 && a.down !== b.down) return true;
       if (a.up >= 0 && b.up >= 0 && a.up !== b.up) return true;

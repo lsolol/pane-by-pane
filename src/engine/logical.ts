@@ -289,6 +289,8 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
 
   let lookaheadRounds = 0;
   let triedStrip = false;
+  let lastTableUnknowns = 0;
+  let retried = false;
   for (;;) {
     if (deadlineMs !== undefined && Date.now() >= deadlineMs) return finish(state);
     if (!propagate(engine, state, { stepwise: true, steps })) {
@@ -353,9 +355,20 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
     }
     const tryStrip: boolean = !triedStrip && !knownSolution;
     const strip = tryStrip ? tableDeductions(engine, state, deadlineMs) : [];
-    triedStrip ||= tryStrip;
+    if (tryStrip) {
+      triedStrip = true;
+      lastTableUnknowns = state.unknownCount;
+    }
     if (earlyTable && !strip.length) continue;
-    const found = strip.length ? { deductions: strip, altSolution: undefined } : bifurcate(engine, state, deadlineMs, knownSolution);
+    let found = !strip.length || preferLocal(engine, state, strip)
+      ? bifurcate(engine, state, deadlineMs, knownSolution) : null;
+    if (!found && strip.length) found = { deductions: strip };
+    if (!found && !knownSolution && !retried && retryTable(state, lastTableUnknowns)) {
+      retried = true;
+      lastTableUnknowns = state.unknownCount;
+      const deductions = tableDeductions(engine, state, deadlineMs, 1500);
+      if (deductions.length) found = { deductions, altSolution: undefined };
+    }
     if (!found) return finish(state);
     if (found.altSolution) {
       result.altSolution = found.altSolution;
@@ -464,29 +477,35 @@ function preferTable(engine: Engine, state: State): boolean {
       c.type==='solitude' && engine.puzzle.clues.filter(u=>u.type==='compass').length<=8));
 }
 
-function tableDeductions(engine: Engine, state: State, deadline?: number): Deduction[] {
-  const has = (name: string) => engine.rules.some(r=>r.kind === name);
-  if(has('match') || state.unknownCount<8) return [];
-  const end = Math.min(deadline ?? Infinity, Date.now()+1650);
-  const area = engine.grid.activeCount;
-  if ((has('boxy') && (has('solitude') || has('rose'))) ||
-      (has('mismatch') && (has('solitude') || area<=40)) ||
-      (has('gemini') && (area<=28 || has('solitude'))) ||
-      (has('range') && has('compass'))) {
-    const marks = coverSupport(engine, state, end);
-    if(marks.length) return marks;
-  }
-  if (!has('mismatch') && state.unknownCount >= 18 &&
-    (has('twoRegion') || has('rose') || has('solitude') ||
-      (area <= 60 && (has('watchtower') || has('compass') || has('areaNumber')))) &&
-    (has('compass') || has('watchtower') || has('areaNumber') || has('inequality') || has('fenceShape'))) {
-    if(!has('twoRegion') && has('compass') && engine.puzzle.clues.some(c=>c.type==='rose' && c.symbolCount>1))return [];
-    return stripSupport(engine,state,end);
-  }
-  return [];
+// In a small endgame prefer a local proof over revealing every remaining
+// edge by a full sweep or a cover of a mostly settled board.
+function preferLocal(engine: Engine, state: State, marks: Deduction[]): boolean {
+  return marks.length > 0 && marks.length === state.unknownCount && marks.length <= 20 &&
+    (marks[0].technique === 'strip-support' || marks.length * 3 <= engine.grid.edges);
 }
 
-export interface StripMemo { computed: boolean; marks: Deduction[] }
+function retryTable(state: State, last: number): boolean {
+  return state.unknownCount < last && (state.unknownCount <= 60 || state.unknownCount <= Math.floor(last * 0.7));
+}
+
+function tableDeductions(engine: Engine, state: State, deadline?: number, budget = 900): Deduction[] {
+  const has = (kind: string) => engine.rules.some(r => r.kind === kind);
+  const quotaSweep = has('compass') && !has('range') && !has('boxy') && !has('polyomino') && !has('gemini');
+  const end = Math.min(deadline ?? Infinity, Date.now() + (quotaSweep ? 1650 : budget));
+  if (quotaSweep) return stripSupport(engine, state, end);
+  if (engine.puzzle.clues.some(c => c.type === 'solitude' || c.type === 'rose' || c.type === 'gemini' ||
+      (c.type === 'areaNumber' && c.value * 2 > engine.grid.activeCount) ||
+      c.type === 'polyomino' || c.type === 'mismatch' || c.type === 'boxy' ||
+      (c.type === 'range' && (c.max ?? Infinity) <= 7))) {
+    const marks = coverSupport(engine, state, end);
+    if (marks.length) return marks;
+  }
+  // A sweep does not track distinct shapes. Preserve the remaining
+  // budget for local deductions on Mismatch boards.
+  return has('mismatch') ? [] : stripSupport(engine, state, end);
+}
+
+export interface StripMemo { computed: boolean; marks: Deduction[]; lastTableUnknowns?: number; retried?: boolean }
 
 export function allDeductions(engine: Engine, state: State, capture?: (work: State) => void, deadline?: number, memo?: StripMemo): Deduction[] | null {
   const work = state.clone();
@@ -503,18 +522,29 @@ export function allDeductions(engine: Engine, state: State, capture?: (work: Sta
     const looks = lookahead(engine, work, deadline);
     if (looks.length) return looks;
   }
-  if (!memo?.computed) {
-    const marks = tableDeductions(engine, work, deadline);
-    if (memo) { memo.computed = true; memo.marks = marks; }
-    if (marks.length) return marks;
+  const pending = memo?.computed ? memo.marks.filter(d => !work.edge[d.edge]) : tableDeductions(engine, work, deadline);
+  if (memo && !memo.computed) {
+    memo.lastTableUnknowns = work.unknownCount;
+    memo.computed = true;
+    memo.marks = pending;
   }
-  const pending = memo?.marks.filter(d => !work.edge[d.edge]);
-  if (pending?.length) return pending;
+  if (pending.length) {
+    if (preferLocal(engine, work, pending)) {
+      const local = bifurcate(engine, work, deadline);
+      if (local?.deductions.length) return local.deductions;
+    }
+    return pending;
+  }
   if(earlyTable) {
     const looks = lookahead(engine, work, deadline);
     if (looks.length) return looks;
   }
   const b = bifurcate(engine, work, deadline);
+  if (!b && memo && !memo.retried && retryTable(work, memo.lastTableUnknowns ?? 0)) {
+    memo.retried = true;
+    memo.lastTableUnknowns = work.unknownCount;
+    return memo.marks = tableDeductions(engine, work, deadline, 1500);
+  }
   return b?.deductions ?? [];
 }
 

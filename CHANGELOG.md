@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The logical solver now solves 1,194 of 1,229 official puzzles (97.15%) under the 2.5-second limit per puzzle. The local benchmark recorded 14 timeouts, no incorrect solutions and no false contradictions.
+- Expanded placement and row-by-row deductions for mixed clues. Compass clues now account for intervening rows and columns, Match uses separated regions to bound copy size, and Difference checks shared area totals on boards with two or three owners.
+- Verified the walkthroughs for all 16 additional solves since the first solver optimization pass against the reference partitions without search fallback.
+
 ## v1.4.0 (since commit `05e8e93`)
 
 ### Walkthrough, playback, and 90%+ rule-group logical solver (since `f065a6a`)
