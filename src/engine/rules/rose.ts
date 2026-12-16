@@ -21,23 +21,58 @@ export class RoseRule implements Rule {
   private heldCache: Int16Array;
   private baseHeld: Int16Array;
   private stack: number[] = [];
-  private treeEdges: number[] = [];
+  private conflictStamp: Int32Array;
+  private cStamp = 0;
+  private adj: number[][];
+  private subSym: Int32Array;
+  private disc: Int32Array;
+  private low: Int32Array;
+  private parentEdge: Int32Array;
+  private nextEdge: Int32Array;
+  private neutral: Uint8Array;
+  private shared: Uint8Array;
+  private subNeutral: Int32Array;
+  private bridges: number[] = [];
   private conflictRules: Rule[] = [];
 
   setConflictRules(rules: Rule[]): void {
     this.conflictRules = rules.filter((r) => r.mergeConflict !== undefined && r !== this);
   }
 
-  private hasConflict(state: State, A: Comp, B: Comp): boolean {
-    if (state.mergeConflict(A, B)) return true;
-    for (let i = 0; i < this.conflictRules.length; i++) {
-      if (this.conflictRules[i].mergeConflict!(state, A, B)) return true;
+  private resetConflicts(): void {
+    if (++this.cStamp >= 0x7fffffff) {
+      this.conflictStamp.fill(0);
+      this.cStamp = 1;
     }
-    return false;
+  }
+
+  private hasConflict(state: State, A: Comp, B: Comp): boolean {
+    const n = state.grid.cells;
+    const key = A.id < B.id ? A.id * n + B.id : B.id * n + A.id;
+    const cached = this.conflictStamp[key];
+    if (cached === this.cStamp) return true;
+    if (cached === -this.cStamp) return false;
+    let conflict = state.mergeConflict(A, B);
+    for (let i = 0; !conflict && i < this.conflictRules.length; i++) {
+      conflict = this.conflictRules[i].mergeConflict!(state, A, B);
+    }
+    this.conflictStamp[key] = conflict ? this.cStamp : -this.cStamp;
+    return conflict;
   }
 
   constructor(clue: RoseClue, grid: Grid) {
     this.k = clue.symbolCount;
+    const n = grid.cells;
+    this.conflictStamp = new Int32Array(n * n);
+    this.adj = Array.from({ length: n }, () => []);
+    this.subSym = new Int32Array(n * this.k);
+    this.disc = new Int32Array(n);
+    this.low = new Int32Array(n);
+    this.parentEdge = new Int32Array(n);
+    this.nextEdge = new Int32Array(n);
+    this.neutral = new Uint8Array(n);
+    this.shared = new Uint8Array(n);
+    this.subNeutral = new Int32Array(n);
     this.symbolOf = new Int8Array(grid.cells).fill(-1);
     this.seenStamp = new Int32Array(grid.cells);
     this.heldCache = new Int16Array(grid.cells);
@@ -89,28 +124,104 @@ export class RoseRule implements Rule {
       if (h < 0) return false;
       heldCache[comp.id] = h;
     }
-    const treeEdges = this.treeEdges;
-    for (let i = 0; i < ids.length; i++) {
-      const comp = compById[ids[i]]!;
-      const have = heldCache[comp.id];
-      if (have === full) continue;
-      if (state.isClosed(comp)) return false;
-      // Each missing symbol must be reachable without crossing walls or
-      // passing through a component that already holds a symbol we hold.
-      const need = full & ~have;
-      treeEdges.length = 0;
-      if (!this.canReach(state, comp, have, need, heldCache, undefined, -1, treeEdges)) return false;
-      // rose-bridge (tier 3): any unknown witness tree edge whose removal disconnects
-      // a required symbol from `comp` must be JOIN.
-      for (let ti = 0; ti < treeEdges.length; ti++) {
-        const e = treeEdges[ti];
-        if (!this.canReach(state, comp, have, need, heldCache, undefined, e)) {
+    this.resetConflicts();
+    const g = state.grid;
+    const { adj, neutral, shared } = this;
+    shared.fill(0);
+    for (const id of ids) {
+      adj[id].length = 0;
+      const c = compById[id]!;
+      neutral[id] = Number(!this.conflictRules.length && !heldCache[id] && c.lo <= this.k &&
+        c.hi >= g.activeCount && c.shapes === null && !c.notShapes.size && c.areaMask === undefined);
+    }
+    for (let e = 0; e < g.edges; e++) {
+      const a = state.compOf[g.edgeA[e]], b = state.compOf[g.edgeB[e]];
+      if (a === b) continue;
+      if (state.edge[e] === WALL) {
+        // A wall can exclude a vertex even if another path reaches it.
+        neutral[a] = neutral[b] = 0;
+      } else {
+        adj[a].push(e);
+        adj[b].push(e);
+      }
+    }
+    for (const id of ids) {
+      if (heldCache[id] === full || shared[id]) continue;
+      if (!this.symbolBridges(state, compById[id]!, full & ~heldCache[id], out)) return false;
+    }
+    return this.k !== 1 || this.solitudeOwners(state, heldCache, out);
+  }
+
+  refine(state: State, out: Deduction[], small = false): boolean {
+    if (small || this.k < 2 || out.length) return true;
+    this.resetConflicts();
+    for (const c of state.comps.values()) {
+      const h = this.held(c);
+      if (h < 0) return false;
+      this.heldCache[c.id] = h;
+    }
+    return this.narrowExit(state, this.heldCache, out);
+  }
+
+  private symbolBridges(state: State, root: Comp, need: number, out: Deduction[]): boolean {
+    const { adj, disc, low, nextEdge, parentEdge, stack, bridges, subSym, subNeutral, k, heldCache } = this;
+    const { grid: g, compOf, compById } = state;
+    const have = heldCache[root.id];
+    disc.fill(0);
+    bridges.length = stack.length = 0;
+    let time = 0;
+    const enter = (u: number, e: number) => {
+      stack.push(u);
+      parentEdge[u] = e;
+      disc[u] = low[u] = ++time;
+      nextEdge[u] = 0;
+      // Same size matters because other vertices may have tighter area caps.
+      const c = compById[u]!;
+      const share = this.neutral[root.id] && this.neutral[u] &&
+        c.cells.length === root.cells.length && c.lo === root.lo && c.hi === root.hi;
+      subNeutral[u] = Number(share);
+      if (share) this.shared[u] = 1;
+      for (let s = 0; s < k; s++) subSym[u * k + s] = (heldCache[u] >>> s) & 1;
+    };
+    enter(root.id, -1);
+    while (stack.length) {
+      const u = stack[stack.length - 1];
+      if (nextEdge[u] < adj[u].length) {
+        const e = adj[u][nextEdge[u]++];
+        if (e === parentEdge[u]) continue; // Parallel edges are back edges.
+        const a = compOf[g.edgeA[e]];
+        const v = a === u ? compOf[g.edgeB[e]] : a;
+        if (disc[v] > 0) low[u] = Math.min(low[u], disc[v]);
+        else if (!disc[v]) {
+          if ((heldCache[v] & have) || this.hasConflict(state, root, compById[v]!)) disc[v] = -1;
+          else enter(v, e);
+        }
+        continue;
+      }
+      stack.pop();
+      if (!stack.length) break;
+      const p = stack[stack.length - 1];
+      low[p] = Math.min(low[p], low[u]);
+      if (low[u] > disc[p]) bridges.push(u);
+      subNeutral[p] += subNeutral[u];
+      for (let s = 0; s < k; s++) subSym[p * k + s] += subSym[u * k + s];
+    }
+    // The root subtree contains every reachable symbol.
+    const offset = root.id * k;
+    for (let s = 0; s < k; s++) if ((need & (1 << s)) && !subSym[offset + s]) return false;
+    for (const v of bridges) {
+      const e = parentEdge[v];
+      if (state.edge[e] !== UNKNOWN) continue;
+      for (let s = 0; s < k; s++) {
+        if (!(need & (1 << s))) continue;
+        const inside = subSym[v * k + s];
+        // A shared neutral root on the child side also needs symbols outside.
+        if (inside === subSym[offset + s] || (!inside && subNeutral[v])) {
           out.push({ edge: e, value: JOIN, technique: 'rose-bridge', tier: 3 });
+          break;
         }
       }
     }
-    if (this.k === 1 && !this.solitudeOwners(state, heldCache, out)) return false;
-    if (this.k >= 2 && !out.length && !this.narrowExit(state, heldCache, out)) return false;
     return true;
   }
 
@@ -175,7 +286,9 @@ export class RoseRule implements Rule {
         const nLo = Math.max(u.lo, sole.lo);
         const nHi = Math.min(u.hi, sole.hi);
         if (nLo > nHi) return false;
+        const before = state.version;
         if (!state.narrow(u, nLo, nHi)) return false;
+        if (state.version !== before) this.resetConflicts();
         for (let ci = 0; ci < u.cells.length; ci++) {
           const c = u.cells[ci];
           const es = g.adjEdge[c];
@@ -394,6 +507,7 @@ export class RoseRule implements Rule {
     const g = state.grid;
     const deps: number[][] = Array.from({ length: g.cells }, () => []);
     const full = (1 << this.k) - 1;
+    this.resetConflicts();
     const baseHeld = this.baseHeld;
     for (const comp of state.comps.values()) baseHeld[comp.id] = this.held(comp);
     const witness: number[] = [];
@@ -423,6 +537,7 @@ export class RoseRule implements Rule {
   ): boolean {
     const full = (1 << this.k) - 1;
     const baseHeld = this.baseHeld;
+    this.resetConflicts();
     let patched = false;
     let prevHeld = 0;
     if (v === 1 && origIdA !== origIdB) {
@@ -456,8 +571,6 @@ export class RoseRule implements Rule {
     need: number,
     heldArr: Int16Array,
     witnessOut?: number[],
-    skipEdge = -1,
-    treeEdgesOut?: number[],
   ): boolean {
     const g = state.grid;
     if (this.stamp >= 0x7fffffff) {
@@ -477,7 +590,7 @@ export class RoseRule implements Rule {
       const es = g.adjEdge[c];
       for (let i = 0; i < es.length; i++) {
         const e = es[i];
-        if (e === skipEdge || state.edge[e] === WALL) continue;
+        if (state.edge[e] === WALL) continue;
         const n = otherCell(g, e, c);
         const oid = state.compOf[n];
         if (seen[oid] === st) continue;
@@ -487,7 +600,6 @@ export class RoseRule implements Rule {
         const oc = state.compById[oid]!;
         if (this.hasConflict(state, comp, oc)) continue;
         if (witnessOut) witnessOut.push(oid);
-        if (treeEdgesOut && state.edge[e] === UNKNOWN) treeEdgesOut.push(e);
         found |= h;
         if ((found & need) === need) return true;
         const ocCells = oc.cells;

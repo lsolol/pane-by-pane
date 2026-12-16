@@ -213,18 +213,9 @@ export class CoreRule implements Rule {
         tier = 2;
       }
     }
-    let hasAnyLoGt1 = globalMin > 1;
-    if (!hasAnyLoGt1 && ok === null) {
-      for (const comp of state.comps.values()) {
-        if (comp.lo >= 2) {
-          hasAnyLoGt1 = true;
-          break;
-        }
-      }
-    }
-    if (!ok && !hasAnyLoGt1) return true;
-
     const g = state.grid;
+    if (!ok && globalMin === 1 && state.unknownCount === g.edges && g.activeCount === g.cells &&
+        !state.compIds.some(id => state.compById[id]!.lo > 1)) return true;
     const scratch = scratchFor(g);
     const disc = scratch.pDisc;
     const low = scratch.pLow;
@@ -322,6 +313,12 @@ export class CoreRule implements Rule {
 
       const total = sub[root];
       if (ok && !ok[total]) return false;
+      if (total < g.cells) {
+        for (let i = 0; i < pLen; i++) {
+          const c = compById[compOf[pocketOrder[i]]]!;
+          if (c.hi > total && !state.narrow(c, c.lo, total)) return false;
+        }
+      }
 
       // 1. Indivisible pocket (`pocket-indivisible`):
       // Either `total` cannot be formed by >=2 allowed sizes, OR every region inside the
@@ -524,10 +521,12 @@ export class CoreRule implements Rule {
           lastExit = e;
           if (hopSeen[oid] !== hopStamp) {
             hopSeen[oid] = hopStamp;
+            scratch.hopMultiplicity[oid] = 0;
             compatNeighborCount++;
             soleCompatNeighborId = oid;
             directReach += other.cells.length;
           }
+          scratch.hopMultiplicity[oid]++;
         }
       }
 
@@ -553,8 +552,12 @@ export class CoreRule implements Rule {
 
       // Reachability: how many cells could this component possibly absorb?
       // If non-conflicting immediate neighbours already exceed `comp.lo`, skip Dijkstra.
+      const checkBridges = size < comp.lo && !dirtyIds && exits >= 2 && exits <= 6 && compatNeighborCount >= 2;
+      let witness = -1;
       if (size < comp.lo && directReach <= comp.lo) {
-        const reachCount = this.reachable(state, comp, comp.lo, scratch, cStamp);
+        if (checkBridges) for (const e of open) scratch.exitWeight[e] = 0;
+        const reachCount = this.reachable(state, comp, comp.lo, scratch, cStamp, -1, checkBridges);
+        if (checkBridges) witness = reachCount;
         if (reachCount < comp.lo) return false;
         if (reachCount === comp.lo) {
           const rStamp = scratch.reachStamp;
@@ -579,13 +582,21 @@ export class CoreRule implements Rule {
 
       // Single-edge bottleneck reachability (`reach-bridge`, tier 3): if blocking one
       // compatible open edge leaves reachable area < comp.lo, that edge must join.
-      if (size < comp.lo && !dirtyIds && exits >= 2 && exits <= 6 && compatNeighborCount >= 2) {
+      if (checkBridges && witness !== comp.lo) {
         for (let i = 0; i < open.length; i++) {
           const e = open[i];
           if (state.edge[e] !== UNKNOWN) continue;
           const oid = state.compOf[g.edgeA[e]] === comp.id ? state.compOf[g.edgeB[e]] : state.compOf[g.edgeA[e]];
           const other = compById[oid]!;
           if (this.conflict(state, comp, other, scratch, cStamp, true)) continue;
+          const lost = scratch.hopMultiplicity[oid] === 1 ? other.cells.length : 0;
+          if (directReach - lost >= comp.lo) continue;
+          if (witness < 0) {
+            for (const exit of open) scratch.exitWeight[exit] = 0;
+            witness = this.reachable(state, comp, comp.lo, scratch, cStamp, -1, true);
+          }
+          // Paths starting at a different exit still witness that much area after blocking e.
+          if (witness - scratch.exitWeight[e] >= comp.lo) continue;
           if (this.reachable(state, comp, comp.lo, scratch, cStamp, e) < comp.lo) {
             push(e, JOIN, 'reach-bridge', 3);
           }
@@ -725,7 +736,7 @@ export class CoreRule implements Rule {
    * Returns total reachable cell count (capped once > `enough`). When equal to
    * `enough`, `scratch.reachSeen[compId] === scratch.reachStamp` marks reached comps.
    */
-  private reachable(state: State, comp: Comp, enough: number, scratch: Scratch, cStamp: number, blockedEdge = -1): number {
+  private reachable(state: State, comp: Comp, enough: number, scratch: Scratch, cStamp: number, blockedEdge = -1, witness = false): number {
     const g = state.grid;
     if (scratch.reachStamp >= 0x7fffffff) {
       scratch.reachSeen.fill(0);
@@ -752,6 +763,7 @@ export class CoreRule implements Rule {
     buckets[0].push(comp.id);
     let queued = 1;
     let count = comp.cells.length;
+    let maxWeight = 0;
 
     while (queued > 0) {
       while (minBucket <= maxBucket && buckets[minBucket].length === 0) minBucket++;
@@ -783,7 +795,15 @@ export class CoreRule implements Rule {
             }
             reachedComps[rCount++] = oid;
             count += oc.cells.length;
-            if (count > enough) {
+            if (witness) {
+              // Entering oc always costs its size, so the first settled predecessor
+              // to discover it already gives a shortest path.
+              const first = curId === comp.id ? e : scratch.firstExit[curId];
+              scratch.firstExit[oid] = first;
+              scratch.exitWeight[first] += oc.cells.length;
+              maxWeight = Math.max(maxWeight, scratch.exitWeight[first]);
+            }
+            if (witness ? count - maxWeight >= enough : count > enough) {
               // Clean used buckets before early exit.
               for (let b = minBucket; b <= maxBucket; b++) buckets[b].length = 0;
               scratch.reachedCompCount = rCount;
@@ -986,6 +1006,9 @@ interface Scratch {
   reachedCompCount: number;
   buckets: number[][];
   reachStamp: number;
+  hopMultiplicity: Int32Array;
+  firstExit: Int32Array;
+  exitWeight: Int32Array;
   oneHopSeen: Int32Array;
   oneHopStamp: number;
   conflictStamp: Int32Array;
@@ -1030,6 +1053,9 @@ function scratchFor(g: Grid): Scratch {
       reachedCompCount: 0,
       buckets: Array.from({ length: cells + 1 }, () => []),
       reachStamp: 0,
+      hopMultiplicity: new Int32Array(cells),
+      firstExit: new Int32Array(cells),
+      exitWeight: new Int32Array(edges),
       oneHopSeen: new Int32Array(cells),
       oneHopStamp: 0,
       conflictStamp: new Int32Array(cells * cells),

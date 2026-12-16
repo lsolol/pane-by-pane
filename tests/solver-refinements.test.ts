@@ -239,3 +239,46 @@ test('cross-rule walkthrough steps reproduce the reference edges without search 
     }
   }
 });
+
+test('Rose bridges distinguish parallel grid edges and both sides of a neutral pocket', () => {
+  const clue: Clue = { type: 'rose', symbolCount: 1, symbols: [{ cell: 0, symbol: 0 }] };
+  for (const width of [2, 4]) {
+    const eng = createEngine({ width, height: width === 2 ? 2 : 1, clues: [clue] });
+    const state = initialState(eng, { propagate: false })!;
+    if (width === 2) {
+      assert.ok(state.setEdge(edgeBetween(eng.grid, 0, 1), JOIN));
+      assert.ok(state.setEdge(edgeBetween(eng.grid, 2, 3), JOIN));
+    }
+    const out: Deduction[] = [];
+    assert.ok(eng.rules.find(r => r.kind === 'rose')!.propagate(state, out));
+    const bridges = out.filter(d => d.technique === 'rose-bridge');
+    assert.equal(bridges.length, width === 2 ? 0 : 3);
+    assert.ok(bridges.every(d => d.value === JOIN));
+  }
+});
+
+test('Core caps pocket areas even with a minimum of one', () => {
+  const eng = createEngine({ width: 5, height: 1, clues: [] });
+  const state = new State(eng.grid);
+  assert.ok(state.setEdge(edgeBetween(eng.grid, 1, 2), WALL));
+  assert.ok(eng.rules.find(r => r.kind === 'core')!.propagate(state, []));
+  assert.deepEqual([0, 1, 2, 3, 4].map(i => state.comp(i).hi), [2, 2, 3, 3, 3]);
+});
+
+test('Core reach bridges agree with exact area after cutting either exit of a line', () => {
+  for (let width = 4; width <= 8; width++) {
+    const eng = createEngine({ width, height: 1, clues: [] });
+    for (let x = 1; x < width - 1; x++) for (let lo = 2; lo < width; lo++) {
+      const state = new State(eng.grid);
+      assert.ok(state.narrow(state.comp(x), lo, width));
+      const out: Deduction[] = [];
+      assert.ok(eng.rules.find(r => r.kind === 'core')!.propagate(state, out));
+      const expected = new Set<number>();
+      if (width - x < lo) expected.add(edgeBetween(eng.grid, x - 1, x));
+      if (x + 1 < lo) expected.add(edgeBetween(eng.grid, x, x + 1));
+      const bridges = out.filter(d => d.technique === 'reach-bridge');
+      assert.ok(bridges.every(d => d.value === JOIN));
+      assert.deepEqual(new Set(bridges.map(d => d.edge)), expected);
+    }
+  }
+});

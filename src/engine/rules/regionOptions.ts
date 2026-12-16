@@ -17,8 +17,15 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
   const frontier: number[] = [];
   const possible = new Uint32Array(g.cells);
   let total = catalog ? 900000 : lists ? 60000 : small ? 400 : 18000;
+  const ordered = [];
   for (const base of state.comps.values()) {
     if (catalog && !catalog.ids.has(base.id)) continue;
+    if (!lists && (base.shapes || base.hi > 64 ||
+      (small && base.hi > 5) || (base.hi > 8 && base.lo <= 1 && base.cells.length < 2))) continue;
+    ordered.push({ base, slack: base.hi - base.cells.length, fixed: base.lo === base.hi, exits: state.openEdges(base).length });
+  }
+  ordered.sort((a, b) => a.slack - b.slack || Number(b.fixed) - Number(a.fixed) || a.exits - b.exits);
+  for (const { base } of ordered) {
     if (catalog && Date.now() >= catalog.deadline) return false;
     if (catalog && state.isClosed(base)) lists!.push([base.cells.slice()]);
     if (state.isClosed(base)) continue;
@@ -26,8 +33,6 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
       lists.push(base.plc.map(p => [...p.cells]));
       continue;
     }
-    if (!lists && (base.shapes || base.hi > 64 ||
-      (small && base.hi > 5) || (base.hi > 8 && base.lo <= 1 && base.cells.length < 2))) continue;
     const options: number[][] = [];
     const limit = catalog ? 25000 : 64;
     let budget = Math.min(total, catalog ? 300000 : lists ? 2500 : small ? 48 : 800);

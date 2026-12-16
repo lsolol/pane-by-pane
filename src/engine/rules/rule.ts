@@ -31,7 +31,7 @@ export interface Rule {
   propagate(state: State, out: Deduction[], failure?: { cell?: number }): boolean;
 
   /** More expensive deductions after ordinary propagation reaches a fixed point. */
-  refine?(state: State, out: Deduction[]): boolean;
+  refine?(state: State, out: Deduction[], small?: boolean): boolean;
 
   /** Would joining A and B (they touch across an UNKNOWN edge) break this rule? */
   mergeConflict?(state: State, A: Comp, B: Comp): boolean;

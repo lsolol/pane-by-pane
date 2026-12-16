@@ -199,7 +199,7 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
   const engine = 'rules' in puzzle ? puzzle : createEngine(puzzle);
   const allowLook = opts.allowLookahead ?? true;
   const allowBif = opts.allowBifurcation ?? true;
-  const maxBif = opts.maxBifurcations ?? Math.max(40, Math.round(engine.grid.activeCount * 0.6));
+  const maxBif = opts.maxBifurcations ?? Math.max(60, Math.round(engine.grid.activeCount * 0.9));
   const deadlineMs = opts.deadlineMs;
   const knownSolution = opts.knownSolution;
   const maxScore = opts.maxStars !== undefined && opts.maxStars >= 1 && opts.maxStars < 7
@@ -736,7 +736,7 @@ function bifurcate(
     for (const e of state.openEdges(comp)) order.push(e);
   }
   const large = g.edges > 220;
-  const maxCandidates = large ? 48 : Infinity;
+  const maxCandidates = knownSolution && large ? 48 : Infinity;
   const links = new EdgeLinks(state);
   const forced = new Map<number, Deduction>();
   for (const e of order) {
@@ -825,6 +825,12 @@ function regionCases(engine: Engine, state: State, deadline?: number): Deduction
       if (ds.length) return ds;
     }
   }
+  // If the remaining edges fit one junction, try the local explanation first.
+  if (state.unknownCount <= 4) {
+    const local = junctionCases();
+    if (local.length) return local;
+    budget = 160;
+  }
   const lists: number[][][] = [];
   regionOptions(state, engine.rules, [], false, lists);
   lists.sort((a, b) => a.length - b.length);
@@ -842,29 +848,33 @@ function regionCases(engine: Engine, state: State, deadline?: number): Deduction
     }, 'region-cases');
     if (ds.length) return ds;
   }
-  // One junction or two adjacent junctions. The largest patch has seven
-  // internal edges. Each pattern gets direct propagation, never another split.
-  for (const [w, h] of [[2, 2], [3, 2], [2, 3]]) {
-    if (w * h > 4 && g.activeCount > 64) break;
-    if (w === 2 && h === 2) budget = 420;
-    if (w === 3) budget = 1800;
-    for (let y = 0; y <= g.h - h; y++) for (let x = 0; x <= g.w - w; x++) {
-      const edges: number[] = [];
-      for (let row = y; row < y + h; row++) for (let col = x; col < x + w; col++) {
-        const c = row * g.w + col;
-        for (let j = 0; j < g.adj[c].length; j++) {
-          const b = g.adj[c][j], e = g.adjEdge[c][j];
-          if (b > c && b % g.w < x + w && Math.floor(b / g.w) < y + h && !state.edge[e]) edges.push(e);
+  return state.unknownCount <= 4 ? [] : junctionCases();
+
+  function junctionCases(): Deduction[] {
+    // One junction or two adjacent junctions. The largest patch has seven
+    // internal edges. Each pattern gets direct propagation, never another split.
+    for (const [w, h] of [[2, 2], [3, 2], [2, 3]]) {
+      if (w * h > 4 && g.activeCount > 64) break;
+      if (w === 2 && h === 2) budget = 420;
+      if (w === 3) budget = 1800;
+      for (let y = 0; y <= g.h - h; y++) for (let x = 0; x <= g.w - w; x++) {
+        const edges: number[] = [];
+        for (let row = y; row < y + h; row++) for (let col = x; col < x + w; col++) {
+          const c = row * g.w + col;
+          for (let j = 0; j < g.adj[c].length; j++) {
+            const b = g.adj[c][j], e = g.adjEdge[c][j];
+            if (b > c && b % g.w < x + w && Math.floor(b / g.w) < y + h && !state.edge[e]) edges.push(e);
+          }
         }
+        if (edges.length < w * h - 2) continue;
+        if (budget < (1 << edges.length) || (deadline !== undefined && Date.now() >= deadline)) return [];
+        const ds = compare(Array.from({ length: 1 << edges.length }, (_, i) => i),
+          (s, mask) => edges.every((e, i) => s.setEdge(e, mask & (1 << i) ? WALL : JOIN)), 'junction-cases');
+        if (ds.length) return ds;
       }
-      if (edges.length < w * h - 2) continue;
-      if (budget < (1 << edges.length) || (deadline !== undefined && Date.now() >= deadline)) return [];
-      const ds = compare(Array.from({ length: 1 << edges.length }, (_, i) => i),
-        (s, mask) => edges.every((e, i) => s.setEdge(e, mask & (1 << i) ? WALL : JOIN)), 'junction-cases');
-      if (ds.length) return ds;
     }
+    return [];
   }
-  return [];
 }
 
 /**

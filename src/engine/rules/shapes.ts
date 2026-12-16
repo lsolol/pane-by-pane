@@ -858,7 +858,7 @@ export class MismatchRule implements Rule {
     return allPolyominoes(m).length;
   }
 
-  refine(state: State, out: Deduction[]): boolean {
+  refine(state: State, out: Deduction[], small = false): boolean {
     const v = state.version;
     const {pocketOf, sizes, minLos, inner} = this.pockets(state);
     const maxHis = sizes.map(() => 0);
@@ -905,7 +905,7 @@ export class MismatchRule implements Rule {
     }
     if (out.length || v !== state.version) return true;
     if (!reserveShapes(state, (a,b) => pocketOf[a.cells[0]] !== pocketOf[b.cells[0]] || this.hasConflict(state,a,b))) return false;
-    return state.version !== v || shapeSupport(state, out, false);
+    return state.version !== v || (small && state.comps.size > 45) || shapeSupport(state, out, false);
   }
 
   init(): boolean {

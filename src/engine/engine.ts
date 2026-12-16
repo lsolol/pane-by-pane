@@ -130,7 +130,7 @@ export function directRound(engine: Engine, state: State, out: Deduction[], smal
     if (out.length || state.isComplete()) return null;
     if (state.version !== version) continue;
     for (const r of engine.rules) {
-      if (r.refine && !r.refine(state, out)) return r.kind;
+      if (r.refine && !r.refine(state, out, small)) return r.kind;
       if (out.length || state.version !== version) break;
     }
     if (!out.length && state.version === version && !ownerQuotas(state, engine.rules, out)) return 'solitude';
