@@ -494,7 +494,7 @@ function tableDeductions(engine: Engine, state: State, deadline?: number, budget
   const end = Math.min(deadline ?? Infinity, Date.now() + (quotaSweep ? 1650 : budget));
   if (quotaSweep) return stripSupport(engine, state, end);
   if (engine.puzzle.clues.some(c => c.type === 'solitude' || c.type === 'rose' || c.type === 'gemini' ||
-      (c.type === 'areaNumber' && c.value * 2 > engine.grid.activeCount) ||
+      (c.type === 'areaNumber' && (has('sizeSeparation') || c.value * 2 > engine.grid.activeCount)) ||
       c.type === 'polyomino' || c.type === 'mismatch' || c.type === 'boxy' ||
       (c.type === 'range' && (c.max ?? Infinity) <= 7))) {
     const marks = coverSupport(engine, state, end);

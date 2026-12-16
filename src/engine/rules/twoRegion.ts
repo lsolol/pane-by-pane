@@ -3,6 +3,8 @@ import { edgeBetween, neighbourInDirection, otherCell, vertexCells } from '../gr
 import { JOIN, UNKNOWN, WALL, type State } from '../state.ts';
 import type { Clue, Labels } from '../types.ts';
 import type { Deduction, Rule } from './rule.ts';
+import { twinSupport } from './shapeSupport.ts';
+import { fenceRotations } from './foreign.ts';
 
 /**
  * Determine whether a puzzle's clues force the solution to have at most 2 regions
@@ -149,11 +151,15 @@ export class TwoRegionRule implements Rule {
 
   private opposite: [number, number][] = [];
   private towers = new Set<string>();
+  private twins = false;
+  private fences: { cell: number; rotations: number[] }[] = [];
 
   constructor(diffSeed: [number, number] | null, clues: Clue[] = []) {
     this.diffSeed = diffSeed;
     let larger: number | undefined;
     for (const c of clues) {
+      if (c.type === 'gemini') this.twins = true;
+      if (c.type === 'fenceShape') this.fences.push({ cell: c.cell, rotations: fenceRotations(c.sides) });
       if (c.type === 'rose') for (const a of c.symbols) for (const b of c.symbols) {
         if (a.cell < b.cell && a.symbol === b.symbol) this.opposite.push([a.cell, b.cell]);
       }
@@ -217,7 +223,24 @@ export class TwoRegionRule implements Rule {
     return true;
   }
 
+  refine(state: State, out: Deduction[]): boolean {
+    // The Gemini wall names both regions, so its congruence covers the board.
+    return !this.twins || twinSupport(state, out, undefined, undefined, (root, color) => {
+      if (!this.parity(state, [], { root, color })) return false;
+      for (let c = 0; c < state.grid.cells; c++) if (state.grid.active[c]) {
+        const [r, p] = this.find(c);
+        root[c] = r;
+        color[c] = p ? -1 : 1;
+      }
+      return true;
+    });
+  }
+
   propagate(state: State, out: Deduction[]): boolean {
+    return this.parity(state, out);
+  }
+
+  private parity(state: State, out: Deduction[], mapping?: { root: Int32Array; color: Int8Array }): boolean {
     const g = state.grid;
     this.ensurePrepared(g);
     const root = this.parRoot;
@@ -225,6 +248,13 @@ export class TwoRegionRule implements Rule {
     for (let c = 0; c < g.cells; c++) {
       root[c] = c;
       diff[c] = 0;
+    }
+    if (mapping) {
+      const first = g.active.indexOf(1);
+      for (let c = 0; c < g.cells; c++) if (g.active[c]) {
+        const seed = mapping.root[c] < 0 ? first : mapping.root[c];
+        if (!this.unite(c, seed, Number(mapping.color[c] !== mapping.color[seed]))) return false;
+      }
     }
     if (this.diffSeed && !this.unite(this.diffSeed[0], this.diffSeed[1], 1)) return false;
     for (const [a,b] of this.opposite) if (!this.unite(a,b,1)) return false;
@@ -255,6 +285,34 @@ export class TwoRegionRule implements Rule {
     while (changed && rounds < 10) {
       changed = false;
       rounds++;
+      // In a two-color partition each fence rotation determines the
+      // relative colors of all four neighbors, even across the clue.
+      for (const { cell, rotations } of this.fences) {
+        const ns = [0,1,2,3].map(d => neighbourInDirection(g, cell, d));
+        ns.push(cell); // bit 4 is always zero (same color as the center)
+        const rel = ns.map(c => c < 0 ? [-1, 0] : this.find(c));
+        const viable = rotations.filter(mask => {
+          for (let i = 0; i < 4; i++) {
+            if (ns[i] < 0) {
+              if (!(mask & (1 << i))) return false;
+              continue;
+            }
+            for (let j = i + 1; j < 5; j++)
+              if (rel[i][0] === rel[j][0] && (((mask >> i) ^ (mask >> j)) & 1) !== (rel[i][1] ^ rel[j][1])) return false;
+          }
+          return true;
+        });
+        if (!viable.length) return false;
+        for (let i = 0; i < 4; i++) for (let j = i + 1; j < 5; j++) {
+          if (ns[i] < 0 || ns[j] < 0 || this.find(ns[i])[0] === this.find(ns[j])[0]) continue;
+          const parity = (mask: number) => ((mask >> i) ^ (mask >> j)) & 1;
+          const p = parity(viable[0]);
+          if (viable.every(m => parity(m) === p)) {
+            if (!this.unite(ns[i], ns[j], p)) return false;
+            changed = true;
+          }
+        }
+      }
       // 1) Diagonal formula (2x2 A B / B A forbidden -> tier 2)
       for (let qi = 0; qi < this.quads.length; qi++) {
         const [nw, ne, sw, se] = this.quads[qi];

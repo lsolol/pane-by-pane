@@ -1,7 +1,8 @@
 import { propagate, verify, type Engine } from './engine.ts';
-import { JOIN, WALL, type State } from './state.ts';
+import { JOIN, WALL, State } from './state.ts';
 import type { Deduction } from './rules/rule.ts';
-import { vertexCells } from './grid.ts';
+import { vertexCells, makeGrid, edgeBetween } from './grid.ts';
+import { twinSupport } from './rules/shapeSupport.ts';
 import { isRectangle, type BoxyRule } from './rules/boxy.ts';
 import { regionOptions } from './rules/regionOptions.ts';
 import { symbolCells } from './rules/solitude.ts';
@@ -92,13 +93,24 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
   const pairs = clues.filter((c) => c.type === 'gemini' || c.type === 'delta');
   const range = clues.find((c) => c.type === 'range');
   const nums = clues.filter((c) => c.type === 'areaNumber').map((c) => c.cell);
+  // Large, incomplete catalogs of numbered regions compete with local
+  // proofs for time. Bound this pass and discard it if unfinished.
+  if (Number.isFinite(deadline) && !owners && nums.length >= 16 && !clues.some(c => c.type === 'polyomino'))
+    deadline = Math.min(deadline, Date.now() + 180);
   const all = Array.from({ length: g.cells }, (_, i) => i).filter((c) => g.active[c]);
-  const complete = !!owners || (range?.max ?? Infinity) <= 7 ||
-    (!!box && !nums.length && !clues.some(c => c.type === 'polyomino' || c.type === 'gemini'));
-  const twinCells = pairs.filter((c) => c.type === 'gemini').flatMap((c) => [c.edge.a, c.edge.b]);
-  const marked = [...twinCells, ...clues.filter(c => c.type === 'polyomino').map(c => c.cell)];
-  const anchors = owners ?? (complete ? all : marked.length ? marked : nums);
+  const shapesOnly = clues.filter(c => c.type === 'polyomino');
+  const tiles = shapesOnly.map(c => c.cell);
+  // Place the small fixed shapes first. Rose symbols left uncovered
+  // then count the exact number of regions in the complement.
+  const partial = rose?.symbolCount === 1 && tiles.length > 0 && !clues.some(c => c.type === 'solitude') &&
+    tiles.length < rose.symbols.length && tiles.length + 2 >= rose.symbols.length;
   const separate = clues.some(c => c.type === 'sizeSeparation');
+  const numbered = separate && rose && nums.length && !tiles.length && !range && !pairs.length;
+  const complete = !partial && !numbered && (!!owners || (range?.max ?? Infinity) <= 7 ||
+    (!!box && !nums.length && !clues.some(c => c.type === 'polyomino' || c.type === 'gemini')));
+  const twinCells = pairs.filter((c) => c.type === 'gemini').flatMap((c) => [c.edge.a, c.edge.b]);
+  const marked = [...twinCells, ...tiles];
+  const anchors = partial ? tiles : numbered ? nums : owners ?? (complete ? all : marked.length ? marked : nums);
   const hooks = rules.filter(r => r.placementConflict);
   if (!anchors.length) return [];
   const ids = new Set(anchors.map((c) => state.compOf[c]));
@@ -126,6 +138,15 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
     mask: vertexCells(g, c.x, c.y).reduce((m, a) => a < 0 ? m : m | flags[a], 0n),
   }));
   const sizes = new Map<number, number>();
+  const neighbours = separate ? g.adj.map(ns => ns.reduce((m, n) => m | flags[n], 0n)) : [];
+  // Equal-size regions cannot be diagonally adjacent in a full Bricky
+  // quad: either a side joins them or four walls meet.
+  if (separate && clues.some(c => c.type === 'bricky')) {
+    for (let y = 1; y < g.h; y++) for (let x = 1; x < g.w; x++) {
+      const quad = vertexCells(g, x, y);
+      if (quad.every(c => c >= 0)) for (let i = 0; i < 4; i++) neighbours[quad[i]] |= flags[quad[3-i]];
+    }
+  }
   const columns: Tile[][] = Array.from({ length: g.cells }, () => []);
   const shapes = new Map<string, number>();
   const seen = new Set<bigint>();
@@ -144,9 +165,9 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
           if (used & flags[g.adj[c][j]]) joins |= flags[e];
           else {
             walls |= flags[e];
-            if (separate) adjMask |= flags[g.adj[c][j]];
           }
         }
+      if (separate) for (const c of cells) adjMask |= neighbours[c];
       let shape = 0;
       if (distinct || pairs.length) {
         const key = regionKey(g.w, cells);
@@ -170,13 +191,47 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
   const order = needed.slice().sort((a, b) => columns[a].length - columns[b].length);
   const signature = (r: Row) => distinct || pairs.length || towers.length || separate
     ? [r.used, r.shapes, ...r.pairs, ...r.wtCounts, ...r.frontierBySize].join('/') : r.used;
-  const neighbours = separate ? g.adj.map(ns => ns.reduce((m, n) => m | flags[n], 0n)) : [];
   function frontier(used: bigint) {
     let mask = 0n;
     for (const c of all) if ((used & flags[c]) && (neighbours[c] & ~used)) mask |= flags[c];
     return mask;
   }
   const required = order.reduce((mask, c) => mask | flags[c], 0n);
+  // Distinct fixed shapes cannot share a region. If they and one
+  // differently sized number exhaust the board, each disconnected
+  // pocket must exactly fit the clues left inside it.
+  const number = clues.find(c => c.type === 'areaNumber');
+  const demand = new Int32Array(g.cells);
+  const packed = !complete && tiles.length > 0 && nums.length === 1 && number &&
+    new Set(shapesOnly.map(c => state.comp(c.cell).shapes?.values().next().value)).size === tiles.length &&
+    shapesOnly.every(c => {
+      const comp = state.comp(c.cell);
+      demand[c.cell] = comp.lo;
+      return comp.shapes?.size === 1 && comp.lo === comp.hi && comp.lo !== number.value;
+    }) && tiles.reduce((sum, c) => sum + demand[c], number.value) === all.length;
+  if (packed) demand[number.cell] = number.value;
+  const visited = new Int32Array(g.cells);
+  let stamp = 0;
+  function fitsPockets(used: bigint) {
+    stamp++;
+    for (const start of all) {
+      if (visited[start] === stamp || (used & flags[start])) continue;
+      const queue = [start];
+      visited[start] = stamp;
+      let sum = 0;
+      for (const a of queue) {
+        sum += demand[a];
+        for (let j = 0; j < g.adj[a].length; j++) {
+          const b = g.adj[a][j];
+          if (visited[b] === stamp || (used & flags[b]) || state.edge[g.adjEdge[a][j]] === WALL) continue;
+          visited[b] = stamp;
+          queue.push(b);
+        }
+      }
+      if (sum !== queue.length) return false;
+    }
+    return true;
+  }
   for (let round = 0; round < order.length; round++) {
     let settled = true;
     const next = new Map<string | bigint, Row>();
@@ -205,6 +260,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
         for (const t of columns[c]) {
           if (++work > 24000000) return [];
           if (row.used & t.used || row.shapes & t.shapes) continue;
+          if (separate && (row.frontierBySize[sizes.get(t.size)!] & t.adjMask)) continue;
           viable.push(t);
           if (options && viable.length >= options.length) break;
         }
@@ -220,6 +276,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
             links[j] = links[j] ? 0 : t.pairs[j];
           }
         const used = row.used | t.used;
+        if (packed && !fitsPockets(used)) continue;
         const wtCounts = row.wtCounts.slice();
         for (let j = 0; j < towers.length; j++) {
           const { mask, count } = towers[j];
@@ -264,6 +321,29 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
     if (!complete && r.used !== full) {
       const rem = all.filter(c => !(r.used & flags[c]));
       if (rem.length < (range?.min ?? 1)) continue;
+      if (partial) {
+        const free = owners!.filter(c => !(r.used & flags[c]));
+        if (!free.length) continue;
+        const twins = free.length === 2 && pairs.some(p => p.type === 'gemini' &&
+          !(r.used & (flags[p.edge.a] | flags[p.edge.b])));
+        if (twins || free.length === 1) {
+          const grid = makeGrid(g.w, g.h, Array.from(g.active.keys()).filter(c => !g.active[c] || (r.used & flags[c])));
+          const sub = new State(grid);
+          const edges = Array.from(grid.edgeA, (a, e) => edgeBetween(g, a, grid.edgeB[e]));
+          for (const [e, original] of edges.entries()) sub.edge[e] = state.edge[original];
+          if (twins) {
+            const marks: Deduction[] = [];
+            if (!twinSupport(sub, marks, undefined, free)) continue;
+            for (const d of marks) {
+              if (d.value === JOIN) r.joins |= flags[edges[d.edge]];
+              else r.walls |= flags[edges[d.edge]];
+            }
+          } else {
+            if (edges.some(e => state.edge[e] === WALL)) continue;
+            for (const e of edges) r.joins |= flags[e];
+          }
+        }
+      }
       const clue = clues.find(c => c.type === 'areaNumber' && c.value === rem.length && !(r.used & flags[c.cell]));
       if (clue?.type === 'areaNumber') {
         const inside = new Int32Array(g.cells);

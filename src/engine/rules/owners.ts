@@ -26,6 +26,12 @@ export function ownerQuotas(state: State, rules: Rule[], out: Deduction[]): bool
       const fixed = state.compIds.filter(id => masks[id] === bit).map(id => state.compById[id]!);
       const cells = fixed.flatMap(c => c.cells);
       const max = Math.min(maxArea[i], ...fixed.map(c => c.hi));
+      // Even a shortest path from the owner to a reserved square must
+      // fit in the area budget. Ignore obstacles for a safe lower bound.
+      const anchor = owner.cells[0];
+      const x = anchor % g.w, y = Math.floor(anchor / g.w);
+      const tooFar = (c: number) => Math.abs(c % g.w - x) + Math.abs(Math.floor(c / g.w) - y) >= max;
+      if (max < g.w + g.h && cells.some(tooFar)) return false;
       minArea[i] = Math.max(minArea[i], cells.length, ...fixed.map(c => c.lo));
       if (cells.length > max || compass?.overQuota(cells, g.w)) return false;
       const seen = new Uint8Array(g.cells);
@@ -38,6 +44,7 @@ export function ownerQuotas(state: State, rules: Rule[], out: Deduction[]): bool
           if (seen[other.id] || !(masks[other.id] & bit)) continue;
           seen[other.id] = 2;
           if (masks[other.id] !== bit && (cells.length + other.cells.length > Math.min(max, other.hi) ||
+            (max < g.w + g.h && other.cells.some(tooFar)) ||
             fixed.some(m => state.mergeConflict(m, other)) || compass?.overQuota(cells.concat(other.cells), g.w))) continue;
           seen[other.id] = 1;
           queue.push(other.id);

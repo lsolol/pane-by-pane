@@ -92,9 +92,11 @@ export class SizeSeparationRule implements Rule {
           const oid = compOf[nbs[i]];
           if (oid === comp.id) continue;
           const nb = compById[oid]!;
-          if (nb.lo === nb.hi && nb.lo === exact) return false;
-          if (nb.lo === exact && !state.narrow(nb, exact + 1, nb.hi)) return false;
-          else if (nb.hi === exact && !state.narrow(nb, nb.lo, exact - 1)) return false;
+          if (exact < nb.lo || exact > nb.hi) continue;
+          // Excluding an interior value matters too: a later join can
+          // otherwise restore that size even when both bounds survive.
+          const bounds = (1n << BigInt(nb.hi + 1)) - (1n << BigInt(Math.max(nb.lo, nb.cells.length)));
+          if (!state.restrictAreas(nb, bounds & ~(1n << BigInt(exact)))) return false;
         }
       }
     }

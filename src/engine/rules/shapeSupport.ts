@@ -223,7 +223,8 @@ export interface TwinTrace {
   orientation?: number;
 }
 
-export function twinSupport(state: State, out: Deduction[], trace?: TwinTrace): boolean {
+export function twinSupport(state: State, out: Deduction[], trace?: TwinTrace, opposite?: number[],
+  refine?: (root: Int32Array, color: Int8Array) => boolean): boolean {
   const g = state.grid;
   if (g.cells > 256) return true;
   const possible = new Uint8Array(g.edges);
@@ -257,6 +258,8 @@ export function twinSupport(state: State, out: Deduction[], trace?: TwinTrace): 
       }
       while (head < queue.length) {
         const c = queue[head++];
+        if (opposite && (c === opposite[0] || c === opposite[1]) &&
+            !paint(c === opposite[0] ? opposite[1] : opposite[0], -color[c], seed)) continue mapping;
         if (to[c] >= 0 && !paint(to[c], -color[c], seed)) continue mapping;
         if (from[c] >= 0 && !paint(from[c], -color[c], seed)) continue mapping;
         for (let j = 0; j < g.adj[c].length; j++) {
@@ -265,6 +268,7 @@ export function twinSupport(state: State, out: Deduction[], trace?: TwinTrace): 
         }
       }
     }
+    if (refine && !refine(root, color)) continue;
     survivors++;
     if (trace) Object.assign(trace, { survivors, to, from, orientation });
     for (let e = 0; e < g.edges; e++) {

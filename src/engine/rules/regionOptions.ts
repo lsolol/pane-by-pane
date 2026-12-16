@@ -71,6 +71,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
         let key: string | undefined;
         for (const c of cells) {
           const m = state.comp(c);
+          if (m.areaMask !== undefined && !(m.areaMask & (1n << BigInt(cells.length)))) { valid = false; break; }
           if (m.shapes || m.notShapes.size) {
             key ??= regionKey(g.w, cells);
             if (m.notShapes.has(key) || (m.shapes && !m.shapes.has(key))) { valid = false; break; }
