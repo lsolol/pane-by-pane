@@ -74,10 +74,64 @@ function majorityOutlines(state: State, all: number[], anchor: number, deadline:
   return lists;
 }
 
+export function fullTowers({ grid: g, puzzle: { clues } }: Engine): number[][] {
+  const range = clues.find(c => c.type === 'range');
+  if (!range?.min || range.min !== range.max) return [];
+  const count = g.activeCount / range.min;
+  const groups = clues.flatMap(c => c.type === 'watchtower' && c.count === count
+    ? [vertexCells(g, c.x, c.y).filter(a => a >= 0)] : []);
+  return groups.filter(group => group.length === count);
+}
+
+// An outline must meet every required group (a full tower or a single
+// forced cell). Distance to each group bounds the additional area needed.
+function placementFilter(state: State, groups: number[][], size: number, demand?: Int32Array) {
+  const g = state.grid;
+  const distances = groups.map(group => {
+    const d = new Int32Array(g.cells).fill(g.cells + 1);
+    for (const c of group) d[c] = 0;
+    const queue = group.slice();
+    for (const a of queue) for (let j = 0; j < g.adj[a].length; j++) {
+      const b = g.adj[a][j];
+      if (d[b] <= d[a] + 1 || state.edge[g.adjEdge[a][j]] === WALL) continue;
+      d[b] = d[a] + 1;
+      queue.push(b);
+    }
+    return d;
+  });
+  const seen = new Int32Array(g.cells), queue = new Int32Array(g.cells);
+  let stamp = 0;
+  return (cells: number[], inside: Int32Array) => {
+    for (const d of distances) if (!cells.some(c => d[c] <= size - cells.length)) return true;
+    if (cells.length !== size) return false;
+    // Each pocket outside a finished placement must fit whole regions.
+    stamp++;
+    for (let c = 0; c < g.cells; c++) {
+      if (!g.active[c] || inside[c] || seen[c] === stamp) continue;
+      queue[0] = c;
+      seen[c] = stamp;
+      let n = 1, total = 0;
+      for (let i = 0; i < n; i++) {
+        const a = queue[i];
+        if (demand) total += demand[a];
+        for (let j = 0; j < g.adj[a].length; j++) {
+          const b = g.adj[a][j];
+          if (inside[b] || seen[b] === stamp || state.edge[g.adjEdge[a][j]] === WALL) continue;
+          seen[b] = stamp;
+          queue[n++] = b;
+        }
+      }
+      if (demand ? n !== total : n % size) return true;
+    }
+    return false;
+  };
+}
+
 /** A placement table, folded one required cell at a time. Histories
  * occupying the same cells and carrying the same pending shape constraints
  * admit the same continuations. Intersect, never union, their forced marks. */
-export function coverSupport(engine: Engine, state: State, deadline: number): Deduction[] {
+export function coverSupport(engine: Engine, state: State, deadline: number,
+  budget?: { anchors: number[]; masks: Uint8Array }): Deduction[] {
   if (Date.now() >= deadline) return [];
   const {
     grid: g,
@@ -86,12 +140,13 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
   } = engine;
   const box = rules.find((r) => r.kind === 'boxy') as BoxyRule | undefined;
   const rose = clues.find((c) => c.type === 'rose');
-  const owners = clues.some((c) => c.type === 'solitude')
+  const range = clues.find((c) => c.type === 'range');
+  const groups = fullTowers(engine);
+  const owners = budget ? budget.anchors : clues.some((c) => c.type === 'solitude')
     ? symbolCells(clues)
-    : rose?.symbols.filter((s) => s.symbol === 0).map((s) => s.cell);
+    : rose?.symbols.filter((s) => s.symbol === 0).map((s) => s.cell) ?? groups[0];
   const distinct = clues.some((c) => c.type === 'mismatch');
   const pairs = clues.filter((c) => c.type === 'gemini' || c.type === 'delta');
-  const range = clues.find((c) => c.type === 'range');
   const nums = clues.filter((c) => c.type === 'areaNumber').map((c) => c.cell);
   // Large, incomplete catalogs of numbered regions compete with local
   // proofs for time. Bound this pass and discard it if unfinished.
@@ -116,7 +171,21 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
   const ids = new Set(anchors.map((c) => state.compOf[c]));
   const lists: number[][][] = [];
   const majority = !complete && anchors.length === 1 && majorityOutlines(state, all, anchors[0], deadline);
-  if (majority) lists.push(majority);
+  if (budget) {
+    // Distinct owners exhaust the board, so their minima are exact.
+    // Each singleton mask is a required terminal for its owner's outline.
+    const demand = new Int32Array(g.cells);
+    for (const c of anchors) demand[c] = state.comp(c).lo;
+    for (const [h, a] of anchors.entries()) {
+      const bit = 1 << h;
+      const fixed = all.filter(c => budget.masks[c] === bit);
+      const reject = placementFilter(state, fixed.map(c => [c]), demand[a], demand);
+      if (!regionOptions(state, rules, [], false, lists, {
+        ids: new Set([state.compOf[fixed[0]]]), deadline, target: demand[a],
+        reject: (cells, inside) => cells.some(c => !(budget.masks[c] & bit)) || reject(cells, inside),
+      }) || lists.length !== h + 1) return [];
+    }
+  } else if (majority) lists.push(majority);
   else if (box) {
     for (const a of anchors) {
       const list = box.ownerRectangles(state, a);
@@ -129,10 +198,20 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
         }),
       );
     }
-  } else if (!regionOptions(state, rules, [], false, lists, { ids, deadline }) || lists.length !== ids.size) return [];
-  const flags = Array.from({ length: Math.max(g.edges, g.cells) }, (_, i) => 1n << BigInt(i));
+  } else {
+    const reject = groups.length ? placementFilter(state, groups, range!.min!) : undefined;
+    if (!regionOptions(state, rules, [], false, lists, { ids, deadline, reject }) || lists.length !== ids.size) return [];
+  }
+  // If the two size bands cannot overlap, each Difference clue must
+  // use exactly one small placement. Give that requirement a column
+  // so scarce shapes are allocated before unrelated cells.
+  const differences = clues.filter(c => c.type === 'difference');
+  const low = range?.min ?? 1, high = range?.max ?? g.activeCount;
+  const scarce = complete && distinct ? differences.filter(c => 2 * c.value > high - low) : [];
+  const linksBySize = scarce.length ? differences : [];
+  const flags = Array.from({ length: Math.max(g.edges, g.cells + scarce.length) }, (_, i) => 1n << BigInt(i));
   const full = all.reduce((x, c) => x | flags[c], 0n);
-  const needed = complete ? all : anchors;
+  const needed = complete ? all.concat(scarce.map((_, i) => g.cells + i)) : anchors;
   const towers = clues.filter(c => c.type === 'watchtower').map(c => ({
     count: c.count,
     mask: vertexCells(g, c.x, c.y).reduce((m, a) => a < 0 ? m : m | flags[a], 0n),
@@ -147,7 +226,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
       if (quad.every(c => c >= 0)) for (let i = 0; i < 4; i++) neighbours[quad[i]] |= flags[quad[3-i]];
     }
   }
-  const columns: Tile[][] = Array.from({ length: g.cells }, () => []);
+  const columns: Tile[][] = Array.from({ length: g.cells + scarce.length }, () => []);
   const shapes = new Map<string, number>();
   const seen = new Set<bigint>();
   for (const list of lists)
@@ -175,17 +254,23 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
         shape = shapes.get(key)!;
       }
       if (separate && !sizes.has(cells.length)) sizes.set(cells.length, sizes.size);
+      for (const [i, q] of scarce.entries())
+        if (cells.length <= high - q.value && (used & (flags[q.edge.a] | flags[q.edge.b])))
+          used |= flags[g.cells + i];
       const tile = {
         size: cells.length, adjMask,
         used,
         joins,
         walls,
         shapes: distinct ? 1n << BigInt(shape) : 0n,
-        pairs: pairs.map((q) => (used & (flags[q.edge.a] | flags[q.edge.b]) ? shape : 0)),
+        pairs: pairs.map((q) => (used & (flags[q.edge.a] | flags[q.edge.b]) ? shape : 0))
+          .concat(linksBySize.map(q => used & (flags[q.edge.a] | flags[q.edge.b]) ? cells.length : 0)),
       };
       for (const c of cells) columns[c].push(tile);
+      for (let i = 0; i < scarce.length; i++)
+        if (used & flags[g.cells + i]) columns[g.cells + i].push(tile);
     }
-  const first: Row = { wtCounts: towers.map(() => 0), frontierBySize: Array<bigint>(sizes.size).fill(0n), used: 0n, joins: 0n, walls: 0n, shapes: 0n, pairs: pairs.map(() => 0) };
+  const first: Row = { wtCounts: towers.map(() => 0), frontierBySize: Array<bigint>(sizes.size).fill(0n), used: 0n, joins: 0n, walls: 0n, shapes: 0n, pairs: Array<number>(pairs.length + linksBySize.length).fill(0) };
   let layer = new Map<string | bigint, Row>([[0n, first]]);
   let work = 0;
   const order = needed.slice().sort((a, b) => columns[a].length - columns[b].length);
@@ -261,6 +346,10 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
           if (++work > 24000000) return [];
           if (row.used & t.used || row.shapes & t.shapes) continue;
           if (separate && (row.frontierBySize[sizes.get(t.size)!] & t.adjMask)) continue;
+          if (linksBySize.length && linksBySize.some((q, j) => {
+            const k = pairs.length + j;
+            return t.pairs[k] && row.pairs[k] && Math.abs(t.size - row.pairs[k]) !== q.value;
+          })) continue;
           viable.push(t);
           if (options && viable.length >= options.length) break;
         }
@@ -270,9 +359,9 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
       tiles: for (const t of options!) {
         if (next.size > 40000 || Date.now() >= deadline) return [];
         const links = row.pairs.slice();
-        for (let j = 0; j < pairs.length; j++)
+        for (let j = 0; j < links.length; j++)
           if (t.pairs[j]) {
-            if (links[j] && (links[j] === t.pairs[j]) !== (pairs[j].type === 'gemini')) continue tiles;
+            if (j < pairs.length && links[j] && (links[j] === t.pairs[j]) !== (pairs[j].type === 'gemini')) continue tiles;
             links[j] = links[j] ? 0 : t.pairs[j];
           }
         const used = row.used | t.used;
@@ -323,7 +412,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number): De
     walls = -1n,
     found = false;
   for (const r of layer.values()) {
-    if (complete && r.used !== full) continue;
+    if (complete && r.used !== required) continue;
     if (Date.now() >= deadline) return [];
     if (!complete && r.used !== full) {
       const rem = all.filter(c => !(r.used & flags[c]));

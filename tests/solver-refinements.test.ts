@@ -229,6 +229,7 @@ test('cross-rule walkthrough steps reproduce the reference edges without search 
   for (const [id, tech] of [['0729', 'region-options'], ['0417', 'owner-quota'], ['0662', 'bifurcation'],
     ['0881g', 'both-ways'], ['0300', 'region-cases'], ['1025', 'cover-table'], ['0372', 'match-cases'],
     ['0276', 'edge-links'], ['0276', 'junction-cases'], ['0710', 'strip-support'],
+    ['0928', 'cover-table'], ['0983', 'cover-table'], ['0262', 'cover-table'],
     ['0864b', 'match-cases'], ['1348', 'cover-table'], ['0999', 'strip-support'],
     ['0977', 'strip-support'], ['1322', 'strip-support']]) {
     const level = levels.find(l => l.id.endsWith('/' + id))!;
@@ -297,6 +298,8 @@ test('placement and sweep tables preserve every completion of every partial edge
     { width: 3, height: 3, walls: [{ a: 1, b: 4 }], clues: [{ type: 'loopy' }, range(1, 8)] },
     { width: 3, height: 2, walls: [{ a: 0, b: 1 }], clues: [range(3, 3)] },
     { width: 4, height: 2, clues: [range(2, 2), { type: 'watchtower', x: 2, y: 1, count: 4 }] },
+    { width: 3, height: 2, clues: [range(3, 3), { type: 'watchtower', x: 0, y: 1, count: 2 },
+      { type: 'watchtower', x: 3, y: 1, count: 2 }] },
     { width: 4, height: 2, holes: [3], clues: [{ type: 'bricky' }, { type: 'sizeSeparation' }, range(3, 4)] },
     ...([
       [{ type: 'bricky' }, { type: 'sizeSeparation' }, range(2, 4)],
@@ -311,6 +314,8 @@ test('placement and sweep tables preserve every completion of every partial edge
         { type: 'inequality', edge: { a: 0, b: 1 }, larger: 'b' },
         { type: 'inequality', edge: { a: 1, b: 4 }, larger: 'b' }],
       [area(0, 2), range(2, 4), { type: 'gemini', edge: { a: 1, b: 2 } }],
+      [range(1, 3), { type: 'mismatch' }, diff(0, 1, 2)],
+      [range(1, 3), { type: 'mismatch' }, diff(1, 0, 2), diff(1, 4, 2)],
       [range(2, 3)], [tile, area(5, 4)], [{ type: 'boxy' }, { type: 'mismatch' }],
       [tile, { type: 'rose', symbolCount: 1, symbols: [1, 3].map(cell => ({ cell, symbol: 0 })) }],
       [{ ...tile, cell: 2 }, { type: 'rose', symbolCount: 1, symbols: [2, 0, 3].map(cell => ({ cell, symbol: 0 })) },

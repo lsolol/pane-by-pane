@@ -5,6 +5,7 @@ import type { Deduction } from './rules/rule.ts';
 import { detectTwoRegionPair } from './rules/twoRegion.ts';
 import { symbolCells } from './rules/solitude.ts';
 import { fenceRotations } from './rules/foreign.ts';
+import { coverSupport } from './cover.ts';
 
 interface Profile {
   color: Uint8Array;
@@ -165,6 +166,10 @@ export function stripSupport(engine: Engine, state: State, deadline?: number, di
       if (prev.every((m,c)=>m===masks[c])) break;
     }
   }
+  if (clique && k >= 3 && ineq.length && clues.every(c => c.type === 'inequality' || c.type === 'areaNumber')) {
+    const marks = coverSupport(engine, state, deadline ?? Infinity, { anchors, masks });
+    if (marks.length) return marks;
+  }
   const pair = (a: number, b: number) => 1 << (Math.max(a,b) * (Math.max(a,b) - 1) / 2 + Math.min(a,b));
   const constraints: { cells: number[]; test: (row: Uint8Array) => boolean }[] = [];
   const quotas: { bit: number; total: number; includes: (c: number) => boolean }[] = [];
@@ -277,7 +282,8 @@ export function stripSupport(engine: Engine, state: State, deadline?: number, di
   // Only two regions can touch a rectangular perimeter in at most two runs.
   // Count transitions along the frame as each perimeter edge is processed.
   direction ??=
-    g.w > g.h || (g.w === g.h && quotas.length > k) ? 4 : (quotas.length || conditional.length) && g.w < g.h ? 3 : 0;
+    g.w > g.h || (g.w === g.h && (quotas.length > k || (clique && !ineq.length))) ? 4 :
+      (quotas.length || conditional.length) && g.w < g.h ? 3 : 0;
   const dx = direction & 1 ? -1 : 1,
     dy = direction & 2 ? -1 : 1;
   const order = active
@@ -400,7 +406,7 @@ export function stripSupport(engine: Engine, state: State, deadline?: number, di
           }
         }
         for (const check of checks[i]) if (!check.test(r)) continue colors;
-        const counts = row.counts.slice();
+        const counts = new Uint8Array(row.counts);
         if (keepCounts) {
           const target = counts[counts.length - k + h];
           if (num && target && num.value !== target) continue;
@@ -431,7 +437,7 @@ export function stripSupport(engine: Engine, state: State, deadline?: number, di
             if (counts[k + j] + certain[j] > quotas[j].total || counts[k + j] + remain[j] < quotas[j].total)
               continue colors;
           }
-        const block = row.block.slice();
+        const block = new Uint8Array(row.block);
         block[c] = c + 1;
         for (const { b } of previous)
           if (r[b] === bit && block[b] !== block[c]) {
@@ -493,7 +499,7 @@ export function stripSupport(engine: Engine, state: State, deadline?: number, di
         if (old) {
           old.joins |= joins;
           old.walls |= walls;
-        } else next.set(key, { color: r.slice(), block, closed, counts, joins, walls, turns, pairAdj });
+        } else next.set(key, { color: new Uint8Array(r), block, closed, counts, joins, walls, turns, pairAdj });
       }
     }
     if (!next.size) return [];

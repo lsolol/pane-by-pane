@@ -8,7 +8,7 @@ import { regionOptions } from './rules/regionOptions.ts';
 import { EdgeLinks } from './edgeLinks.ts';
 import { stripSupport } from './strip.ts';
 import { componentSweep } from './componentSweep.ts';
-import { coverSupport } from './cover.ts';
+import { coverSupport, fullTowers } from './cover.ts';
 import { JOIN, UNKNOWN, WALL, type State } from './state.ts';
 import type { Labels, Puzzle } from './types.ts';
 
@@ -473,6 +473,8 @@ export function nextDeduction(engine: Engine, state: State): Deduction | null {
 function preferTable(engine: Engine, state: State): boolean {
   const has = (kind:string)=>engine.rules.some(r=>r.kind===kind);
   if(state.unknownCount < 40 || has('match')) return false;
+  if (has('mismatch') && has('difference') && engine.puzzle.clues.some(c =>
+    c.type === 'range' && (c.max ?? Infinity) <= 7)) return true;
   return (has('boxy') && has('solitude')) || (has('watchtower') && has('twoRegion')) ||
     (has('compass') && !has('gemini') && engine.puzzle.clues.some(c=>c.type==='rose' && c.symbolCount===1 ||
       c.type==='solitude' && engine.puzzle.clues.filter(u=>u.type==='compass').length<=8));
@@ -493,17 +495,22 @@ function tableDeductions(engine: Engine, state: State, deadline?: number, budget
   const has = (kind: string) => engine.rules.some(r => r.kind === kind);
   const quotaSweep = has('compass') && !has('range') && !has('boxy') && !has('polyomino') && !has('gemini');
   const areaSweep = engine.puzzle.clues.every(c => c.type === 'areaNumber' || c.type === 'inequality');
-  const end = Math.min(deadline ?? Infinity, Date.now() + (quotaSweep || areaSweep ? 1650 : budget));
-  if (quotaSweep) return stripSupport(engine, state, end);
   const rose = engine.puzzle.clues.find(c => c.type === 'rose');
+  // A wide cut with many named owners grows exponentially. Keep time
+  // for local proofs when the first sweep is unlikely to fit.
+  if (rose && rose.symbols.length >= 5 * rose.symbolCount && Math.min(engine.grid.w, engine.grid.h) > 9 &&
+      has('loopy') && budget === 900) budget = 250;
   const range = engine.puzzle.clues.find(c => c.type === 'range');
+  const compassCover = has('compass') && range?.min === range?.max && (range?.max ?? Infinity) <= 7;
+  const end = Math.min(deadline ?? Infinity, Date.now() + (quotaSweep || areaSweep || compassCover ? 1650 : budget));
+  if (quotaSweep) return stripSupport(engine, state, end);
   const twoSizes = range?.min !== undefined && range.max === range.min + 1 && has('sizeSeparation');
   if ((rose && rose.symbolCount > 1 && state.compIds.length * 2 <= engine.grid.activeCount) ||
       (has('bricky') && (twoSizes || has('loopy')))) {
     const marks = componentSweep(state, engine.puzzle.clues, end);
     if (marks.length) return marks;
   }
-  if (engine.puzzle.clues.some(c => c.type === 'solitude' || c.type === 'rose' || c.type === 'gemini' ||
+  if (fullTowers(engine).length >= 2 || engine.puzzle.clues.some(c => c.type === 'solitude' || c.type === 'rose' || c.type === 'gemini' ||
       (c.type === 'areaNumber' && (has('sizeSeparation') || c.value * 2 > engine.grid.activeCount)) ||
       c.type === 'polyomino' || c.type === 'mismatch' || c.type === 'boxy' ||
       (c.type === 'range' && (c.max ?? Infinity) <= 7))) {
@@ -777,11 +784,14 @@ function bifurcate(
   }
   const large = g.edges > 220;
   const maxCandidates = knownSolution && large ? 48 : Infinity;
+  // Each new mark can tighten several connected Difference domains.
+  // Propagate smaller batches before testing more hypothetical edges.
+  const batch = engine.rules.some(r => r.kind === 'difference') ? 4 : 8;
   const links = new EdgeLinks(state);
   const forced = new Map<number, Deduction>();
   for (const e of order) {
     if (tried.has(e) || forced.has(e)) continue;
-    if (tried.size >= maxCandidates || forced.size >= 8) break;
+    if (tried.size >= maxCandidates || forced.size >= batch) break;
     if (deadlineMs !== undefined && Date.now() >= deadlineMs) break;
     tried.add(e);
     let joined: State | undefined;

@@ -2,11 +2,11 @@
 
 ## Unreleased
 
-- The logical solver solved 1,212 of 1,229 official puzzles (98.62%) in a local run with a 2.5-second budget per puzzle. The run recorded nine timeouts, no incorrect solutions and no false contradictions. Results vary with machine load, particularly for #0710 and #0930d-real.
+- The logical solver solved 1,215 of 1,229 official puzzles (98.86%) in a local run on performance cores with a 2.5-second budget per puzzle. Eight timed out and six stalled. There were no incorrect solutions or false contradictions. Results vary with machine load, particularly for #0930d-real.
 - Expanded placement and row-by-row deductions for mixed clues. Compass clues now account for intervening rows and columns, Match uses separated regions to bound copy size, and Difference checks shared area totals on boards with two or three owners.
 - The solver can now combine rotating fences with congruent halves, check which regions remain after placing fixed shapes, and rule out distant cells that exceed a region's area budget.
 - The solver now tracks joined groups during a sweep, checks whether repeated numbers can connect within their area budget, and tests local edge choices for large Match regions.
-- Verified the seven newly solved walkthroughs against the reference partitions without search fallback.
+- The solver now checks which small shapes can satisfy Difference clues on Mismatch boards, which regions must reach every full Watchtower, and which cells a numbered region must include to satisfy inequalities. Walkthroughs for #0928, #0983 and #0262 reproduced the reference partitions without search fallback.
 
 ## v1.4.0 (since commit `05e8e93`)
 

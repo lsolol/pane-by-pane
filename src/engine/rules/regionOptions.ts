@@ -6,7 +6,7 @@ import type { CompassRule } from './foreign.ts';
 /** Enumerate connected regions by including/excluding the next frontier
  * component. No partial list is ever used as a complete list of options. */
 export function regionOptions(state: State, rules: Rule[], out: Deduction[], small: boolean, lists?: number[][][],
-  catalog?: { ids: Set<number>; deadline: number }): boolean {
+  catalog?: { ids: Set<number>; deadline: number; target?: number; reject?: (cells: number[], inside: Int32Array) => boolean }): boolean {
   const g = state.grid;
   const hooks = rules.filter(r => r.placementConflict);
   const compass = rules.find(r => r.kind === 'compass') as CompassRule | undefined;
@@ -35,7 +35,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
     }
     const options: number[][] = [];
     const limit = catalog ? 25000 : 64;
-    let budget = Math.min(total, catalog ? 300000 : lists ? 2500 : small ? 48 : 800);
+    let budget = Math.min(total, catalog?.target ? total : catalog ? 300000 : lists ? 2500 : small ? 48 : 800);
     const start = budget;
     let count = 0, min = Infinity, max = 0;
     possible.fill(0);
@@ -65,7 +65,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
           frontier.push(other);
         }
       }
-      const excess = compass?.overQuota(cells, g.w);
+      const excess = catalog?.reject?.(cells, inside) || compass?.overQuota(cells, g.w);
       if (!excess && cells.length >= lo && !hooks.some(r => r.placementConflict!(state, base, cells, inside, 1))) {
         let valid = true;
         let key: string | undefined;
@@ -93,7 +93,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
       cells.length -= comp.cells.length;
     };
     status[base.id] = 1;
-    visit(base.id, 0, base.lo, base.hi);
+    visit(base.id, 0, catalog?.target ?? base.lo, catalog?.target ?? base.hi);
     status[base.id] = 0;
     total -= start - budget;
     if (lists) {

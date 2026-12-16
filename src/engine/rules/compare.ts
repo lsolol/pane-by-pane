@@ -185,6 +185,10 @@ interface Chains {
 
 export class DifferenceRule implements Rule {
   readonly kind = 'difference';
+  // Relative offsets depend only on which marker endpoints have merged.
+  // Keep a bounded set of graphs for nearby hypothetical states.
+  private readonly paths = new Map<string, Map<number, Map<number, number[]>>>();
+
   private areaSupports?: { count: number; all: bigint; ends: Map<number, bigint> };
 
   /** With two or three owners, enumerate unordered area totals only.
@@ -502,10 +506,15 @@ export class DifferenceRule implements Rule {
   /** Intersect possible signed sums along all paths out of each marked
    * component. Every path must agree, even if no single sign is known.
    * Clipping to +/- board area is safe for differences of two areas. */
-  refine(state: State, out: Deduction[]): boolean {
+  private pathOffsets(state: State) {
     const g = state.grid;
     const n = g.activeCount;
-    if (n > 256) return true;
+    const ends: number[] = [];
+    for (const [e] of this.marks) ends.push(state.compOf[g.edgeA[e]], state.compOf[g.edgeB[e]]);
+    const key = ends.join(',');
+    const known = this.paths.get(key);
+    if (known) return known;
+    const graph = new Map<number, Map<number, number[]>>();
     const links = new Map<number, [number, bigint][]>();
     const add = (a: number, b: number, d: number) => {
       let list = links.get(a);
@@ -519,28 +528,53 @@ export class DifferenceRule implements Rule {
     }
     const zero = 1n << BigInt(n);
     const full = (1n << BigInt(2 * n + 1)) - 1n;
-    const domain = (c: Comp) => (c.areaMask ?? -1n) & ((1n << BigInt(c.hi + 1)) - (1n << BigInt(c.lo)));
-    const sealed = (c: Comp) => c.closedChecked ? c.cells.length : 0;
-    let unsealed = n;
-    for (const c of state.comps.values()) unsealed -= sealed(c);
     let budget = 3000;
-    for (const id of links.keys()) {
+    roots: for (const id of links.keys()) {
       const offsets = new Map<number, bigint>([[id, zero]]);
       const queue = [id];
       for (let i = 0; i < queue.length; i++) {
         const a = queue[i];
         const mask = offsets.get(a)!;
         for (const [b, d] of links.get(a)!) {
-          if (--budget < 0) return true;
+          if (--budget < 0) break roots;
           const before = offsets.get(b) ?? full;
           const after = before & ((mask << d) | (mask >> d));
-          if (!after) return false;
+          if (!after) return null;
           if (after !== before) {
             offsets.set(b, after);
             queue.push(b);
           }
         }
       }
+      const values = new Map<number, number[]>();
+      for (const [other, delta] of offsets) {
+        if (other === id) continue;
+        const shifts: number[] = [];
+        for (let bits = delta; bits; bits &= bits - 1n) shifts.push((bits & -bits).toString(2).length - 1 - n);
+        values.set(other, shifts);
+      }
+      graph.set(id, values);
+    }
+    if (this.paths.size >= 16) this.paths.clear();
+    this.paths.set(key, graph);
+    return graph;
+  }
+
+  refine(state: State, out: Deduction[]): boolean {
+    const g = state.grid;
+    const n = g.activeCount;
+    if (n > 256) return true;
+    const graph = this.pathOffsets(state);
+    if (!graph) return false;
+    const domains = new Array<bigint | undefined>(g.cells);
+    const domain = (c: Comp) => domains[c.id] ??=
+      (c.areaMask ?? -1n) & ((1n << BigInt(c.hi + 1)) - (1n << BigInt(c.lo)));
+    const seen = new Int32Array(g.cells), reached = new Int32Array(g.cells);
+    let stamp = 0;
+    const sealed = (c: Comp) => c.closedChecked ? c.cells.length : 0;
+    let unsealed = n;
+    for (const c of state.comps.values()) unsealed -= sealed(c);
+    for (const [id, offsets] of graph) {
       const root = state.compById[id]!;
       const original = domain(root);
       let possible = original;
@@ -551,10 +585,9 @@ export class DifferenceRule implements Rule {
         let supported = 0n;
         // If the regions are distinct, their total area must fit even
         // after reserving cells already sealed in other regions.
-        const distinct = !(delta & zero) || state.wallBetween(root, target);
+        const distinct = !delta.includes(0) || state.wallBetween(root, target);
         const available = unsealed + sealed(root) + sealed(target);
-        for (let bits = delta; bits; bits &= bits - 1n) {
-          const d = (bits & -bits).toString(2).length - 1 - n;
+        for (const d of delta) {
           const max = distinct ? Math.floor((available - d) / 2) : n;
           if (max >= 1) supported |= (sizes >> BigInt(d)) & ((1n << BigInt(max + 1)) - 1n);
         }
@@ -562,10 +595,11 @@ export class DifferenceRule implements Rule {
         if (!possible) return false;
       }
       if (possible !== original && !state.restrictAreas(root, possible)) return false;
+      domains[id] = possible;
       for (const e of state.openEdges(root)) {
         const other = state.compOf[g.edgeA[e]] === id ? state.compOf[g.edgeB[e]] : state.compOf[g.edgeA[e]];
         const delta = offsets.get(other);
-        if (delta !== undefined && !(delta & zero)) {
+        if (delta !== undefined && !delta.includes(0)) {
           out.push({edge:e, value:WALL, technique:'difference-path', tier:3});
         }
       }
@@ -576,28 +610,32 @@ export class DifferenceRule implements Rule {
       let required: Set<number> | undefined;
       for (let bits = possible; bits; bits &= bits - 1n) {
         const bit = bits & -bits;
-        const size = bit.toString(2).length - 1;
-        const reached = new Set([id]);
+        const size = 31 - Math.clz32(Number(bit));
+        seen[id] = ++stamp;
+        reached[0] = id;
+        let length = 1;
         let count = root.cells.length;
-        for (const visited of reached) {
-          if (count > size) break;
-          for (const cell of state.compById[visited]!.cells) {
+        flood: for (let i = 0; i < length && count <= size; i++) {
+          for (const cell of state.compById[reached[i]]!.cells) {
             for (let j = 0; j < g.adj[cell].length; j++) {
               if (state.edge[g.adjEdge[cell][j]] !== UNKNOWN) continue;
               const c = state.comp(g.adj[cell][j]);
-              if (reached.has(c.id) || !(domain(c) & bit) || state.mergeConflict(root, c)) continue;
-              reached.add(c.id);
+              if (seen[c.id] === stamp || !(domain(c) & bit) || state.mergeConflict(root, c)) continue;
+              seen[c.id] = stamp;
+              reached[length++] = c.id;
               count += c.cells.length;
+              if (count > size) break flood;
             }
           }
         }
         if (count < size) continue;
         viable |= bit;
-        if (count > size) required = new Set();
-        else if (!required) required = reached;
-        else for (const c of required) if (!reached.has(c)) required.delete(c);
+        if (count > size) (required ??= new Set()).clear();
+        else if (!required) required = new Set(reached.subarray(0, length));
+        else for (const c of required) if (seen[c] !== stamp) required.delete(c);
       }
       if (viable !== possible && !state.restrictAreas(root, viable)) return false;
+      domains[id] = viable;
       if (required?.size) for (const e of state.openEdges(root)) {
         if (required.has(state.compOf[g.edgeA[e]]) && required.has(state.compOf[g.edgeB[e]])) {
           out.push({edge:e, value:JOIN, technique:'difference-reach', tier:3});
@@ -617,8 +655,8 @@ export class DifferenceRule implements Rule {
     const compById = state.compById;
     const compOf = state.compOf;
     const ids = state.compIds;
-    const dom = new Map<number, bigint>();
-    const baseMask = new Map<number, bigint>();
+    const dom = new Array<bigint>(g.cells);
+    const baseMask = new Array<bigint>(g.cells);
     for (let i = 0; i < ids.length; i++) {
       const comp = compById[ids[i]]!;
       if (comp.hi < comp.lo) return false;
@@ -634,8 +672,8 @@ export class DifferenceRule implements Rule {
       m &= comp.areaMask ?? -1n;
       m &= (-1n << BigInt(comp.cells.length));
       if (m === 0n) return false;
-      dom.set(comp.id, m);
-      baseMask.set(comp.id, m);
+      dom[comp.id] = m;
+      baseMask[comp.id] = m;
     }
 
     const marks = this.marks;
@@ -649,13 +687,13 @@ export class DifferenceRule implements Rule {
         const aId = compOf[edgeA[e]];
         const bId = compOf[edgeB[e]];
         if (aId === bId) return false;
-        const dA = dom.get(aId)!;
-        const dB = dom.get(bId)!;
+        const dA = dom[aId];
+        const dB = dom[bId];
         if (n === 0) {
           const both = dA & dB & ((1n << BigInt(Math.floor(g.activeCount / 2) + 1)) - 1n);
           if (both === 0n) return false;
-          if (both !== dA) { dom.set(aId, both); changed = true; }
-          if (both !== dB) { dom.set(bId, both); changed = true; }
+          if (both !== dA) { dom[aId] = both; changed = true; }
+          if (both !== dB) { dom[bId] = both; changed = true; }
         } else {
           const shift = BigInt(n);
           // The marked regions must be distinct: 2 * smaller + n fits the board.
@@ -663,10 +701,10 @@ export class DifferenceRule implements Rule {
           const small = (1n << BigInt(Math.floor((g.activeCount - n) / 2) + 1)) - 1n;
           const nA = dA & (((dB & small) << shift) | ((dB >> shift) & small));
           if (nA === 0n) return false;
-          if (nA !== dA) { dom.set(aId, nA); changed = true; }
+          if (nA !== dA) { dom[aId] = nA; changed = true; }
           const nB = dB & (((nA & small) << shift) | ((nA >> shift) & small));
           if (nB === 0n) return false;
-          if (nB !== dB) { dom.set(bId, nB); changed = true; }
+          if (nB !== dB) { dom[bId] = nB; changed = true; }
         }
       }
       if (this.hasSizeSep) {
@@ -675,16 +713,16 @@ export class DifferenceRule implements Rule {
           const aId = compOf[edgeA[e]];
           const bId = compOf[edgeB[e]];
           if (aId === bId) continue;
-          const dA = dom.get(aId)!;
-          const dB = dom.get(bId)!;
+          const dA = dom[aId];
+          const dB = dom[bId];
           if ((dB & (dB - 1n)) === 0n) {
             if (dA === dB) return false;
-            if ((dA & dB) !== 0n) { dom.set(aId, dA & ~dB); changed = true; }
+            if ((dA & dB) !== 0n) { dom[aId] = dA & ~dB; changed = true; }
           }
-          const curA = dom.get(aId)!;
+          const curA = dom[aId];
           if ((curA & (curA - 1n)) === 0n) {
             if (dB === curA) return false;
-            if ((dB & curA) !== 0n) { dom.set(bId, dB & ~curA); changed = true; }
+            if ((dB & curA) !== 0n) { dom[bId] = dB & ~curA; changed = true; }
           }
         }
       }
@@ -692,11 +730,11 @@ export class DifferenceRule implements Rule {
 
     for (let i = 0; i < ids.length; i++) {
       const comp = compById[ids[i]]!;
-      const m = dom.get(comp.id)!;
-      if (m === baseMask.get(comp.id) && comp.areaMask === undefined && comp.cells.length <= comp.lo) continue;
+      const m = dom[comp.id];
+      if (m === baseMask[comp.id] && comp.areaMask === undefined && comp.cells.length <= comp.lo) continue;
       const minB = (m & -m).toString(2).length - 1;
       const maxB = m.toString(2).length - 1;
-      if (m !== baseMask.get(comp.id) && !state.restrictAreas(comp, m)) return false;
+      if (m !== baseMask[comp.id] && !state.restrictAreas(comp, m)) return false;
       if (!state.narrow(comp, minB, maxB)) return false;
       const updated = compById[comp.id]!;
       if (updated.shapes) {
@@ -711,17 +749,16 @@ export class DifferenceRule implements Rule {
       const aId = compOf[edgeA[e]];
       const bId = compOf[edgeB[e]];
       if (aId === bId) continue;
-      const dA = dom.get(aId)!;
-      const dB = dom.get(bId)!;
+      const dA = dom[aId];
+      const dB = dom[bId];
       const both = dA & dB;
       if (both === 0n) {
         out.push({ edge: e, value: WALL, technique: 'difference-domain', tier: 2 });
         continue;
       }
-      const maxBoth = both.toString(2).length - 1;
       const compA = compById[aId]!;
       const compB = compById[bId]!;
-      if (compA.cells.length + compB.cells.length > maxBoth) {
+      if (!(both >> BigInt(compA.cells.length + compB.cells.length))) {
         out.push({ edge: e, value: WALL, technique: 'difference-domain', tier: 2 });
       }
     }
