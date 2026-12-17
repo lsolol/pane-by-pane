@@ -522,7 +522,7 @@ function tableDeductions(engine: Engine, state: State, deadline?: number, budget
     return stripSupport(engine, state, end);
   }
   const twoSizes = range?.min !== undefined && range.max === range.min + 1 && has('sizeSeparation');
-  if ((rose && rose.symbolCount > 1 && state.compIds.length * 2 <= engine.grid.activeCount) ||
+  if ((rose && rose.symbolCount > 1 && (state.compIds.length * 2 <= engine.grid.activeCount || has('bricky'))) ||
       (has('bricky') && (twoSizes || has('loopy')))) {
     const marks = componentSweep(state, engine.puzzle.clues, end);
     if (marks.length) return marks;

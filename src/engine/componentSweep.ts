@@ -38,8 +38,15 @@ export function componentSweep(state: State, clues: Clue[], deadline = Infinity)
         largest = Math.max(largest, c.value);
       }
   if (binary) largest = small + 1;
-  const start = (id: number) =>
-    Math.min(...state.compById[id]!.cells.map((c) => (binary ? (c % g.w) * g.h + Math.floor(c / g.w) : c)));
+  // A diagonal cut across a perforated Rose board can retire whole
+  // corners before the sweep reaches the dense middle.
+  const diagonal = rose && brick && g.activeCount < g.cells;
+  const rank = (c: number) => {
+    const x = c % g.w, y = Math.floor(c / g.w);
+    if (diagonal) return (x - y) * g.w + x;
+    return binary ? x * g.h + y : c;
+  };
+  const start = (id: number) => Math.min(...state.compById[id]!.cells.map(rank));
   const order = state.compIds.slice().sort((a, b) => start(a) - start(b));
   const pos = new Int32Array(g.cells);
   order.forEach((id, i) => (pos[id] = i));

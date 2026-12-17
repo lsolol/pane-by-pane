@@ -251,7 +251,7 @@ test('cross-rule walkthrough steps reproduce the reference edges without search 
     ['0276', 'edge-links'], ['0276', 'junction-cases'], ['0710', 'strip-support'],
     ['0928', 'cover-table'], ['0983', 'cover-table'], ['0262', 'cover-table'],
     ['0373', 'cover-table'], ['0374', 'cover-table'], ['1092', 'cover-table'], ['1407a', 'strip-support'],
-    ['0970', 'match-cases'], ['1085a', 'cover-table'],
+    ['0970', 'match-cases'], ['1085a', 'cover-table'], ['0844', 'strip-support'],
     ['0864b', 'match-cases'], ['1348', 'cover-table'], ['0999', 'strip-support'],
     ['0977', 'strip-support'], ['1322', 'strip-support']]) {
     const level = levels.find(l => l.id.endsWith('/' + id))!;
@@ -342,6 +342,8 @@ test('placement and sweep tables preserve every completion of every partial edge
     { width: 4, height: 2, clues: [range(2, 2), { type: 'watchtower', x: 2, y: 1, count: 4 }] },
     { width: 3, height: 2, clues: [range(3, 3), { type: 'watchtower', x: 0, y: 1, count: 2 },
       { type: 'watchtower', x: 3, y: 1, count: 2 }] },
+    { width: 3, height: 2, holes: [2], clues: [{ type: 'bricky' },
+      { type: 'rose', symbolCount: 2, symbols: [0, 3, 1, 5].map((cell, i) => ({ cell, symbol: i % 2 })) }] },
     { width: 4, height: 2, holes: [3], clues: [{ type: 'bricky' }, { type: 'sizeSeparation' }, range(3, 4)] },
     ...([
       [{ type: 'bricky' }, { type: 'sizeSeparation' }, range(2, 4)],
