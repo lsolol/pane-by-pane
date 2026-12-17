@@ -20,8 +20,13 @@ export class InequalityRule implements Rule {
   /** [edge, cell on the larger side, cell on the smaller side] */
   private marks: [number, number, number][];
   private marksAtCell: [number, number, number][][];
+  private readonly seen: Uint32Array;
+  private readonly stack: Int32Array;
+  private stamp = 0;
 
   constructor(clues: InequalityClue[], grid: Grid) {
+    this.seen = new Uint32Array(grid.cells);
+    this.stack = new Int32Array(grid.cells);
     this.marks = clues.map((c) => {
       const e = edgeBetween(grid, c.edge.a, c.edge.b);
       if (e < 0) throw new Error(`inequality clue on non-adjacent cells ${c.edge.a},${c.edge.b}`);
@@ -45,20 +50,25 @@ export class InequalityRule implements Rule {
   private canReach(state: State, startId: number, targetId: number): boolean {
     if (startId === targetId) return false;
     const compOf = state.compOf;
-    const seen = new Set<number>([startId]);
-    const stack = [startId];
-    const marks = this.marks;
-    while (stack.length) {
-      const cur = stack.pop()!;
-      for (let i = 0; i < marks.length; i++) {
-        const bigId = compOf[marks[i][1]];
-        if (bigId !== cur) continue;
-        const smallId = compOf[marks[i][2]];
+    // Traversals are synchronous. Reuse storage, but never carry reachability
+    // between different hypothetical component assignments.
+    const { seen, stack } = this;
+    if (++this.stamp > 0xffffffff) {
+      seen.fill(0);
+      this.stamp = 1;
+    }
+    seen[startId] = this.stamp;
+    stack[0] = startId;
+    let length = 1;
+    while (length) {
+      const cur = stack[--length];
+      for (const cell of state.compById[cur]!.cells) for (const mark of this.marksAtCell[cell]) {
+        if (mark[1] !== cell) continue;
+        const smallId = compOf[mark[2]];
         if (smallId === targetId) return true;
-        if (!seen.has(smallId)) {
-          seen.add(smallId);
-          stack.push(smallId);
-        }
+        if (seen[smallId] === this.stamp) continue;
+        seen[smallId] = this.stamp;
+        stack[length++] = smallId;
       }
     }
     return false;

@@ -16,6 +16,105 @@ interface Cover {
   pairs: number[];
 }
 
+// A number larger than half the board names a unique region. Place
+// minimum-size regions around it and keep a connected space for it.
+export function majoritySizes(engine: Engine) {
+  const { clues } = engine.puzzle;
+  const size = clues.find(c => c.type === 'range')?.min;
+  if (!size || size > 5 || !clues.some(c => c.type === 'mismatch') ||
+      !clues.some(c => c.type === 'sizeSeparation')) return;
+  const numbers = clues.filter(c => c.type === 'areaNumber');
+  const large = numbers.find(c => 2 * c.value > engine.grid.activeCount)?.value;
+  if (!large || size >= large || numbers.some(c => c.value !== size && c.value !== large)) return;
+  const small = numbers.filter(c => c.value === size).map(c => c.cell);
+  if (!small.length || small.length > 30) return;
+  return { size, large, small, big: numbers.filter(c => c.value === large).map(c => c.cell) };
+}
+
+function majoritySupport(engine: Engine, state: State, deadline: number,
+  { size, large, small, big }: NonNullable<ReturnType<typeof majoritySizes>>): Deduction[] {
+  const g = engine.grid;
+  const ids = new Set([...state.comps.values()].filter(c => c.lo <= size && c.hi >= size).map(c => c.id));
+  const lists: number[][][] = [];
+  if (!regionOptions(state, engine.rules, [], false, lists, { ids, deadline, target: size }) ||
+      lists.length !== ids.size) return [];
+  const flags = Array.from(g.active.keys(), c => 1n << BigInt(c));
+  const mask = (cells: number[]) => cells.reduce((m, c) => m | flags[c], 0n);
+  const forbidden = mask(small), required = mask(big);
+  const board = mask(Array.from(g.active.keys()).filter(c => g.active[c]));
+  const east = mask(Array.from(g.active.keys()).filter(c => c % g.w !== g.w - 1));
+  const west = east << 1n, width = BigInt(g.w);
+  // Ignoring internal walls overestimates reach and cannot exclude a solution.
+  function fits(used: bigint) {
+    const allowed = board & ~(used | forbidden);
+    let reached = flags[big[0]], old = 0n;
+    while (reached !== old) {
+      old = reached;
+      reached |= ((old >> width) | (old << width) | ((old & east) << 1n) | ((old & west) >> 1n)) & allowed;
+    }
+    if ((required & reached) !== required) return false;
+    let count = 0;
+    for (let m = reached; m; m &= m - 1n) count++;
+    return count >= large;
+  }
+  interface Placement { cells: bigint; blocked: bigint; shape: number; marks: number }
+  const shapes = new Map<string, number>(), seen = new Set<bigint>();
+  const columns: Placement[][] = small.map(() => []);
+  const fillers: Placement[] = [];
+  for (const list of lists) for (const cells of list) {
+    if (cells.length !== size) continue;
+    const bits = mask(cells);
+    if (seen.has(bits) || (bits & required)) continue;
+    seen.add(bits);
+    const border = mask(cells.flatMap(c => g.adj[c])) & ~bits;
+    if (border & forbidden) continue;
+    const key = regionKey(g.w, cells);
+    if (!shapes.has(key)) shapes.set(key, 1 << shapes.size);
+    const marks = small.reduce((m, c, i) => bits & flags[c] ? m | (1 << i) : m, 0);
+    const tile = { cells: bits, blocked: bits | border, shape: shapes.get(key)!, marks };
+    if (!marks) fillers.push(tile);
+    else for (let i = 0; i < small.length; i++) if (marks & (1 << i)) columns[i].push(tile);
+  }
+  const full = (1 << small.length) - 1;
+  let layer: Placement[] = [{ cells: 0n, blocked: 0n, shape: 0, marks: 0 }];
+  const support = new Uint8Array(g.edges);
+  for (let spare = g.activeCount - large; spare >= 0 && layer.length; spare -= size) {
+    const next: Placement[] = [];
+    for (const row of layer) {
+      if (Date.now() >= deadline || next.length > 40000) return [];
+      if (row.marks === full && !spare) {
+        // Two small regions cannot touch. Every border therefore
+        // separates a small region from the single remaining region.
+        for (let e = 0; e < g.edges; e++)
+          support[e] |= !!(row.cells & flags[g.edgeA[e]]) === !!(row.cells & flags[g.edgeB[e]]) ? JOIN : WALL;
+        continue;
+      }
+      if (spare < size) continue;
+      // More unclaimed space could contain regions of other sizes.
+      // Abandon the deduction instead of assuming they are all small.
+      if (row.marks === full && spare > size) return [];
+      let options: Placement[] | undefined;
+      for (let rem = full ^ row.marks; rem; rem &= rem - 1) {
+        const col = columns[31 - Math.clz32(rem & -rem)];
+        const available = col.filter(t => !(t.cells & row.blocked) && !(t.shape & row.shape));
+        if (!options || options.length > available.length) options = available;
+        if (!options.length) break;
+      }
+      for (const t of options ?? fillers) {
+        if ((t.cells & row.blocked) || (t.shape & row.shape)) continue;
+        const cells = row.cells | t.cells;
+        if (fits(cells)) next.push({ cells, blocked: row.blocked | t.blocked,
+          marks: row.marks | t.marks, shape: row.shape | t.shape });
+      }
+    }
+    layer = next;
+  }
+  const out: Deduction[] = [];
+  for (const [edge, value] of support.entries()) if (!state.edge[edge] && (value === JOIN || value === WALL))
+    out.push({ edge, value, technique: 'cover-table', tier: 6 });
+  return Date.now() >= deadline ? [] : out;
+}
+
 interface Row extends Cover {
   wtCounts: number[];
   frontierBySize: bigint[];
@@ -127,12 +226,53 @@ function placementFilter(state: State, groups: number[][], size: number, demand?
   };
 }
 
+// Removing whole placements leaves every other region in a single
+// connected pocket. Even using the entire pocket must satisfy the
+// minimum area and every directional count of its remaining clues.
+function compassPockets(engine: Engine, state: State, flags: bigint[], leaves: Set<number>) {
+  const g = engine.grid;
+  const seen = new Int32Array(g.cells), queue = new Int32Array(g.cells);
+  const clues = engine.puzzle.clues.filter(c => c.type === 'compass' || c.type === 'areaNumber');
+  let stamp = 0;
+  return (used: bigint) => {
+    for (const clue of clues) {
+      const a = clue.cell;
+      if (used & flags[a]) continue;
+      stamp++;
+      queue[0] = a;
+      seen[a] = stamp;
+      let count = 1, up = 0, down = 0, left = 0, right = 0;
+      const x = a % g.w, y = Math.floor(a / g.w);
+      for (let i = 0; i < count; i++) {
+        const c = queue[i], cx = c % g.w, cy = Math.floor(c / g.w);
+        if (cx < x) left++;
+        if (cx > x) right++;
+        if (cy < y) up++;
+        if (cy > y) down++;
+        if (c !== a && leaves.has(c)) continue;
+        for (let j = 0; j < g.adj[c].length; j++) {
+          const b = g.adj[c][j];
+          if (seen[b] === stamp || state.edge[g.adjEdge[c][j]] === WALL || (used & flags[b])) continue;
+          seen[b] = stamp;
+          queue[count++] = b;
+        }
+      }
+      if (count < state.comp(a).lo) return false;
+      if (clue.type === 'compass' &&
+          (up < clue.up || down < clue.down || left < clue.left || right < clue.right)) return false;
+    }
+    return true;
+  };
+}
+
 /** A placement table, folded one required cell at a time. Histories
  * occupying the same cells and carrying the same pending shape constraints
  * admit the same continuations. Intersect, never union, their forced marks. */
 export function coverSupport(engine: Engine, state: State, deadline: number,
   budget?: { anchors: number[]; masks: Uint8Array }): Deduction[] {
   if (Date.now() >= deadline) return [];
+  const sizesForMajority = majoritySizes(engine);
+  if (sizesForMajority) return majoritySupport(engine, state, deadline, sizesForMajority);
   const {
     grid: g,
     puzzle: { clues },
@@ -165,7 +305,12 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
     (!!box && !nums.length && !clues.some(c => c.type === 'polyomino' || c.type === 'gemini')));
   const twinCells = pairs.filter((c) => c.type === 'gemini').flatMap((c) => [c.edge.a, c.edge.b]);
   const marked = [...twinCells, ...tiles];
-  const anchors = partial ? tiles : numbered ? nums : owners ?? (complete ? all : marked.length ? marked : nums);
+  const compass = !complete && !owners && !marked.length && clues.some(c => c.type === 'compass');
+  const leaves = new Set(compass ? clues.flatMap(c =>
+    c.type === 'fenceShape' && [7, 11, 13, 14].includes(c.sides) ? [c.cell] : []) : []);
+  const bounded = compass ? clues.flatMap(c => (c.type === 'compass' || c.type === 'areaNumber') &&
+    (leaves.size || state.comp(c.cell).hi <= 24 || state.unknownCount <= 60 && state.comp(c.cell).lo > 1) ? [c.cell] : []) : nums;
+  const anchors = partial ? tiles : numbered ? nums : owners ?? (complete ? all : marked.length ? marked : bounded);
   const hooks = rules.filter(r => r.placementConflict);
   if (!anchors.length) return [];
   const ids = new Set(anchors.map((c) => state.compOf[c]));
@@ -185,6 +330,30 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
         reject: (cells, inside) => cells.some(c => !(budget.masks[c] & bit)) || reject(cells, inside),
       }) || lists.length !== h + 1) return [];
     }
+  } else if (compass) {
+    // Only require anchors whose entire catalog was generated. A failed
+    // enumeration contributes neither placements nor a required column.
+    const priority = (c: number) => state.comp(c).hi <= 24 ? state.comp(c).hi : 24 + state.comp(c).lo;
+    anchors.sort((a, b) => priority(a) - priority(b));
+    const candidates = anchors.splice(0);
+    const reject = leaves.size ? (cells: number[], inside: Int32Array) => {
+      for (const c of cells) if (leaves.has(c)) {
+        let degree = 0;
+        for (const b of g.adj[c]) if (inside[b] && ++degree > 1) return true;
+      }
+      return false;
+    } : undefined;
+    const cutoff = Math.min(deadline, Date.now() + 400);
+    for (const c of candidates) {
+      if (Date.now() >= cutoff) break;
+      const id = state.compOf[c];
+      if (!ids.delete(id)) continue;
+      const local: number[][][] = [];
+      if (!regionOptions(state, rules, [], false, local, { ids: new Set([id]), deadline: cutoff, reject }) || !local.length) continue;
+      lists.push(local[0]);
+      anchors.push(c);
+    }
+    if (!anchors.length) return [];
   } else if (majority) lists.push(majority);
   else if (box) {
     for (const a of anchors) {
@@ -211,6 +380,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
   const linksBySize = scarce.length ? differences : [];
   const flags = Array.from({ length: Math.max(g.edges, g.cells + scarce.length) }, (_, i) => 1n << BigInt(i));
   const full = all.reduce((x, c) => x | flags[c], 0n);
+  const fitsCompass = compass ? compassPockets(engine, state, flags, leaves) : undefined;
   const needed = complete ? all.concat(scarce.map((_, i) => g.cells + i)) : anchors;
   const towers = clues.filter(c => c.type === 'watchtower').map(c => ({
     count: c.count,
@@ -236,6 +406,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
       if (seen.has(used)) continue;
       if (seen.size >= 40000 || (seen.size % 256 === 0 && Date.now() >= deadline)) return [];
       seen.add(used);
+      if (fitsCompass && !fitsCompass(used)) continue;
       let adjMask = 0n, joins = 0n,
         walls = 0n;
       for (const c of cells)
@@ -365,6 +536,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
             links[j] = links[j] ? 0 : t.pairs[j];
           }
         const used = row.used | t.used;
+        if (fitsCompass && row.used && !fitsCompass(used)) continue;
         if (!complete && number && !(used & flags[number.cell])) {
           // The numbered region is still entirely outside the placed
           // outlines. Any spare cells must fit at least one more region.

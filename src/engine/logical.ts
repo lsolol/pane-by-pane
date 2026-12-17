@@ -5,10 +5,11 @@ import type { Deduction } from './rules/rule.ts';
 import type { WatchtowerRule } from './rules/topo.ts';
 import { chooseEdge } from './solver.ts';
 import { regionOptions } from './rules/regionOptions.ts';
+import { matchPairSupport } from './rules/matchTemplate.ts';
 import { EdgeLinks } from './edgeLinks.ts';
 import { stripSupport } from './strip.ts';
 import { componentSweep } from './componentSweep.ts';
-import { coverSupport, fullTowers } from './cover.ts';
+import { coverSupport, fullTowers, majoritySizes } from './cover.ts';
 import { JOIN, UNKNOWN, WALL, type State } from './state.ts';
 import type { Labels, Puzzle } from './types.ts';
 
@@ -364,7 +365,7 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
     let found = !strip.length || preferLocal(engine, state, strip)
       ? bifurcate(engine, state, deadlineMs, knownSolution) : null;
     if (!found && strip.length) found = { deductions: strip };
-    if (!found && !knownSolution && !retried && retryTable(state, lastTableUnknowns)) {
+    if (!found && !knownSolution && (!retried || compassPlacements(engine)) && retryTable(state, lastTableUnknowns)) {
       retried = true;
       lastTableUnknowns = state.unknownCount;
       const deductions = tableDeductions(engine, state, deadlineMs, 1500);
@@ -473,6 +474,7 @@ export function nextDeduction(engine: Engine, state: State): Deduction | null {
 function preferTable(engine: Engine, state: State): boolean {
   const has = (kind:string)=>engine.rules.some(r=>r.kind===kind);
   if(state.unknownCount < 40 || has('match')) return false;
+  if (majoritySizes(engine)) return true;
   if (has('mismatch') && has('difference') && engine.puzzle.clues.some(c =>
     c.type === 'range' && (c.max ?? Infinity) <= 7)) return true;
   return (has('boxy') && has('solitude')) || (has('watchtower') && has('twoRegion')) ||
@@ -485,6 +487,15 @@ function preferTable(engine: Engine, state: State): boolean {
 function preferLocal(engine: Engine, state: State, marks: Deduction[]): boolean {
   return marks.length > 0 && marks.length === state.unknownCount && marks.length <= 20 &&
     (marks[0].technique === 'strip-support' || marks.length * 3 <= engine.grid.edges);
+}
+
+// As regions close, additional Compass placement lists can become
+// tractable. retryTable still requires strictly fewer unknown edges.
+function compassPlacements(engine: Engine): boolean {
+  const clues = engine.puzzle.clues;
+  return clues.some(c => c.type === 'compass') &&
+    clues.some(c => c.type === 'areaNumber' || c.type === 'fenceShape') &&
+    clues.every(c => c.type === 'compass' || c.type === 'areaNumber' || c.type === 'fenceShape');
 }
 
 function retryTable(state: State, last: number): boolean {
@@ -502,8 +513,14 @@ function tableDeductions(engine: Engine, state: State, deadline?: number, budget
       has('loopy') && budget === 900) budget = 250;
   const range = engine.puzzle.clues.find(c => c.type === 'range');
   const compassCover = has('compass') && range?.min === range?.max && (range?.max ?? Infinity) <= 7;
-  const end = Math.min(deadline ?? Infinity, Date.now() + (quotaSweep || areaSweep || compassCover ? 1650 : budget));
-  if (quotaSweep) return stripSupport(engine, state, end);
+  const end = Math.min(deadline ?? Infinity, Date.now() + (quotaSweep || areaSweep || compassCover || majoritySizes(engine) ? 1650 : budget));
+  if (quotaSweep) {
+    if (compassPlacements(engine)) {
+      const marks = coverSupport(engine, state, end);
+      if (marks.length) return marks;
+    }
+    return stripSupport(engine, state, end);
+  }
   const twoSizes = range?.min !== undefined && range.max === range.min + 1 && has('sizeSeparation');
   if ((rose && rose.symbolCount > 1 && state.compIds.length * 2 <= engine.grid.activeCount) ||
       (has('bricky') && (twoSizes || has('loopy')))) {
@@ -557,7 +574,7 @@ export function allDeductions(engine: Engine, state: State, capture?: (work: Sta
     if (looks.length) return looks;
   }
   const b = bifurcate(engine, work, deadline);
-  if (!b && memo && !memo.retried && retryTable(work, memo.lastTableUnknowns ?? 0)) {
+  if (!b && memo && (!memo.retried || compassPlacements(engine)) && retryTable(work, memo.lastTableUnknowns ?? 0)) {
     memo.retried = true;
     memo.lastTableUnknowns = work.unknownCount;
     return memo.marks = tableDeductions(engine, work, deadline, 1500);
@@ -846,6 +863,11 @@ function regionCases(engine: Engine, state: State, deadline?: number): Deduction
       // Large divisors can have too many connected outlines to list.
       // Test local edge support at that fixed size. Each trial only runs
       // propagation, never another comparison or a recursive solve.
+      if (technique === 'match-cases' && viable && Number(choice) > 12 && !s.isComplete() &&
+          !matchPairSupport(s, Number(choice), deadline)) {
+        viable = false;
+        failure.rule = 'match';
+      }
       if (technique === 'match-cases' && viable && Number(choice) > 12 && !s.isComplete()) {
         for (let pass = 0; pass < 6 && viable; pass++) {
           const before = s.unknownCount;

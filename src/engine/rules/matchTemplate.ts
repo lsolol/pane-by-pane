@@ -3,6 +3,100 @@ import { JOIN, WALL, type State } from '../state.ts';
 import type { CompassRule } from './foreign.ts';
 import type { Rule } from './rule.ts';
 
+/** With k congruent regions, two of any k + 1 joined groups must share
+ * one region. Its copies must carry both groups in the same relative
+ * positions. Test that necessary condition without constructing a tiling. */
+export function matchPairSupport(state: State, area: number, deadline = Infinity): boolean {
+  const g = state.grid, k = g.activeCount / area;
+  if (Date.now() >= deadline || !Number.isInteger(k) || k < 3 || k > 5 || g.cells > 256) return true;
+  const groups = [...state.comps.values()].sort((a, b) => b.cells.length - a.cells.length).slice(0, k + 1);
+  if (groups.length <= k || groups[k].cells.length < 2) return true;
+  const all = Array.from(g.active.keys()).filter(c => g.active[c]);
+  const flags = Array.from(g.active.keys(), c => 1n << BigInt(c));
+  const full = all.reduce((m, c) => m | flags[c], 0n);
+  const to = new Int32Array(g.cells), from = new Int32Array(g.cells);
+  const side = new Uint8Array(g.cells), queue = new Int32Array(g.cells);
+  let work = 0;
+  for (const [i, a] of groups.entries()) for (const b of groups.slice(0, i)) {
+    if (a.cells.length + b.cells.length > area || state.wallBetween(a, b)) continue;
+    const start = a.cells[0];
+    const copies: { occupied: bigint; domain: bigint; image: Int32Array }[] = [];
+    for (const dest of all) {
+      if (Date.now() >= deadline) return true;
+      if (state.comp(dest) === a || state.comp(dest) === b) continue;
+      orientation: for (let o = 0; o < 8; o++) {
+        to.fill(-1);
+        from.fill(-1);
+        for (const c of all) {
+          const dx = c % g.w - start % g.w, dy = Math.floor(c / g.w) - Math.floor(start / g.w);
+          const x = dest % g.w + (o & 1 ? -1 : 1) * (o & 4 ? dy : dx);
+          const y = Math.floor(dest / g.w) + (o & 2 ? -1 : 1) * (o & 4 ? dx : dy);
+          const d = y * g.w + x;
+          if (x < 0 || x >= g.w || y < 0 || y >= g.h || !g.active[d] || c === d) continue;
+          to[c] = d;
+          from[d] = c;
+        }
+        // Close the two groups under known joins on both sides of the
+        // mapping. A source cell cannot also belong to its disjoint copy.
+        side.fill(0);
+        queue[0] = start;
+        queue[1] = b.cells[0];
+        side[start] = side[queue[1]] = 1;
+        let n = 2, occupied = 0n;
+        for (let j = 0; j < n; j++) {
+          const c = queue[j], d = to[c];
+          if (d < 0 || side[d] || n > area) continue orientation;
+          side[d] = 2;
+          occupied |= flags[d];
+          for (const u of state.comp(c).cells) {
+            if (side[u] === 2) continue orientation;
+            if (!side[u]) { side[u] = 1; queue[n++] = u; }
+          }
+          for (const v of state.comp(d).cells) {
+            const u = from[v];
+            if (u < 0 || side[u] === 2) continue orientation;
+            if (!side[u]) { side[u] = 1; queue[n++] = u; }
+          }
+        }
+        for (let e = 0; e < g.edges; e++) {
+          const s = side[g.edgeA[e]];
+          if (state.edge[e] === WALL && s && s === side[g.edgeB[e]]) continue orientation;
+        }
+        let domain = 0n;
+        for (const c of all) if (to[c] >= 0 && side[c] !== 2 && side[to[c]] !== 1) domain |= flags[c];
+        copies.push({ occupied, domain, image: to.slice() });
+      }
+    }
+    // Combine disjoint images in index order. The common domain must
+    // contain the original region, and its images must cover the board.
+    let layer = [{ occupied: 0n, domain: full, ids: [] as number[] }];
+    for (let depth = 1; depth < k; depth++) {
+      const next: typeof layer = [];
+      for (const row of layer) {
+        for (let j = (row.ids.at(-1) ?? -1) + 1; j <= copies.length - (k - depth); j++) {
+          if (++work > 2000000 || next.length > 40000 || (!(work & 1023) && Date.now() >= deadline)) return true;
+          const copy = copies[j];
+          if (copy.occupied & row.occupied) continue;
+          const domain = row.domain & copy.domain;
+          const ids = [...row.ids, j];
+          if (depth < k - 1) {
+            next.push({ occupied: row.occupied | copy.occupied, domain, ids });
+            continue;
+          }
+          let covered = domain, count = 0;
+          for (const c of all) if (domain & flags[c]) {
+            count++;
+            for (const id of ids) covered |= flags[copies[id].image[c]];
+          }
+          if (count >= area && covered === full) return true;
+        }
+      }
+      layer = next;
+    }
+  }
+  return false;
+}
+
 /** Try connected templates at a cramped anchor. Every remaining cell
  * needs a disjoint congruent copy. A work cap cancels the whole pass. */
 export function matchTemplates(s: State, rules: Rule[]): boolean {

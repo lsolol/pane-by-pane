@@ -1,5 +1,5 @@
-import { edgeBetween, neighbourInDirection, vertexCells, vertexEdges } from './grid.ts';
-import { JOIN, WALL, type State } from './state.ts';
+import { edgeBetween, makeGrid, neighbourInDirection, vertexCells, vertexEdges } from './grid.ts';
+import { JOIN, WALL, State } from './state.ts';
 import type { Engine } from './engine.ts';
 import type { Deduction } from './rules/rule.ts';
 import { detectTwoRegionPair } from './rules/twoRegion.ts';
@@ -48,6 +48,45 @@ function budgetOwners(engine: Engine, state: State) {
  * answer. Any omitted constraint only enlarges the set of possible marks.
  */
 export function stripSupport(engine: Engine, state: State, deadline?: number, direction?: number): Deduction[] {
+  if (engine.puzzle.clues.length && engine.puzzle.clues.every(c => c.type === 'inequality')) {
+    const marks = remainingPair(engine, state, deadline, direction);
+    if (marks.length) return marks;
+  }
+  return sweep(engine, state, deadline, direction);
+}
+
+// An inequality separates two owners. Once sealed regions are removed,
+// every cell beyond those owners' minima can introduce at most one extra
+// region. Reserve a color for each such cell, without requiring its use.
+function remainingPair(engine: Engine, state: State, deadline?: number, direction?: number): Deduction[] {
+  const g = engine.grid;
+  const holes = Array.from(g.active.keys()).filter(c => !g.active[c] || state.isClosed(state.comp(c)));
+  const left = g.cells - holes.length;
+  if (left > 64 || left < 3) return [];
+  const grid = makeGrid(g.w, g.h, holes);
+  const clues = engine.puzzle.clues.filter(c => c.type === 'inequality' && grid.active[c.edge.a] && grid.active[c.edge.b]);
+  for (const c of clues) {
+    if (c.type !== 'inequality') continue;
+    const big = c.edge[c.larger], small = c.edge[c.larger === 'a' ? 'b' : 'a'];
+    const spare = left - state.comp(big).lo - state.comp(small).lo;
+    if (spare < 0 || spare > 2) continue;
+    const sub = new State(grid);
+    const edges = Array.from(grid.edgeA, (a, e) => edgeBetween(g, a, grid.edgeB[e]));
+    for (const [e, original] of edges.entries())
+      if (state.edge[original] && !sub.setEdge(e, state.edge[original] as 1 | 2)) return [];
+    for (const comp of sub.comps.values()) {
+      const source = state.comp(comp.cells[0]);
+      if (!sub.narrow(comp, source.lo, source.hi)) return [];
+    }
+    const local = { grid, puzzle: { width: g.w, height: g.h, holes, clues }, rules: [] };
+    return sweep(local, sub, deadline, direction ?? 4, { anchors: [big, small], spare })
+      .map(d => ({ ...d, edge: edges[d.edge] }));
+  }
+  return [];
+}
+
+function sweep(engine: Engine, state: State, deadline?: number, direction?: number,
+  pairBudget?: { anchors: number[]; spare: number }): Deduction[] {
   if (deadline !== undefined && Date.now() >= deadline) return [];
   const {
     grid: g,
@@ -65,6 +104,7 @@ export function stripSupport(engine: Engine, state: State, deadline?: number, di
     : rose
       ? rose.symbols.filter((s) => s.symbol === 0).map((s) => s.cell)
       : detectTwoRegionPair(clues, g, state) ?? undefined;
+  if (pairBudget) seeds = pairBudget.anchors;
   const clique = !seeds && budgetOwners(engine, state);
   if (clique) seeds = clique;
   if (!seeds && globalMin === globalMax)
@@ -77,7 +117,7 @@ export function stripSupport(engine: Engine, state: State, deadline?: number, di
   if (anonymous ? Math.min(g.w, g.h) > 7 : anchors.length < 2 || anchors.length > 8) return [];
   const maxTotal = Math.floor(g.activeCount / globalMin);
   const reuse = anonymous && maxTotal > 8;
-  const k = anonymous ? Math.min(8, maxTotal) : anchors.length;
+  const k = anonymous ? Math.min(8, maxTotal) : anchors.length + (pairBudget?.spare ?? 0);
   if (!k) return [];
   const active = Array.from({ length: g.cells }, (_, i) => i).filter((i) => g.active[i]);
   const masks = new Uint8Array(g.cells).fill((1 << k) - 1);
@@ -105,6 +145,14 @@ export function stripSupport(engine: Engine, state: State, deadline?: number, di
     const lo = Math.max(globalMin, comp.lo);
     return { lo, hi: clique ? lo : Math.min(globalMax, comp.hi) };
   });
+  if (pairBudget) {
+    const { spare } = pairBudget;
+    sizes[0].hi = Math.min(sizes[0].hi, sizes[0].lo + spare);
+    sizes[1].hi = Math.min(sizes[1].hi, Math.floor((g.activeCount - 1) / 2));
+    for (let i = 0; i < spare; i++) sizes.push({ lo: 1, hi: spare });
+    for (const c of active) for (let h = 0; h < k; h++)
+      if (state.comp(c).lo > sizes[h].hi) masks[c] &= ~bits[h];
+  }
   const exact = sizes.every(s => s.lo === s.hi);
   // A saturated area budget names each region. Propagate strict
   // comparisons along chains before allocating the sweep profiles.
@@ -377,10 +425,10 @@ export function stripSupport(engine: Engine, state: State, deadline?: number, di
       )
         return [];
       let available = masks[c] & ~row.closed;
-      if (anonymous) {
+      if (anonymous || pairBudget) {
         // Names of unseen regions are interchangeable. Only one fresh color
         // is needed. If no slot is available abandon this entire comparison.
-        const used = live.reduce((v, b) => v | row.color[b], row.closed);
+        const used = live.reduce((v, b) => v | row.color[b], row.closed | (pairBudget ? 3 : 0));
         const fresh = available & ~used;
         if (reuse && !fresh) return [];
         available &= used | (fresh & -fresh);
@@ -407,6 +455,7 @@ export function stripSupport(engine: Engine, state: State, deadline?: number, di
         }
         for (const check of checks[i]) if (!check.test(r)) continue colors;
         const counts = new Uint8Array(row.counts);
+        if (pairBudget && h >= 2 && counts[2] + (counts[3] ?? 0) >= pairBudget.spare) continue;
         if (keepCounts) {
           const target = counts[counts.length - k + h];
           if (num && target && num.value !== target) continue;

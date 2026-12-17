@@ -11,8 +11,28 @@ import { JOIN, WALL, State } from '../src/engine/state.ts';
 import type { Clue, Puzzle } from '../src/engine/types.ts';
 import { buildWalkthrough } from '../src/engine/walkthrough.ts';
 import { componentSweep } from '../src/engine/componentSweep.ts';
+import { matchPairSupport } from '../src/engine/rules/matchTemplate.ts';
 
 const diff = (a: number, b: number, value: number): Clue => ({ type: 'difference', edge: { a, b }, value });
+
+test('paired Match features preserve straight and rotated copies with partial joins', () => {
+  for (const k of [3, 4, 5]) {
+    const engine = createEngine({ width: 4, height: k, clues: [{ type: 'match' }] });
+    const labels = Int32Array.from({ length: 4 * k }, (_, i) =>
+      k === 4 ? 2 * Math.floor(i / 8) + [0, 0, 0, 1, 0, 1, 1, 1][i % 8] : Math.floor(i / 4));
+    assert.ok(verify(engine, labels));
+    const g = engine.grid;
+    const state = new State(g);
+    for (let e = 0; e < g.edges; e++) {
+      const a = g.edgeA[e], b = g.edgeB[e];
+      if (labels[a] !== labels[b]) assert.ok(state.setEdge(e, WALL));
+      else if (k === 4 ? a % 4 === 1 || b - a === 4 : a % 2 === 0) assert.ok(state.setEdge(e, JOIN));
+    }
+    assert.equal(state.compIds.length, 2 * k);
+    assert.ok(matchPairSupport(state, 4));
+    assert.ok(matchPairSupport(state, 4, 0));
+  }
+});
 
 test('Hall triples and quadruples reserve shapes only for provably separate regions', () => {
   for (const n of [3, 4]) {
@@ -230,6 +250,8 @@ test('cross-rule walkthrough steps reproduce the reference edges without search 
     ['0881g', 'both-ways'], ['0300', 'region-cases'], ['1025', 'cover-table'], ['0372', 'match-cases'],
     ['0276', 'edge-links'], ['0276', 'junction-cases'], ['0710', 'strip-support'],
     ['0928', 'cover-table'], ['0983', 'cover-table'], ['0262', 'cover-table'],
+    ['0373', 'cover-table'], ['0374', 'cover-table'], ['1092', 'cover-table'], ['1407a', 'strip-support'],
+    ['0970', 'match-cases'], ['1085a', 'cover-table'],
     ['0864b', 'match-cases'], ['1348', 'cover-table'], ['0999', 'strip-support'],
     ['0977', 'strip-support'], ['1322', 'strip-support']]) {
     const level = levels.find(l => l.id.endsWith('/' + id))!;
@@ -290,11 +312,31 @@ test('Core reach bridges agree with exact area after cutting either exit of a li
 import { coverSupport } from '../src/engine/cover.ts';
 import { stripSupport } from '../src/engine/strip.ts';
 
+test('majority cover keeps the unnumbered L when a straight triomino is marked', () => {
+  const engine = createEngine({ width: 3, height: 5, clues: [
+    { type: 'range', min: 3 }, { type: 'sizeSeparation' }, { type: 'mismatch' },
+    { type: 'areaNumber', cell: 0, value: 3 }, { type: 'areaNumber', cell: 7, value: 9 },
+  ] });
+  const labels = Int32Array.from([1,1,1, 2,2,2, 2,2,2, 3,2,2, 3,3,2]);
+  assert.ok(verify(engine, labels));
+  const state = initialState(engine, { propagate: false })!;
+  for (const c of [3, 4, 5, 7]) assert.ok(state.narrow(state.comp(c), 9, 9));
+  const g = engine.grid;
+  for (let e = 0; e < g.edges; e++) if (labels[g.edgeA[e]] === 1 || labels[g.edgeB[e]] === 1)
+    assert.ok(state.setEdge(e, labels[g.edgeA[e]] === labels[g.edgeB[e]] ? JOIN : WALL));
+  const marks = coverSupport(engine, state, Infinity);
+  assert.ok(marks.length);
+  for (const { edge, value } of marks)
+    assert.equal(value, labels[g.edgeA[edge]] === labels[g.edgeB[edge]] ? JOIN : WALL);
+});
+
 test('placement and sweep tables preserve every completion of every partial edge pattern', () => {
   const area = (cell: number, value: number): Clue => ({ type: 'areaNumber', cell, value });
   const range = (min: number, max: number): Clue => ({ type: 'range', min, max });
   const tile: Clue = { type: 'polyomino', cell: 1, shape: shapeFromName('I2') };
   const variants: Puzzle[] = [
+    { width: 2, height: 2, clues: [{ type: 'inequality', edge: { a: 0, b: 1 }, larger: 'a' }] },
+    { width: 3, height: 2, holes: [2, 5], clues: [{ type: 'inequality', edge: { a: 0, b: 3 }, larger: 'b' }] },
     { width: 3, height: 3, walls: [{ a: 1, b: 4 }], clues: [{ type: 'loopy' }, range(1, 8)] },
     { width: 3, height: 2, walls: [{ a: 0, b: 1 }], clues: [range(3, 3)] },
     { width: 4, height: 2, clues: [range(2, 2), { type: 'watchtower', x: 2, y: 1, count: 4 }] },
@@ -315,6 +357,11 @@ test('placement and sweep tables preserve every completion of every partial edge
         { type: 'inequality', edge: { a: 1, b: 4 }, larger: 'b' }],
       [area(0, 2), range(2, 4), { type: 'gemini', edge: { a: 1, b: 2 } }],
       [range(1, 3), { type: 'mismatch' }, diff(0, 1, 2)],
+      [range(2, 4), { type: 'mismatch' }, { type: 'sizeSeparation' }, area(0, 2), area(5, 4)],
+      [area(5, 3), { type: 'compass', cell: 0, up: -1, down: -1, left: -1, right: 2 }],
+      [{ type: 'fenceShape', cell: 1, sides: 13 },
+        { type: 'compass', cell: 0, up: -1, down: 2, left: -1, right: -1 },
+        { type: 'compass', cell: 5, up: 2, down: -1, left: -1, right: -1 }],
       [range(1, 3), { type: 'mismatch' }, diff(1, 0, 2), diff(1, 4, 2)],
       [range(2, 3)], [tile, area(5, 4)], [{ type: 'boxy' }, { type: 'mismatch' }],
       [tile, { type: 'rose', symbolCount: 1, symbols: [1, 3].map(cell => ({ cell, symbol: 0 })) }],
