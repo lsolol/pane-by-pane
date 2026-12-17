@@ -2,20 +2,26 @@
 
 ## Unreleased
 
-- Hints and rotations now use the visible board bounds. Dark Sapphire is brighter, and each puzzle restores elapsed time and pause state after reload.
-- New generated links include the selected board and solution so the result survives different generation budgets. Opening another link in the same tab switches puzzles. True Random now suggests retrying or widening the difficulty range.
+### Logical solver and walkthroughs
 
-- The logical solver solved all 1,229 official puzzles (100%) in a local run on performance cores with a 2.5-second budget per puzzle. Every partition matched the reference. No puzzles timed out or triggered false contradictions. Results vary with machine load, particularly for #0374 and #0930d-real.
-- Compass clues with equal, fixed region sizes can be forced together if their combined reach leaves too little room for separate regions. Comparing paths within that region solved #1395b in 316 ms. Its 81-step walkthrough reproduced every reference edge without search fallback.
-- Rose puzzles can now use disjoint paths between symbol types before a diagonal sweep. Gemini pairs can grow together under rotations and reflections. Walkthroughs for #1434 and #0850 matched all reference edges without fallback.
-- Large Compass and Solitude boards now reserve cells that lie on every path to a required group or keep enough cells within reach of a directional clue. This solves #1258 with 44 symbols.
-- On Solitude boards, the solver can test which Compass symbols can reach a cell within their directional and area limits. It also checks adjacent region sizes and the space left after placing fixed shapes. Walkthroughs for #0683, #1080 and #1093 matched every reference edge without search fallback.
-- On Rose and Bricky boards with holes, the solver can sweep diagonally to reduce the number of partial partitions it needs to track. The walkthrough for #0844 now reproduces every reference edge without search fallback.
-- Compass deductions now check which cells remain reachable after placing nearby regions. The solver also checks whether joined groups can repeat across congruent regions, allows spare cells when comparing two large regions, and reserves connected space for a majority region when placing smaller shapes.
-- Expanded placement and row-by-row deductions for mixed clues. Compass clues now account for intervening rows and columns, Match uses separated regions to bound copy size, and Difference checks shared area totals on boards with two or three owners.
-- The solver can now combine rotating fences with congruent halves, check which regions remain after placing fixed shapes, and rule out distant cells that exceed a region's area budget.
-- The solver now tracks joined groups during a sweep, checks whether repeated numbers can connect within their area budget, and tests local edge choices for large Match regions.
-- The solver now checks which small shapes can satisfy Difference clues on Mismatch boards, which regions must reach every full Watchtower, and which cells a numbered region must include to satisfy inequalities. Walkthroughs for #0928, #0983 and #0262 reproduced the reference partitions without search fallback.
+- The logical solver solved **all 1,229 official Betaller puzzles** in a local benchmark, up from 1,168 in v1.4.0. Direct deductions alone solved 586, up from 566. Every partition matched the reference, with no timeouts or false contradictions.
+- The benchmark kept the 2.5-second limit per puzzle and averaged 78.85 ms per logical solve. Timing depends on machine load. The slowest puzzle, #0374, took 2.40 seconds on the test machine.
+- When two Compass clues require the same region size and too few cells are reachable for separate regions, the solver now places both clues in one region. Comparing paths between the clues solved #1395b. On Solitude boards, the solver also checks which symbols can reach each cell without exceeding directional or area limits.
+- Rose puzzles now use disjoint paths between symbol types and diagonal sweeps around holes. Gemini pairs can grow together under rotations and reflections. Walkthroughs for #1434, #0850 and #1395b reproduced every reference edge without search fallback, with explanations in English, Chinese and Korean.
+- Mixed-rule deductions now account for space left by fixed shapes, connected space needed by large regions, and how repeated shapes fit across the board. They also check shared area limits, rotating fences, Watchtower coverage and inequalities.
+
+### Player and generator
+
+- Hints now count rows and columns from the visible board, including after rotation. Empty outer rows and columns no longer make the puzzle jump when rotated.
+- Reloading a puzzle restores elapsed time and pause state alongside the saved marks. Sapphire paint is easier to distinguish from empty glass in Dark mode.
+- New generated puzzle links include the selected board and solution so different generation times cannot change the puzzle. Opening another link in the same tab now switches boards. Older seed-only links still regenerate the puzzle.
+- When True Random misses the requested difficulty, the message now suggests retrying or widening the difficulty range.
+- Fixed iOS touch input, taps passing through overlays, and lost edits when a stroke is interrupted. Corrected completion tracking after revealing a solution, error display during play, and borders in the area budget example. Thanks to [MagicalCarrot](https://github.com/lsolol/pane-by-pane/pull/1) for these fixes.
+
+### CLI and documentation
+
+- The CLI accepts the help flag (`--help`) and renders inequality clues correctly when their endpoints are reversed.
+- Both READMEs now link to this fork’s playable build.
 
 ## v1.4.0 (since commit `05e8e93`)
 
