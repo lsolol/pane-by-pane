@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.5.0 (since commit `6bb889a`)
 
 ### Logical solver and walkthroughs
 
