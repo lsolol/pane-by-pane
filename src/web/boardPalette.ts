@@ -113,7 +113,7 @@ export function boardPalette(theme: Theme): BoardPalette {
  * completion lighting and colour enrichment use elsewhere in the renderer. */
 export function tintedPane(hue: string, palette: BoardPalette): string {
   if (palette.paintTintAmount <= 0) return hue;
-  const amount = palette.paintTintAmount;
+  const amount = palette === dark && hue === '#5d8fe6' ? 0.31 : palette.paintTintAmount;
   const hex = (index: number): string => {
     const from = parseInt(hue.slice(index, index + 2), 16);
     const toward = parseInt(palette.paintTint.slice(index, index + 2), 16);

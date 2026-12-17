@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Hints and rotations now use the visible board bounds. Dark Sapphire is brighter, and each puzzle restores elapsed time and pause state after reload.
+- New generated links include the selected board and solution so the result survives different generation budgets. Opening another link in the same tab switches puzzles. True Random now suggests retrying or widening the difficulty range.
+
 - The logical solver solved 1,225 of 1,229 official puzzles (99.67%) in a local run on performance cores with a 2.5-second budget per puzzle. Three timed out and one stalled. There were no incorrect solutions or false contradictions. Results vary with machine load, particularly for #0374 and #0930d-real.
 - On Solitude boards, the solver can test which Compass symbols can reach a cell within their directional and area limits. It also checks adjacent region sizes and the space left after placing fixed shapes. Walkthroughs for #0683, #1080 and #1093 matched every reference edge without search fallback.
 - On Rose and Bricky boards with holes, the solver can sweep diagonally to reduce the number of partial partitions it needs to track. The walkthrough for #0844 now reproduces every reference edge without search fallback.

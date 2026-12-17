@@ -1,3 +1,4 @@
+import { visibleCell, type BoardRotation } from './boardGeometry.ts';
 import { initialState, propagate, verify, type Engine } from '../engine/engine.ts';
 import { allDeductions } from '../engine/logical.ts';
 import type { Deduction } from '../engine/rules/rule.ts';
@@ -522,7 +523,7 @@ export interface Mistake {
 }
 
 /** Short name for a component as the player sees it: by its clue if it has one. */
-function describe(puzzle: Puzzle, cells: number[], grid: PlayerState['grid']): string {
+function describe(puzzle: Puzzle, cells: number[], grid: PlayerState['grid'], rotation: BoardRotation): string {
   const set = new Set(cells);
   for (const c of puzzle.clues) {
     if (c.type === 'areaNumber' && set.has(c.cell)) return M.h.withNumber(c.value);
@@ -530,9 +531,8 @@ function describe(puzzle: Puzzle, cells: number[], grid: PlayerState['grid']): s
     if (c.type === 'rose') for (const s of c.symbols) if (set.has(s.cell)) return M.h.withSymbol(ROSE_GLYPHS[s.symbol] ?? '');
   }
   if (cells.length === 1) {
-    const x = cells[0] % grid.w;
-    const y = (cells[0] - x) / grid.w;
-    return M.h.cellAt(y + 1, x + 1);
+    const [row, col] = visibleCell(grid, cells[0], rotation);
+    return M.h.cellAt(row, col);
   }
   return M.h.ofSize(cells.length);
 }
@@ -594,7 +594,7 @@ function explain(technique: string, value: 'wall' | 'join', A: string, B: string
  *     among equally cheap ones, the one nearest to the player's latest mark.
  *   - null when nothing is left to deduce (the puzzle is complete).
  */
-export function nextHint(engine: Engine, ps: PlayerState, solution: ArrayLike<number>): Hint | Mistake | null {
+export function nextHint(engine: Engine, ps: PlayerState, solution: ArrayLike<number>, rotation: BoardRotation = 0): Hint | Mistake | null {
   const g = ps.grid;
   const facts = playerFacts(ps);
   for (const f of facts) {
@@ -665,8 +665,8 @@ export function nextHint(engine: Engine, ps: PlayerState, solution: ArrayLike<nu
   const subjectIsA = info(ca.cells) >= info(cb.cells);
   const subj = subjectIsA ? ca : cb;
   const oth = subjectIsA ? cb : ca;
-  const A = describe(engine.puzzle, subj.cells, g);
-  const B = describe(engine.puzzle, oth.cells, g);
+  const A = describe(engine.puzzle, subj.cells, g, rotation);
+  const B = describe(engine.puzzle, oth.cells, g, rotation);
   const value = best.value === EWALL ? 'wall' : 'join';
   return {
     kind: 'step',

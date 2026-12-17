@@ -264,6 +264,7 @@ const ko = {
   // warnings
   warnNoPuzzle: '이 설정으로는 창을 못 만들었습니다. 규칙 조합이나 난이도를 바꿔 보세요.',
   warnStarsMissedTitle: '요청한 난이도가 아닙니다',
+  warnRandomMissed: (got: number) => `완전 무작위로 만든 ${got}★ 창이 목표 범위를 벗어났습니다. 다시 시도하거나 난이도 범위를 넓혀 보세요.`,
   warnStarsMissed: (lo: number, hi: number, got: number) => `${lo === hi ? `${lo}★` : `${lo}~${hi}★`} 창을 만들지 못해 가장 가까운 ${got}★ 창을 대신 드립니다. 이 규칙 조합과 크기로는 그 난이도가 잘 나오지 않습니다. 크기를 키우거나 규칙을 바꿔 보세요.`,
   warnNoRules: '규칙을 하나 이상 고르세요.',
   warnGeminiSizeSep: '쌍둥이와 넓이 구분은 함께 쓸 수 없습니다. 쌍둥이 기호 양쪽은 모양이 같아 넓이도 같은데, 넓이 구분은 이웃한 구역의 넓이가 달라야 하기 때문입니다.',
@@ -561,6 +562,7 @@ const en: Messages = {
   wtChainConflict: 'Conflict',
   warnNoPuzzle: 'No window could be built with these settings. Try another rule combination or difficulty.',
   warnStarsMissedTitle: 'Not the difficulty you asked for',
+  warnRandomMissed: (got: number) => `True Random found a ${got}★ window outside your target. Try again or widen the difficulty range.`,
   warnStarsMissed: (lo: number, hi: number, got: number) => `No ${lo === hi ? `${lo}★` : `${lo}–${hi}★`} window could be built, so here is the closest one at ${got}★. This rule set and size rarely reach that difficulty. Try a larger window or other rules.`,
   warnNoRules: 'Pick at least one rule.',
   warnGeminiSizeSep: 'Gemini and Size Separation cannot be combined: the two regions at a Gemini symbol have the same shape and therefore the same area, while Size Separation needs neighbours to differ.',

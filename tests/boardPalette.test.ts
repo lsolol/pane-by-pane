@@ -44,3 +44,8 @@ test('night colours remain distinguishable and clue text stays legible on painte
     assert.ok(contrast(night.ink, pane) >= 4.5, `Clue ink must contrast with pane ${i}: ${pane}`);
   }
 });
+
+test('Sapphire stands out from unpainted dark glass', () => {
+  const night = boardPalette('dark');
+  assert.ok(contrast(tintedPane(HUES[0], night), night.clearGlass) >= 2.4);
+});

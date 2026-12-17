@@ -5,7 +5,7 @@ import type { Puzzle } from '../engine/types.ts';
 import type { Hint, Mistake } from './analysis.ts';
 import { Haptics } from './haptics.ts';
 import { isBoardOverlay, isBoardViewportControl, preventBoardTouchDefault } from './boardTouch.ts';
-import { boardRotationTransform, pointOnRotatedBoard, sizeBoard, type BoardRotation } from './boardGeometry.ts';
+import { visibleBounds, boardRotationTransform, pointOnRotatedBoard, sizeBoard, type BoardRotation } from './boardGeometry.ts';
 import {
   borderEdgeCoord, borderEdgesOnStroke, nearestBorder, paintCellsOnStroke,
   type BoardPoint, type StrokeAxis,
@@ -144,6 +144,9 @@ export class Board {
   private drawRequest: number | null = null;
   private cell = 64;
   private pad = 12;
+  private offsetX = 0;
+  private offsetY = 0;
+  get angle(): BoardRotation { return this.rotation; }
   /** Drawing dimensions before any mobile display scaling. */
   private logicalWidth = 0;
   private logicalHeight = 0;
@@ -306,8 +309,9 @@ export class Board {
     this.pad = hasWatchtower ? 16 : 12;
     // The flex viewport already excludes the rule strip and toolbar. Query
     // its actual inner dimensions instead of estimating the occupied space.
+    const bounds = visibleBounds(this.grid);
     const size = sizeBoard(
-      this.grid.w, this.grid.h,
+      bounds.width, bounds.height,
       this.viewport.clientWidth, this.viewport.clientHeight, this.pad, this.rotation,
     );
     this.cell = size.cell;
@@ -327,6 +331,9 @@ export class Board {
       this.canvas.height = height;
     }
     this.ctx.setTransform(...boardRotationTransform(this.rotation, this.logicalWidth, this.logicalHeight, dpr));
+    this.offsetX = bounds.left * this.cell;
+    this.offsetY = bounds.top * this.cell;
+    this.ctx.translate(-this.offsetX, -this.offsetY);
     this.applyView();
     this.draw();
   }
@@ -338,6 +345,7 @@ export class Board {
     this.pinch = null;
     this.blockPainting = false;
     this.lastErase = null;
+    if (this.hint) { this.hint = null; this.cb.onHintClear?.(); }
     this.rotation = ((this.rotation + 90) % 360) as BoardRotation;
     this.rotationAngle.textContent = `${this.rotation}°`;
     try {
@@ -414,11 +422,16 @@ export class Board {
   }
 
   private pos(e: PointerEvent): [number, number] {
-    return pointOnRotatedBoard(
-      e.clientX, e.clientY,
+    return this.boardPoint(e.clientX, e.clientY);
+  }
+
+  private boardPoint(clientX: number, clientY: number): [number, number] {
+    const [x, y] = pointOnRotatedBoard(
+      clientX, clientY,
       this.canvas.getBoundingClientRect(),
       this.logicalWidth, this.logicalHeight, this.rotation,
     );
+    return [x + this.offsetX, y + this.offsetY];
   }
 
   // -- gestures ----------------------------------------------------------------
@@ -443,11 +456,7 @@ export class Board {
       this.clearCtrlArea();
       return;
     }
-    const [px, py] = pointOnRotatedBoard(
-      this.hoverClientPos[0], this.hoverClientPos[1],
-      this.canvas.getBoundingClientRect(),
-      this.logicalWidth, this.logicalHeight, this.rotation,
-    );
+    const [px, py] = this.boardPoint(this.hoverClientPos[0], this.hoverClientPos[1]);
     const x = Math.floor((px - this.pad) / this.cell);
     const y = Math.floor((py - this.pad) / this.cell);
     if (x < 0 || y < 0 || x >= this.grid.w || y >= this.grid.h) {

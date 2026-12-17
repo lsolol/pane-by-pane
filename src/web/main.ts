@@ -12,6 +12,7 @@ import { parsePresetPack, type PresetLevel, type PresetPack } from '../presets.t
 import { readPersonalPack, savePersonalPack } from './presetStore.ts';
 import { organizeLevels, flattenedLevels, levelLocation, type LevelEntry, type LevelZone } from './levelCatalog.ts';
 import { readLevelProgress, saveLevelProgress, completeLevel, chapterProgress } from './levelProgress.ts';
+import { encodeBoard, decodeBoard } from './sharedBoard.ts';
 import { restoredPuzzleArgs, type LastPuzzle } from './lastPuzzle.ts';
 import { formatDifficultyBadge, formatStars } from './difficultyStars.ts';
 import { buildTrueRandomOptions } from './randomGenerator.ts';
@@ -230,11 +231,27 @@ function startTimerInterval(): void {
   }, 250);
 }
 
+function saveClock(): void {
+  if (!current) return;
+  try {
+    localStorage.setItem(current.key + ':clock', JSON.stringify({ ms: currentElapsedMs(), paused: timerPaused }));
+  } catch { /* Storage may be unavailable. */ }
+}
+window.addEventListener('pagehide', saveClock);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveClock(); });
+
 function resetPuzzleTimer(alreadySolved = false): void {
   stopTimerInterval();
   timerElapsedMs = 0;
   timerPaused = false;
   timerSolved = alreadySolved;
+  try {
+    const saved = JSON.parse(localStorage.getItem(current!.key + ':clock') ?? 'null');
+    if (Number.isSafeInteger(saved?.ms) && saved.ms >= 0) {
+      timerElapsedMs = saved.ms;
+      timerPaused = !alreadySolved && saved.paused === true;
+    }
+  } catch { /* Older saves have no clock. */ }
   if (!alreadySolved) startTimerInterval();
   updateTimerUi();
 }
@@ -243,6 +260,7 @@ function pausePuzzleTimer(): void {
   if (!current || timerSolved || timerPaused) return;
   stopTimerInterval();
   timerPaused = true;
+  saveClock();
   board.cancelInteraction();
   updateTimerUi();
   updateButtons();
@@ -251,6 +269,7 @@ function pausePuzzleTimer(): void {
 function resumePuzzleTimer(): void {
   if (!current || !timerPaused) return;
   timerPaused = false;
+  saveClock();
   if (!timerSolved) startTimerInterval();
   updateTimerUi();
   updateButtons();
@@ -262,6 +281,7 @@ function setTimerSolved(solved: boolean): void {
   if (solved) {
     stopTimerInterval();
     timerPaused = false;
+    saveClock();
   } else if (!timerPaused) {
     startTimerInterval();
   }
@@ -526,12 +546,18 @@ function startGenerate(
     genStatus.textContent = M.generatedIn(seconds, m.seed);
     const shared = { ...usedOpts, seed: m.seed };
     writeOptions(shared);
-    history.replaceState(null, '', optionsToHash(shared));
+    const link = new URLSearchParams(optionsToHash(shared).slice(1));
+    link.set('board', encodeBoard({
+      puzzle: m.puzzle, solution: m.solution, stars: m.analysis.stars, difficulty: m.analysis.difficulty,
+    }));
+    history.replaceState(null, '', '#' + link);
     loadPuzzle(m.puzzle, Int32Array.from(m.solution), m.analysis.stars, m.analysis.difficulty);
     if (scrollUp) window.scrollTo({ top: 0, behavior: 'smooth' });
     saveLast({ puzzle: m.puzzle, solution: m.solution, stars: m.analysis.stars, difficulty: m.analysis.difficulty, hash: location.hash });
     const [lo, hi] = usedOpts.stars ?? [1, 7];
-    if (m.missed) warn(M.warnStarsMissed(lo, hi, m.analysis.stars), M.warnStarsMissedTitle);
+    if (m.missed) warn(raceTrueRandom
+      ? M.warnRandomMissed(m.analysis.stars)
+      : M.warnStarsMissed(lo, hi, m.analysis.stars), M.warnStarsMissedTitle);
   };
 
   const pool = maxWorkerPool();
@@ -682,6 +708,7 @@ function puzzleKey(p: Puzzle): string {
 }
 
 function saveMarks(): void {
+  saveClock();
   if (!current) return;
   try {
     localStorage.setItem(current.key, current.ps.serialize());
@@ -1186,7 +1213,7 @@ async function initPresets(openOnFirstVisit = false): Promise<void> {
   }
   refreshPresetUi();
   if (current?.presetKey) refreshStatus();
-  if (openOnFirstVisit && !current && !document.querySelector('dialog[open]')) {
+  if (openOnFirstVisit && !current && !isGenerating() && !document.querySelector('dialog[open]')) {
     openLevelBrowser();
   }
 }
@@ -1207,6 +1234,7 @@ function refreshDifficultyDisplay(stars: number, difficulty: number): void {
 }
 
 function loadPuzzle(p: Puzzle, solution: Int32Array, stars: number, difficulty: number, presetKey?: string): void {
+  saveClock();
   walkthrough.close(true);
   const ps = new PlayerState(p);
   const key = puzzleKey(p);
@@ -1815,7 +1843,7 @@ hintBtn.addEventListener('click', () => {
     onChange();
     return;
   }
-  const next = nextHint(current.engine, current.ps, current.solution);
+  const next = nextHint(current.engine, current.ps, current.solution, board.angle);
   if (!next) {
     resetHint();
     board.requestDraw();
@@ -1958,6 +1986,34 @@ installAndroidBack(navigateBack, (window as Window & { Capacitor?: CapacitorBrid
 // Synchronize all localized chrome before the first async fetch resolves.
 refreshPresetUi();
 
+function openLink(opts: GenerateOptions): void {
+  cancelGeneration();
+  lastWasTrueRandom = false;
+  writeOptions(opts);
+  const encoded = new URLSearchParams(location.hash.slice(1)).get('board');
+  if (encoded !== null) {
+    try {
+      const level = decodeBoard(encoded, opts.width, opts.height);
+      loadPuzzle(level.puzzle, Int32Array.from(level.solution), level.stars, level.difficulty);
+      lastGenSummary = { seed: opts.seed! };
+      genStatus.textContent = M.seed + ' ' + opts.seed;
+      saveLast({ ...level, hash: location.hash });
+      return;
+    } catch {
+      warn(presetText('分享的谜题无效。', 'Invalid shared puzzle.', '공유된 퍼즐이 올바르지 않습니다.'));
+      return;
+    }
+  }
+  startGenerate(opts);
+}
+
+window.addEventListener('hashchange', () => {
+  const opts = optionsFromHash();
+  if (!opts) return;
+  if (levelsDialog.open) levelsDialog.close();
+  openLink(opts);
+});
+
 const fromHash = optionsFromHash();
 const last = loadLast();
 let restoredBoot = false;
@@ -1975,8 +2031,7 @@ if (fromHash && last && last.hash === location.hash) {
   }
 }
 if (!restoredBoot && fromHash) {
-  writeOptions(fromHash);
-  startGenerate(fromHash);
+  openLink(fromHash);
   restoredBoot = true;
 } else if (!restoredBoot && last) {
   try {

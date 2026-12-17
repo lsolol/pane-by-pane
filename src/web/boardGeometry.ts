@@ -114,3 +114,28 @@ export function pointOnRotatedBoard(
     default: return [x, y];
   }
 }
+
+/** Ignore empty outer rows and columns while retaining interior holes. */
+export function visibleBounds(g: { w: number; h: number; active: Uint8Array }) {
+  let left = g.w, top = g.h, right = -1, bottom = -1;
+  for (let c = 0; c < g.active.length; c++) if (g.active[c]) {
+    const x = c % g.w, y = Math.floor(c / g.w);
+    left = Math.min(left, x);
+    right = Math.max(right, x);
+    top = Math.min(top, y);
+    bottom = Math.max(bottom, y);
+  }
+  if (right < 0) return { left: 0, top: 0, width: g.w, height: g.h };
+  return { left, top, width: right - left + 1, height: bottom - top + 1 };
+}
+
+export function visibleCell(g: Parameters<typeof visibleBounds>[0], cell: number, rotation: BoardRotation) {
+  const { left, top, width, height } = visibleBounds(g);
+  const x = cell % g.w - left, y = Math.floor(cell / g.w) - top;
+  switch (rotation) {
+    case 90: return [x + 1, height - y] as const;
+    case 180: return [height - y, width - x] as const;
+    case 270: return [width - x, y + 1] as const;
+    default: return [y + 1, x + 1] as const;
+  }
+}

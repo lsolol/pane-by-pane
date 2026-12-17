@@ -210,6 +210,7 @@ export const zh: Messages = {
   wtChainConflict: '矛盾',
   warnNoPuzzle: '无法按当前设置生成谜题，请调整规则组合或难度。',
   warnStarsMissedTitle: '未达到指定难度',
+  warnRandomMissed: (got: number) => `完全随机生成了目标范围以外的 ${got}★ 谜题。请重试或放宽难度范围。`,
   warnStarsMissed: (lo: number, hi: number, got: number) => `无法生成 ${lo === hi ? `${lo}★` : `${lo}～${hi}★`} 的谜题，现提供最接近的 ${got}★ 谜题。当前规则组合与棋盘尺寸较难达到要求，可以增大棋盘或更换规则。`,
   warnNoRules: '请至少选择一种规则。',
   warnGeminiSizeSep: '“双生”和“差异化”不能同时使用：双生区域形状相同、面积必然相等，但差异化要求相邻区域面积不等。',
