@@ -256,6 +256,7 @@ test('cross-rule walkthrough steps reproduce the reference edges without search 
     ['0970', 'match-cases'], ['1085a', 'cover-table'], ['0844', 'strip-support'],
     ['0312', 'strip-support'], ['1246', 'strip-support'],
     ['0683', 'owner-cases'], ['1080', 'owner-cases'], ['1093', 'owner-cases'], ['1258', 'owner-cases'], ['0850', 'region-cases'], ['1434', 'rose-paths'],
+    ['1395b', 'compass-paths'],
     ['0864b', 'match-cases'], ['1348', 'cover-table'], ['0999', 'strip-support'],
     ['0977', 'strip-support'], ['1322', 'strip-support']]) {
     const level = levels.find(l => l.id.endsWith('/' + id))!;
@@ -468,4 +469,41 @@ test('large Compass owner tables preserve every completion across a hole and a n
   }
   assert.ok(valid && checked);
   assert.deepEqual(coverSupport(engine, base, Date.now() - 1), []);
+});
+import { compassPaths } from '../src/engine/compassPaths.ts';
+
+test('Compass paths preserve every small-board completion and discard unfinished comparisons', () => {
+  // The extreme rows each contain just one cell. Both clues therefore
+  // specify the same exact size. The two leftover cells can join or split.
+  for (const end of [9, 10, 11]) {
+    const puzzle: Puzzle = { width: 3, height: 4, holes: [0, 2, ...[9, 10, 11].filter(c => c !== end)], clues: [
+      { type: 'compass', cell: 1, up: -1, down: 5, left: -1, right: -1 },
+      { type: 'compass', cell: end, up: 5, down: -1, left: -1, right: -1 },
+    ] };
+    const engine = createEngine(puzzle), g = engine.grid;
+    const base = initialState(engine, { propagate: false })!;
+    assert.deepEqual(compassPaths(engine, base, 0), []);
+    const cache = new Map<string, Deduction[]>();
+    let valid = 0, checked = 0;
+    for (let a = 3; a <= 8; a++) for (let b = a + 1; b <= 8; b++) for (const other of [1, 2]) {
+      const labels = Int32Array.from(g.active, v => v ? 0 : -1);
+      labels[a] = 1;
+      labels[b] = other;
+      if (!verify(engine, labels)) continue;
+      valid++;
+      const answer = Array.from(g.edgeA, (c, e) => labels[c] === labels[g.edgeB[e]] ? JOIN : WALL);
+      for (let mask = 0; mask < 1 << g.edges; mask++) {
+        const state = base.clone();
+        for (let e = 0; e < g.edges; e++) if (mask & (1 << e)) assert.ok(state.setEdge(e, answer[e]));
+        const key = state.edge.join('');
+        const marks = cache.get(key) ?? compassPaths(engine, state, Infinity);
+        cache.set(key, marks);
+        for (const d of marks) {
+          assert.equal(d.value, answer[d.edge]);
+          checked++;
+        }
+      }
+    }
+    assert.ok(valid > 1 && checked > 0);
+  }
 });

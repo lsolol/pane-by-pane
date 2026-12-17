@@ -1,3 +1,4 @@
+import { compassPair, compassPaths } from './compassPaths.ts';
 import { rosePathSupport } from './roseFlow.ts';
 import { pairedOutlines } from './rules/pairedOutlines.ts';
 import { canCompareOwners } from './ownerCases.ts';
@@ -108,6 +109,7 @@ export const SKILL_WEIGHT: Record<string, number> = {
   'owner-quota': 1.18,
   'both-ways': 2.5,
   'edge-links': 2.8,
+  'compass-paths': 3.0,
   'rose-paths': 3.0,
   'strip-support': 3.0,
   'owner-cases': 3.0,
@@ -426,6 +428,7 @@ export const TECHNIQUE_LABELS: Record<string, string> = {
   'both-ways': '한 변을 막거나 이어 보아도 두 경우 모두 이 변의 결론이 같습니다.',
   'edge-links': '한 변이 다른 변을 강제하면 그 반대도 역순으로 연결됩니다.',
   'tower-path': '대각선 두 칸을 같은 구역으로 잇는 데 꼭 필요한 길입니다.',
+  'compass-paths': '공간이 부족해 한 구역에 속하는 나침반의 연결 경로를 비교합니다.',
   'rose-paths': '서로 겹치지 않는 기호 연결 경로를 비교합니다.',
   'strip-support': '한 줄씩 가능한 연결을 비교하면 이 변의 표시가 같습니다.',
   'owner-cases': '가능한 주인을 하나씩 확인해 공통된 변을 찾습니다.',
@@ -488,7 +491,7 @@ function largeRose(engine: Engine) {
 function preferTable(engine: Engine, state: State): boolean {
   const has = (kind:string)=>engine.rules.some(r=>r.kind===kind);
   if(state.unknownCount < 40 || has('match')) return false;
-  if (largeRose(engine) || majoritySizes(engine) || preferOwnerCases(engine)) return true;
+  if (compassPair(engine, state) || largeRose(engine) || majoritySizes(engine) || preferOwnerCases(engine)) return true;
   if (has('mismatch') && has('difference') && engine.puzzle.clues.some(c =>
     c.type === 'range' && (c.max ?? Infinity) <= 7)) return true;
   return (has('boxy') && has('solitude')) || (has('watchtower') && has('twoRegion')) ||
@@ -522,6 +525,10 @@ function tableDeductions(engine: Engine, state: State, deadline?: number, budget
   // placement lists consume the budget before the paired comparison.
   if (state.unknownCount > 60 && has('nonBoxy') && has('delta') &&
       engine.puzzle.clues.filter(c => c.type === 'gemini').length >= 2) return [];
+  if (compassPair(engine, state)) {
+    const paths = compassPaths(engine, state, Math.min(deadline ?? Infinity, Date.now() + 1800));
+    if (paths.length) return paths;
+  }
   const pathClue = largeRose(engine);
   if (pathClue) return rosePathSupport(engine, state, pathClue, Math.min(deadline ?? Infinity, Date.now() + 2200));
   const quotaSweep = has('compass') && !has('range') && !has('boxy') && !has('polyomino') && !has('gemini');
