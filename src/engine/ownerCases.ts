@@ -4,9 +4,10 @@ import { WALL, type State } from './state.ts';
 export function canCompareOwners({ puzzle: { clues } }: Engine): boolean {
   const compass = clues.filter(c => c.type === 'compass');
   const tiles = clues.filter(c => c.type === 'polyomino');
-  // One positive bit per remaining owner. Each placed shape removes
-  // exactly one symbol, leaving only distinct Compass cells.
-  return compass.length > 0 && compass.length <= 30 && clues.some(c => c.type === 'solitude') &&
+  // Fixed shapes and unequal adjacent sizes use the compact mask path.
+  // The larger table supports pure Compass + Solitude boards.
+  if (compass.length > 30 && (tiles.length || clues.some(c => c.type === 'sizeSeparation'))) return false;
+  return compass.length > 0 && clues.some(c => c.type === 'solitude') &&
     clues.every(c => c.type === 'solitude' || c.type === 'compass' || c.type === 'polyomino' || c.type === 'sizeSeparation') &&
     new Set([...tiles, ...compass].map(c => c.cell)).size === tiles.length + compass.length;
 }
@@ -33,6 +34,9 @@ export function ownerCases(engine: Engine, state: State, flags: bigint[], deadli
       total, side: Uint8Array.from(g.active, (_, c) => Number(sides[d](c))),
     })).filter(q => q.total === undefined || q.total >= 0);
   });
+  if (owners.length > 30) {
+    return (row: Outline) => compareLargeDomains(state, owners.map(c => c.cell), quotas, flags, deadline, row);
+  }
   const masks = new Int32Array(g.cells), cost = new Int32Array(g.cells);
   const lo = new Int32Array(owners.length), hi = lo.slice();
   const single = (m: number) => m !== 0 && !(m & (m - 1));
@@ -156,4 +160,142 @@ export function ownerCases(engine: Engine, state: State, flags: bigint[], deadli
     }
     return true;
   };
+}
+
+// Large Solitude boards exceed a single bit mask. Store one row per
+// owner and revisit only rows whose possible or required cells changed.
+// Ignoring joins here relaxes connectivity, so it can only lose marks.
+function compareLargeDomains(
+  state: State, roots: number[], quotas: { total: number | undefined; side: Uint8Array }[][],
+  flags: bigint[], deadline: number, row: Outline,
+): boolean | undefined {
+  const g = state.grid, n = g.cells, k = roots.length;
+  const possible = new Uint8Array(n * k).fill(1);
+  const count = new Int32Array(n).fill(k), fixed = new Int32Array(n).fill(-1);
+  const dirty = new Uint8Array(k).fill(1);
+  const walls = Array.from(g.edgeA.keys()).filter(e => state.edge[e] === WALL);
+  const adj = g.adj.map((ns, c) => ns.filter((_, j) => state.edge[g.adjEdge[c][j]] !== WALL));
+  const cells = Array.from(g.active.keys()).filter(c => g.active[c]);
+
+  function remove(c: number, i: number): boolean {
+    if (!possible[i * n + c]) return true;
+    possible[i * n + c] = 0;
+    dirty[i] = 1;
+    if (--count[c] === 1) {
+      for (let j = 0; j < k; j++) if (possible[j * n + c]) {
+        dirty[j] = 1;
+        fixed[c] = j;
+        break;
+      }
+    }
+    return count[c] > 0;
+  }
+  function reserve(c: number, i: number) {
+    for (let j = 0; j < k; j++) if (i !== j) remove(c, j);
+  }
+  roots.forEach(reserve);
+
+  // In the owner's reachable graph, removing a cut vertex separates
+  // any child with no back edge above it. Reserve the vertex if that
+  // detaches a required cell or leaves too few cells on the clue side.
+  const low = new Int32Array(n), parent = new Int32Array(n), order = new Int32Array(n);
+  const required = new Int32Array(n), onSide = new Int32Array(n);
+  function reserveCuts(i: number, side: Uint8Array, need: number) {
+    const root = roots[i], base = i * n;
+    let seq = 0;
+    order.fill(0);
+    function visit(c: number, prev: number) {
+      low[c] = order[c] = ++seq;
+      parent[c] = prev;
+      required[c] = Number(fixed[c] === i);
+      onSide[c] = side[c];
+      for (const b of adj[c]) {
+        if (b === prev || !possible[base + b]) continue;
+        if (order[b]) low[c] = Math.min(low[c], order[b]);
+        else {
+          visit(b, c);
+          low[c] = Math.min(low[c], low[b]);
+          required[c] += required[b];
+          onSide[c] += onSide[b];
+        }
+      }
+    }
+    visit(root, -1);
+    for (const b of cells) if (order[b] && b !== root) {
+      const p = parent[b];
+      if (fixed[p] !== i && low[b] >= order[p] &&
+          (required[b] || onSide[root] - onSide[b] - side[p] < need)) reserve(p, i);
+    }
+  }
+
+  const cost = new Int32Array(n);
+  function refine(): boolean {
+    for (let round = 0; round < 30; round++) {
+      for (const e of walls) {
+        const a = g.edgeA[e], b = g.edgeB[e];
+        if (fixed[a] >= 0 && !remove(b, fixed[a])) return false;
+        if (fixed[b] >= 0 && !remove(a, fixed[b])) return false;
+      }
+      if (!dirty.includes(1)) break;
+      for (let i = 0; i < k; i++) if (dirty[i]) {
+        dirty[i] = 0;
+        const root = roots[i], base = i * n;
+        for (const { total, side } of quotas[i]) {
+          let spare = total ?? n, available = 0;
+          for (const c of cells) if (side[c] && possible[base + c]) {
+            available++;
+            if (fixed[c] === i) spare--;
+          }
+          if (spare < 0 || available < (total ?? 0)) return false;
+          if (total === undefined ? spare < n - 1 : total > 0) reserveCuts(i, side, total ?? 0);
+          if (available === total) for (const c of cells) {
+            if (side[c] && possible[base + c] && fixed[c] !== i) reserve(c, i);
+          }
+          cost.fill(n + 1);
+          cost[root] = 0;
+          const queue = [root];
+          for (const c of queue) for (const b of adj[c]) {
+            if (!possible[base + b]) continue;
+            const d = cost[c] + (fixed[b] === i ? 0 : side[b]);
+            if (d <= spare && d < cost[b]) { cost[b] = d; queue.push(b); }
+          }
+          for (const c of cells) if (cost[c] > spare && !remove(c, i)) return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  if (!refine()) return false;
+  const union = new Uint8Array(possible.length);
+  for (let pass = 0; pass < 5; pass++) {
+    let changed = false;
+    for (const c of cells.slice().sort((a, b) => count[a] - count[b])) {
+      if (count[c] <= 1) continue;
+      const saved = possible.slice(), sizes = count.slice(), reserved = fixed.slice(), pending = dirty.slice();
+      union.fill(0);
+      for (let i = 0; i < k; i++) if (possible[i * n + c]) {
+        if (Date.now() >= deadline) return undefined;
+        reserve(c, i);
+        if (refine()) for (let j = 0; j < union.length; j++) union[j] |= possible[j];
+        possible.set(saved);
+        count.set(sizes);
+        fixed.set(reserved);
+        dirty.set(pending);
+      }
+      for (let j = 0; j < union.length; j++) if (possible[j] && !union[j]) {
+        changed = true;
+        if (!remove(j % n, Math.floor(j / n))) return false;
+      }
+      if (!refine()) return false;
+    }
+    if (!changed) break;
+  }
+  for (let e = 0; e < g.edges; e++) {
+    const a = fixed[g.edgeA[e]], b = fixed[g.edgeB[e]];
+    if (a < 0 || b < 0) continue;
+    if (a === b) row.joins |= flags[e];
+    else row.walls |= flags[e];
+  }
+  return true;
 }

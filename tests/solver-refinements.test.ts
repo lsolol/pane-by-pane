@@ -253,7 +253,7 @@ test('cross-rule walkthrough steps reproduce the reference edges without search 
     ['0373', 'cover-table'], ['0374', 'cover-table'], ['1092', 'cover-table'], ['1407a', 'strip-support'],
     ['0970', 'match-cases'], ['1085a', 'cover-table'], ['0844', 'strip-support'],
     ['0312', 'strip-support'], ['1246', 'strip-support'],
-    ['0683', 'owner-cases'], ['1080', 'owner-cases'], ['1093', 'owner-cases'],
+    ['0683', 'owner-cases'], ['1080', 'owner-cases'], ['1093', 'owner-cases'], ['1258', 'owner-cases'],
     ['0864b', 'match-cases'], ['1348', 'cover-table'], ['0999', 'strip-support'],
     ['0977', 'strip-support'], ['1322', 'strip-support']]) {
     const level = levels.find(l => l.id.endsWith('/' + id))!;
@@ -423,4 +423,38 @@ test('placement and sweep tables preserve every completion of every partial edge
     enumerate(1, 0);
     assert.ok(cache.size, JSON.stringify(puzzle));
   }
+});
+
+test('large Compass owner tables preserve every completion across a hole and a narrow passage', () => {
+  // A blank row isolates the small test from 30 single-cell regions.
+  // This exercises the same representation as the 44-owner board.
+  const puzzle: Puzzle = { width: 3, height: 13, holes: [6, 7, 8], clues: [
+    { type: 'solitude' },
+    { type: 'compass', cell: 0, up: -1, down: 1, left: -1, right: -1 },
+    { type: 'compass', cell: 5, up: -1, down: -1, left: 1, right: -1 },
+    ...Array.from({ length: 30 }, (_, i): Clue => ({
+      type: 'compass', cell: i + 9, up: 0, down: 0, left: 0, right: 0,
+    })),
+  ] };
+  const engine = createEngine(puzzle), g = engine.grid;
+  const base = initialState(engine, { propagate: false })!;
+  const edges = Array.from(g.edgeA.keys()).filter(e => g.edgeA[e] < 6);
+  const labels = Int32Array.from(g.active, (v, c) => v ? c : -1);
+  let valid = 0, checked = 0;
+  for (let bits = 0; bits < 16; bits++) {
+    for (let c = 1; c < 5; c++) labels[c] = bits & (1 << (c - 1)) ? 5 : 0;
+    if (!verify(engine, labels)) continue;
+    valid++;
+    const answer = Array.from(g.edgeA, (a, e) => labels[a] === labels[g.edgeB[e]] ? JOIN : WALL);
+    for (let pattern = 0; pattern < 1 << edges.length; pattern++) {
+      const state = base.clone();
+      edges.forEach((e, i) => { if (pattern & (1 << i)) assert.ok(state.setEdge(e, answer[e])); });
+      for (const mark of coverSupport(engine, state, Infinity)) {
+        assert.equal(mark.value, answer[mark.edge]);
+        checked++;
+      }
+    }
+  }
+  assert.ok(valid && checked);
+  assert.deepEqual(coverSupport(engine, base, Date.now() - 1), []);
 });
