@@ -252,6 +252,8 @@ test('cross-rule walkthrough steps reproduce the reference edges without search 
     ['0928', 'cover-table'], ['0983', 'cover-table'], ['0262', 'cover-table'],
     ['0373', 'cover-table'], ['0374', 'cover-table'], ['1092', 'cover-table'], ['1407a', 'strip-support'],
     ['0970', 'match-cases'], ['1085a', 'cover-table'], ['0844', 'strip-support'],
+    ['0312', 'strip-support'], ['1246', 'strip-support'],
+    ['0683', 'owner-cases'], ['1080', 'owner-cases'], ['1093', 'owner-cases'],
     ['0864b', 'match-cases'], ['1348', 'cover-table'], ['0999', 'strip-support'],
     ['0977', 'strip-support'], ['1322', 'strip-support']]) {
     const level = levels.find(l => l.id.endsWith('/' + id))!;
@@ -360,6 +362,13 @@ test('placement and sweep tables preserve every completion of every partial edge
       [area(0, 2), range(2, 4), { type: 'gemini', edge: { a: 1, b: 2 } }],
       [range(1, 3), { type: 'mismatch' }, diff(0, 1, 2)],
       [range(2, 4), { type: 'mismatch' }, { type: 'sizeSeparation' }, area(0, 2), area(5, 4)],
+      [{ type: 'solitude' }, { type: 'compass', cell: 0, up: -1, down: 1, left: -1, right: -1 },
+        { type: 'compass', cell: 5, up: -1, down: -1, left: 1, right: -1 }],
+      [{ type: 'solitude' }, { type: 'sizeSeparation' },
+        { type: 'compass', cell: 0, up: -1, down: -1, left: -1, right: 0 },
+        { type: 'compass', cell: 5, up: 2, down: -1, left: -1, right: -1 }],
+      [tile, { type: 'solitude' }, { type: 'compass', cell: 0, up: -1, down: 1, left: -1, right: -1 },
+        { type: 'compass', cell: 5, up: 1, down: -1, left: -1, right: -1 }],
       [area(5, 3), { type: 'compass', cell: 0, up: -1, down: -1, left: -1, right: 2 }],
       [{ type: 'fenceShape', cell: 1, sides: 13 },
         { type: 'compass', cell: 0, up: -1, down: 2, left: -1, right: -1 },

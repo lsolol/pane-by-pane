@@ -1,3 +1,4 @@
+import { canCompareOwners } from './ownerCases.ts';
 import { createEngine, directRound, initialState, propagate, verify, type Engine, type Step } from './engine.ts';
 import type { CoreRule } from './rules/core.ts';
 import type { RoseRule } from './rules/rose.ts';
@@ -106,6 +107,7 @@ export const SKILL_WEIGHT: Record<string, number> = {
   'both-ways': 2.5,
   'edge-links': 2.8,
   'strip-support': 3.0,
+  'owner-cases': 3.0,
   'cover-table': 3.0,
   'tower-path': 1.1,
   'match-cases': 2.8,
@@ -422,6 +424,7 @@ export const TECHNIQUE_LABELS: Record<string, string> = {
   'edge-links': '한 변이 다른 변을 강제하면 그 반대도 역순으로 연결됩니다.',
   'tower-path': '대각선 두 칸을 같은 구역으로 잇는 데 꼭 필요한 길입니다.',
   'strip-support': '한 줄씩 가능한 연결을 비교하면 이 변의 표시가 같습니다.',
+  'owner-cases': '가능한 주인을 하나씩 확인해 공통된 변을 찾습니다.',
   'cover-table': '겹치지 않는 배치들의 공통 경계만 표시합니다.',
   'match-cases': '전체 넓이의 약수인 후보를 각각 적용하면 남은 모든 경우에서 이 변이 정해집니다.',
   'region-cases': '각 윤곽을 닫고 주변 단서를 적용해 남은 모든 경우에 공통인 결론을 사용합니다.',
@@ -465,16 +468,17 @@ export function nextDeduction(engine: Engine, state: State): Deduction | null {
   return allDeductions(engine, state)?.[0] ?? null;
 }
 
-/**
- * Every deduction available from a state, cheapest tier first (null on
- * contradiction). Falls back to one hypothetical when no direct deduction
- * exists. Lets a UI pick among equally cheap deductions, e.g. the one nearest
- * to where the player is working.
- */
+// The exact strip sweep already supports up to eight named regions.
+// Preserve it on those boards, where a relaxed comparison can stall.
+function preferOwnerCases(engine: Engine): boolean {
+  return canCompareOwners(engine) &&
+    engine.puzzle.clues.filter(c => c.type === 'compass' || c.type === 'polyomino').length > 8;
+}
+
 function preferTable(engine: Engine, state: State): boolean {
   const has = (kind:string)=>engine.rules.some(r=>r.kind===kind);
   if(state.unknownCount < 40 || has('match')) return false;
-  if (majoritySizes(engine)) return true;
+  if (majoritySizes(engine) || preferOwnerCases(engine)) return true;
   if (has('mismatch') && has('difference') && engine.puzzle.clues.some(c =>
     c.type === 'range' && (c.max ?? Infinity) <= 7)) return true;
   return (has('boxy') && has('solitude')) || (has('watchtower') && has('twoRegion')) ||
@@ -515,7 +519,7 @@ function tableDeductions(engine: Engine, state: State, deadline?: number, budget
   const compassCover = has('compass') && range?.min === range?.max && (range?.max ?? Infinity) <= 7;
   const end = Math.min(deadline ?? Infinity, Date.now() + (quotaSweep || areaSweep || compassCover || majoritySizes(engine) ? 1650 : budget));
   if (quotaSweep) {
-    if (compassPlacements(engine)) {
+    if (compassPlacements(engine) || preferOwnerCases(engine)) {
       const marks = coverSupport(engine, state, end);
       if (marks.length) return marks;
     }
@@ -541,6 +545,12 @@ function tableDeductions(engine: Engine, state: State, deadline?: number, budget
 
 export interface StripMemo { computed: boolean; marks: Deduction[]; lastTableUnknowns?: number; retried?: boolean }
 
+/**
+ * Every deduction available from a state, cheapest tier first (null on
+ * contradiction). Falls back to one hypothetical when no direct deduction
+ * exists. Lets a UI pick among equally cheap deductions, e.g. the one nearest
+ * to where the player is working.
+ */
 export function allDeductions(engine: Engine, state: State, capture?: (work: State) => void, deadline?: number, memo?: StripMemo): Deduction[] | null {
   const work = state.clone();
   const out: Deduction[] = [];

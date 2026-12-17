@@ -1,3 +1,4 @@
+import { canCompareOwners, ownerCases } from './ownerCases.ts';
 import { propagate, verify, type Engine } from './engine.ts';
 import { JOIN, WALL, State } from './state.ts';
 import type { Deduction } from './rules/rule.ts';
@@ -297,11 +298,12 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
   const tiles = shapesOnly.map(c => c.cell);
   // Place the small fixed shapes first. Rose symbols left uncovered
   // then count the exact number of regions in the complement.
+  const compareOwners = !budget && canCompareOwners(engine);
   const partial = rose?.symbolCount === 1 && tiles.length > 0 && !clues.some(c => c.type === 'solitude') &&
     tiles.length < rose.symbols.length && tiles.length + 2 >= rose.symbols.length;
   const separate = clues.some(c => c.type === 'sizeSeparation');
   const numbered = separate && rose && nums.length && !tiles.length && !range && !pairs.length;
-  const complete = !partial && !numbered && (!!owners || (range?.max ?? Infinity) <= 7 ||
+  const complete = !compareOwners && !partial && !numbered && (!!owners || (range?.max ?? Infinity) <= 7 ||
     (!!box && !nums.length && !clues.some(c => c.type === 'polyomino' || c.type === 'gemini')));
   const twinCells = pairs.filter((c) => c.type === 'gemini').flatMap((c) => [c.edge.a, c.edge.b]);
   const marked = [...twinCells, ...tiles];
@@ -310,12 +312,12 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
     c.type === 'fenceShape' && [7, 11, 13, 14].includes(c.sides) ? [c.cell] : []) : []);
   const bounded = compass ? clues.flatMap(c => (c.type === 'compass' || c.type === 'areaNumber') &&
     (leaves.size || state.comp(c.cell).hi <= 24 || state.unknownCount <= 60 && state.comp(c.cell).lo > 1) ? [c.cell] : []) : nums;
-  const anchors = partial ? tiles : numbered ? nums : owners ?? (complete ? all : marked.length ? marked : bounded);
+  const anchors = compareOwners || partial ? tiles : numbered ? nums : owners ?? (complete ? all : marked.length ? marked : bounded);
   const hooks = rules.filter(r => r.placementConflict);
-  if (!anchors.length) return [];
+  if (!anchors.length && !compareOwners) return [];
   const ids = new Set(anchors.map((c) => state.compOf[c]));
   const lists: number[][][] = [];
-  const majority = !complete && anchors.length === 1 && majorityOutlines(state, all, anchors[0], deadline);
+  const majority = !compareOwners && !complete && anchors.length === 1 && majorityOutlines(state, all, anchors[0], deadline);
   if (budget) {
     // Distinct owners exhaust the board, so their minima are exact.
     // Each singleton mask is a required terminal for its owner's outline.
@@ -367,7 +369,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
         }),
       );
     }
-  } else {
+  } else if (anchors.length) {
     const reject = groups.length ? placementFilter(state, groups, range!.min!) : undefined;
     if (!regionOptions(state, rules, [], false, lists, { ids, deadline, reject }) || lists.length !== ids.size) return [];
   }
@@ -583,10 +585,15 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
   let joins = -1n,
     walls = -1n,
     found = false;
+  const compare = compareOwners ? ownerCases(engine, state, flags, deadline) : undefined;
   for (const r of layer.values()) {
     if (complete && r.used !== required) continue;
     if (Date.now() >= deadline) return [];
-    if (!complete && r.used !== full) {
+    if (compare) {
+      const feasible = compare(r);
+      if (feasible === undefined) return [];
+      if (!feasible) continue;
+    } else if (!complete && r.used !== full) {
       const rem = all.filter(c => !(r.used & flags[c]));
       if (rem.length < (range?.min ?? 1)) continue;
       if (partial) {
@@ -633,7 +640,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
         if (!legal) continue;
       }
     }
-    if (!complete && layer.size <= 800) {
+    if (!compare && !complete && layer.size <= 800) {
       if (Date.now() >= deadline) return [];
       const s = state.clone();
       let ok = true;
@@ -658,7 +665,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
   if (found)
     for (let e = 0; e < g.edges; e++)
       if (!state.edge[e] && (joins | walls) & flags[e]) {
-        out.push({ edge: e, value: joins & flags[e] ? JOIN : WALL, technique: 'cover-table', tier: 6 });
+        out.push({ edge: e, value: joins & flags[e] ? JOIN : WALL, technique: compare ? 'owner-cases' : 'cover-table', tier: 6 });
       }
   return Date.now() >= deadline ? [] : out;
 }

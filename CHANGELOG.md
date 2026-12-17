@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- The logical solver solved 1,222 of 1,229 official puzzles (99.43%) in a local run on performance cores with a 2.5-second budget per puzzle. Six timed out and one stalled. There were no incorrect solutions or false contradictions. Results vary with machine load, particularly for #0374 and #0930d-real.
+- The logical solver solved 1,225 of 1,229 official puzzles (99.67%) in a local run on performance cores with a 2.5-second budget per puzzle. Three timed out and one stalled. There were no incorrect solutions or false contradictions. Results vary with machine load, particularly for #0374 and #0930d-real.
+- On Solitude boards, the solver can test which Compass symbols can reach a cell within their directional and area limits. It also checks adjacent region sizes and the space left after placing fixed shapes. Walkthroughs for #0683, #1080 and #1093 matched every reference edge without search fallback.
 - On Rose and Bricky boards with holes, the solver can sweep diagonally to reduce the number of partial partitions it needs to track. The walkthrough for #0844 now reproduces every reference edge without search fallback.
 - Compass deductions now check which cells remain reachable after placing nearby regions. The solver also checks whether joined groups can repeat across congruent regions, allows spare cells when comparing two large regions, and reserves connected space for a majority region when placing smaller shapes.
 - Expanded placement and row-by-row deductions for mixed clues. Compass clues now account for intervening rows and columns, Match uses separated regions to bound copy size, and Difference checks shared area totals on boards with two or three owners.
