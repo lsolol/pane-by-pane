@@ -75,10 +75,12 @@ export function render(puzzle: Puzzle, labels?: Labels): string {
         globals.push('non-boxy');
         break;
       case 'inequality': {
-        // '>' when the first cell (left / top) is the larger side
+        // '>' when the left / top cell is the larger side; clues may list
+        // their two cells in either order
         const e = edgeBetween(g, c.edge.a, c.edge.b);
         if (e < 0) throw new Error(`cells ${c.edge.a},${c.edge.b} are not adjacent`);
-        edgeMark.set(e, c.larger === 'a' ? '>' : '<');
+        const larger = c.larger === 'a' ? c.edge.a : c.edge.b;
+        edgeMark.set(e, larger === Math.min(c.edge.a, c.edge.b) ? '>' : '<');
         break;
       }
       case 'difference': {

@@ -178,6 +178,8 @@ interface Current {
   presetKey?: string;
 }
 let current: Current | null = null;
+/** Levels whose solution was revealed this session. The reveal dialog promises they no longer count as solved. */
+const revealedLevels = new Set<string>();
 let timerElapsedMs = 0;
 let timerLastTick = 0;
 let timerPaused = false;
@@ -1176,10 +1178,11 @@ async function initPresets(openOnFirstVisit = false): Promise<void> {
   rebuildPresetCatalog();
   if (betallerPack?.levels.length) {
     presetStatusState = { kind: 'ready', count: betallerPack.levels.length };
-  } else if (bundledRes.status === 'rejected' && betallerRes.status === 'rejected') {
-    presetStatusState = { kind: 'error', detail: presetText('预设关卡不可用', 'Presets unavailable', '프리셋을 불러올 수 없습니다') };
   } else if (presetEntries.length) {
     presetStatusState = { kind: 'ready', count: presetEntries.length };
+  } else {
+    // Nothing loaded: either a fetch failed or both packs are missing (HTTP 404).
+    presetStatusState = { kind: 'error', detail: presetText('预设关卡不可用', 'Presets unavailable', '프리셋을 불러올 수 없습니다') };
   }
   refreshPresetUi();
   if (current?.presetKey) refreshStatus();
@@ -1419,12 +1422,13 @@ function refreshStatus(): void {
     }
   }
   board.setComplete(c.done && !board.reveal && !hypothesis);
-  if (!walkthrough.isActive()) setTimerSolved(c.done && !board.reveal && !hypothesis);
+  // A hypothesis is a sandbox: it neither finishes nor reopens the timed solve.
+  if (!walkthrough.isActive() && !hypothesis) setTimerSolved(c.done && !board.reveal);
   const wasDone = !doneEl.hidden;
   const showDone = c.done && !hypothesis && !walkthrough.isActive();
   doneEl.hidden = !showDone;
   if (wasDone !== showDone) board.layout();
-  if (c.done && current.presetKey && !board.reveal && !hypothesis) {
+  if (c.done && current.presetKey && !board.reveal && !hypothesis && !revealedLevels.has(current.presetKey)) {
     if (completeLevel(progress, current.presetKey)) {
       saveLevelProgress(safeStorage(), progress);
       refreshCurrentPresetUi();
@@ -1768,7 +1772,15 @@ $('check').addEventListener('click', () => {
 });
 errorMode.addEventListener('change', () => {
   try { localStorage.setItem(ERROR_MODE_KEY, errorMode.value); } catch { /* ignore */ }
-  onChange();
+  // Only the error marks change. The full onChange() would also close a
+  // solution reveal or a walkthrough frame (both use board.reveal).
+  if (current && !board.reveal) {
+    const v = errorMode.value === 'always' ? findViolations(current.puzzle, current.ps) : { cells: new Set<number>(), edges: new Set<number>() };
+    board.errors = v.cells;
+    board.errorEdges = v.edges;
+    board.requestDraw();
+  }
+  updateButtons();
 });
 // Hints come in stages: where to look → what follows and why → apply it.
 const hintBtn = $<HTMLButtonElement>('hint');
@@ -1824,6 +1836,7 @@ hintBtn.addEventListener('click', () => {
 function showSolution(): void {
   if (!current) return;
   board.cancelInteraction();
+  if (current.presetKey) revealedLevels.add(current.presetKey);
   board.reveal = solutionView(current.puzzle, current.solution);
   board.setComplete(false);
   resetHint();

@@ -103,7 +103,7 @@ function describe(p: Puzzle, r: ReturnType<typeof solveLogically>): string {
 
 function main(argv: string[]): void {
   const { cmd, pos, flags } = parseArgs(argv);
-  if (cmd === 'help' || flags.help) {
+  if (cmd === 'help' || cmd === '--help' || cmd === '-h' || flags.help) {
     console.log(HELP);
     return;
   }

@@ -4,7 +4,7 @@ import { parseKey, type ShapeKey } from '../engine/shape.ts';
 import type { Puzzle } from '../engine/types.ts';
 import type { Hint, Mistake } from './analysis.ts';
 import { Haptics } from './haptics.ts';
-import { isBoardViewportControl, preventBoardTouchDefault } from './boardTouch.ts';
+import { isBoardOverlay, isBoardViewportControl, preventBoardTouchDefault } from './boardTouch.ts';
 import { boardRotationTransform, pointOnRotatedBoard, sizeBoard, type BoardRotation } from './boardGeometry.ts';
 import {
   borderEdgeCoord, borderEdgesOnStroke, nearestBorder, paintCellsOnStroke,
@@ -489,6 +489,9 @@ export class Board {
 
   /** Abort any active pointer drag/pinch cleanly before external mutations (undo, clear, etc.). */
   cancelInteraction(): void {
+    // Edits already made by the aborted stroke stay on the board (and in the
+    // undo history), so main still has to save them and refresh its UI.
+    const changed = this.changed;
     this.cancelLongPress();
     if (this.pointerId !== -1) this.safeReleasePointerCapture(this.pointerId);
     for (const id of this.touchPoints.keys()) this.safeReleasePointerCapture(id);
@@ -515,10 +518,11 @@ export class Board {
     this.haptics.end(false);
     this.changed = false;
     this.requestDraw();
+    if (changed) this.cb.onChange();
   }
 
   private onDown(e: PointerEvent): void {
-    if (!this.ps || this.reveal || isBoardViewportControl(e.target)) return;
+    if (!this.ps || this.reveal || isBoardViewportControl(e.target) || isBoardOverlay(e.target)) return;
     if (e.pointerType === 'touch') {
       // A third finger must not replace either of the two tracked fingers.
       if (this.touchPoints.size >= 2) return;

@@ -205,7 +205,7 @@ export const SCENES: Record<LessonId, LessonScenes> = {
   areaBudget: [
     frame(v('3..', '..3'), [], [], ['0,0', '1,2']),
     frame(v('AA.', '.BB'), [], [], ['0,0', '1,2']),
-    frame(v('AAA', 'BBB'), v('0,2,D', '1,0,R', '1,1,R'), v('0,0,R', '0,1,R', '1,1,R'), ['0,2', '1,0']),
+    frame(v('AAA', 'BBB'), v('0,0,D', '0,1,D', '0,2,D'), v('0,0,R', '0,1,R', '1,0,R', '1,1,R'), ['0,2', '1,0']),
   ],
   loopyCorner: [
     frame(v('000', '0#.', '0..'), [], [], ['0,0', '0,2']),
