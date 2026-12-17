@@ -1,3 +1,5 @@
+import { rosePathSupport } from './roseFlow.ts';
+import { pairedOutlines } from './rules/pairedOutlines.ts';
 import { canCompareOwners } from './ownerCases.ts';
 import { createEngine, directRound, initialState, propagate, verify, type Engine, type Step } from './engine.ts';
 import type { CoreRule } from './rules/core.ts';
@@ -106,6 +108,7 @@ export const SKILL_WEIGHT: Record<string, number> = {
   'owner-quota': 1.18,
   'both-ways': 2.5,
   'edge-links': 2.8,
+  'rose-paths': 3.0,
   'strip-support': 3.0,
   'owner-cases': 3.0,
   'cover-table': 3.0,
@@ -423,6 +426,7 @@ export const TECHNIQUE_LABELS: Record<string, string> = {
   'both-ways': '한 변을 막거나 이어 보아도 두 경우 모두 이 변의 결론이 같습니다.',
   'edge-links': '한 변이 다른 변을 강제하면 그 반대도 역순으로 연결됩니다.',
   'tower-path': '대각선 두 칸을 같은 구역으로 잇는 데 꼭 필요한 길입니다.',
+  'rose-paths': '서로 겹치지 않는 기호 연결 경로를 비교합니다.',
   'strip-support': '한 줄씩 가능한 연결을 비교하면 이 변의 표시가 같습니다.',
   'owner-cases': '가능한 주인을 하나씩 확인해 공통된 변을 찾습니다.',
   'cover-table': '겹치지 않는 배치들의 공통 경계만 표시합니다.',
@@ -475,10 +479,16 @@ function preferOwnerCases(engine: Engine): boolean {
     engine.puzzle.clues.filter(c => c.type === 'compass' || c.type === 'polyomino').length > 8;
 }
 
+function largeRose(engine: Engine) {
+  const [clue] = engine.puzzle.clues;
+  return engine.puzzle.clues.length === 1 && engine.grid.activeCount > 100 &&
+    clue.type === 'rose' && clue.symbolCount > 1 && clue.symbolCount <= 15 ? clue : undefined;
+}
+
 function preferTable(engine: Engine, state: State): boolean {
   const has = (kind:string)=>engine.rules.some(r=>r.kind===kind);
   if(state.unknownCount < 40 || has('match')) return false;
-  if (majoritySizes(engine) || preferOwnerCases(engine)) return true;
+  if (largeRose(engine) || majoritySizes(engine) || preferOwnerCases(engine)) return true;
   if (has('mismatch') && has('difference') && engine.puzzle.clues.some(c =>
     c.type === 'range' && (c.max ?? Infinity) <= 7)) return true;
   return (has('boxy') && has('solitude')) || (has('watchtower') && has('twoRegion')) ||
@@ -508,6 +518,12 @@ function retryTable(state: State, last: number): boolean {
 
 function tableDeductions(engine: Engine, state: State, deadline?: number, budget = 900): Deduction[] {
   const has = (kind: string) => engine.rules.some(r => r.kind === kind);
+  // On a broad board with several unrestricted twins, independent
+  // placement lists consume the budget before the paired comparison.
+  if (state.unknownCount > 60 && has('nonBoxy') && has('delta') &&
+      engine.puzzle.clues.filter(c => c.type === 'gemini').length >= 2) return [];
+  const pathClue = largeRose(engine);
+  if (pathClue) return rosePathSupport(engine, state, pathClue, Math.min(deadline ?? Infinity, Date.now() + 2200));
   const quotaSweep = has('compass') && !has('range') && !has('boxy') && !has('polyomino') && !has('gemini');
   const areaSweep = engine.puzzle.clues.every(c => c.type === 'areaNumber' || c.type === 'inequality');
   const rose = engine.puzzle.clues.find(c => c.type === 'rose');
@@ -920,6 +936,19 @@ function regionCases(engine: Engine, state: State, deadline?: number): Deduction
       result.push({ edge: i, value: common[i] as 1 | 2, tier: 6, technique, ...(areaCases.length ? { areaCases } : {}) });
     }
     return result;
+  }
+  for (const q of engine.puzzle.clues) if (q.type === 'gemini' && g.activeCount <= 64) {
+    const { a, b } = q.edge;
+    if (state.isClosed(state.comp(a)) || state.comp(a).cells.length + state.comp(b).cells.length < 5) continue;
+    const pairs = pairedOutlines(state, a, b, Math.min(deadline ?? Infinity, Date.now() + 100));
+    if (!pairs?.length || pairs.length > budget) continue;
+    const ds = compare(pairs, (s, pair) => {
+      for (const cells of pair) for (const c of cells) for (let j = 0; j < g.adj[c].length; j++) {
+        if (!s.setEdge(g.adjEdge[c][j], cells.includes(g.adj[c][j]) ? JOIN : WALL)) return false;
+      }
+      return true;
+    }, 'region-cases');
+    if (ds.length) return ds;
   }
   if (engine.rules.some(r => r.kind === 'match')) {
     const c = state.compById[state.compIds[0]]!;

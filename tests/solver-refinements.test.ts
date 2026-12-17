@@ -1,3 +1,5 @@
+import { rosePathSupport } from '../src/engine/roseFlow.ts';
+import { pairedOutlines } from '../src/engine/rules/pairedOutlines.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createEngine, initialState, propagate, verify } from '../src/engine/engine.ts';
@@ -253,7 +255,7 @@ test('cross-rule walkthrough steps reproduce the reference edges without search 
     ['0373', 'cover-table'], ['0374', 'cover-table'], ['1092', 'cover-table'], ['1407a', 'strip-support'],
     ['0970', 'match-cases'], ['1085a', 'cover-table'], ['0844', 'strip-support'],
     ['0312', 'strip-support'], ['1246', 'strip-support'],
-    ['0683', 'owner-cases'], ['1080', 'owner-cases'], ['1093', 'owner-cases'], ['1258', 'owner-cases'],
+    ['0683', 'owner-cases'], ['1080', 'owner-cases'], ['1093', 'owner-cases'], ['1258', 'owner-cases'], ['0850', 'region-cases'], ['1434', 'rose-paths'],
     ['0864b', 'match-cases'], ['1348', 'cover-table'], ['0999', 'strip-support'],
     ['0977', 'strip-support'], ['1322', 'strip-support']]) {
     const level = levels.find(l => l.id.endsWith('/' + id))!;
@@ -414,10 +416,19 @@ test('placement and sweep tables preserve every completion of every partial edge
         if (!marks) {
           marks = coverSupport(engine, state, Infinity);
           marks.push(...componentSweep(state, puzzle.clues));
+          const rose = puzzle.clues.find(c => c.type === 'rose');
+          if (rose && rose.symbolCount > 1) marks.push(...rosePathSupport(engine, state, rose, Infinity));
           for (let d = 0; d < 8; d++) marks.push(...stripSupport(engine, state, undefined, d));
           cache.set(key, marks);
         }
         for (const mark of marks) assert.equal(mark.value, answer[mark.edge]);
+        for (const clue of puzzle.clues) if (clue.type === 'gemini') {
+          const { a, b } = clue.edge;
+          const pairs = pairedOutlines(state, a, b);
+          assert.ok(pairs?.some(([left, right]) => [left, right].every((cells, i) =>
+            labels.every((label, x) => cells.includes(x) === (label === labels[i ? b : a])))));
+          assert.equal(pairedOutlines(state, a, b, 0), undefined);
+        }
       }
     }
     enumerate(1, 0);

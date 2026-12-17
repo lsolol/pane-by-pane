@@ -16,7 +16,7 @@ interface Cut {
 /** Sweep joined components instead of individual squares. Unfinished
  * pieces need no region names. Track their clues and separating walls.
  * Other clues are relaxed, so only unanimous marks may be used. */
-export function componentSweep(state: State, clues: Clue[], deadline = Infinity): Deduction[] {
+export function componentSweep(state: State, clues: Clue[], deadline = Infinity, reverseDiagonal = false): Deduction[] {
   const g = state.grid;
   const rose = clues.find((c) => c.type === 'rose');
   const loops = clues.some((c) => c.type === 'loopy');
@@ -43,6 +43,7 @@ export function componentSweep(state: State, clues: Clue[], deadline = Infinity)
   const diagonal = rose && brick && g.activeCount < g.cells;
   const rank = (c: number) => {
     const x = c % g.w, y = Math.floor(c / g.w);
+    if (reverseDiagonal) return -(x + y) * g.w - x;
     if (diagonal) return (x - y) * g.w + x;
     return binary ? x * g.h + y : c;
   };
