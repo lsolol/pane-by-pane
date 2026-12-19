@@ -1,4 +1,5 @@
 import { compassPair, compassPaths } from './compassPaths.ts';
+import { popcount4 } from './rules/foreign.ts';
 import { rosePathSupport } from './roseFlow.ts';
 import { pairedOutlines } from './rules/pairedOutlines.ts';
 import { canCompareOwners } from './ownerCases.ts';
@@ -147,6 +148,17 @@ function usesGlobalCover(tech: string): boolean {
   return tech === 'match-cover' || tech === 'match-twins' || tech === 'mismatch-cover';
 }
 
+// Monotone in every input: the generator uses this same calculation as
+// a lower bound while solving. Repeated routine work saturates quickly.
+function traceScore(base: number, denom: number, cover: number, peak: number,
+  direct: number, advanced: number, looks: number, bifSum: number, bifCount: number): number {
+  return base + cover + 2.1 * Math.min(3, peak) +
+    Math.min(0.35, 0.09 * Math.log1p(direct) / denom) +
+    Math.min(1, 0.35 * Math.log1p(advanced) / denom) +
+    Math.min(2.8, 0.95 * Math.log1p(looks)) +
+    Math.min(2, 0.6 * Math.log1p(bifSum) + 0.3 * Math.log1p(bifCount));
+}
+
 function staticDifficultyBase(engine: Engine): number {
   const g = engine.grid;
   const rk = new Set<string>();
@@ -171,8 +183,8 @@ function staticDifficultyBase(engine: Engine): number {
     (rk.has('bricky') || rk.has('loopy') || rk.has('watchtower') ? 0.25 : 0) +
     (rk.has('solitude') || rk.has('boxy') || rk.has('nonBoxy') ? 0.2 : 0) +
     (rk.has('shapeBank') || rk.has('gemini') || rk.has('delta') ? 0.2 : 0);
-  return 0.48 * scale + 0.41 * logSize + 0.26 * ruleSpan + 0.20 * relPenalty + 0.36 * sparsity +
-    (rk.has('mismatch') ? INVENTORY_COST : 0);
+  return Math.min(2.4, 0.55 * (0.48 * scale + 0.41 * logSize + 0.26 * ruleSpan + 0.20 * relPenalty + 0.36 * sparsity +
+    (rk.has('mismatch') ? INVENTORY_COST : 0)));
 }
 
 /**
@@ -268,14 +280,7 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
       bifCount++;
     }
     const lookEdges = capLookEdges + extraLookEdges;
-    const lb =
-      baseScore + capCover +
-      0.12 * maxSkill +
-      0.04 * (Math.log1p(capDirect) / denom) +
-      0.20 * (Math.log1p(capAdv) / denom) +
-      0.34 * (lookEdges > 0 ? Math.log1p(lookEdges) : 0) +
-      0.08 * (Math.log1p(bifSum) / denom) +
-      0.04 * Math.log1p(bifCount);
+    const lb = traceScore(baseScore, denom, capCover, maxSkill, capDirect, capAdv, lookEdges, bifSum, bifCount);
     return Math.round(lb * 100) / 100 >= maxScore;
   };
   const finish = (state: State | null): LogicalResult => {
@@ -519,7 +524,7 @@ function retryTable(state: State, last: number): boolean {
   return state.unknownCount < last && (state.unknownCount <= 60 || state.unknownCount <= Math.floor(last * 0.7));
 }
 
-function tableDeductions(engine: Engine, state: State, deadline?: number, budget = 900): Deduction[] {
+function tableDeductions(engine: Engine, state: State, deadline?: number, budget = 900, explain = false): Deduction[] {
   const has = (kind: string) => engine.rules.some(r => r.kind === kind);
   // On a broad board with several unrestricted twins, independent
   // placement lists consume the budget before the paired comparison.
@@ -543,7 +548,7 @@ function tableDeductions(engine: Engine, state: State, deadline?: number, budget
   const end = Math.min(deadline ?? Infinity, Date.now() + (quotaSweep || areaSweep || compassCover || majoritySizes(engine) ? 1650 : budget));
   if (quotaSweep) {
     if (compassPlacements(engine) || preferOwnerCases(engine)) {
-      const marks = coverSupport(engine, state, end);
+      const marks = coverSupport(engine, state, end, undefined, explain);
       if (marks.length) return marks;
     }
     return stripSupport(engine, state, end);
@@ -558,7 +563,7 @@ function tableDeductions(engine: Engine, state: State, deadline?: number, budget
       (c.type === 'areaNumber' && (has('sizeSeparation') || c.value * 2 > engine.grid.activeCount)) ||
       c.type === 'polyomino' || c.type === 'mismatch' || c.type === 'boxy' ||
       (c.type === 'range' && (c.max ?? Infinity) <= 7))) {
-    const marks = coverSupport(engine, state, end);
+    const marks = coverSupport(engine, state, end, undefined, explain);
     if (marks.length) return marks;
   }
   // A sweep does not track distinct shapes. Preserve the remaining
@@ -583,13 +588,29 @@ export function allDeductions(engine: Engine, state: State, capture?: (work: Sta
   out.sort((a, b) => a.tier - b.tier);
   const seen = new Set<number>();
   const fresh = out.filter((d) => state.edge[d.edge] === 0 && !seen.has(d.edge) && seen.add(d.edge));
+  // Show the positive outline evidence first. After joining, a local fence
+  // may explain a boundary without requiring another outline enumeration.
+  if (fresh.some(d => d.outline && d.value === JOIN) && fresh.some(d => d.outline && d.value === WALL)) {
+    const joins = new Set(fresh.filter(d => d.value === JOIN).map(d => d.edge));
+    const defer = new Set<number>();
+    for (const c of engine.puzzle.clues) {
+      if (c.type !== 'fenceShape') continue;
+      const edges = engine.grid.adjEdge[c.cell];
+      if (!edges.some(e => joins.has(e))) continue;
+      const openings = 4 - popcount4(c.sides);
+      if (edges.filter(e => state.edge[e] === JOIN || joins.has(e)).length === openings) {
+        for (const e of edges) defer.add(e);
+      }
+    }
+    return fresh.filter(d => !d.outline || d.value === JOIN || !defer.has(d.edge));
+  }
   if (fresh.length) return fresh;
   const earlyTable = preferTable(engine,work);
   if(!earlyTable) {
     const looks = lookahead(engine, work, deadline);
     if (looks.length) return looks;
   }
-  const pending = memo?.computed ? memo.marks.filter(d => !work.edge[d.edge]) : tableDeductions(engine, work, deadline);
+  const pending = memo?.computed ? memo.marks.filter(d => !work.edge[d.edge]) : tableDeductions(engine, work, deadline, 900, true);
   if (memo && !memo.computed) {
     memo.lastTableUnknowns = work.unknownCount;
     memo.computed = true;
@@ -610,7 +631,7 @@ export function allDeductions(engine: Engine, state: State, capture?: (work: Sta
   if (!b && memo && (!memo.retried || compassPlacements(engine)) && retryTable(work, memo.lastTableUnknowns ?? 0)) {
     memo.retried = true;
     memo.lastTableUnknowns = work.unknownCount;
-    return memo.marks = tableDeductions(engine, work, deadline, 1500);
+    return memo.marks = tableDeductions(engine, work, deadline, 1500, true);
   }
   return b?.deductions ?? [];
 }
@@ -1088,9 +1109,7 @@ function probeAltSolution(
 }
 
 /**
- * Skill-weighted difficulty score calibrated via 5-fold cross-validation across
- * the 1,229 official puzzles using general deduction-skill complexity weights,
- * logical trace depth, and general board/rule structure (normalized by board size).
+ * Skill-first heuristic. Board size and repeated work have bounded influence.
  */
 export function difficultyScore(r: Pick<LogicalResult, 'steps' | 'maxTier' | 'solved'>, engine: Engine): number {
   const denom = Math.max(0.75, Math.sqrt(Math.max(1, engine.grid.activeCount) / 36));
@@ -1118,14 +1137,7 @@ export function difficultyScore(r: Pick<LogicalResult, 'steps' | 'maxTier' | 'so
       }
     }
   }
-  const score =
-    staticDifficultyBase(engine) + cover +
-    0.12 * maxSkill +
-    0.04 * (Math.log1p(direct) / denom) +
-    0.20 * (Math.log1p(adv) / denom) +
-    0.34 * (lookEdges > 0 ? Math.log1p(lookEdges) : 0) +
-    0.08 * (Math.log1p(bifSum) / denom) +
-    0.04 * Math.log1p(bifCount) +
+  const score = traceScore(staticDifficultyBase(engine), denom, cover, maxSkill, direct, adv, lookEdges, bifSum, bifCount) +
     (r.solved ? 0 : 0.82);
   return Math.round(score * 100) / 100;
 }

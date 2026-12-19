@@ -432,8 +432,8 @@ export class BoxyRule implements Rule {
       for (let i = 0; i < es.length; i++) {
         if (state.edge[es[i]] !== UNKNOWN) continue;
         const o = g.adj[c][i];
-        if (seen[o] !== stamp) out.push({ edge: es[i], value: WALL, technique: 'shape-place', tier: 3 });
-        else if (inter[o] === count) out.push({ edge: es[i], value: JOIN, technique: 'shape-place', tier: 3 });
+        if (seen[o] !== stamp) out.push({ edge: es[i], value: WALL, technique: 'shape-place', tier: 3, source: comp.cells[0], count });
+        else if (inter[o] === count) out.push({ edge: es[i], value: JOIN, technique: 'shape-place', tier: 3, source: comp.cells[0], count });
       }
     }
     return true;
@@ -537,9 +537,10 @@ export class NonBoxyRule implements Rule {
     return { lo: 3 };
   }
 
-  propagate(state: State, out: Deduction[]): boolean {
+  propagate(state: State, out: Deduction[], failure?: { cell?: number }): boolean {
     const g = state.grid;
     for (const rawComp of state.comps.values()) {
+      if (failure) failure.cell = rawComp.cells[0];
       if (!this.dropRect(state, rawComp)) return false;
       let comp = state.compById[rawComp.id]!;
       // Pin non-rectangle shape sets for small bounded components (size <= 4) so shape-place applies.
@@ -569,8 +570,9 @@ export class NonBoxyRule implements Rule {
         last = e;
       }
       if (exits === 0) return false;
-      if (exits === 1) out.push({ edge: last, value: JOIN, technique: 'forced-exit', tier: 2 });
+      if (exits === 1) out.push({ edge: last, value: JOIN, technique: 'forced-exit', tier: 2, source: comp.cells[0] });
     }
+    if (failure) failure.cell = undefined;
     return this.checkCavity(state, out);
   }
 

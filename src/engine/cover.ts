@@ -270,7 +270,7 @@ function compassPockets(engine: Engine, state: State, flags: bigint[], leaves: S
  * occupying the same cells and carrying the same pending shape constraints
  * admit the same continuations. Intersect, never union, their forced marks. */
 export function coverSupport(engine: Engine, state: State, deadline: number,
-  budget?: { anchors: number[]; masks: Uint8Array }): Deduction[] {
+  budget?: { anchors: number[]; masks: Uint8Array }, explain = false): Deduction[] {
   if (Date.now() >= deadline) return [];
   const sizesForMajority = majoritySizes(engine);
   if (sizesForMajority) return majoritySupport(engine, state, deadline, sizesForMajority);
@@ -444,6 +444,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
         if (used & flags[g.cells + i]) columns[g.cells + i].push(tile);
     }
   const first: Row = { wtCounts: towers.map(() => 0), frontierBySize: Array<bigint>(sizes.size).fill(0n), used: 0n, joins: 0n, walls: 0n, shapes: 0n, pairs: Array<number>(pairs.length + linksBySize.length).fill(0) };
+  const widths: number[] = [];
   let layer = new Map<string | bigint, Row>([[0n, first]]);
   let work = 0;
   const order = needed.slice().sort((a, b) => columns[a].length - columns[b].length);
@@ -579,12 +580,14 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
       }
     }
     if (!next.size) return [];
+    widths.push(next.size);
     layer = next;
     if (settled) break;
   }
   let joins = -1n,
     walls = -1n,
     found = false;
+  let survivors = 0;
   const compare = compareOwners ? ownerCases(engine, state, flags, deadline) : undefined;
   for (const r of layer.values()) {
     if (complete && r.used !== required) continue;
@@ -659,13 +662,74 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
     }
     joins &= r.joins;
     walls &= r.walls;
+    survivors++;
     found = true;
   }
   const out: Deduction[] = [];
+  const cellsOf = (t: Tile) => all.filter(c => t.used & flags[c]);
   if (found)
     for (let e = 0; e < g.edges; e++)
       if (!state.edge[e] && (joins | walls) & flags[e]) {
-        out.push({ edge: e, value: joins & flags[e] ? JOIN : WALL, technique: compare ? 'owner-cases' : 'cover-table', tier: 6 });
+        const value = joins & flags[e] ? JOIN : WALL;
+        if (!explain) {
+          out.push({ edge: e, value, technique: compare ? 'owner-cases' : 'cover-table', tier: 6 });
+          continue;
+        }
+        // Use an outline touching this edge, not the first column in the
+        // table. An opposite mark cannot extend to a surviving combination.
+        const start = columns[g.edgeA[e]].length ? g.edgeA[e] : g.edgeB[e];
+        const choices = columns[start].slice(0, 64);
+        const contrary = choices.filter(t => (value === JOIN ? t.walls : t.joins) & flags[e]);
+        let opposite = contrary[0], blocked: number | undefined;
+        // On small tables look for a short explanation: choosing this
+        // outline would overlap every remaining way to cover another cell.
+        if (all.length <= 64) for (const tile of contrary.slice(0, 4)) {
+          blocked = order.find(c => c < g.cells && !(tile.used & flags[c]) &&
+            columns[c].length > 0 && columns[c].length <= 32 && columns[c].every(t => t.used & tile.used));
+          if (blocked !== undefined) { opposite = tile; break; }
+        }
+        // Follow forced non-overlapping placements until a cell loses
+        // its last candidate. Never infer a failure from a partial column.
+        const forced: number[][] = [];
+        if (opposite && blocked === undefined && all.length <= 64) {
+          let used = opposite.used;
+          for (let pass = 0; pass < 8; pass++) {
+            let next: Tile | undefined;
+            for (const c of order) {
+              if (c >= g.cells || (used & flags[c]) || columns[c].length > 64) continue;
+              const feasible = columns[c].filter(t => !(t.used & used));
+              if (!feasible.length) { blocked = c; break; }
+              if (feasible.length === 1) next = feasible[0];
+            }
+            if (blocked !== undefined || !next) break;
+            forced.push(cellsOf(next));
+            used |= next.used;
+          }
+        }
+        const samples = choices.filter(t => (value === JOIN ? t.joins : t.walls) & flags[e]).slice(0, 2).map(cellsOf);
+        out.push({ edge: e, value, technique: compare ? 'owner-cases' : 'cover-table', tier: 6,
+          table: { start, widths, survivors, samples, blocked, forced, rejected: opposite && cellsOf(opposite),
+            failures: opposite && blocked === undefined && all.length <= 64
+              ? explainOverlap(opposite.used, order, columns, flags, g.cells) : undefined } });
       }
   return Date.now() >= deadline ? [] : out;
+}
+
+// Explanation only. List the uncovered cells at every dead end of a
+// small exact-cover fork. Discard the entire explanation on budget expiry.
+function explainOverlap(start: bigint, order: number[], columns: Tile[][], flags: bigint[], cells: number) {
+  let budget = 80;
+  const failures: number[] = [];
+  function check(used: bigint, depth: number): boolean {
+    if (--budget < 0 || depth > 12) return false;
+    let choices: Tile[] | undefined;
+    for (const c of order) {
+      if (c >= cells || (used & flags[c]) || columns[c].length > 64) continue;
+      const options = columns[c].filter(t => !(t.used & used));
+      if (!options.length) { failures.push(c); return true; }
+      if (!choices || options.length < choices.length) choices = options;
+    }
+    return !!choices && choices.every(t => check(used | t.used, depth + 1));
+  }
+  return check(start, 0) ? failures : undefined;
 }

@@ -10,6 +10,19 @@ import type { Labels } from '../types.ts';
  * first, so the recorded max tier reflects what a careful human would need.
  */
 export interface Deduction {
+  source?: number;
+  count?: number;
+  vertex?: { x: number; y: number };
+  groups?: string[];
+  rotations?: number;
+  minimum?: number;
+  symbol?: number;
+  quota?: [number, number, number];
+  areas?: [bigint, bigint];
+  linkFailure?: string;
+  links?: number[][];
+  table?: { start: number; widths: number[]; samples?: number[][]; rejected?: number[]; blocked?: number; forced?: number[][]; failures?: number[]; survivors?: number };
+  outline?: { anchor: number; count: number };
   areaCases?: { size: number; failure?: string; cell?: number; example?: number; value?: number }[];
   pivot?: number;
   edge: number;

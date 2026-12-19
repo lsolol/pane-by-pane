@@ -27,7 +27,7 @@ export function fencePatternKey(sides: number): string {
   return canonical(p);
 }
 
-function popcount4(x: number): number {
+export function popcount4(x: number): number {
   return ((x & 1) ? 1 : 0) + ((x & 2) ? 1 : 0) + ((x & 4) ? 1 : 0) + ((x & 8) ? 1 : 0);
 }
 
@@ -174,7 +174,7 @@ export class FenceShapeRule implements Rule {
 
       let wallAll = 15;
       let joinAll = 15;
-      let valid = 0;
+      let valid = 0, rotations = 0;
       const rots = c.rots;
 
       for (let ri = 0; ri < rots.length; ri++) {
@@ -216,6 +216,7 @@ export class FenceShapeRule implements Rule {
         if (comp.cells.length + extraCells > comp.hi) continue;
 
         valid++;
+        rotations |= 1 << r;
         wallAll &= r;
         joinAll &= ~r & 15;
       }
@@ -230,10 +231,10 @@ export class FenceShapeRule implements Rule {
         const bit = 1 << d;
         if (wallAll & bit) {
           const fromEdgeOnly = (edgeOnlyWall & bit) !== 0;
-          out.push({ edge: e, value: WALL, technique: fromEdgeOnly ? 'palisade' : 'fence-comp', tier: fromEdgeOnly ? 1 : 2 });
+          out.push({ edge: e, value: WALL, technique: fromEdgeOnly ? 'palisade' : 'fence-comp', source: c.cell, rotations, tier: fromEdgeOnly ? 1 : 2 });
         } else if (joinAll & bit) {
           const fromEdgeOnly = (edgeOnlyJoin & bit) !== 0;
-          out.push({ edge: e, value: JOIN, technique: fromEdgeOnly ? 'palisade' : 'fence-comp', tier: fromEdgeOnly ? 1 : 2 });
+          out.push({ edge: e, value: JOIN, technique: fromEdgeOnly ? 'palisade' : 'fence-comp', source: c.cell, rotations, tier: fromEdgeOnly ? 1 : 2 });
         }
       }
     }
@@ -385,10 +386,10 @@ export class CompassRule implements Rule {
       const maxArea = Math.min(comp.hi, 1 + v + h,
         v + g.activeCount - up - down, h + g.activeCount - left - right);
       if (!state.narrow(comp, minArea, maxArea)) return false;
-      if (c.up === 0 && c.eUp >= 0) out.push({ edge: c.eUp, value: WALL, technique: 'compass', tier: 1 });
-      if (c.right === 0 && c.eRight >= 0) out.push({ edge: c.eRight, value: WALL, technique: 'compass', tier: 1 });
-      if (c.down === 0 && c.eDown >= 0) out.push({ edge: c.eDown, value: WALL, technique: 'compass', tier: 1 });
-      if (c.left === 0 && c.eLeft >= 0) out.push({ edge: c.eLeft, value: WALL, technique: 'compass', tier: 1 });
+      if (c.up === 0 && c.eUp >= 0) out.push({ edge: c.eUp, value: WALL, technique: 'compass', source: c.cell, tier: 1 });
+      if (c.right === 0 && c.eRight >= 0) out.push({ edge: c.eRight, value: WALL, technique: 'compass', source: c.cell, tier: 1 });
+      if (c.down === 0 && c.eDown >= 0) out.push({ edge: c.eDown, value: WALL, technique: 'compass', source: c.cell, tier: 1 });
+      if (c.left === 0 && c.eLeft >= 0) out.push({ edge: c.eLeft, value: WALL, technique: 'compass', source: c.cell, tier: 1 });
     }
     return true;
   }
@@ -662,7 +663,7 @@ export class CompassRule implements Rule {
             const other = compById[oid]!;
             if (this.exceedsWith(c, curUp, curDown, curLeft, curRight, other, w)) {
               const tier = (c.up === 0 || c.down === 0 || c.left === 0 || c.right === 0) ? 1 : 2;
-              out.push({ edge: e, value: WALL, technique: 'compass', tier });
+              out.push({ edge: e, value: WALL, technique: 'compass', source: c.cell, tier });
             }
           }
         }
@@ -695,6 +696,7 @@ export class CompassRule implements Rule {
             const oc = compById[compOf[nbCell]]!;
             if (this.hasMergeConflict(state, comp, oc) || this.exceedsWith(c, curUp, curDown, curLeft, curRight, oc, w)) continue;
             let mustJoin = false;
+            let available = fullReach;
             if (tightUp || tightDown || tightLeft || tightRight) {
               for (let j = 0; j < oc.cells.length; j++) {
                 const cell = oc.cells[j];
@@ -718,9 +720,18 @@ export class CompassRule implements Rule {
                 rWithout.rRight < needRight
               ) {
                 mustJoin = true;
+                available = rWithout;
               }
             }
-            if (mustJoin) out.push({ edge: e, value: JOIN, technique: 'compass-reach', tier: 3 });
+            if (mustJoin) {
+              const needs = [needUp, needRight, needDown, needLeft];
+              const counts = [available.rUp, available.rRight, available.rDown, available.rLeft];
+              const dir = needs.findIndex((n, i) => n > 0 && (available === fullReach
+                ? counts[i] === n && oc.cells.some(v => [Math.floor(v/w) < cy, v%w > cx, Math.floor(v/w) > cy, v%w < cx][i])
+                : counts[i] < n));
+              out.push({ edge: e, value: JOIN, technique: 'compass-reach', source: c.cell, tier: 3,
+                quota: dir < 0 ? undefined : [dir, needs[dir], counts[dir]] });
+            }
           }
         }
       }

@@ -145,7 +145,7 @@ export class BrickyRule implements Rule {
           }
         }
         if (walls === 2) return false;
-        if (walls === 1 && unknown >= 0) out.push({ edge: unknown, value: JOIN, technique: 'bricky', tier: 1 });
+        if (walls === 1 && unknown >= 0) out.push({ edge: unknown, value: JOIN, technique: 'bricky', tier: 1, vertex: v });
         continue;
       }
       if (v.edges.length < 4) continue;
@@ -162,7 +162,7 @@ export class BrickyRule implements Rule {
       }
       if (walls === 4) return false;
       if (walls === 3 && unknown >= 0) {
-        out.push({ edge: unknown, value: JOIN, technique: 'bricky', tier: 1 });
+        out.push({ edge: unknown, value: JOIN, technique: 'bricky', tier: 1, vertex: v });
       } else if (twoSizeLoopy) {
         // With SizeSeparation + 2 globally allowed sizes, 3-way T-junctions are also impossible: degree is 0 or 2 only.
         if (walls >= 3) return false;
@@ -442,7 +442,7 @@ export class LoopyRule implements Rule {
       }
       if (unknowns === 0 && walls % 2 === 1) return false;
       if (unknowns === 1) {
-        out.push({ edge: last, value: walls % 2 === 1 ? WALL : JOIN, technique: 'loopy', tier: 1 });
+        out.push({ edge: last, value: walls % 2 === 1 ? WALL : JOIN, technique: 'loopy', tier: 1, vertex: v });
         emittedAtEdge.add(last);
       }
     }
@@ -663,6 +663,7 @@ const PARTITIONS_4_3: readonly (readonly number[])[] = [
 ];
 
 interface PreparedTower {
+  x: number; y: number;
   cells: number[];
   edges: number[];
   edgePairs: [number, number, number][]; // [edgeIdx, i, j]
@@ -698,7 +699,7 @@ export class WatchtowerRule implements Rule {
           if (e >= 0) edgePairs.push([e, i, j]);
         }
       }
-      return { cells, edges, edgePairs, count: c.count, isFullQuad };
+      return { x: c.x, y: c.y, cells, edges, edgePairs, count: c.count, isFullQuad };
     });
     this.towersAtCell = Array.from({ length: grid.cells }, () => []);
     for (const t of this.towers) {
@@ -720,8 +721,8 @@ export class WatchtowerRule implements Rule {
 
   init(_state: State, out: Deduction[]): boolean {
     for (const t of this.towers) {
-      if (t.count === 1) for (const e of t.edges) out.push({ edge: e, value: JOIN, technique: 'watchtower', tier: 1 });
-      if (t.count === t.cells.length && t.count > 1) for (const e of t.edges) out.push({ edge: e, value: WALL, technique: 'watchtower', tier: 1 });
+      if (t.count === 1) for (const e of t.edges) out.push({ edge: e, value: JOIN, technique: 'watchtower', tier: 1, vertex: t });
+      if (t.count === t.cells.length && t.count > 1) for (const e of t.edges) out.push({ edge: e, value: WALL, technique: 'watchtower', tier: 1, vertex: t });
     }
     return true;
   }
@@ -780,6 +781,7 @@ export class WatchtowerRule implements Rule {
               : null;
       if (!parts) continue;
 
+      const groups: string[] = [];
       let validCount = 0;
       let only: readonly number[] | undefined;
       const edgeMaskAllSame = new Uint8Array(t.edgePairs.length).fill(1);
@@ -815,6 +817,7 @@ export class WatchtowerRule implements Rule {
         if (!ok) continue;
 
         validCount++;
+        groups.push(p.join(''));
         only = p;
         for (let ei = 0; ei < t.edgePairs.length; ei++) {
           const [, a, b] = t.edgePairs[ei];
@@ -837,8 +840,8 @@ export class WatchtowerRule implements Rule {
         for (let ei = 0; ei < t.edgePairs.length; ei++) {
           const [e] = t.edgePairs[ei];
           if (edge[e] !== UNKNOWN) continue;
-          if (edgeMaskAllSame[ei]) out.push({ edge: e, value: JOIN, technique: 'watchtower-local', tier: 2 });
-          else if (edgeMaskAllDiff[ei]) out.push({ edge: e, value: WALL, technique: 'watchtower-local', tier: 2 });
+          if (edgeMaskAllSame[ei]) out.push({ edge: e, value: JOIN, technique: 'watchtower-local', tier: 2, vertex: t, count: validCount, groups });
+          else if (edgeMaskAllDiff[ei]) out.push({ edge: e, value: WALL, technique: 'watchtower-local', tier: 2, vertex: t, count: validCount, groups });
         }
       }
     }

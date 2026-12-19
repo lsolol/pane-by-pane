@@ -14,6 +14,8 @@ export interface SolveOptions {
   nodeLimit?: number;
   /** optional wall-clock deadline (Date.now() ms) */
   deadlineMs?: number;
+  /** Search this partition's branch first, still verifying every solution. */
+  prefer?: Labels;
 }
 
 export interface SolveResult {
@@ -34,10 +36,15 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
 
   // Iterative DFS avoids deep call-stack growth on large grids (up to 20x20).
   const stack: State[] = [start];
+  const deferred: number[] = [-1];
   while (stack.length > 0) {
     const state = stack.pop()!;
+    // Only propagate a sibling if the first branch did not reach the limit.
+    const pending = deferred.pop()!;
+    if (pending >= 0 && (!state.setEdge(pending >> 1, pending & 1 ? WALL : JOIN) ||
+        !propagate(engine, state))) continue;
     res.nodes++;
-    if (res.nodes > nodeLimit || (deadlineMs !== undefined && (res.nodes & 63) === 0 && Date.now() >= deadlineMs)) {
+    if (res.nodes > nodeLimit || (deadlineMs !== undefined && Date.now() >= deadlineMs)) {
       res.aborted = true;
       break;
     }
@@ -50,13 +57,11 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
       continue;
     }
     const e = chooseEdge(state);
-    // Push WALL first so JOIN is popped and explored first (same order as recursive DFS).
-    for (const v of [WALL, JOIN] as const) {
-      const next = state.clone();
-      if (!next.setEdge(e, v)) continue;
-      if (!propagate(engine, next)) continue;
-      stack.push(next);
-    }
+    const g = engine.grid;
+    const wallFirst = opts.prefer && opts.prefer[g.edgeA[e]] !== opts.prefer[g.edgeB[e]];
+    // The parent remains immutable while its clone is live (copy-on-write).
+    stack.push(state, state.clone());
+    deferred.push(2 * e + (wallFirst ? 0 : 1), 2 * e + (wallFirst ? 1 : 0));
   }
   return res;
 }
@@ -67,15 +72,19 @@ export function chooseEdge(state: State): number {
   let bestScore = Infinity;
   let bestEdge = -1;
   for (const comp of state.comps.values()) {
-    const open = state.openEdges(comp);
-    if (open.length === 0) continue;
+    let count = 0, first = -1;
+    for (const cell of comp.cells) for (const edge of state.grid.adjEdge[cell]) {
+      if (state.edge[edge]) continue;
+      if (!count++) first = edge;
+    }
+    if (!count) continue;
     // fewer exits first; then components with tight facts; then bigger ones
     const tight = (comp.shapes ? 0 : 1) + (comp.lo === comp.hi ? 0 : 1);
-    const score = open.length * 4 + tight - Math.min(comp.cells.length, 3) * 0.1;
+    const score = count * 4 + tight - Math.min(comp.cells.length, 3) * 0.1;
     if (score < bestScore) {
       bestScore = score;
       best = comp;
-      bestEdge = open[0];
+      bestEdge = first;
     }
   }
   if (!best) throw new Error('no open edge on incomplete state');

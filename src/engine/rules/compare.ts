@@ -763,13 +763,13 @@ export class DifferenceRule implements Rule {
       const dB = dom[bId];
       const both = dA & dB;
       if (both === 0n) {
-        out.push({ edge: e, value: WALL, technique: 'difference-domain', tier: 2 });
+        out.push({ edge: e, value: WALL, technique: 'difference-domain', tier: 2, areas: [dA, dB] });
         continue;
       }
       const compA = compById[aId]!;
       const compB = compById[bId]!;
       if (!(both >> BigInt(compA.cells.length + compB.cells.length))) {
-        out.push({ edge: e, value: WALL, technique: 'difference-domain', tier: 2 });
+        out.push({ edge: e, value: WALL, technique: 'difference-domain', tier: 2, areas: [dA, dB] });
       }
     }
     return true;

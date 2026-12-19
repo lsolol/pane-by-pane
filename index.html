@@ -232,8 +232,16 @@
             </span>
           </label>
           <div class="true-random-box">
+            <label for="random-size"><span data-i18n="randomSize">随机尺寸</span>
+              <select id="random-size">
+                <option value="auto" data-i18n="randomAuto">自动</option>
+                <option value="small" data-i18n="randomSmall">小 · 4–6</option>
+                <option value="medium" data-i18n="randomMedium">中 · 7–8</option>
+                <option value="large" data-i18n="randomLarge">大 · 9–11</option>
+              </select>
+            </label>
             <button type="button" id="generate-random" class="primary" data-i18n="trueRandom">完全随机生成</button>
-            <p class="small muted" data-i18n="trueRandomHint">仅遵循当前选择的难度，棋盘尺寸与规则均随机组合。</p>
+            <p class="small muted" data-i18n="trueRandomHint">按难度和尺寸随机选取规则。数字表示每边格数。</p>
           </div>
           <div class="section-title generator-custom-title" data-i18n="newWindow">새 창 만들기</div>
           <label><span data-i18n="size">크기</span>
@@ -281,6 +289,9 @@
       <main id="board-wrap">
         <div class="goal-area" id="goal-area" hidden>
           <div id="goal-bar" role="group" data-i18n-aria="goal"></div>
+          <button type="button" id="board-rotate" data-i18n-title="rotateBoard" data-i18n-aria="rotateBoard" title="Rotate board 90° clockwise">
+            <span aria-hidden="true">↻</span><span id="board-rotation-angle" aria-hidden="true">0°</span>
+          </button>
           <div id="coach" role="note" hidden>
             <strong data-i18n="coachTitle">이 창의 규칙</strong>
             <p data-i18n="coachText"></p>
@@ -301,9 +312,6 @@
               <button type="button" id="pause-resume" class="primary" data-i18n="clickToResume">Click to resume</button>
             </div>
           </div>
-          <button type="button" id="board-rotate" data-i18n-title="rotateBoard" data-i18n-aria="rotateBoard" title="Rotate board 90° clockwise">
-            <span aria-hidden="true">↻</span><span id="board-rotation-angle" aria-hidden="true">0°</span>
-          </button>
           <button type="button" id="board-reset" hidden data-i18n-title="resetView" data-i18n-aria="resetView">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
           </button>

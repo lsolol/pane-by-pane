@@ -381,6 +381,7 @@ function sweep(engine: Engine, state: State, deadline?: number, direction?: numb
   const remain = quotas.map((q) => active.filter((c) => q.includes(c) && masks[c] & q.bit).length);
   const certain = quotas.map((q) => active.filter((c) => q.includes(c) && masks[c] === q.bit).length);
   const flags = Array.from({ length: g.edges }, (_, i) => 1n << BigInt(i));
+  const widths: number[] = [];
   let layer = new Map<string, Profile>();
   layer.set('', {
     color: new Uint8Array(g.cells),
@@ -552,6 +553,7 @@ function sweep(engine: Engine, state: State, deadline?: number, direction?: numb
       }
     }
     if (!next.size) return [];
+    widths.push(next.size);
     layer = next;
     live = front;
   }
@@ -564,7 +566,7 @@ function sweep(engine: Engine, state: State, deadline?: number, direction?: numb
   const out: Deduction[] = [];
   for (let e = 0; e < g.edges; e++)
     if (!state.edge[e] && (joins ^ walls) & flags[e]) {
-      out.push({ edge: e, value: joins & flags[e] ? JOIN : WALL, technique: 'strip-support', tier: 6 });
+      out.push({ edge: e, value: joins & flags[e] ? JOIN : WALL, technique: 'strip-support', tier: 6, table: { start: order[0], widths } });
     }
   return deadline !== undefined && Date.now() >= deadline ? [] : out;
 }

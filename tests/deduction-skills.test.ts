@@ -8,6 +8,7 @@ import {
   TECHNIQUE_LABELS,
   allDeductions,
   difficultyScore,
+  starsFor,
   solveLogically,
 } from '../src/engine/logical.ts';
 import type { Deduction } from '../src/engine/rules/rule.ts';
@@ -346,6 +347,21 @@ test('Match/Mismatch/Mingle/Rose/AreaBudget skills fire and SKILL_WEIGHT covers 
   const st = initialState(eng);
   assert.ok(st);
   assert.ok((allDeductions(eng, st) ?? []).length >= 0);
+});
+
+test('routine repetition on a large board cannot outrank a deep contradiction', () => {
+  const large = createEngine({ width: 18, height: 18, clues: [] });
+  const small = createEngine({ width: 6, height: 6, clues: [] });
+  const routine = difficultyScore({
+    steps: Array.from({ length: 500 }, () => ({ tier: 1, techniques: { 'size-full': 1 }, edges: 1 })),
+    maxTier: 1, solved: true,
+  }, large);
+  const deep = difficultyScore({
+    steps: [{ tier: 6, techniques: { bifurcation: 1 }, edges: 1 }],
+    maxTier: 6, solved: true,
+  }, small);
+  assert.ok(starsFor(routine) <= 3);
+  assert.ok(starsFor(deep) >= 6);
 });
 
 test('pocket-indivisible, pocket-exit, and reach-bridge join whole pockets without bifurcation', () => {

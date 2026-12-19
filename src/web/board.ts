@@ -195,7 +195,7 @@ export class Board {
     this.viewport = this.stage.parentElement!;
     this.wrap = this.viewport.parentElement!;
     this.resetViewButton = this.viewport.querySelector<HTMLButtonElement>('#board-reset')!;
-    this.rotateButton = this.viewport.querySelector<HTMLButtonElement>('#board-rotate')!;
+    this.rotateButton = document.querySelector<HTMLButtonElement>('#board-rotate')!;
     this.rotationAngle = this.rotateButton.querySelector<HTMLElement>('#board-rotation-angle')!;
     this.rotationAngle.textContent = `${this.rotation}°`;
     this.ctx = canvas.getContext('2d')!;

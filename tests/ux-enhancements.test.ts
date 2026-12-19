@@ -6,7 +6,7 @@ import { generate, pairwiseRuleConflict, ruleConflict } from '../src/engine/gene
 import { createEngine, verify } from '../src/engine/engine.ts';
 import { solveLogically } from '../src/engine/logical.ts';
 import { Rng } from '../src/engine/random.ts';
-import { isRectangleKey, regionKey } from '../src/engine/shape.ts';
+import { isRectangleKey, regionKey, shapeSize } from '../src/engine/shape.ts';
 import { regionsFromLabels } from '../src/engine/state.ts';
 import { parsePresetPack } from '../src/presets.ts';
 import { organizeLevels, compareChapters, type LevelEntry } from '../src/web/levelCatalog.ts';
@@ -113,8 +113,9 @@ test('True Random generator produces valid, conflict-free, varied sizes and rule
       assert.deepEqual(opts.stars, [star, star]);
       assert.ok(opts.rules.length >= 1 && opts.rules.length <= 3);
       assert.equal(ruleConflict(opts.rules), null, `conflict for ${opts.rules.join(',')}`);
-      assert.ok(opts.width >= 4 && opts.width <= 11);
-      assert.ok(opts.height >= 4 && opts.height <= 11);
+      const [min, max] = star === 7 ? [6, 7] : [4, 11];
+      assert.ok(opts.width >= min && opts.width <= max);
+      assert.ok(opts.height >= min && opts.height <= max);
       assert.ok(Math.abs(opts.width - opts.height) <= 2);
       sizes.add(`${opts.width}x${opts.height}`);
       ruleCombos.add([...opts.rules].sort().join('+'));
@@ -129,6 +130,50 @@ test('True Random generator produces valid, conflict-free, varied sizes and rule
   const res = generate({ ...smoke, seed: 42, attempts: 60, maxMs: 5000 });
   assert.ok(res !== null, `True Random smoke failed for ${smoke.width}x${smoke.height} ${smoke.rules.join(',')}`);
 });
+
+test('True Random size bands are respected across all difficulties', () => {
+  const rng = new Rng(8192);
+  for (const [size, min, max] of [['small',4,6],['medium',7,8],['large',9,11]] as const) {
+    const fallback = buildTrueRandomOptions([7,7], () => rng.next(), size, true);
+    assert.ok([fallback.width, fallback.height].every(n => n >= min && n <= max));
+    assert.deepEqual(fallback.stars, [7,7]);
+    for (let star = 1; star <= 7; star++) for (let i = 0; i < 100; i++) {
+      const o = buildTrueRandomOptions([star,star], () => rng.next(), size);
+      assert.ok([o.width,o.height].every(n => n >= min && n <= max));
+      assert.equal(ruleConflict(o.rules), null);
+    }
+  }
+});
+
+test('seven-star draws include several distinct families without polyomino clues', () => {
+  const rng = new Rng(77);
+  const draws = Array.from({ length: 100 }, () => buildTrueRandomOptions([7, 7], () => rng.next()));
+  const others = draws.filter(o => !o.rules.includes('polyomino'));
+  assert.ok(others.length > 50 && others.length < draws.length);
+  for (const rule of ['compass', 'fenceShape', 'rose'] as const) {
+    assert.ok(others.some(o => o.rules.includes(rule)));
+  }
+});
+
+for (const [roll, family] of [[0.3, 'fenceShape'], [0.8, 'polyomino']] as const) {
+  test(`seven-star True Random with ${family} survives an independent logical solve`, () => {
+    const opts = buildTrueRandomOptions([7, 7], () => roll);
+    assert.ok(opts.rules.includes(family));
+    const result = generate({ ...opts, seed: 42, maxMs: 15_000 });
+    assert.ok(result && !result.missed);
+    assert.equal(result.analysis.stars, 7);
+    const { clues } = result.puzzle;
+    const polys = clues.filter(c => c.type === 'polyomino');
+    assert.equal(polys.length > 0, family === 'polyomino');
+    assert.ok(polys.every(c => shapeSize(c.shape) <= 6));
+    const engine = createEngine(result.puzzle);
+    assert.ok(clues.length <= Math.ceil(engine.grid.activeCount / 2));
+    assert.ok(verify(engine, result.solution));
+    const replay = solveLogically(engine);
+    assert.ok(replay.solved);
+    assert.equal(replay.stars, 7);
+  });
+}
 
 test('difficulty badge renders clearly across all languages and ranges', () => {
   assert.equal(formatDifficultyBadge(1, 'zh'), '1/7 简单');

@@ -15,7 +15,7 @@ import { readLevelProgress, saveLevelProgress, completeLevel, chapterProgress } 
 import { encodeBoard, decodeBoard } from './sharedBoard.ts';
 import { restoredPuzzleArgs, type LastPuzzle } from './lastPuzzle.ts';
 import { formatDifficultyBadge, formatStars } from './difficultyStars.ts';
-import { buildTrueRandomOptions } from './randomGenerator.ts';
+import { buildTrueRandomOptions, type RandomSize } from './randomGenerator.ts';
 import { uniqueRuleClues } from './ruleHelp.ts';
 import { renderBeginnerTips } from './beginnerTips.ts';
 import { createWalkthroughController } from './walkthroughUi.ts';
@@ -30,6 +30,14 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 const form = $<HTMLFormElement>('gen-form');
 const genBtn = $<HTMLButtonElement>('generate');
+const randomSize = $<HTMLSelectElement>('random-size');
+try {
+  const saved = localStorage.getItem('pbp:randomSize');
+  if (saved && [...randomSize.options].some(o => o.value === saved)) randomSize.value = saved;
+} catch { /* storage unavailable */ }
+randomSize.addEventListener('change', () => {
+  try { localStorage.setItem('pbp:randomSize', randomSize.value); } catch { /* session only */ }
+});
 const genRandomBtn = $<HTMLButtonElement>('generate-random');
 const genStatus = $('gen-status');
 const genBanner = $('gen-banner');
@@ -532,6 +540,7 @@ function startGenerate(
   opts: GenerateOptions,
   scrollUp = false,
   trueRandomRetries = 0,
+  size: RandomSize = 'auto',
 ): void {
   stopActiveWorkers();
   const runId = ++genRunId;
@@ -565,8 +574,10 @@ function startGenerate(
   const explicitSeed = opts.seed !== undefined;
   const raceTrueRandom = !explicitSeed && trueRandomRetries > 0;
   const raceManualSeeds = !explicitSeed && !raceTrueRandom && (starLo >= 4 || opts.width * opts.height >= 64);
+  // Reserve one fresh draw if the initial seven-star seeds miss.
+  const raceSameRules = raceTrueRandom && starLo === 7;
   const lanes = raceTrueRandom
-    ? Math.min(pool, trueRandomRetries + 1)
+    ? Math.min(pool, raceSameRules ? trueRandomRetries : trueRandomRetries + 1)
     : raceManualSeeds
       ? Math.min(pool, 3)
       : 1;
@@ -610,7 +621,7 @@ function startGenerate(
       if (runId !== genRunId) return;
       if (remainingRandom > 0) {
         remainingRandom--;
-        launchLane(buildTrueRandomOptions(opts.stars ?? [1, 7]));
+        launchLane(buildTrueRandomOptions(opts.stars ?? [1, 7], Math.random, size, remainingRandom === 0));
         return;
       }
       pending--;
@@ -667,7 +678,9 @@ function startGenerate(
 
   for (let i = 0; i < lanes; i++) {
     if (raceTrueRandom) {
-      launchLane(i === 0 ? opts : buildTrueRandomOptions(opts.stars ?? [1, 7]));
+      // Race seeds for the chosen seven-star rules. Racing unrelated rule
+      // sets biases the result toward whichever type generates fastest.
+      launchLane(i === 0 || raceSameRules ? opts : buildTrueRandomOptions(opts.stars ?? [1, 7], Math.random, size));
     } else if (raceManualSeeds && lanes > 1) {
       const baseAttempts = opts.attempts ?? (opts.width * opts.height >= 144 ? 120 : 300);
       launchLane({
@@ -866,7 +879,7 @@ function updateHypothesisUi(): void {
   const button = $<HTMLButtonElement>('hypothesis');
   button.textContent = active
     ? presetText('假设中', 'Testing', '가설 중')
-    : presetText('假设', 'Hypothesis', '가설');
+    : presetText('假设', 'What if', '가설');
   button.classList.toggle('active', active);
   button.disabled = active || !current || Boolean(board.reveal);
   $('hypothesis-label').textContent = presetText(
@@ -1282,6 +1295,11 @@ function buildRulesInfo(p: Puzzle): void {
     rulesInfo.append(div);
   };
   const kinds = new Set(p.clues.map((c) => c.type));
+  if (p.clues.some(c => ['match', 'mismatch', 'mingle', 'gemini', 'delta', 'shapeBank', 'polyomino'].includes(c.type))) {
+    const convention = document.createElement('p');
+    convention.textContent = M.shapeConvention;
+    rulesInfo.append(convention);
+  }
   if (p.walls?.length) add(M.rule.fixedWalls, M.desc.fixedWalls);
   if (kinds.has('areaNumber')) add(M.rule.areaNumber, M.desc.areaNumber);
   // One explanation per rule kind, even when several cells carry the same clue.
@@ -1585,15 +1603,16 @@ function generateFromForm(): void {
   startGenerate(o, true);
 }
 
-/** Build a truly random puzzle following ONLY the selected difficulty (both size and rules are random). */
+/** Keep the chosen size band across worker retries. */
 function generateTrueRandom(): void {
   const num = (id: string) => Number($<HTMLInputElement>(id).value);
   const stars = normalizeStars(num('starLo'), num('starHi'));
-  const o = buildTrueRandomOptions(stars);
+  const size = randomSize.value as RandomSize;
+  const o = buildTrueRandomOptions(stars, Math.random, size);
   lastWasTrueRandom = true;
   if (generatorDialog.open) generatorDialog.close();
   if (settingsDialog.open) settingsDialog.close();
-  startGenerate(o, true, 3);
+  startGenerate(o, true, 3, size);
 }
 
 genRandomBtn.addEventListener('click', generateTrueRandom);
@@ -2017,13 +2036,17 @@ window.addEventListener('hashchange', () => {
 const fromHash = optionsFromHash();
 const last = loadLast();
 let restoredBoot = false;
-if (fromHash && last && last.hash === location.hash) {
+if (last && (!fromHash || last.hash === location.hash)) {
   try {
-    writeOptions(fromHash);
+    if (!fromHash && typeof last.hash === 'string' && last.hash.startsWith('#')) {
+      history.replaceState(null, '', last.hash);
+    }
+    const opts = fromHash ?? optionsFromHash();
+    if (opts) writeOptions(opts);
     loadPuzzle(...restoredPuzzleArgs(last));
-    if (fromHash.seed !== undefined) {
-      lastGenSummary = { seed: fromHash.seed };
-      genStatus.textContent = `${M.seed} ${fromHash.seed}`;
+    if (opts?.seed !== undefined) {
+      lastGenSummary = { seed: opts.seed };
+      genStatus.textContent = `${M.seed} ${opts.seed}`;
     }
     restoredBoot = true;
   } catch {
@@ -2033,16 +2056,6 @@ if (fromHash && last && last.hash === location.hash) {
 if (!restoredBoot && fromHash) {
   openLink(fromHash);
   restoredBoot = true;
-} else if (!restoredBoot && last) {
-  try {
-    if (typeof last.hash === 'string' && last.hash.startsWith('#')) history.replaceState(null, '', last.hash);
-    const o = optionsFromHash();
-    if (o) writeOptions(o);
-    loadPuzzle(...restoredPuzzleArgs(last));
-    restoredBoot = true;
-  } catch {
-    try { localStorage.removeItem('pbp:last'); } catch { /* ignore */ }
-  }
 }
 if (!restoredBoot) {
   // First launch opens the built-in level catalogue rather than generating a random puzzle.

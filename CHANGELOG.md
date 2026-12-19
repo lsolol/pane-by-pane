@@ -1,5 +1,32 @@
 # Changelog
 
+## v1.6.0 · 20 December 2026
+
+### Walkthroughs
+
+- Follow deductions in order. A move that depends on an earlier mark now gets a later step, even if both use the same technique. The walkthrough lists all changed edges and identifies joins made automatically inside a connected region.
+- Difference and Compass steps show area choices and directional counts. Watchtower steps identify the vertex and possible groupings. Fence steps show the rotations that fit.
+- Contradictions can show the unreachable area, blocked exit, duplicate shape or conflicting marks. Placement and case comparisons now include examples, tested edges and rejected alternatives where available. Explanations are available in English, Simplified Chinese and Korean.
+
+### Generation and difficulty
+
+- True Random adds Auto, Small (4–6), Medium (7–8) and Large (9–11 cells per side). The choice persists across restarts and retries. Manual generation retains its own width and height.
+- Seven-star draws vary between Compass, Fence Shape, Rose and Polyomino. Automatically sized polyomino clues are limited to six tiles when the requested range includes five stars or above.
+- Generated boards check whether each visible cell, vertex and edge clue is necessary, including individual Rose symbols. Global rules and fixed walls remain in place. A timeout does not establish necessity. Tight settings can take longer or miss the target.
+- Ratings give more weight to the hardest deduction and cap the contribution from size and routine repetition. Existing saved ratings and authored level ratings stay intact.
+- The solver shares component-view methods and defers unused search branches. Generation reuses the grid and skips repeated clue-removal checks.
+
+### Play and controls
+
+- Restoring a generated puzzle retains its seed and export identity, including seed zero.
+- The rotate button sits beside the rules, away from playable cells. Narrow screens keep the toolbar and help text within view. The solving guide removes a repeated caption and clarifies area and shape deductions.
+- No Lunar Lights rules or puzzles are included.
+
+### Downloads
+
+- **Windows** — Extract `pane-by-pane-windows-exe.zip` and run `Pane by Pane.exe`.
+- **Offline website** — Extract `pane-by-pane-website.zip` and run `Start Website.bat` with Node.js or Python installed, or serve the `website/` folder with a static server.
+
 ## v1.5.0 (since commit `6bb889a`)
 
 ### Logical solver and walkthroughs

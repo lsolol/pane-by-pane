@@ -217,7 +217,7 @@ export class RoseRule implements Rule {
         const inside = subSym[v * k + s];
         // A shared neutral root on the child side also needs symbols outside.
         if (inside === subSym[offset + s] || (!inside && subNeutral[v])) {
-          out.push({ edge: e, value: JOIN, technique: 'rose-bridge', tier: 3 });
+          out.push({ edge: e, value: JOIN, technique: 'rose-bridge', tier: 3, source: inside ? root.cells[0] : undefined, symbol: s, count: inside });
           break;
         }
       }

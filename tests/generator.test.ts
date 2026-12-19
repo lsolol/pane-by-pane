@@ -11,7 +11,25 @@ import { randomMask, isNice, isConnected, punchToMultiple } from '../src/engine/
 import { solve } from '../src/engine/solver.ts';
 import { createEngine, verify } from '../src/engine/engine.ts';
 import { isRectangleKey, regionKey } from '../src/engine/shape.ts';
-import type { RuleKind } from '../src/engine/types.ts';
+import type { Puzzle, RuleKind } from '../src/engine/types.ts';
+
+function assertEssential(puzzle: Puzzle) {
+  const check = (trial: Puzzle, name: string) => {
+    const result = solve(trial, { limit: 2 });
+    assert.ok(!result.aborted, name);
+    assert.notEqual(result.solutions.length, 1, name);
+  };
+  for (const clue of puzzle.clues) {
+    if (clue.type === 'rose') {
+      for (const symbol of clue.symbols) {
+        const reduced = { ...clue, symbols: clue.symbols.filter(s => s !== symbol) };
+        check({ ...puzzle, clues: puzzle.clues.map(c => c === clue ? reduced : c) }, 'rose');
+      }
+    } else if ('cell' in clue || 'edge' in clue || 'x' in clue) {
+      check({ ...puzzle, clues: puzzle.clues.filter(c => c !== clue) }, clue.type);
+    }
+  }
+}
 
 test('growPartition respects size bounds and covers the grid', () => {
   const rng = new Rng(7);
@@ -54,6 +72,7 @@ for (const c of combos) {
     const s = solve(engine, { limit: 2 });
     assert.equal(s.solutions.length, 1);
     assert.ok(sameLabels(s.solutions[0], r.solution));
+    assertEssential(r.puzzle);
     assert.ok(r.analysis.solved);
     assert.ok(sameLabels(r.analysis.labels!, r.solution));
     // every clue kind used is one that was requested
@@ -358,6 +377,7 @@ test('generate: the rules of the original\'s later windows', () => {
     assert.ok(verify(engine, r.solution));
     const s = solve(engine, { limit: 2 });
     assert.equal(s.solutions.length, 1, `${c.rules.join('+')}: unique`);
+    assertEssential(r.puzzle);
     assert.ok(sameLabels(s.solutions[0], r.solution));
     for (const k of c.rules) assert.ok(r.puzzle.clues.some((cl) => cl.type === k), `${c.rules.join('+')}: ${k} present`);
   }

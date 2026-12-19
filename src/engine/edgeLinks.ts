@@ -33,6 +33,12 @@ export class EdgeLinks {
     const forced = new Map<number, Deduction>();
     const seen = new Int32Array(this.rows.length);
     const queue: number[] = [];
+    const parent = new Int32Array(this.rows.length);
+    const path = (end: number) => {
+      const chain: number[] = [];
+      for (let n = end; n !== -1; n = parent[n]) chain.push(n);
+      return chain.reverse();
+    };
     let stamp = 0;
     for (let pass = 0; pass < 5; pass++) {
       let changed = false;
@@ -44,12 +50,17 @@ export class EdgeLinks {
         seen[key] = stamp;
         queue.length = 0;
         queue.push(key);
+        parent[key] = -1;
+        let links: number[][] | undefined;
+        const failure: { rule?: string } = {};
         let extra = false,
           conflict = false;
         for (let j = 0; j < queue.length && !conflict; j++) {
           for (const mark of this.rows[queue[j]]) {
             if (seen[mark] === stamp) continue;
+            parent[mark] = queue[j];
             if (seen[mark ^ 1] === stamp) {
+              links = [path(mark), path(mark ^ 1)];
               conflict = true;
               break;
             }
@@ -66,7 +77,7 @@ export class EdgeLinks {
               conflict = true;
               break;
             }
-          if (!conflict && propagate(engine, s, { settledRef: { count: 0 } })) {
+          if (!conflict && propagate(engine, s, { settledRef: { count: 0 }, failure })) {
             this.record(e, (key & 1) + 1, s);
             changed = true;
             const opposite = this.snapshots.get(key ^ 1);
@@ -79,7 +90,8 @@ export class EdgeLinks {
             continue;
           }
         }
-        forced.set(e, { edge: e, value: key & 1 ? JOIN : WALL, technique: 'edge-links', tier: 6, pivot: e });
+        if (!links) links = queue.filter(m => !old[m >> 1]).slice(0, 3).map(path);
+        forced.set(e, { edge: e, value: key & 1 ? JOIN : WALL, technique: 'edge-links', tier: 6, pivot: e, links, linkFailure: conflict && links.length === 2 && (links[0].at(-1)! ^ 1) === links[1].at(-1) ? undefined : failure.rule ?? "conflict-edge" });
       }
       if (!changed || forced.size) break;
     }

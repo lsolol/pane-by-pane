@@ -109,7 +109,10 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
           const e = g.adjEdge[c][j];
           if (state.edge[e]) continue;
           const hits = possible[g.adj[c][j]];
-          if (!hits || hits === count) out.push({ edge: e, value: hits ? JOIN : WALL, technique: 'region-options', tier: 3 });
+          if (!hits || hits === count) out.push({
+            edge: e, value: hits ? JOIN : WALL, technique: 'region-options', tier: 3,
+            outline: { anchor: base.cells[0], count },
+          });
         }
       }
     }

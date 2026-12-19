@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createEngine, verify } from '../src/engine/engine.ts';
+import { edgeBetween } from '../src/engine/grid.ts';
+import { solve } from '../src/engine/solver.ts';
 import { TECHNIQUE_LABELS } from '../src/engine/logical.ts';
 import { JOIN as ENGINE_JOIN, UNKNOWN, WALL as ENGINE_WALL } from '../src/engine/state.ts';
 import { RULE_KINDS, type Puzzle, type RuleKind } from '../src/engine/types.ts';
@@ -10,7 +12,6 @@ import {
   buildWalkthrough,
   explainContradictionChain,
   explainWalkthroughStep,
-  SIMPLE_BATCH_TECHNIQUES,
   TECHNIQUE_TO_LESSON,
 } from '../src/engine/walkthrough.ts';
 import { HUES, NONE as PLAYER_NONE, WALL as PLAYER_WALL } from '../src/web/model.ts';
@@ -18,11 +19,75 @@ import { allLessons } from '../src/web/tipGallery.ts';
 import { playerStateFromEdges } from '../src/web/walkthroughUi.ts';
 import { parsePresetPack, type PresetLevel } from '../src/presets.ts';
 
+test('a short alternate route forces the join before the fence closes R4C5–R4C6', () => {
+  const puzzle: Puzzle = {
+    width: 7, height: 7,
+    clues: [
+      ...[[4, 3], [6, 3], [9, 7], [11, 5], [17, 7], [18, 3], [22, 0],
+        [25, 3], [27, 7], [28, 3], [30, 1], [38, 7], [40, 0]]
+        .map(([cell, sides]) => ({ type: 'fenceShape' as const, cell, sides })),
+      { type: 'range', min: 5, max: 10 },
+    ],
+  };
+  const g = createEngine(puzzle).grid;
+  const left = edgeBetween(g, 24, 25), right = edgeBetween(g, 25, 26);
+  const trace = buildWalkthrough(puzzle);
+  assert.ok(trace.solved && !trace.usedSearchFallback);
+  const join = trace.steps.find(s => s.afterEdges[left] !== UNKNOWN)!;
+  const wall = trace.steps.find(s => s.afterEdges[right] !== UNKNOWN)!;
+  assert.equal(join.afterEdges[left], ENGINE_JOIN);
+  assert.equal(join.afterEdges[right], UNKNOWN);
+  assert.equal(join.outline?.anchor, 24);
+  assert.equal(wall.beforeEdges[left], ENGINE_JOIN);
+  assert.equal(wall.afterEdges[right], ENGINE_WALL);
+  assert.equal(wall.lessonId, 'fenceRotate');
+  for (const lang of ['zh', 'en', 'ko'] as const) {
+    assert.match(explainWalkthroughStep(join, puzzle, g, lang).summary, /R6C4/);
+    assert.match(explainWalkthroughStep(wall, puzzle, g, lang).summary, /R5C5/);
+  }
+  const exact = solve(puzzle);
+  assert.ok(!exact.aborted && exact.solutions.length === 1);
+  assert.notEqual(exact.solutions[0][25], exact.solutions[0][26]);
+  // Without the three-sided fence, the same edge can genuinely be open.
+  const relaxed = { ...puzzle, clues: puzzle.clues.filter(c => !('cell' in c && c.cell === 38)) };
+  const alternatives = solve(relaxed, { limit: 20 });
+  assert.ok(alternatives.solutions.some(a => a[25] === a[26] && verify(createEngine(relaxed), a)));
+});
+
 function arraysEqual(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
   return true;
 }
+
+test('dependent exits stay separate and contradictions identify the blocked route', () => {
+  const puzzle: Puzzle = {
+    width: 7, height: 9, holes: [0,6,9,10,11,35,36,40,41,42,47,48],
+    clues: [{ type: 'nonBoxy' }, { type: 'delta', edge: { a: 43, b: 44 } }],
+    walls: [[25,32],[52,53],[7,8],[51,58],[39,46],[30,37],[24,31],[50,51],[20,27],[46,53],
+      [30,31],[19,20],[38,39],[29,30],[16,17],[43,44],[27,34],[14,15],[22,23],[26,33],
+      [16,23],[17,18],[53,60],[45,52],[44,51],[54,61],[2,3],[24,25],[15,22]].map(([a,b]) => ({a,b})),
+  };
+  const { grid } = createEngine(puzzle);
+  const trace = buildWalkthrough(puzzle);
+  assert.ok(trace.solved && !trace.usedSearchFallback);
+  const first = (a: number, b: number) => trace.steps.findIndex(s => s.afterEdges[edgeBetween(grid,a,b)] === ENGINE_JOIN);
+  assert.ok(first(3,4) >= 0 && first(3,4) < first(4,5) && first(4,5) < first(5,12));
+  for (const lang of ['en','zh','ko'] as const) {
+    const step = trace.steps.find(s => s.contradictionChain?.assumption.edge === edgeBetween(grid,21,22))!;
+    assert.match(explainWalkthroughStep(step, puzzle, grid, lang).chainExplanation!.conflictText, /R5C1–R5C2/);
+  }
+});
+
+test('both cases name the pivot and show each path to the common mark', () => {
+  const puzzle: Puzzle = { width: 6, height: 6, clues: [{ type: 'match' }, { type: 'nonBoxy' }],
+    holes: [2,3,8,9,12,17,30,31,35], walls: [{ a: 22, b: 28 }] };
+  const step = buildWalkthrough(puzzle).steps.find(s => s.technique === 'both-ways')!;
+  for (const lang of ['en','zh','ko'] as const) {
+    const text = explainWalkthroughStep(step, puzzle, createEngine(puzzle).grid, lang).summary;
+    assert.ok(text.includes('R1C2 ↔ R2C2') && text.includes('R1C2 | R2C2'));
+  }
+});
 
 test('TECHNIQUE_TO_LESSON covers all techniques and targets valid guide lessons', () => {
   const validLessons = new Set(allLessons('en').map((l) => l.id));
@@ -112,12 +177,12 @@ test('buildWalkthrough produces sound, complete, explained step-by-step traces o
           arraysEqual(s.afterEdges, nextStep.beforeEdges),
           `${lv.id}: step ${i} afterEdges must equal step ${i + 1} beforeEdges`,
         );
-        if (SIMPLE_BATCH_TECHNIQUES.has(s.technique)) {
-          assert.notEqual(
-            s.technique,
-            nextStep.technique,
-            `${lv.id}: consecutive simple skill "${s.technique}" should be batched at step ${i}`,
-          );
+        // Successive rounds may need the same skill. All targets must
+        // remain visible, including automatic edges closed by a join.
+        const text = explainWalkthroughStep(s, lv.puzzle, engine.grid, 'en').summary;
+        if (!s.contradictionChain) for (const { edge } of s.deducedEdges) {
+          const coord = (c: number) => `R${1 + Math.floor(c / engine.grid.w)}C${1 + c % engine.grid.w}`;
+          assert.ok(text.includes(`${coord(engine.grid.edgeA[edge])}–${coord(engine.grid.edgeB[edge])}`));
         }
       }
 

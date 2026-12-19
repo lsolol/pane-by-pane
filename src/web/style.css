@@ -1586,7 +1586,7 @@ a {
   outline: 2px solid var(--accent); outline-offset: 2px;
 }
 .tip-lessons { min-height: 44px; }
-.tip-card { scroll-margin-top: 18px; }
+.tip-card { scroll-margin-top: 66px; }
 .tip-card summary { touch-action: manipulation; }
 .tip-content { padding-top: 8px; }
 .tip-step-area { display: flex; justify-content: center; }
@@ -2463,3 +2463,27 @@ button.color-swatch.color-swatch-auto.active {
 
 
 
+
+/* Keep rotation outside the puzzle, including at narrow aspect ratios. */
+.goal-area { display: flex; align-items: center; gap: 6px; }
+.goal-area #board-rotate { position: static; flex: 0 0 44px; }
+#goal-bar { min-width: 0; flex: 1; }
+#random-size { width: 100%; min-width: 0; }
+@media (max-width: 420px) {
+  #top h1 { font-size: 0; gap: 0; }
+  #top { gap: 5px; }
+  #top #actions { margin-left: auto; }
+  #generator-dialog #rules label { min-width: 0; overflow-wrap: anywhere; }
+  #help-list, #hotkey-list { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  #help-list dt, #hotkey-list dt { white-space: normal; margin-top: 8px; }
+  #help-list dd, #hotkey-list dd { overflow-wrap: anywhere; }
+}
+#tips-dialog summary { scroll-margin-top: 66px; }
+@media (max-width: 355px) {
+  .color-picker { gap: 3px; padding-inline: 0; }
+  #top #actions button.icon { justify-content: center; }
+  #top h1 { display: none; }
+  #generator-dialog #rules { grid-template-columns: 1fr; }
+  #top #actions button.icon span { display: none; }
+  #top #actions button.icon { width: 44px; }
+}

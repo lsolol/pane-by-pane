@@ -274,7 +274,6 @@ export function renderTipGallery(container: HTMLElement, language: Lang, puzzle?
     const summary = elt('summary', '', title);
     details.append(summary);
     const content = elt('div', 'tip-content');
-    const intro = elt('p', '', idea);
     const exampleArea = elt('div', 'tip-step-area');
     const explanation = elt('p', 'tip-step-explanation');
     explanation.setAttribute('aria-live', 'polite');
@@ -301,7 +300,6 @@ export function renderTipGallery(container: HTMLElement, language: Lang, puzzle?
     }
 
     content.append(
-      intro,
       exampleArea,
       explanation,
       controls,

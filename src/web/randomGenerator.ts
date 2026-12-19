@@ -61,21 +61,46 @@ function shuffled<T>(items: readonly T[], rand: () => number): T[] {
   return copy;
 }
 
-/**
- * Build fully randomized generator options that follow ONLY the requested
- * difficulty (`stars`): board dimensions, rule combination, mask, walls and
- * Rose symbol count are all chosen randomly while avoiding rule conflicts and
- * intractable board/rule pairings.
- */
+export type RandomSize = 'auto' | 'small' | 'medium' | 'large';
+const bands = { small: [4, 6], medium: [7, 8], large: [9, 11] } as const;
+
+/** True Random alone uses these dimension bands. Manual sizes stay exact. */
 export function buildTrueRandomOptions(
   stars: readonly [number, number],
   rand: () => number = Math.random,
+  size: RandomSize = 'auto',
+  lastRetry = false,
 ): GenerateOptions {
   const a = Math.min(7, Math.max(1, Math.round(stars[0])));
   const b = Math.min(7, Math.max(1, Math.round(stars[1])));
   const lo = Math.min(a, b);
   const hi = Math.max(a, b);
+  const band = size === 'auto' ? undefined : bands[size];
   const avg = (lo + hi) / 2;
+
+  // Leave time to prove each clue necessary. A compact board can require
+  // deep deductions even when its direct solve has relatively few steps.
+  // Choose the backbone before its companion so extra marker combinations
+  // don't make polyomino boards more likely than the other families.
+  if (lo === 7) {
+    // Deletion proofs on large symbol-heavy boards can exhaust every
+    // worker. A three-colour Rose has a direct symbol-count proof instead.
+    if (lastRetry && size !== 'auto') {
+      const side = size === 'large' ? 9 : size === 'medium' ? 7 : 6;
+      return { width: side, height: side, rules: ['rose', 'range'], stars: [lo, hi],
+        mask: 'rect', walls: false, roseSymbols: 3, attempts: 120, maxMs: 12_000 };
+    }
+    const families: RuleKind[] = ['compass', 'fenceShape', 'rose', 'polyomino'];
+    const first = families[randInt(rand, 0, families.length - 1)];
+    const rules: RuleKind[] = [first, 'range'];
+    if (first === 'polyomino') rules.push(rand() < 0.5 ? 'difference' : 'inequality');
+    return {
+      width: randInt(rand, Math.max(6, band?.[0] ?? 6), band?.[1] ?? 7),
+      height: randInt(rand, Math.max(6, band?.[0] ?? 6), band?.[1] ?? 7),
+      rules, stars: [lo, hi], mask: 'rect', walls: false, roseSymbols: first === 'rose' ? 3 : 2,
+      attempts: 120, maxMs: 8_000,
+    };
+  }
 
   // Choose a natural random board size range that can actually reach the requested stars.
   let sideLo: number;
@@ -94,6 +119,7 @@ export function buildTrueRandomOptions(
     sideHi = 11;
   }
 
+  if (band) [sideLo, sideHi] = band;
   let width = randInt(rand, sideLo, sideHi);
   const heightLo = Math.max(sideLo, width - 2);
   const heightHi = Math.min(sideHi, width + 2);
@@ -114,7 +140,7 @@ export function buildTrueRandomOptions(
   // Pick a first rule that works well on its own or as a seed.
   for (const first of candidates) {
     if (first === 'mismatch' && width * height > 49) continue;
-    if (first === 'match' && width * height > 64) continue;
+    if (first === 'match' && width * height > 49) continue;
     rules.push(first);
     break;
   }

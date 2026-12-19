@@ -186,7 +186,7 @@ export class CoreRule implements Rule {
    *  - `pocket-exit`: single-exit pocket/subtree of size s <= minRequiredArea -> join interior
    *    (and exit bridge when s < minRequiredArea).
    */
-  private pockets(state: State, push: (e: number, v: 1 | 2, t: string, tier: number) => void): boolean {
+  private pockets(state: State, push: (e: number, v: 1 | 2, t: string, tier: number, count?: number) => void): boolean {
     if (this.composable === undefined) this.buildComposable(state.grid.cells);
     let ok = this.composable;
     let canSplit = this.canSplit;
@@ -338,7 +338,7 @@ export class CoreRule implements Rule {
               if (state.edge[e] !== UNKNOWN) continue;
               const o = otherCell(g, e, c);
               if (o > c && inPocket[o] === pocketStamp) {
-                push(e, JOIN, 'pocket-indivisible', tier);
+                push(e, JOIN, 'pocket-indivisible', tier, total);
               }
             }
           }
@@ -353,7 +353,7 @@ export class CoreRule implements Rule {
         const s1 = sub[u];
         const s2 = total - s1;
         if (state.edge[e] === UNKNOWN && ok && (!ok[s1] || !ok[s2])) {
-          push(e, JOIN, 'pocket-count', tier);
+          push(e, JOIN, 'pocket-count', tier, !ok[s1] ? s1 : s2);
         }
 
         const effSubMin = Math.max(globalMin, subMinLo[u]);
@@ -427,7 +427,7 @@ export class CoreRule implements Rule {
     return c;
   }
 
-  propagate(state: State, out: Deduction[], failure?: { cell?: number }): boolean {
+  propagate(state: State, out: Deduction[], failure?: { cell?: number; reachable?: number; budget?: number[] }): boolean {
     this.ensureRuleHooks();
     const skipPockets = this.skipPocketsOnce;
     this.skipPocketsOnce = false;
@@ -447,24 +447,26 @@ export class CoreRule implements Rule {
     const sStamp = ++scratch.seenStamp;
     const seenStampArr = scratch.seenStampArr;
     const seenIdx = scratch.seenIdx;
-    const push = (edge: number, value: 1 | 2, technique: string, tier: number) => {
+    let source: number | undefined;
+    const push = (edge: number, value: 1 | 2, technique: string, tier: number, count?: number) => {
       if (seenStampArr[edge] === sStamp) {
         const idx = seenIdx[edge];
         if (out[idx].value !== value) {
-          out.push({ edge, value, technique, tier });
+          out.push({ edge, value, technique, tier, source, count });
         } else if (tier < out[idx].tier) {
-          out[idx] = { edge, value, technique, tier };
+          out[idx] = { edge, value, technique, tier, source, count };
         }
         return;
       }
       seenStampArr[edge] = sStamp;
       seenIdx[edge] = out.length;
-      out.push({ edge, value, technique, tier });
+      out.push({ edge, value, technique, tier, source, count });
     };
 
     const open: number[] = [];
     const compById = state.compById;
     const checkComp = (comp: Comp): boolean => {
+      source = comp.cells[0];
       if (failure) failure.cell = comp.cells[0];
       const size = comp.cells.length;
       open.length = 0;
@@ -538,7 +540,10 @@ export class CoreRule implements Rule {
         mustGrow = !sameSize || !comp.shapes.has(state.shapeOf(comp));
       }
       if (mustGrow) {
-        if (exits === 0) return false;
+        if (exits === 0) {
+          if (failure) failure.reachable = size;
+          return false;
+        }
         if (exits === 1) {
           push(lastExit, JOIN, 'forced-exit', 2);
         } else if (compatNeighborCount === 1 && soleCompatNeighborId >= 0) {
@@ -558,7 +563,10 @@ export class CoreRule implements Rule {
         if (checkBridges) for (const e of open) scratch.exitWeight[e] = 0;
         const reachCount = this.reachable(state, comp, comp.lo, scratch, cStamp, -1, checkBridges);
         if (checkBridges) witness = reachCount;
-        if (reachCount < comp.lo) return false;
+        if (reachCount < comp.lo) {
+          if (failure) failure.reachable = reachCount;
+          return false;
+        }
         if (reachCount === comp.lo) {
           const rStamp = scratch.reachStamp;
           const rSeen = scratch.reachSeen;
@@ -597,8 +605,9 @@ export class CoreRule implements Rule {
           }
           // Paths starting at a different exit still witness that much area after blocking e.
           if (witness - scratch.exitWeight[e] >= comp.lo) continue;
-          if (this.reachable(state, comp, comp.lo, scratch, cStamp, e) < comp.lo) {
-            push(e, JOIN, 'reach-bridge', 3);
+          const remaining = this.reachable(state, comp, comp.lo, scratch, cStamp, e);
+          if (remaining < comp.lo) {
+            push(e, JOIN, 'reach-bridge', 3, remaining);
           }
         }
       }
@@ -639,9 +648,11 @@ export class CoreRule implements Rule {
         if (comp && !checkComp(comp)) return false;
       }
       if (failure) failure.cell = undefined;
-      if (!this.areaBudget(state, push, scratch, cStamp)) return false;
+      source = undefined;
+      if (!this.areaBudget(state, push, scratch, cStamp, failure)) return false;
     }
     if (failure) failure.cell = undefined;
+    source = undefined;
     return skipPockets ? true : this.pockets(state, push);
   }
 
@@ -653,9 +664,10 @@ export class CoreRule implements Rule {
    */
   private areaBudget(
     state: State,
-    push: (e: number, v: 1 | 2, t: string, tier: number) => void,
+    push: (e: number, v: 1 | 2, t: string, tier: number, count?: number) => void,
     scratch: Scratch,
     cStamp: number,
+    failure?: { cell?: number; budget?: number[] },
   ): boolean {
     const g = state.grid;
     const comps: Comp[] = [];
@@ -676,7 +688,10 @@ export class CoreRule implements Rule {
       if (ok) {
         clique.push(c);
         sumLo += c.lo;
-        if (sumLo > g.activeCount) return false;
+        if (sumLo > g.activeCount) {
+          if (failure) failure.budget = clique.map(c => c.lo);
+          return false;
+        }
       }
     }
     if (clique.length < 2 || sumLo !== g.activeCount) return true;
@@ -704,7 +719,10 @@ export class CoreRule implements Rule {
         sole = m;
         if (feasibleCount > 1) break;
       }
-      if (feasibleCount === 0) return false;
+      if (feasibleCount === 0) {
+        if (failure) { failure.cell = u.cells[0]; failure.budget = clique.map(c => c.lo); }
+        return false;
+      }
       if (feasibleCount === 1 && sole) {
         if (!state.narrow(u, u.lo, sole.lo)) return false;
         const uCells = u.cells;
@@ -833,7 +851,7 @@ export class CoreRule implements Rule {
   private placements(
     state: State,
     comp: Comp,
-    push: (e: number, v: 1 | 2, t: string, tier: number) => void,
+    push: (e: number, v: 1 | 2, t: string, tier: number, count?: number) => void,
     scratch: Scratch,
     cStamp: number,
   ): boolean {
@@ -915,8 +933,8 @@ export class CoreRule implements Rule {
         const e = es[i];
         if (state.edge[e] !== UNKNOWN) continue;
         const o = otherCell(g, e, c);
-        if (unionStamp[o] !== pStamp) push(e, WALL, 'shape-place', 3);
-        else if (interCount[o] === count) push(e, JOIN, 'shape-place', 3);
+        if (unionStamp[o] !== pStamp) push(e, WALL, 'shape-place', 3, count);
+        else if (interCount[o] === count) push(e, JOIN, 'shape-place', 3, count);
       }
     }
     // Cells in every placement must be inside viable[0].cells: check only their edges.
@@ -929,7 +947,7 @@ export class CoreRule implements Rule {
         const e = es[ei];
         if (state.edge[e] !== UNKNOWN) continue;
         const o = otherCell(g, e, c);
-        if (unionStamp[o] === pStamp && interCount[o] === count) push(e, JOIN, 'shape-place', 3);
+        if (unionStamp[o] === pStamp && interCount[o] === count) push(e, JOIN, 'shape-place', 3, count);
       }
     }
     return true;

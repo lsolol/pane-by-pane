@@ -79,10 +79,11 @@ export interface PropagateOptions {
  * null = contradiction. With `propagate: false` only the rules' init facts
  * are applied (used to compute hints relative to a player's own marks).
  */
-export function initialState(engine: Engine, opts: PropagateOptions & { propagate?: boolean } = {}): State | null {
+export function initialState(engine: Engine, opts: PropagateOptions & { propagate?: boolean; initialMarks?: Deduction[] } = {}): State | null {
   const state = new State(engine.grid);
   const out: Deduction[] = [];
   for (const r of engine.rules) if (!r.init(state, out)) return null;
+  if (opts.initialMarks) opts.initialMarks.push(...out);
   if (!apply(state, out, opts)) return null;
   if (opts.propagate === false) return state;
   return propagate(engine, state, opts) ? state : null;

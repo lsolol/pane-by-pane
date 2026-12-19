@@ -1117,7 +1117,7 @@ export class MismatchRule implements Rule {
       }
       // If even the smallest untaken legal shape exceeds half the pocket, the pocket cannot split.
       if (2 * minAvail > sizes[pk]) {
-        for (const e of inner[pk]) out.push({ edge: e, value: JOIN, technique: 'mismatch-count', tier: 2 });
+        for (const e of inner[pk]) out.push({ edge: e, value: JOIN, technique: 'mismatch-count', tier: 2, minimum: minAvail, count: sizes[pk] });
       }
     }
     return true;

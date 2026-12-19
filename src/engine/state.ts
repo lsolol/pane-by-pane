@@ -66,6 +66,24 @@ export interface CompMapView {
   [Symbol.iterator](): IterableIterator<[number, Comp]>;
 }
 
+// Share methods across the many short-lived hypothesis states.
+class ComponentView implements CompMapView {
+  readonly #state: State;
+  constructor(state: State) { this.#state = state; }
+  get size() { return this.#state.compIds.length; }
+  get(id: number) { return this.#state.compById[id]; }
+  *values(): IterableIterator<Comp> {
+    const { compIds, compById } = this.#state;
+    for (const id of compIds) {
+      const c = compById[id];
+      if (c) yield c;
+    }
+  }
+  *[Symbol.iterator](): IterableIterator<[number, Comp]> {
+    for (const c of this.values()) yield [c.id, c];
+  }
+}
+
 export class State {
   readonly grid: Grid;
   readonly ownerId: number;
@@ -84,32 +102,7 @@ export class State {
     this.grid = grid;
     this.ownerId = nextStateOwnerId++;
     this.unknownCount = grid.edges;
-    const self = this;
-    this.comps = {
-      get size() {
-        return self.compIds.length;
-      },
-      get(id: number): Comp | undefined {
-        return self.compById[id];
-      },
-      *values(): IterableIterator<Comp> {
-        const ids = self.compIds;
-        const byId = self.compById;
-        for (let i = 0; i < ids.length; i++) {
-          const c = byId[ids[i]];
-          if (c !== undefined) yield c;
-        }
-      },
-      *[Symbol.iterator](): IterableIterator<[number, Comp]> {
-        const ids = self.compIds;
-        const byId = self.compById;
-        for (let i = 0; i < ids.length; i++) {
-          const id = ids[i];
-          const c = byId[id];
-          if (c !== undefined) yield [id, c];
-        }
-      },
-    };
+    this.comps = new ComponentView(this);
     if (init) {
       this.edge = new Uint8Array(grid.edges);
       this.compOf = new Int32Array(grid.cells);

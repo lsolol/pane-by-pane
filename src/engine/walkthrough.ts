@@ -1,13 +1,14 @@
 import { createEngine, initialState, verify, type Engine } from './engine.ts';
-import { cellXY, edgeBetween, neighbourInDirection, type Grid } from './grid.ts';
-import { fenceRotations } from './rules/foreign.ts';
+import { cellXY, edgeBetween, neighbourInDirection, otherCell, type Grid } from './grid.ts';
+import { describeMark, describeFailure, type Note } from './walkthroughNotes.ts';
+import { fenceRotations, popcount4 } from './rules/foreign.ts';
 import { matchIntro, matchEvidence, explainMatch, type MatchEvidence } from './matchNotes.ts';
 import { allDeductions, SKILL_WEIGHT } from './logical.ts';
 import { directRound } from './engine.ts';
 import type { Deduction } from './rules/rule.ts';
 import { solve } from './solver.ts';
 import { chooseEdge } from './solver.ts';
-import { JOIN, UNKNOWN, WALL, type EdgeValue, type State } from './state.ts';
+import { JOIN, UNKNOWN, WALL, type EdgeValue, State } from './state.ts';
 import type { Clue, Labels, Puzzle } from './types.ts';
 
 export type WalkthroughLang = 'zh' | 'en' | 'ko';
@@ -53,6 +54,8 @@ export interface ContradictionChain {
   afterAssumptionEdges: Uint8Array;
   steps: ContradictionSubStep[];
   conflictRule: string;
+  conflictNote?: Note;
+  clash?: Deduction[];
   clueCell?: number;
   linkedSides?: [number, number];
   conflictEdges: WalkthroughFocusEdge[];
@@ -76,6 +79,10 @@ export interface WalkthroughStep {
   focusVertices: WalkthroughVertexRef[];
   contradictionChain?: ContradictionChain;
   matchEvidence?: MatchEvidence;
+  note?: Note;
+  internalJoins?: number[];
+  outline?: Deduction['outline'];
+  shortExit?: { via: number; tip: number; min: number; max: number; large: number };
 }
 
 export interface ContradictionChainExplanation {
@@ -228,6 +235,8 @@ const VERTEX_TECHNIQUES = new Set([
 ]);
 
 export function lessonIdForTechnique(technique: string, puzzle: Puzzle): string {
+  if (technique === 'palisade' && puzzle.clues.some(c => c.type === 'fenceShape') &&
+      !puzzle.clues.some(c => c.type === 'palisade')) return 'fenceRotate';
   if (technique === 'same-symbol' || technique === 'merge-conflict') {
     const hasSizeSep = puzzle.clues.some((c) => c.type === 'sizeSeparation');
     const hasMingle = puzzle.clues.some((c) => c.type === 'mingle');
@@ -370,29 +379,6 @@ function indexClues(g: Grid, puzzle: Puzzle): ClueIndex {
   return { byCell, byEdge, watchtowerKeys };
 }
 
-function inferInitTechnique(
-  g: Grid,
-  clues: ClueIndex,
-  puzzle: Puzzle,
-  e: number,
-  val: EdgeValue,
-): string {
-  const ca = clues.byCell.get(g.edgeA[e]) ?? [];
-  const cb = clues.byCell.get(g.edgeB[e]) ?? [];
-  const all = [...ca, ...cb];
-  if (all.some((c) => c.type === 'palisade')) return 'palisade';
-  if (all.some((c) => c.type === 'compass')) return 'compass';
-  if (all.some((c) => c.type === 'fenceShape')) return 'fence-comp';
-  if (val === WALL && ca.length > 0 && cb.length > 0) {
-    if (puzzle.clues.some((c) => c.type === 'rose' || c.type === 'solitude')) return 'one-symbol';
-    return 'same-symbol';
-  }
-  if (ca.length > 0 && cb.length > 0 && puzzle.clues.some((c) => c.type === 'sizeSeparation')) {
-    return 'same-symbol';
-  }
-  return puzzle.clues.some((c) => c.type === 'palisade') ? 'palisade' : 'fixed-wall';
-}
-
 function choosePrimaryVertex(
   g: Grid,
   clues: ClueIndex,
@@ -435,30 +421,27 @@ function clusterDeductions(
   const atTier = deds.filter((d) => d.tier === minTier);
   atTier.sort((a, b) => (SKILL_WEIGHT[a.technique] ?? 1) - (SKILL_WEIGHT[b.technique] ?? 1));
   const tech = atTier[0].technique;
-  const sameTech = atTier.filter((d) => d.technique === tech);
-
-  if (tech === 'both-ways' || tech === 'edge-links') return sameTech.filter(d => d.pivot === sameTech[0].pivot);
+  // A card represents one proof in one round. Never combine different
+  // anchors or vertices just because the technique has the same name.
+  const seed = atTier[0];
+  const sameTech = atTier.filter(d => d.technique === tech && d.source === seed.source &&
+    d.minimum === seed.minimum && d.count === seed.count && d.symbol === seed.symbol &&
+    d.vertex?.x === seed.vertex?.x && d.vertex?.y === seed.vertex?.y &&
+    d.outline?.anchor === seed.outline?.anchor && d.value === seed.value);
+  if (tech === 'compass' || tech === 'compass-reach' || tech === 'both-ways' || tech === 'edge-links') return [seed];
+  if (tech === 'merge-conflict' || tech === 'rose-bridge' || tech === 'pocket-count') return [seed];
+  if (seed.vertex || seed.source !== undefined) return sameTech.slice(0, 3);
+  if (VERTEX_TECHNIQUES.has(tech) || tech === 'difference-domain') return [seed];
   if (tech === 'lookahead' || tech === 'bifurcation' || sameTech.length === 1) return [sameTech[0]];
 
-  // Consecutive / same-round applications of a simple skill apply together in one step.
-  if (SIMPLE_BATCH_TECHNIQUES.has(tech)) return sameTech;
+  // Batch only independent marks available in this round.
+  if (SIMPLE_BATCH_TECHNIQUES.has(tech)) return sameTech.slice(0, 3);
 
   const first = sameTech[0];
-  if (VERTEX_TECHNIQUES.has(tech)) {
-    const v = choosePrimaryVertex(g, clues, state.edge, tech, first.edge);
-    if (v) {
-      const vk = vertexKey(v.x, v.y);
-      const local = sameTech.filter((d) =>
-        edgeVertices(g, d.edge).some((dv) => vertexKey(dv.x, dv.y) === vk),
-      );
-      if (local.length > 0) return local.slice(0, 6);
-    }
-  }
-
   const seedComps = new Set<number>([state.compOf[g.edgeA[first.edge]], state.compOf[g.edgeB[first.edge]]]);
   const seedCells = new Set<number>([g.edgeA[first.edge], g.edgeB[first.edge]]);
   const local: Deduction[] = [first];
-  const maxBatch = 6;
+  const maxBatch = 3;
   for (let i = 1; i < sameTech.length && local.length < maxBatch; i++) {
     const d = sameTech[i];
     const a = g.edgeA[d.edge];
@@ -482,6 +465,7 @@ function buildStepHighlights(
   clues: ClueIndex,
   tech: string,
   changes: WalkthroughEdgeChange[],
+  vertex?: WalkthroughVertexRef,
 ): {
   focusCells: number[];
   focusEdges: WalkthroughFocusEdge[];
@@ -521,7 +505,7 @@ function buildStepHighlights(
     }
 
     if (VERTEX_TECHNIQUES.has(tech)) {
-      const v = choosePrimaryVertex(g, clues, stateBefore.edge, tech, ch.edge);
+      const v = vertex ?? choosePrimaryVertex(g, clues, stateBefore.edge, tech, ch.edge);
       if (v) {
         focusVertexMap.set(vertexKey(v.x, v.y), v);
         const { edges: incEdges, cells: incCells } = edgesIncidentToVertex(g, v.x, v.y);
@@ -618,10 +602,11 @@ function traceContradictionChain(
   const afterAssumptionEdges = sim.edge.slice();
   const subSteps: ContradictionSubStep[] = [];
   const maxSubSteps = Math.min(200, Math.max(60, g.edges));
+  let clash: Deduction[] | undefined;
   let conflictRule = 'rule';
   let conflictEdges: WalkthroughFocusEdge[] = [];
   let conflictCells: number[] = [];
-  const failure: { cell?: number } = {};
+  const failure: { cell?: number; reachable?: number; budget?: number[] } = {};
   let linkedSides: [number, number] | undefined;
   let conflictVertices: WalkthroughVertexRef[] = [];
 
@@ -669,6 +654,8 @@ function traceContradictionChain(
       if (!prev && cur === UNKNOWN) byEdge.set(d.edge, d);
     }
     if (conflictingDed) {
+      const prior = byEdge.get(conflictingDed.edge);
+      if (prior) clash = [prior, conflictingDed];
       conflictRule = conflictingDed.technique;
       conflictEdges = [{ edge: conflictingDed.edge, role: 'conflict' }];
       conflictCells = [g.edgeA[conflictingDed.edge], g.edgeB[conflictingDed.edge]];
@@ -738,6 +725,8 @@ function traceContradictionChain(
     linkedSides,
     steps: subSteps,
     conflictRule,
+    clash,
+    conflictNote: describeFailure(engine, sim, conflictRule, failure.cell, conflictEdges[0]?.edge, failure.reachable, failure.budget),
     conflictEdges,
     conflictCells,
     conflictVertices,
@@ -755,7 +744,8 @@ export function buildWalkthrough(puzzle: Puzzle, opts: BuildWalkthroughOptions =
   const initialEdges = new Uint8Array(g.edges);
   for (const e of literalWalls) initialEdges[e] = WALL;
 
-  const state = initialState(engine, { propagate: false });
+  const initialMarks: Deduction[] = [];
+  const state = initialState(engine, { propagate: false, initialMarks });
   if (!state) {
     return { solved: false, broken: true, usedSearchFallback: false, initialEdges, steps: [] };
   }
@@ -766,39 +756,35 @@ export function buildWalkthrough(puzzle: Puzzle, opts: BuildWalkthroughOptions =
 
   // Step 0 -> 1+: turn any edges forced immediately inside Rule.init() (excluding printed border clues)
   // into explicit initial steps so the user walks from the clean unsolved board.
-  const initDeds: Deduction[] = [];
-  for (let e = 0; e < g.edges; e++) {
-    if (state.edge[e] !== UNKNOWN && state.edge[e] !== initialEdges[e]) {
-      const val = state.edge[e] as 1 | 2;
-      initDeds.push({
-        edge: e,
-        value: val,
-        technique: inferInitTechnique(g, clueIndex, puzzle, e, val),
-        tier: 1,
-      });
-    }
-  }
-
+  // Replay explicit marks on a geometry-only state. Closing a connected
+  // loop also joins any interior edges, which are not printed walls.
+  const initDeds = initialMarks.filter(d => initialEdges[d.edge] === UNKNOWN);
   if (initDeds.length > 0) {
-    // Group all initial deductions sharing the same skill into one batch step.
+    const visible = new State(g);
+    for (const e of literalWalls) visible.setEdge(e, WALL);
+    // Keep initial marks with the same source and action together.
     let cursor = initialEdges.slice();
     const remaining = [...initDeds];
     while (remaining.length > 0 && steps.length < maxSteps) {
       const seed = remaining.shift()!;
+      if (visible.edge[seed.edge]) continue;
       const group: WalkthroughEdgeChange[] = [{ edge: seed.edge, value: seed.value as 1 | 2 }];
       for (let i = remaining.length - 1; i >= 0; i--) {
-        if (remaining[i].technique === seed.technique) {
+        if (seed.technique !== 'compass' && group.length < 3 && remaining[i].technique === seed.technique && remaining[i].value === seed.value &&
+            remaining[i].source === seed.source && remaining[i].vertex === seed.vertex) {
           group.push({ edge: remaining[i].edge, value: remaining[i].value as 1 | 2 });
           remaining.splice(i, 1);
         }
       }
-      const nextCursor = cursor.slice();
-      for (const gch of group) nextCursor[gch.edge] = gch.value;
+      for (const gch of group) visible.setEdge(gch.edge, gch.value);
+      const nextCursor = visible.edge.slice();
       const synced = syncStepDiffs(g, cursor, nextCursor, [], []);
       steps.push({
         index: steps.length,
-        tier: 1,
+        tier: seed.tier,
         technique: seed.technique,
+        note: describeMark(engine, state, seed, group),
+        internalJoins: synced.deducedEdges.filter(c => !group.some(x => x.edge === c.edge)).map(c => c.edge),
         lessonId: lessonIdForTechnique(seed.technique, puzzle),
         weight: SKILL_WEIGHT[seed.technique] ?? 0.1,
         beforeEdges: cursor,
@@ -806,7 +792,7 @@ export function buildWalkthrough(puzzle: Puzzle, opts: BuildWalkthroughOptions =
         deducedEdges: synced.deducedEdges,
         focusCells: synced.focusCells,
         focusEdges: synced.focusEdges,
-        focusVertices: [],
+        focusVertices: seed.vertex ? [{ x: seed.vertex.x, y: seed.vertex.y }] : [],
       });
       cursor = nextCursor;
     }
@@ -850,72 +836,6 @@ export function buildWalkthrough(puzzle: Puzzle, opts: BuildWalkthroughOptions =
       if (tech === 'shape-place' && puzzle.clues.some(c => c.type === 'match')) pending.splice(1);
       if (pending.length === 0) continue;
 
-      if (SIMPLE_BATCH_TECHNIQUES.has(tech)) {
-        const beforeEdges = state.edge.slice();
-        const accCells = new Set<number>();
-        const accEdgeRoles = new Map<number, WalkthroughEdgeRole>();
-        const accVertices = new Map<string, WalkthroughVertexRef>();
-        let curBatch: Deduction[] = pending;
-
-        for (;;) {
-          const waveApplied: WalkthroughEdgeChange[] = [];
-          for (const d of curBatch) {
-            if (state.edge[d.edge] === UNKNOWN) {
-              waveApplied.push({ edge: d.edge, value: d.value as 1 | 2 });
-            }
-          }
-          if (waveApplied.length > 0) {
-            const hl = buildStepHighlights(g, state, clueIndex, tech, waveApplied);
-            for (const c of hl.focusCells) accCells.add(c);
-            for (const fe of hl.focusEdges) {
-              const prev = accEdgeRoles.get(fe.edge);
-              if (!prev || prev === 'context') accEdgeRoles.set(fe.edge, fe.role);
-            }
-            for (const v of hl.focusVertices) accVertices.set(vertexKey(v.x, v.y), v);
-
-            for (const ch of waveApplied) {
-              if (state.edge[ch.edge] === ch.value) continue;
-              if (!state.setEdge(ch.edge, ch.value)) {
-                return { solved: false, broken: true, usedSearchFallback, initialEdges, steps };
-              }
-            }
-          }
-          if (!narrowFactsOnly(engine, state)) {
-            return { solved: false, broken: true, usedSearchFallback, initialEdges, steps };
-          }
-          if (state.isComplete() || (deadlineMs !== undefined && Date.now() >= deadlineMs)) break;
-
-          const nextDeds = allDeductions(engine, state, undefined, deadlineMs, stripMemo);
-          if (nextDeds === null) {
-            return { solved: false, broken: true, usedSearchFallback, initialEdges, steps };
-          }
-          if (nextDeds.length === 0) break;
-          const nextCluster = clusterDeductions(g, state, clueIndex, nextDeds);
-          if (nextCluster[0].technique !== tech) break;
-          curBatch = nextCluster;
-        }
-
-        const afterEdges = state.edge.slice();
-        const combinedFocusEdges: WalkthroughFocusEdge[] = [];
-        for (const [edge, role] of accEdgeRoles) combinedFocusEdges.push({ edge, role });
-        const synced = syncStepDiffs(g, beforeEdges, afterEdges, [...accCells], combinedFocusEdges);
-
-        steps.push({
-          index: steps.length,
-          tier,
-          technique: tech,
-          lessonId: lessonIdForTechnique(tech, puzzle),
-          weight: SKILL_WEIGHT[tech] ?? 0.5,
-          beforeEdges,
-          afterEdges,
-          deducedEdges: synced.deducedEdges,
-          focusCells: synced.focusCells,
-          focusEdges: synced.focusEdges,
-          focusVertices: [...accVertices.values()],
-        });
-        continue;
-      }
-
       const applied: WalkthroughEdgeChange[] = pending.map((d) => ({
         edge: d.edge,
         value: d.value as 1 | 2,
@@ -930,9 +850,26 @@ export function buildWalkthrough(puzzle: Puzzle, opts: BuildWalkthroughOptions =
         clueIndex,
         tech,
         applied,
+        pending[0].vertex,
       );
 
       if (pending[0].pivot !== undefined) focusEdges.push({ edge: pending[0].pivot, role: 'context' });
+      const first = pending[0];
+      if (first.vertex) {
+        const { x, y } = first.vertex;
+        focusVertices.splice(0, focusVertices.length, { x, y });
+      }
+      const note = describeMark(engine, placementState, first, applied);
+      if (note && first.linkFailure) {
+        for (const lang of ['en', 'zh', 'ko'] as const) {
+          note[lang] = note[lang].replace('{rule}', RULE_LABELS[lang][first.linkFailure] ?? first.linkFailure);
+        }
+      }
+      const outline = first.outline;
+      const shortExit = outline && applied.length === 1 && applied[0].value === JOIN
+        ? explainShortExit(state, puzzle, outline.anchor, applied[0].edge) : undefined;
+      if (outline) focusCells.push(outline.anchor);
+      if (shortExit) focusCells.push(shortExit.via, shortExit.tip);
       const evidence = puzzle.clues.some(c => c.type === 'match') ? matchEvidence(placementState, pending[0]) : undefined;
       const beforeEdges = state.edge.slice();
       for (const ch of applied) {
@@ -958,6 +895,10 @@ export function buildWalkthrough(puzzle: Puzzle, opts: BuildWalkthroughOptions =
         focusVertices,
         ...(contradictionChain ? { contradictionChain } : {}),
         ...(evidence ? { matchEvidence: evidence } : {}),
+        ...(outline ? { outline } : {}),
+        ...(note ? { note } : {}),
+        internalJoins: synced.deducedEdges.filter(c => !applied.some(x => x.edge === c.edge)).map(c => c.edge),
+        ...(shortExit ? { shortExit } : {}),
       });
 
       if (!narrowFactsOnly(engine, state)) {
@@ -1451,14 +1392,9 @@ function summarizeChanges(
   for (const ch of changes) {
     if (ch.value === WALL) walls++;
     else joins++;
-    if (coords.length < 3) {
-      const a = formatCoord(g, g.edgeA[ch.edge]);
-      const b = formatCoord(g, g.edgeB[ch.edge]);
-      coords.push(`${a}–${b}`);
-    }
+    coords.push(edgePairText(g, ch.edge));
   }
-  const suffix = changes.length > 3 ? '…' : '';
-  const coordsText = `${coords.join(', ')}${suffix}`;
+  const coordsText = coords.join(', ');
 
   if (lang === 'zh') {
     const parts: string[] = [];
@@ -1551,7 +1487,7 @@ function edgePairText(g: Grid, edge: number): string {
   return `${formatCoord(g, g.edgeA[edge])}–${formatCoord(g, g.edgeB[edge])}`;
 }
 
-function edgeActionText(lang: WalkthroughLang, ch: WalkthroughEdgeChange): string {
+function edgeActionText(lang: WalkthroughLang, ch: { value: EdgeValue }): string {
   if (lang === 'zh') return ch.value === WALL ? '画边界' : '连成同区';
   if (lang === 'ko') return ch.value === WALL ? '경계선 긋기' : '같은 구역으로 연결';
   return ch.value === WALL ? 'border' : 'join';
@@ -1613,6 +1549,13 @@ export function explainContradictionChain(
       : `The resulting regions cannot satisfy ${conflictLabel}.`;
   }
 
+  if (chain.conflictNote && !chain.linkedSides) conflictText = chain.conflictNote[lang];
+  if (chain.clash) {
+    const [x, y] = chain.clash.map(d => (names[d.technique] ?? d.technique) +
+      (d.source === undefined ? '' : ' (' + formatCoord(g, d.source) + ')') + ' → ' + edgeActionText(lang, d));
+    conflictText = { en: `Conflicting requirements at ${conflictTarget}. ${x} / ${y}.`,
+      zh: `${conflictTarget} 出现冲突。${x} / ${y}。`, ko: `${conflictTarget}에서 충돌합니다. ${x} / ${y}.` }[lang];
+  }
   const conclusionText =
     lang === 'zh'
       ? `结论：原假设不成立，因此 ${conclPair} 必须「${edgeActionText(lang, chain.conclusion)}」`
@@ -1623,6 +1566,67 @@ export function explainContradictionChain(
   return { assumptionText, subSteps, conflictText, conclusionText };
 }
 
+// Recognise a short alternate route using only the visible marks. A fence
+// with three walls can end that route but cannot carry it any farther.
+function explainShortExit(state: State, puzzle: Puzzle, anchor: number, edge: number) {
+  const g = state.grid;
+  const range = puzzle.clues.find(c => c.type === 'range');
+  if (!range?.min || range.min <= 3 || !range.max || state.comp(anchor).cells.length !== 1 ||
+      !g.adjEdge[anchor].includes(edge)) return;
+  const excluded = state.comp(otherCell(g, edge, anchor));
+  const alternatives = g.adj[anchor].filter((_, i) => g.adjEdge[anchor][i] !== edge &&
+    state.edge[g.adjEdge[anchor][i]] === UNKNOWN);
+  if (alternatives.length !== 1) return;
+  const via = alternatives[0];
+  if (state.comp(via).cells.length !== 1) return;
+  let tip: number | undefined, large: number | undefined;
+  for (const n of g.adj[via]) {
+    if (n === anchor || state.comp(n) === excluded || state.edge[edgeBetween(g, via, n)] === WALL) continue;
+    const size = state.comp(n).cells.length;
+    if (size + 2 > range.max && large === undefined) large = size;
+    else if (size === 1 && tip === undefined && puzzle.clues.some(c =>
+      c.type === 'fenceShape' && c.cell === n && popcount4(c.sides) === 3)) tip = n;
+    else return;
+  }
+  if (tip !== undefined && large !== undefined) return { via, tip, min: range.min, max: range.max, large };
+}
+
+function outlineReason(step: WalkthroughStep, g: Grid, lang: WalkthroughLang) {
+  const { anchor, count } = step.outline!;
+  const a = formatCoord(g, anchor);
+  if (step.shortExit) {
+    const { via, tip, min, max, large } = step.shortExit;
+    const b = formatCoord(g, via), c = formatCoord(g, tip);
+    return {
+      zh: `若此处画分界线，${a} 只能走向 ${b}。接入旁边的 ${large} 格区域会超过 ${max} 格，而 ${c} 的三边围栏只能作为终点。最多 3 格，不足 ${min} 格，因此此处必须连通。`,
+      en: `With a wall here, ${a} could only extend through ${b}. Joining the adjacent ${large}-cell group would exceed ${max}. The three-sided fence at ${c} ends the path at 3 cells, short of ${min}. Join here.`,
+      ko: `여기를 막으면 ${a}에서 ${b}로만 나갈 수 있습니다. 옆의 ${large}칸 영역과 합치면 ${max}칸을 넘고, ${c}의 세 면 울타리에서 길이 끝나면 최대 3칸으로 최소 ${min}칸에 못 미칩니다. 여기를 이으세요.`,
+    }[lang];
+  }
+  return {
+    zh: `从 ${a} 出发，符合条件的连通轮廓有 ${count} 种。它们在标出的边上结论一致。`,
+    en: `Starting at ${a}, the number of possible connected outlines is ${count}. They agree on the marked edges.`,
+    ko: `${a}에서 시작하는 가능한 연결 윤곽은 ${count}개입니다. 모두 표시된 변에서 같은 결론을 냅니다.`,
+  }[lang];
+}
+
+function fenceReason(step: WalkthroughStep, puzzle: Puzzle, g: Grid, lang: WalkthroughLang) {
+  if (step.deducedEdges.length !== 1 || step.deducedEdges[0].value !== WALL) return;
+  const { edge } = step.deducedEdges[0];
+  for (const cell of [g.edgeA[edge], g.edgeB[edge]]) {
+    const clue = puzzle.clues.find(c => c.type === 'fenceShape' && c.cell === cell);
+    if (clue?.type !== 'fenceShape' || popcount4(clue.sides) !== 2) continue;
+    const joined = g.adj[cell].filter((_, i) => step.beforeEdges[g.adjEdge[cell][i]] === JOIN);
+    if (joined.length !== 2) continue;
+    const [a, b, c] = [cell, ...joined].map(n => formatCoord(g, n));
+    return {
+      zh: `${a} 的围栏只允许两面连通。它已连到 ${b} 和 ${c}，因此此处必须画分界线。`,
+      en: `The fence at ${a} allows exactly two open sides. It already joins ${b} and ${c}, so this edge must be a wall.`,
+      ko: `${a}의 울타리는 두 면만 열립니다. 이미 ${b}, ${c}와 연결되어 있으므로 여기를 막아야 합니다.`,
+    }[lang];
+  }
+}
+
 export function explainWalkthroughStep(
   step: WalkthroughStep,
   puzzle: Puzzle,
@@ -1631,8 +1635,12 @@ export function explainWalkthroughStep(
 ): WalkthroughExplanation {
   const names = TECHNIQUE_NAMES[lang];
   const reasons = TECHNIQUE_REASONS[lang];
-  const title = names[step.technique] ?? step.technique;
-  const reason = step.matchEvidence ? explainMatch(step.matchEvidence, g, lang) : reasons[step.technique] ?? '';
+  const fence = step.technique === 'palisade' && step.lessonId === 'fenceRotate';
+  const title = names[fence ? 'fence-comp' : step.technique] ?? step.technique;
+  const reason = step.matchEvidence ? explainMatch(step.matchEvidence, g, lang)
+    : step.note ? (fence && fenceReason(step, puzzle, g, lang)) || step.note[lang]
+    : step.outline ? outlineReason(step, g, lang)
+    : fence ? fenceReason(step, puzzle, g, lang) ?? reasons['fence-comp'] : reasons[step.technique] ?? '';
   const intro = step.index === 0 && puzzle.clues.some(c => c.type === 'match') ? matchIntro(puzzle, g, lang) + '\n' : '';
   const { actionLabel, coordsText } = summarizeChanges(lang, g, step.deducedEdges);
 
@@ -1654,6 +1662,12 @@ export function explainWalkthroughStep(
     };
   }
 
+  const inside = step.internalJoins?.map(e => edgePairText(g, e)).join(', ');
+  const closure = !inside ? '' : {
+    en: ' Both sides of ' + inside + ' now belong to the same region, so these edges also open.',
+    zh: ' ' + inside + ' 两侧已连成同一区域，因此也必须连通。',
+    ko: ' ' + inside + ' 양쪽이 같은 구역에 속하므로 이 변도 연결됩니다.',
+  }[lang];
   const locationHint =
     step.focusVertices.length > 0
       ? lang === 'zh'
@@ -1665,10 +1679,10 @@ export function explainWalkthroughStep(
 
   const summary =
     lang === 'zh'
-      ? `${locationHint}${reason} 位置：${coordsText}。`
+      ? `${locationHint}${reason}${closure} 位置：${coordsText}。`
       : lang === 'ko'
-        ? `${locationHint}${reason} 위치: ${coordsText}.`
-        : `${locationHint}${reason} Target: ${coordsText}.`;
+        ? `${locationHint}${reason}${closure} 위치: ${coordsText}.`
+        : `${locationHint}${reason}${closure} Target: ${coordsText}.`;
 
   return {
     title,

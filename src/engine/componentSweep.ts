@@ -81,6 +81,7 @@ export function componentSweep(state: State, clues: Clue[], deadline = Infinity,
         checks[at].push(ends);
       }
   let live: number[] = [];
+  const widths: number[] = [];
   let layer = new Map<string, Cut>([['', { labels: [], facts: [], apart: [], joins: 0n, walls: 0n }]]);
   let work = 0;
   for (const [i, id] of order.entries()) {
@@ -188,6 +189,7 @@ export function componentSweep(state: State, clues: Clue[], deadline = Infinity,
       }
     }
     if (!next.size) return [];
+    widths.push(next.size);
     layer = next;
     live = keep.map((j) => extended[j]);
   }
@@ -197,7 +199,7 @@ export function componentSweep(state: State, clues: Clue[], deadline = Infinity,
   for (let e = 0; e < g.edges; e++) {
     const bit = 1n << BigInt(e);
     if (!state.edge[e] && (result.joins | result.walls) & bit)
-      out.push({ edge: e, value: result.joins & bit ? JOIN : WALL, technique: 'strip-support', tier: 6 });
+      out.push({ edge: e, value: result.joins & bit ? JOIN : WALL, technique: 'strip-support', tier: 6, table: { start: state.compById[order[0]]!.cells[0], widths } });
   }
   return out;
 }

@@ -14,7 +14,9 @@ const puzzle = (id: string) => pack.find(l => l.id.endsWith('/' + id))!.puzzle;
 
 test('the failing fence is distinct from the assumption', { skip: !pack.length }, () => {
   const p = puzzle('0618');
-  const s = buildWalkthrough(p, { maxSteps: 4 }).steps[3];
+  // Independent clues may now occupy separate cards before this contradiction.
+  const s = buildWalkthrough(p).steps.find(step => step.contradictionChain?.clueCell === 42);
+  assert.ok(s);
   const chain = s.contradictionChain!;
   assert.equal(chain.clueCell, 42);
   assert.deepEqual(new Set(chain.linkedSides), new Set([50, 41]));
