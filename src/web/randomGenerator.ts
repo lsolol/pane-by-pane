@@ -61,8 +61,73 @@ function shuffled<T>(items: readonly T[], rand: () => number): T[] {
   return copy;
 }
 
-export type RandomSize = 'auto' | 'small' | 'medium' | 'large';
-const bands = { small: [4, 6], medium: [7, 8], large: [9, 11] } as const;
+export type RandomSize = 'auto' | 'small' | 'medium' | 'large' | `${number}`;
+const bands = { small: [4, 6], medium: [7, 11], large: [12, 20] } as const;
+
+// Put related combinations in a family so adding more variations of a
+// rule doesn't increase its share of draws. All use the normal generator,
+// including the full-board rating and clue deletion checks.
+type Family = readonly (readonly RuleKind[])[];
+const compact: readonly Family[] = [
+  [['loopy', 'range'], ['loopy', 'areaNumber'], ['loopy', 'nonBoxy', 'range']],
+  [['bricky', 'rose'], ['bricky', 'areaNumber'], ['bricky', 'loopy', 'range']],
+  [['fenceShape', 'range'], ['watchtower', 'range'], ['watchtower', 'areaNumber']],
+  [['shapeBank', 'delta'], ['gemini', 'areaNumber'], ['boxy', 'solitude', 'fenceShape']],
+  [['match', 'nonBoxy'], ['mismatch', 'range'], ['mingle', 'range']],
+  [['compass', 'range'], ['solitude', 'compass'], ['solitude', 'areaNumber']],
+  [['polyomino', 'range', 'difference'], ['polyomino', 'range', 'inequality']],
+  [['sizeSeparation', 'range'], ['difference', 'areaNumber'], ['inequality', 'areaNumber']],
+  [['rose', 'range'], ['rose', 'sizeSeparation']],
+];
+const wide: readonly Family[] = [
+  [['loopy', 'range'], ['loopy', 'nonBoxy', 'range'], ['loopy', 'mingle', 'range']],
+  [['loopy', 'bricky', 'range']],
+  [['polyomino']],
+  [['rose', 'range']],
+  [['areaNumber'], ['compass']],
+];
+
+/** Session-local shuffle bags. Retries do not consume the next requested draw. */
+export class RandomRuleCycle {
+  private bags = new Map<string, number[]>();
+
+  draw(key: string, count: number, rand: () => number): number {
+    let bag = this.bags.get(key);
+    if (!bag?.length) {
+      bag = shuffled(Array.from({ length: count }, (_, i) => i), rand);
+      this.bags.set(key, bag);
+    }
+    return bag.pop()!;
+  }
+}
+
+function hardOptions(lo: number, hi: number, size: RandomSize, band: readonly [number, number] | undefined,
+  rand: () => number, retry: boolean, cycle?: RandomRuleCycle): GenerateOptions {
+  const large = !!band && band[0] >= 10;
+  const families = large ? wide : compact;
+  const index = cycle && !retry ? cycle.draw(size + '/' + lo + '-' + hi, families.length, rand)
+    : randInt(rand, 0, families.length - 1);
+  const family = families[index];
+  const rules: RuleKind[] = retry
+    ? large ? ['polyomino'] : lo === 7 ? ['rose', 'range'] : ['polyomino', 'range']
+    : [...family[randInt(rand, 0, family.length - 1)]];
+  // Prefer compact boards for costly placement searches. Exact dimensions
+  // always win, including 4×4 where Loopy has little space for an island.
+  const min = large ? band[0] : band ? Math.min(band[1], Math.max(6, band[0])) : 6;
+  const max = large ? band[1] : band ? Math.max(min, Math.min(8, band[1])) : 7;
+  const width = randInt(rand, min, max);
+  const height = randInt(rand, Math.max(min, width - 2), Math.min(max, width + 2));
+  if (Math.min(width, height) < 5 && rules.includes('loopy')) rules.splice(0, rules.length, 'fenceShape', 'range');
+  return {
+    width, height, rules, stars: [lo, hi],
+    // A wider choice of rectangle factors leaves more placements to compare.
+    ...(rules.includes('boxy') ? { minSize: 2, maxSize: 6 } : {}),
+    mask: rules.includes('match') ? 'symmetric' : 'rect',
+    walls: large && rules.length === 1,
+    roseSymbols: rules.includes('rose') ? 3 : 2,
+    attempts: 120, maxMs: large ? 12_000 : 8_000,
+  };
+}
 
 /** True Random alone uses these dimension bands. Manual sizes stay exact. */
 export function buildTrueRandomOptions(
@@ -70,37 +135,27 @@ export function buildTrueRandomOptions(
   rand: () => number = Math.random,
   size: RandomSize = 'auto',
   lastRetry = false,
+  cycle?: RandomRuleCycle,
 ): GenerateOptions {
   const a = Math.min(7, Math.max(1, Math.round(stars[0])));
   const b = Math.min(7, Math.max(1, Math.round(stars[1])));
   const lo = Math.min(a, b);
   const hi = Math.max(a, b);
-  const band = size === 'auto' ? undefined : bands[size];
-  const avg = (lo + hi) / 2;
-
-  // Leave time to prove each clue necessary. A compact board can require
-  // deep deductions even when its direct solve has relatively few steps.
-  // Choose the backbone before its companion so extra marker combinations
-  // don't make polyomino boards more likely than the other families.
-  if (lo === 7) {
-    // Deletion proofs on large symbol-heavy boards can exhaust every
-    // worker. A three-colour Rose has a direct symbol-count proof instead.
-    if (lastRetry && size !== 'auto') {
-      const side = size === 'large' ? 9 : size === 'medium' ? 7 : 6;
-      return { width: side, height: side, rules: ['rose', 'range'], stars: [lo, hi],
-        mask: 'rect', walls: false, roseSymbols: 3, attempts: 120, maxMs: 12_000 };
-    }
-    const families: RuleKind[] = ['compass', 'fenceShape', 'rose', 'polyomino'];
-    const first = families[randInt(rand, 0, families.length - 1)];
-    const rules: RuleKind[] = [first, 'range'];
-    if (first === 'polyomino') rules.push(rand() < 0.5 ? 'difference' : 'inequality');
-    return {
-      width: randInt(rand, Math.max(6, band?.[0] ?? 6), band?.[1] ?? 7),
-      height: randInt(rand, Math.max(6, band?.[0] ?? 6), band?.[1] ?? 7),
-      rules, stars: [lo, hi], mask: 'rect', walls: false, roseSymbols: first === 'rose' ? 3 : 2,
-      attempts: 120, maxMs: 8_000,
-    };
+  const side = Number(size);
+  const band = Number.isInteger(side) && side >= 4 && side <= 20 ? [side, side] as const
+    : size === 'medium' || size === 'small' || size === 'large' ? bands[size] : undefined;
+  if (lo >= 6) return hardOptions(lo, hi, size, band, rand, lastRetry, cycle);
+  if (band && band[0] >= 10) {
+    const width = randInt(rand, band[0], band[1]);
+    const height = randInt(rand, Math.max(band[0], width - 2), Math.min(band[1], width + 2));
+    const pool: RuleKind[] = hi <= 3 ? ['fenceShape', 'areaNumber'] :
+      ['polyomino', 'rose', 'compass'];
+    const first = lastRetry ? 'rose' : pool[randInt(rand, 0, pool.length - 1)];
+    return { width, height, rules: first === 'rose' ? ['rose', 'range'] : [first],
+      stars: [lo, hi], mask: 'rect', walls: first !== 'rose',
+      roseSymbols: 3, attempts: 120, maxMs: 12_000 };
   }
+  const avg = (lo + hi) / 2;
 
   // Choose a natural random board size range that can actually reach the requested stars.
   let sideLo: number;
@@ -124,6 +179,18 @@ export function buildTrueRandomOptions(
   const heightLo = Math.max(sideLo, width - 2);
   const heightHi = Math.min(sideHi, width + 2);
   let height = randInt(rand, heightLo, heightHi);
+
+  // Keep one dependable draw in reserve when the varied initial draws miss.
+  if (lastRetry || (lo === hi && rand() < 0.35)) {
+    const choices: RuleKind[][][] = [
+      [], [['rose'], ['fenceShape']], [['inequality'], ['fenceShape']],
+      [['polyomino'], ['areaNumber']], [['range'], ['compass']],
+      [['compass', 'solitude'], ['polyomino', 'range']], [['polyomino'], ['areaNumber']],
+    ];
+    const rules = choices[lo][randInt(rand, 0, 1)];
+    return { width, height, rules, stars: [lo, hi], mask: 'rect', walls: hi <= 3,
+      roseSymbols: 2, attempts: 120, maxMs: 8_000 };
+  }
 
   // Choose 1..3 rules (weighted toward 2 rules for rich interactions).
   const roll = rand();
@@ -185,7 +252,7 @@ export function buildTrueRandomOptions(
     width = Math.min(width, 7);
     height = Math.min(height, 7);
   }
-  if (rules.includes('loopy')) {
+  if (rules.includes('loopy') && band?.[1] !== 4) {
     width = Math.max(width, 5);
     height = Math.max(height, 5);
   }

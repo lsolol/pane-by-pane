@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.7.0 · 21 December 2026
+
+### True Random
+
+- Choose Small (4–6), Medium (7–11), Large (12–20), or any exact square size from 4×4 to 20×20. Auto is still available. Manual dimensions are independent.
+- Hard draws rotate through rule families for each size and difficulty setting. Workers try different seeds for the chosen family before switching rules on a retry. Loopy and Bricky now appear in 6–7★ generation.
+- Large boards can be built from smaller sections. The generator removes borders between sections and checks the combined puzzle before returning it. Some sizes and exact difficulty targets can still miss.
+
+### Walkthroughs
+
+- Long walkthroughs run in a background worker. Closing the panel cancels the work, and stepping back and forth reuses previous cards.
+- Watchtower, Rose and Compass contradictions now identify more of the cells, routes and counts behind a deduction. Steps also explain additional shape conflicts and area restrictions in English, Simplified Chinese and Korean.
+
+### Downloads
+
+- [Play in your browser](https://lsolol.github.io/pane-by-pane/)
+- **Windows** — Extract `pane-by-pane-windows-exe.zip` and run `Pane by Pane.exe`.
+- **Offline website** — Extract `pane-by-pane-website.zip` and run `Start Website.bat` with Node.js or Python installed, or serve the `website/` folder with a static server.
+
 ## v1.6.0 · 20 December 2026
 
 ### Walkthroughs

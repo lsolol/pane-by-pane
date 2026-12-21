@@ -32,6 +32,8 @@ jobs:
       - run: npm test
       - name: Pull upstream Glimmith puzzles for bundled offline play
         run: bash scripts/pull-betaller-puzzles.sh
+      - name: Keep conversion diagnostics outside the public site
+        run: mv public/presets/betaller.json.report.json "$RUNNER_TEMP/betaller.json.report.json"
       - run: npm run build
       # Only configure an already enabled Pages site; never attempt to create
       # one with GITHUB_TOKEN (GitHub denies that with a 403).

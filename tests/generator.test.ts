@@ -31,6 +31,17 @@ function assertEssential(puzzle: Puzzle) {
   }
 }
 
+test('large joined windows stay unique and every cell clue remains essential', () => {
+  const b = generate({ width: 12, height: 12, seed: 2, rules: ['polyomino'], stars: [7,7],
+    walls: true, attempts: 60, maxMs: 15000 });
+  assert.ok(b);
+  assert.ok(b.analysis.solved && verify(createEngine(b.puzzle), b.solution));
+  const solved = solve(b.puzzle, { limit: 2 });
+  assert.ok(!solved.aborted && solved.solutions.length === 1);
+  assert.ok(sameLabels(solved.solutions[0], b.solution));
+  assertEssential(b.puzzle);
+});
+
 test('growPartition respects size bounds and covers the grid', () => {
   const rng = new Rng(7);
   for (let i = 0; i < 10; i++) {

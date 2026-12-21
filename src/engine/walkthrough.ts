@@ -37,6 +37,7 @@ export interface WalkthroughFocusEdge {
 }
 
 export interface ContradictionSubStep {
+  note?: Note;
   index: number;
   technique: string;
   tier: number;
@@ -603,10 +604,11 @@ function traceContradictionChain(
   const subSteps: ContradictionSubStep[] = [];
   const maxSubSteps = Math.min(200, Math.max(60, g.edges));
   let clash: Deduction[] | undefined;
+  let blockedMark: Note | undefined;
   let conflictRule = 'rule';
   let conflictEdges: WalkthroughFocusEdge[] = [];
   let conflictCells: number[] = [];
-  const failure: { cell?: number; reachable?: number; budget?: number[] } = {};
+  const failure: { cell?: number; reachable?: number; budget?: number[]; missing?: number; shortage?: [number, number, number]; tower?: { x: number; y: number; count: number; cells: number[] } } = {};
   let linkedSides: [number, number] | undefined;
   let conflictVertices: WalkthroughVertexRef[] = [];
 
@@ -615,6 +617,11 @@ function traceContradictionChain(
     const failedRule = directRound(engine, sim, ds, false, failure);
     if (failedRule !== null) {
       conflictRule = failedRule;
+      if (failure.tower) {
+        const { x, y, cells } = failure.tower;
+        conflictVertices = [{x, y}];
+        conflictCells = cells.slice();
+      }
       const cell = failure.cell;
       if (cell !== undefined) {
         conflictCells = [cell];
@@ -676,7 +683,11 @@ function traceContradictionChain(
     const atTier = fresh.filter((d) => d.tier === minTier);
     atTier.sort((a, b) => (SKILL_WEIGHT[a.technique] ?? 1) - (SKILL_WEIGHT[b.technique] ?? 1));
     const subTech = atTier[0].technique;
-    const sameSubTech = atTier.filter((d) => d.technique === subTech);
+    // Keep simultaneous forced exits together. Applying only one can
+    // trigger a reachability failure before the blocking wall is visible.
+    const sameSubTech = atTier.filter(d => d.technique === subTech && d.vertex === atTier[0].vertex &&
+      (subTech === 'forced-exit' || d.source === atTier[0].source));
+    if (atTier[0].vertex) sameSubTech.splice(1);
 
     const subApplied: WalkthroughEdgeChange[] = sameSubTech.map((d) => ({
       edge: d.edge,
@@ -684,9 +695,24 @@ function traceContradictionChain(
     }));
     const hl = buildStepHighlights(g, sim, clueIndex, subTech, subApplied);
     const subBefore = sim.edge.slice();
+    const notes = sameSubTech.map((d, i) => describeMark(engine, sim, d, [subApplied[i]]))
+      .filter((n): n is Note => !!n);
+    const combine = (lang: WalkthroughLang) => [...new Set(notes.map(n => n[lang]))].join(' ');
+    const note = notes.length ? { en: combine('en'), zh: combine('zh'), ko: combine('ko') } : undefined;
     let brokeEdge = -1;
     for (const ch of subApplied) {
       if (sim.edge[ch.edge] === ch.value) continue;
+      if (atTier[0].vertex && ch.value === JOIN && sim.mergeConflict(sim.comp(g.edgeA[ch.edge]), sim.comp(g.edgeB[ch.edge]))) {
+        const why = describeMark(engine, sim, { ...ch, value: WALL, technique: 'merge-conflict', tier: 2 }, [ch]);
+        const loc = edgePairText(g, ch.edge);
+        if (why) blockedMark = {
+          en: `${note?.en ?? ''} The required join at ${loc} is impossible. ${why.en}`,
+          zh: `${note?.zh ?? ''} 必须连通 ${loc}，但无法做到。${why.zh}`,
+          ko: `${note?.ko ?? ''} ${loc} 연결이 불가능합니다. ${why.ko}`,
+        };
+        brokeEdge = ch.edge;
+        break;
+      }
       if (!sim.setEdge(ch.edge, ch.value)) {
         brokeEdge = ch.edge;
         break;
@@ -705,6 +731,7 @@ function traceContradictionChain(
 
     subSteps.push({
       index: subSteps.length,
+      note,
       technique: subTech,
       tier: minTier,
       beforeEdges: subBefore,
@@ -726,7 +753,7 @@ function traceContradictionChain(
     steps: subSteps,
     conflictRule,
     clash,
-    conflictNote: describeFailure(engine, sim, conflictRule, failure.cell, conflictEdges[0]?.edge, failure.reachable, failure.budget),
+    conflictNote: blockedMark ?? describeFailure(engine, sim, conflictRule, failure.cell, conflictEdges[0]?.edge, failure.reachable, failure.budget, failure.tower, failure.missing, failure.shortage),
     conflictEdges,
     conflictCells,
     conflictVertices,
@@ -1523,7 +1550,7 @@ export function explainContradictionChain(
         : lang === 'ko'
           ? `${tName}: ${actionLabel} (${coordsText})`
           : `${tName}: ${actionLabel} at ${coordsText}`;
-    return { title: tName, detail };
+    return { title: tName, detail: s.note ? detail + ' · ' + s.note[lang] : detail };
   });
 
   let conflictText =

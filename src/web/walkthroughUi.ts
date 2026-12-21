@@ -133,6 +133,23 @@ export function createWalkthroughController(opts: WalkthroughUiOptions): Walkthr
   let phase: Phase = 'explain';
   let activeChain: { stepIdx: number; frame: number } | null = null;
   let active = false;
+  let pending: Worker | undefined;
+  function stopWorker() {
+    pending?.terminate();
+    pending = undefined;
+    opts.panel.removeAttribute('aria-busy');
+  }
+  // A walkthrough's explanations are immutable until the language changes.
+  // Keep the visible cards mounted so navigation preserves focus and scroll.
+  const cards: { card: HTMLElement; badge: HTMLElement }[] = [];
+  let lastIndex = -1;
+  let finished: HTMLElement | undefined;
+  function resetCards() {
+    cards.length = 0;
+    lastIndex = -1;
+    finished = undefined;
+    opts.chatEl.replaceChildren();
+  }
 
   const isCompletedAll = (): boolean =>
     Boolean(result && (result.steps.length === 0 || (stepIndex === result.steps.length - 1 && phase === 'applied')));
@@ -149,8 +166,14 @@ export function createWalkthroughController(opts: WalkthroughUiOptions): Walkthr
   };
 
   const render = (): void => {
-    if (!active || !activePuzzle || !result) return;
+    if (!active || !activePuzzle) return;
     updateStaticLabels();
+    if (!result) {
+      opts.progressEl.textContent = '…';
+      opts.chatEl.replaceChildren(el('div', 'wt-bubble', M.wtPreparing));
+      opts.firstBtn.disabled = opts.lastBtn.disabled = opts.prevBtn.disabled = opts.nextBtn.disabled = true;
+      return;
+    }
     const grid = opts.board.grid;
     const steps = result.steps;
     const g = grid ?? new PlayerState(activePuzzle).grid;
@@ -261,6 +284,7 @@ export function createWalkthroughController(opts: WalkthroughUiOptions): Walkthr
         chainExp.subSteps.forEach((ss, idx) => pushItem(ss.detail, '', idx + 1));
         pushItem(chainExp.conflictText, 'is-conflict', totalFrames - 1);
 
+        resetCards();
         opts.chatEl.replaceChildren(bar, list);
         const curItem = list.querySelector<HTMLElement>('.is-current');
         if (curItem && typeof curItem.scrollIntoView === 'function') {
@@ -291,33 +315,24 @@ export function createWalkthroughController(opts: WalkthroughUiOptions): Walkthr
     opts.nextBtn.disabled = stepIndex === steps.length - 1 && phase === 'applied';
     opts.lastBtn.disabled = stepIndex === steps.length - 1 && phase === 'applied';
 
-    const bubbles: HTMLElement[] = [];
-    if (result.usedSearchFallback) {
-      bubbles.push(el('div', 'wt-banner', M.wtSearchBanner));
+    if (!cards.length) {
+      // The contradiction viewer temporarily owns this container.
+      opts.chatEl.replaceChildren();
+      if (result.usedSearchFallback) opts.chatEl.append(el('div', 'wt-banner', M.wtSearchBanner));
     }
 
-    for (let i = 0; i <= maxReachedIndex && i < steps.length; i++) {
+    const firstNew = cards.length;
+    for (let i = firstNew; i <= maxReachedIndex && i < steps.length; i++) {
       const s = steps[i];
       const info = explainWalkthroughStep(s, activePuzzle, g, lang);
-      const isCurrent = i === stepIndex;
-      const isDone = i < stepIndex || (isCurrent && phase === 'applied');
-
-      const card = el(
-        'article',
-        `wt-bubble${isCurrent ? ' is-active' : ''}${isDone ? ' is-applied' : ''}`,
-      );
+      const card = el('article', 'wt-bubble');
       card.tabIndex = 0;
       card.dataset.step = String(i);
 
       const head = el('div', 'wt-bubble-head');
       const num = el('span', 'wt-step-num', `#${i + 1}`);
       const title = el('strong', 'wt-skill-name', info.title);
-      const statusText = isDone ? M.wtPhaseApplied : isCurrent ? M.wtPhaseInspect : M.wtPhaseUpcoming;
-      const badge = el(
-        'span',
-        `wt-badge${isDone ? ' is-done' : isCurrent ? ' is-pending' : ''}${s.technique === 'complete-search' ? ' is-search' : ''}`,
-        s.technique === 'complete-search' && isCurrent && !isDone ? M.wtSearchBadge : statusText,
-      );
+      const badge = el('span', 'wt-badge');
       head.append(num, title, badge);
       card.append(head);
 
@@ -359,7 +374,7 @@ export function createWalkthroughController(opts: WalkthroughUiOptions): Walkthr
 
       card.append(foot);
       card.addEventListener('click', () => {
-        if (isCurrent) {
+        if (i === stepIndex) {
           phase = phase === 'applied' ? 'explain' : 'applied';
         } else {
           stepIndex = i;
@@ -368,24 +383,40 @@ export function createWalkthroughController(opts: WalkthroughUiOptions): Walkthr
         render();
       });
       card.addEventListener('keydown', (ev) => {
-        if (ev.key === 'Enter') {
+        if (ev.target === card && ev.key === 'Enter') {
           ev.preventDefault();
           stepIndex = i;
           phase = 'explain';
           render();
         }
       });
-      bubbles.push(card);
+      cards.push({ card, badge });
+      opts.chatEl.append(card);
     }
 
-    if (isCompletedAll()) {
-      bubbles.push(el('div', 'wt-bubble wt-done-bubble is-active', result.solved ? M.wtDoneNote : M.wtIncomplete));
+    const from = Math.min(firstNew, stepIndex, Math.max(0, lastIndex));
+    const to = firstNew < cards.length ? cards.length - 1 : Math.max(lastIndex, stepIndex);
+    for (let i = from; i <= to; i++) {
+      const { card, badge } = cards[i];
+      const current = i === stepIndex;
+      const done = i < stepIndex || (current && phase === 'applied');
+      const search = steps[i].technique === 'complete-search';
+      card.classList.toggle('is-active', current);
+      card.classList.toggle('is-applied', done);
+      badge.classList.toggle('is-search', search);
+      badge.classList.toggle('is-done', done);
+      badge.classList.toggle('is-pending', current && !done);
+      badge.textContent = done ? M.wtPhaseApplied : !current ? M.wtPhaseUpcoming : search ? M.wtSearchBadge : M.wtPhaseInspect;
     }
-
-    opts.chatEl.replaceChildren(...bubbles);
-    const activeNode =
-      bubbles.find((b) => b.classList.contains('wt-done-bubble')) ??
-      bubbles.find((b) => b.classList.contains('is-active'));
+    lastIndex = stepIndex;
+    if (isCompletedAll() && !finished) {
+      finished = el('div', 'wt-bubble wt-done-bubble is-active', result.solved ? M.wtDoneNote : M.wtIncomplete);
+      opts.chatEl.append(finished);
+    } else if (!isCompletedAll() && finished) {
+      finished.remove();
+      finished = undefined;
+    }
+    const activeNode = finished ?? cards[stepIndex].card;
     if (activeNode && typeof activeNode.scrollIntoView === 'function') {
       activeNode.scrollIntoView({ block: 'nearest' });
     }
@@ -465,6 +496,8 @@ export function createWalkthroughController(opts: WalkthroughUiOptions): Walkthr
 
   const close = (silent = false): void => {
     if (!active) return;
+    stopWorker();
+    resetCards();
     active = false;
     activePuzzle = null;
     result = null;
@@ -485,20 +518,48 @@ export function createWalkthroughController(opts: WalkthroughUiOptions): Walkthr
   return {
     isActive: () => active,
     open(puzzle: Puzzle): void {
+      stopWorker();
+      resetCards();
       activePuzzle = puzzle;
-      result = buildWalkthrough(puzzle, { deadlineMs: Date.now() + 2500 });
+      result = null;
       stepIndex = 0;
       maxReachedIndex = 0;
       phase = 'explain';
       activeChain = null;
       active = true;
       opts.panel.hidden = false;
+      const fallback = () => {
+        stopWorker();
+        result = buildWalkthrough(puzzle, { deadlineMs: Date.now() + 2500 });
+        render();
+      };
+      try {
+        const worker = new Worker(new URL('./walkthroughWorker.ts', import.meta.url), { type: 'module' });
+        pending = worker;
+        opts.panel.setAttribute('aria-busy', 'true');
+        worker.onmessage = ({ data }: MessageEvent<WalkthroughResult>) => {
+          if (worker !== pending) return;
+          stopWorker();
+          resetCards();
+          result = data;
+          render();
+        };
+        worker.onerror = worker.onmessageerror = () => {
+          if (worker === pending) fallback();
+        };
+        worker.postMessage(puzzle);
+      } catch {
+        fallback();
+      }
       render();
       opts.onStateChange();
     },
     close,
     refreshLanguage(): void {
-      if (active) render();
+      if (active) {
+        resetCards();
+        render();
+      }
     },
     handleKeyDown(e: KeyboardEvent): boolean {
       if (!active) return false;

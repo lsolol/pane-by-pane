@@ -201,6 +201,15 @@ export function generate(opt: GenerateOptions): GeneratedPuzzle | null {
   const largeBoard = opt.width * opt.height >= 144;
   const requireLogical = opt.requireLogical ?? true;
   const [starLo, starHi] = opt.stars ?? [1, 7];
+  if (attempts > 0 && !opt.partition && opt.mask !== 'symmetric' && opt.minSize === undefined &&
+      opt.maxSize === undefined && Math.min(rect.w,rect.h) >= 10 && (
+        (opt.roseSymbols === 3 && opt.rules.length === 2 && opt.rules.includes('rose') && opt.rules.includes('range')) ||
+        (opt.walls === true && opt.rules.length === 1 && ['polyomino','compass','areaNumber','fenceShape'].includes(opt.rules[0]) &&
+          opt.numbersPerRegion === undefined && opt.polyominoesPerRegion === undefined && opt.palisadesPerRegion === undefined)
+      )) {
+    const candidate = generateLarge(rect, rng, seed, opt, endMs);
+    if (candidate) return candidate;
+  }
   const useBank = opt.rules.includes('shapeBank');
   const sizeSep = opt.rules.includes('sizeSeparation');
   const boxy = opt.rules.includes('boxy');
@@ -937,6 +946,117 @@ function minimiseBoard(puzzle: Puzzle, grid: Grid, solution: Labels, deadlineMs:
   const analysis = solveLogically(puzzle, { deadlineMs });
   if (analysis.solved) return analysis.labels && sameLabels(analysis.labels, solution) ? analysis : null;
   return !logical && !expired() ? analysis : null;
+}
+
+// Build small windows with independent proofs. A second solution after
+// deleting a cell clue in one window remains a witness on the full board:
+// it can keep all original seams, even after we remove printed borders.
+// Only cell-local rules may use this argument. For Rose the equal symbol
+// counts themselves prove that every individual symbol is essential.
+function generateLarge(g: Grid, rng: Rng, seed: number, opt: GenerateOptions, end?: number): GeneratedPuzzle | null {
+  const rose = opt.rules.includes('rose');
+  const spans = (side: number) => {
+    const n = Math.round(side / (rose ? 6 : 4.5));
+    return rng.shuffle(Array.from({ length: n }, (_, i) => Math.floor(side / n) + Number(i < side % n)));
+  };
+  const labels = new Int32Array(g.cells);
+  const [lo, hi] = opt.stars ?? [1, 7];
+  const symbols: { cell: number; symbol: number }[] = [];
+  const walls: EdgeRef[] = [], seams: EdgeRef[] = [];
+  const range = { type: 'range', min: 3, max: 5 } as const;
+  const clues: Clue[] = rose ? [{ type: 'rose', symbolCount: 3, symbols }, range] : [];
+  const deadlineMs = end ?? Date.now() + 12000;
+  let challenge = false, y = 0, offset = 0;
+  for (const h of spans(g.h)) {
+    let x = 0;
+    for (const w of spans(g.w)) {
+      if (Date.now() >= deadlineMs) return null;
+      const grid = makeGrid(w, h);
+      const cell = (i: number) => (y + Math.floor(i / w)) * g.w + x + i % w;
+      const inner = (stars: [number, number], ms: number, fixed: boolean) => generate({
+        width: w, height: h, rules: opt.rules, roseSymbols: opt.roseSymbols, stars, walls: fixed,
+        seed: rng.int(0xffffffff), attempts: 80, maxMs: Math.min(ms, Math.max(0, deadlineMs - Date.now())),
+      });
+      let selected: GeneratedPuzzle | null = null;
+      if (!challenge && lo >= 6 && deadlineMs - Date.now() > 2500) {
+        const hard = inner([lo, hi], rose ? 2000 : 500, false);
+        // A larger board increases the base score. A short lookahead
+        // may suffice for six stars; reserve deep contradictions for seven.
+        if (hard && (lo === 7 ? !hard.missed : hard.analysis.maxTier <= 3 && hard.analysis.techniques.lookahead)) {
+          selected = hard;
+          challenge = true;
+        }
+      }
+      if (!rose && !selected) {
+        for (let i = 0; i < 6; i++) {
+          const piece = inner([1, 7], 350, true);
+          if (piece && piece.analysis.maxTier <= 3 && !piece.analysis.techniques.lookahead) {
+            selected = piece;
+            break;
+          }
+        }
+        if (!selected) return null;
+      }
+      const part = selected?.solution ?? growPartition(grid, rng, { minSize: 3, maxSize: 5, maxTips: 3 });
+      if (!part) return null;
+      for (let i = 0; i < part.length; i++) labels[cell(i)] = offset + part[i];
+      if (x) for (let i = 0; i < h; i++) seams.push({ a: cell(i*w)-1, b: cell(i*w) });
+      if (y) for (let i = 0; i < w; i++) seams.push({ a: cell(i)-g.w, b: cell(i) });
+      let keep = selected?.puzzle.walls ?? [];
+      if (rose) {
+        const local = selected?.puzzle.clues.find(c => c.type === 'rose') ??
+          flatten(deriveClueUnits(grid, part, rng, { rules: ['rose'], roseForced: true, roseSymbols: 3 }))[0];
+        if (local?.type !== 'rose') return null;
+        for (const s of local.symbols) symbols.push({ cell: cell(s.cell), symbol: s.symbol });
+        if (!selected) {
+          keep = allBorders(grid, part);
+          for (const wall of rng.shuffle(keep.slice())) {
+            if (Date.now() >= deadlineMs) return null;
+            const trial = keep.filter(e => e !== wall);
+            if (solveLogically({ width: w, height: h, clues: [local, range], walls: trial },
+              { allowLookahead: false, allowBifurcation: false, deadlineMs }).solved) keep = trial;
+          }
+        }
+      } else {
+        for (const c of selected!.puzzle.clues) {
+          if (!('cell' in c)) return null;
+          clues.push({ ...c, cell: cell(c.cell) });
+        }
+      }
+      for (const e of keep) walls.push({ a: cell(e.a), b: cell(e.b) });
+      offset += Math.max(...part) + 1;
+      x += w;
+    }
+    y += h;
+  }
+  if (clues.length > (opt.maxClues ?? Math.ceil(g.activeCount / 2))) return null;
+  // Prove and rate the entire window, including every accepted seam removal.
+  const types = new Map(symbols.map(s => [s.cell, s.symbol]));
+  let keep = [...walls, ...seams].filter(e => !types.has(e.a) || types.get(e.a) !== types.get(e.b));
+  let best: GeneratedPuzzle | null = null;
+  const dist = (v: number) => Math.max(0, lo-v, v-hi);
+  const tryWalls = (candidate: EdgeRef[]) => {
+    if (Date.now() >= deadlineMs) return;
+    const puzzle = { width: g.w, height: g.h, clues, walls: candidate };
+    const analysis = solveLogically(puzzle, { deadlineMs: Math.min(deadlineMs, Date.now()+1800),
+      allowLookahead: challenge, allowBifurcation: challenge });
+    if (!analysis.solved || !analysis.labels || !sameLabels(analysis.labels, labels)) return;
+    if (!best || dist(analysis.stars) <= dist(best.analysis.stars)) {
+      best = { puzzle, solution: labels, analysis, seed, attempts: 1, missed: dist(analysis.stars) > 0 };
+    }
+    keep = candidate;
+  };
+  tryWalls(keep);
+  rng.shuffle(seams);
+  const stop = Math.min(deadlineMs, Date.now()+1000);
+  for (const size of [16, 4, 1]) {
+    const remaining = seams.filter(e => keep.includes(e));
+    for (let i = 0; i < remaining.length && Date.now() < stop; i += size) {
+      const drop = remaining.slice(i, i + size);
+      tryWalls(keep.filter(e => !drop.includes(e)));
+    }
+  }
+  return best;
 }
 
 function gcd(a: number, b: number): number {

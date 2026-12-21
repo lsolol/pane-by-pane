@@ -757,12 +757,13 @@ export class WatchtowerRule implements Rule {
     return this.distinctCount(compOf, cells) === count;
   }
 
-  propagate(state: State, out: Deduction[]): boolean {
+  propagate(state: State, out: Deduction[], failure?: { cell?: number; tower?: { x: number; y: number; count: number; cells: number[] } }): boolean {
     const compOf = state.compOf;
     const compById = state.compById;
     const edge = state.edge;
     for (let i = 0; i < this.towers.length; i++) {
       const t = this.towers[i];
+      if (failure) failure.tower = t;
       if (this.distinctCount(compOf, t.cells) < t.count) return false;
       if (t.count <= 1 || t.count >= t.cells.length) continue;
 
@@ -845,6 +846,7 @@ export class WatchtowerRule implements Rule {
         }
       }
     }
+    if (failure) failure.tower = undefined;
     return true;
   }
 
@@ -880,7 +882,9 @@ export class WatchtowerRule implements Rule {
         else {
           if (visit(n, e)) {
             target = true;
-            if (low[n] > order[c] && !state.edge[e]) out.push({ edge: e, value: JOIN, technique: 'tower-path', tier: 3 });
+            if (low[n] > order[c] && !state.edge[e]) out.push({
+              edge: e, value: JOIN, technique: 'tower-path', tier: 3, vertex: tower, diagonal: [a, b],
+            });
           }
           low[c] = Math.min(low[c], low[n]);
         }

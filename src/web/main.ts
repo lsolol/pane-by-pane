@@ -15,7 +15,7 @@ import { readLevelProgress, saveLevelProgress, completeLevel, chapterProgress } 
 import { encodeBoard, decodeBoard } from './sharedBoard.ts';
 import { restoredPuzzleArgs, type LastPuzzle } from './lastPuzzle.ts';
 import { formatDifficultyBadge, formatStars } from './difficultyStars.ts';
-import { buildTrueRandomOptions, type RandomSize } from './randomGenerator.ts';
+import { buildTrueRandomOptions, RandomRuleCycle, type RandomSize } from './randomGenerator.ts';
 import { uniqueRuleClues } from './ruleHelp.ts';
 import { renderBeginnerTips } from './beginnerTips.ts';
 import { createWalkthroughController } from './walkthroughUi.ts';
@@ -30,7 +30,9 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 const form = $<HTMLFormElement>('gen-form');
 const genBtn = $<HTMLButtonElement>('generate');
+const randomCycle = new RandomRuleCycle();
 const randomSize = $<HTMLSelectElement>('random-size');
+for (let side = 4; side <= 20; side++) randomSize.add(new Option(side + ' × ' + side, String(side)));
 try {
   const saved = localStorage.getItem('pbp:randomSize');
   if (saved && [...randomSize.options].some(o => o.value === saved)) randomSize.value = saved;
@@ -574,10 +576,10 @@ function startGenerate(
   const explicitSeed = opts.seed !== undefined;
   const raceTrueRandom = !explicitSeed && trueRandomRetries > 0;
   const raceManualSeeds = !explicitSeed && !raceTrueRandom && (starLo >= 4 || opts.width * opts.height >= 64);
-  // Reserve one fresh draw if the initial seven-star seeds miss.
-  const raceSameRules = raceTrueRandom && starLo === 7;
+  // Give the selected family the full first race, even on a 6–7 range.
+  const raceSameRules = raceTrueRandom && starLo >= 6;
   const lanes = raceTrueRandom
-    ? Math.min(pool, raceSameRules ? trueRandomRetries : trueRandomRetries + 1)
+    ? Math.min(pool, trueRandomRetries)
     : raceManualSeeds
       ? Math.min(pool, 3)
       : 1;
@@ -678,8 +680,6 @@ function startGenerate(
 
   for (let i = 0; i < lanes; i++) {
     if (raceTrueRandom) {
-      // Race seeds for the chosen seven-star rules. Racing unrelated rule
-      // sets biases the result toward whichever type generates fastest.
       launchLane(i === 0 || raceSameRules ? opts : buildTrueRandomOptions(opts.stars ?? [1, 7], Math.random, size));
     } else if (raceManualSeeds && lanes > 1) {
       const baseAttempts = opts.attempts ?? (opts.width * opts.height >= 144 ? 120 : 300);
@@ -1608,7 +1608,7 @@ function generateTrueRandom(): void {
   const num = (id: string) => Number($<HTMLInputElement>(id).value);
   const stars = normalizeStars(num('starLo'), num('starHi'));
   const size = randomSize.value as RandomSize;
-  const o = buildTrueRandomOptions(stars, Math.random, size);
+  const o = buildTrueRandomOptions(stars, Math.random, size, false, randomCycle);
   lastWasTrueRandom = true;
   if (generatorDialog.open) generatorDialog.close();
   if (settingsDialog.open) settingsDialog.close();

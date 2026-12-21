@@ -132,6 +132,71 @@ export function describeMark(engine: Engine, state: State, d: Deduction,
           `合并所需的矩形 ${corners} 内有空洞或分界线。`, `필요한 직사각형 ${corners} 안에 구멍이나 벽이 있습니다.`);
       }
     }
+    const both = [...A.cells, ...B.cells];
+    if (clues.some(c => c.type === 'solitude')) {
+      const symbols = clues.flatMap(c => 'cell' in c && both.includes(c.cell) ? [c.cell] : []);
+      if (symbols.length > 1) {
+        const ids = list(g, symbols);
+        return note(`Joining puts the clues at ${ids} together. Solitude permits only one per region.`,
+          `连通会使 ${ids} 的线索同区。独居要求每区恰好一个线索。`,
+          `연결하면 ${ids}의 기호가 한 구역에 모입니다. 한 구역에는 기호 하나만 허용됩니다.`);
+      }
+    }
+    for (const clue of clues) {
+      if (clue.type === 'watchtower') {
+        const ids = new Set(vertexCells(g,clue.x,clue.y).filter(x => x >= 0).map(x => state.compOf[x]));
+        if (ids.has(A.id) && ids.has(B.id) && ids.size === clue.count) {
+          const at = '(' + clue.x + ', ' + clue.y + ')', k = clue.count;
+          return note(`The tower at ${at} needs ${k} regions. Joining leaves at most ${k-1}.`,
+            `${at} 的望塔需接触 ${k} 区，连通后最多只有 ${k-1} 区。`,
+            `${at}의 탑에는 ${k}개 구역이 필요하지만 이으면 최대 ${k-1}개입니다.`);
+        }
+      }
+      if (clue.type !== 'compass' || !both.includes(clue.cell)) continue;
+      const limits = [clue.up,clue.right,clue.down,clue.left];
+      for (const [i,limit] of limits.entries()) {
+        if (limit < 0) continue;
+        const distances = both.map(x => {
+          const dx = x % g.w - clue.cell % g.w, dy = Math.floor(x/g.w) - Math.floor(clue.cell/g.w);
+          return [-dy,dx,dy,-dx][i];
+        });
+        const need = Math.max(...distances, distances.filter(v => v > 0).length);
+        if (need <= limit) continue;
+        const at = cell(clue.cell) + ' ' + '↑→↓←'[i];
+        return note(`At ${at}, joining needs at least ${need} cells in that direction, including the path. The limit is ${limit}.`,
+          `${at} 限额为 ${limit} 格，连通后算上必经路径，该方向至少需要 ${need} 格。`,
+          `${at} 한도는 ${limit}칸이지만 연결 경로까지 최소 ${need}칸이 필요합니다.`);
+      }
+    }
+    if (A.areaMask !== undefined || B.areaMask !== undefined) {
+      const common = (A.areaMask ?? -1n) & (B.areaMask ?? -1n);
+      const minSize = Math.max(total,min);
+      if ((common & ((1n << BigInt(cap+1)) - (1n << BigInt(minSize)))) === 0n) {
+        const span = minSize + '–' + cap;
+        return note(`A merged group needs an area in ${span}. No size in that range is allowed by both groups.`,
+          `合并后面积必须在 ${span} 之间，但两块在此范围内没有共同允许的面积。`,
+          `합치면 넓이가 ${span}여야 하지만 두 구역에 공통으로 허용되는 값이 없습니다.`);
+      }
+    }
+    if (A.shapes || B.shapes) {
+      const possible = [...(A.shapes ?? B.shapes!)].some(k =>
+        (!B.shapes || B.shapes.has(k)) && !A.notShapes.has(k) && !B.notShapes.has(k));
+      if (!possible) return note(
+        `Every shape available at ${cell(a)} or ${cell(b)} is ruled out on the other side. A merged region would need a shared shape.`,
+        `${cell(a)} 与 ${cell(b)} 两侧的允许形状互相排斥，合并后没有可用形状。`,
+        `${cell(a)}와 ${cell(b)} 양쪽 모두에 허용되는 모양이 없어 합칠 수 없습니다.`);
+    }
+    for (const r of engine.rules) {
+      if (!r.mergeConflict?.(state,A,B)) continue;
+      if (r.kind === 'gemini') return note(
+        'Joining completes a chain of matching shapes across a Delta marker. Its two sides must differ.',
+        '连通后，双生线索会迫使异生标记两侧同形，但这两侧必须异形。',
+        '이으면 쌍둥이 연결로 인해 서로 달라야 하는 두 모양이 같아집니다.');
+      if (r.kind === 'inequality' || r.kind === 'difference') return note(
+        `The comparison chain forces different areas at ${cell(a)} and ${cell(b)}. Joining would make the difference zero.`,
+        `比较链要求 ${cell(a)} 与 ${cell(b)} 面积不同，而连通会使面积差变为零。`,
+        `비교 조건에 따라 ${cell(a)}와 ${cell(b)}의 넓이가 달라야 하지만 이으면 차이가 0이 됩니다.`);
+    }
   }
   if (d.areas) {
     const values = (m: bigint) => {
@@ -199,6 +264,12 @@ export function describeMark(engine: Engine, state: State, d: Deduction,
   }
   if (d.vertex) {
     const v = d.vertex;
+    if (d.diagonal) {
+      const [x,y] = d.diagonal.map(cell), at = '(' + v.x + ', ' + v.y + ')';
+      return note(`Tower ${at} requires ${x} and ${y} to meet. Every route avoiding the other groups at the tower passes through this edge.`,
+        `望塔 ${at} 要求 ${x} 和 ${y} 同区。避开顶点处其他区域后，所有连接路线都经过此边。`,
+        `탑 ${at}에서 ${x}와 ${y}는 같은 구역입니다. 탑에 닿는 다른 구역을 피하면 모든 경로가 이 변을 지납니다.`);
+    }
     const tower = clues.find(x => x.type === 'watchtower' && x.x === v.x && x.y === v.y);
     if (tower?.type === 'watchtower' && d.count && t === 'watchtower-local') {
       if (d.groups?.length) {
@@ -268,8 +339,59 @@ export function describeMark(engine: Engine, state: State, d: Deduction,
   }
 }
 
-export function describeFailure(engine: Engine, state: State, rule: string, cell?: number, edge?: number, reachable?: number, budget?: number[]): Note | undefined {
+export function describeFailure(engine: Engine, state: State, rule: string, cell?: number, edge?: number, reachable?: number, budget?: number[],
+  tower?: { x: number; y: number; count: number; cells: number[] }, missing?: number, shortage?: [number, number, number]): Note | undefined {
   const g = state.grid;
+  if (cell !== undefined && rule === 'compass') {
+    const clue = engine.puzzle.clues.find(c => c.type === 'compass' && c.cell === cell);
+    if (shortage) {
+      const [k, need, available] = shortage, at = coord(g, cell) + ' ' + '↑→↓←'[k];
+      return note(`${at} needs ${need} more cells, but only ${available} can still be reached.`,
+        `${at} 还缺 ${need} 格，但只剩 ${available} 格可达。`,
+        `${at}에 ${need}칸이 더 필요하지만 ${available}칸만 도달할 수 있습니다.`);
+    }
+    if (clue?.type === 'compass') {
+      const group = state.comp(cell);
+      for (const [k, limit] of [clue.up,clue.right,clue.down,clue.left].entries()) {
+        if (limit < 0) continue;
+        const distances = group.cells.map(c => {
+          const dx = c%g.w - cell%g.w, dy = Math.floor(c/g.w) - Math.floor(cell/g.w);
+          return [-dy,dx,dy,-dx][k];
+        });
+        const lower = Math.max(...distances, distances.filter(n => n > 0).length);
+        if (lower <= limit && (!state.isClosed(group) || lower === limit)) continue;
+        const eq = coord(g,cell) + ' ' + '↑→↓←'[k] + ' ' + lower + ' ≠ ' + limit;
+        return note(`The region would give the wrong directional count (${eq}).`,
+          `该区域的方向计数与罗盘不符（${eq}）。`, `이 구역의 방향별 칸 수가 맞지 않습니다(${eq}).`);
+      }
+    }
+  }
+  if (tower) {
+    const ids = tower.cells.map(c => state.compOf[c]);
+    const k = new Set(ids).size, n = tower.count;
+    const at = '(' + tower.x + ', ' + tower.y + ')', cells = list(g,tower.cells);
+    return k < n ? note(
+      `Tower ${at} needs ${n} regions, but [${cells}] now belong to at most ${k}.`,
+      `望塔 ${at} 要求 ${n} 区，但 [${cells}] 最多只剩 ${k} 区。`,
+      `${at}에 ${n}개 구역이 필요하지만 [${cells}]에 최대 ${k}개만 남습니다.`)
+      : note(`Tower ${at} needs ${n} regions. No grouping of [${cells}] into ${n} regions respects all borders and required connections.`,
+        `望塔 ${at} 需要 ${n} 区。把 [${cells}] 分成 ${n} 区的每种方式都与边界或必需连线冲突。`,
+        `${at}에서 [${cells}]을 ${n}개 구역으로 나누면 모든 경우에 벽이나 연결 조건을 위반합니다.`);
+  }
+  if (cell !== undefined && (rule === 'rose' || rule === 'solitude')) {
+    const at = coord(g,cell);
+    const rose = engine.puzzle.clues.find(c => c.type === 'rose');
+    if (missing !== undefined) {
+      const example = rose?.symbols.find(s => s.symbol === missing);
+      const kind = example ? coord(g,example.cell) : '';
+      return note(`The group at ${at} cannot reach any required symbol${kind ? ' of the kind shown at '+kind : ''} without breaking a wall or clue.`,
+        `${at} 所在区域无法在不违反边界或线索的前提下接入所需符号${kind ? '（与 '+kind+' 同类）' : ''}。`,
+        `${at}에서 벽과 단서를 지키면 필요한 기호${kind ? '('+kind+'와 같은 종류)' : ''}에 닿을 수 없습니다.`);
+    }
+    return note(`The group at ${at} now contains a duplicate symbol. Only one of each kind is allowed.`,
+      `${at} 所在区域出现重复符号，每类符号只能有一个。`,
+      `${at} 구역에 같은 기호가 두 개 있습니다. 종류마다 하나만 허용됩니다.`);
+  }
   if (rule === 'mismatch' || rule === 'core') {
     const sealed = [...state.comps.values()].filter(c => state.isClosed(c));
     const mingle = engine.puzzle.clues.some(c => c.type === 'mingle');

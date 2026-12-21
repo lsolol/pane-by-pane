@@ -113,7 +113,7 @@ export class RoseRule implements Rule {
     return b < 0 || (a & b) !== 0;
   }
 
-  propagate(state: State, out: Deduction[]): boolean {
+  propagate(state: State, out: Deduction[], failure?: {cell?: number; missing?: number}): boolean {
     const full = (1 << this.k) - 1;
     const heldCache = this.heldCache;
     const ids = state.compIds;
@@ -121,7 +121,7 @@ export class RoseRule implements Rule {
     for (let i = 0; i < ids.length; i++) {
       const comp = compById[ids[i]]!;
       const h = this.held(comp);
-      if (h < 0) return false;
+      if (h < 0) { if (failure) failure.cell = comp.cells[0]; return false; }
       heldCache[comp.id] = h;
     }
     this.resetConflicts();
@@ -147,7 +147,7 @@ export class RoseRule implements Rule {
     }
     for (const id of ids) {
       if (heldCache[id] === full || shared[id]) continue;
-      if (!this.symbolBridges(state, compById[id]!, full & ~heldCache[id], out)) return false;
+      if (!this.symbolBridges(state, compById[id]!, full & ~heldCache[id], out, failure)) return false;
     }
     return this.k !== 1 || this.solitudeOwners(state, heldCache, out);
   }
@@ -163,7 +163,7 @@ export class RoseRule implements Rule {
     return this.narrowExit(state, this.heldCache, out);
   }
 
-  private symbolBridges(state: State, root: Comp, need: number, out: Deduction[]): boolean {
+  private symbolBridges(state: State, root: Comp, need: number, out: Deduction[], failure?: {cell?: number; missing?: number}): boolean {
     const { adj, disc, low, nextEdge, parentEdge, stack, bridges, subSym, subNeutral, k, heldCache } = this;
     const { grid: g, compOf, compById } = state;
     const have = heldCache[root.id];
@@ -208,7 +208,10 @@ export class RoseRule implements Rule {
     }
     // The root subtree contains every reachable symbol.
     const offset = root.id * k;
-    for (let s = 0; s < k; s++) if ((need & (1 << s)) && !subSym[offset + s]) return false;
+    for (let s = 0; s < k; s++) if ((need & (1 << s)) && !subSym[offset + s]) {
+      if (failure) { failure.cell = root.cells[0]; failure.missing = s; }
+      return false;
+    }
     for (const v of bridges) {
       const e = parentEdge[v];
       if (state.edge[e] !== UNKNOWN) continue;

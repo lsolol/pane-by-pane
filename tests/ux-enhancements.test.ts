@@ -13,7 +13,7 @@ import { organizeLevels, compareChapters, type LevelEntry } from '../src/web/lev
 import { formatDifficultyBadge } from '../src/web/difficultyStars.ts';
 import { M, lang, setLang } from '../src/web/i18n.ts';
 import { zh } from '../src/web/zh.ts';
-import { buildTrueRandomOptions, RANDOM_GENERATOR_RULES } from '../src/web/randomGenerator.ts';
+import { buildTrueRandomOptions, RANDOM_GENERATOR_RULES, RandomRuleCycle } from '../src/web/randomGenerator.ts';
 import { FENCE_DIAMOND_SIDES, ROSE_GLYPHS, WATCHTOWER_DOTS } from '../src/web/board.ts';
 import { boardPalette } from '../src/web/boardPalette.ts';
 import { findViolations } from '../src/web/analysis.ts';
@@ -133,7 +133,7 @@ test('True Random generator produces valid, conflict-free, varied sizes and rule
 
 test('True Random size bands are respected across all difficulties', () => {
   const rng = new Rng(8192);
-  for (const [size, min, max] of [['small',4,6],['medium',7,8],['large',9,11]] as const) {
+  for (const [size, min, max] of [['small',4,6],['medium',7,11],['large',12,20]] as const) {
     const fallback = buildTrueRandomOptions([7,7], () => rng.next(), size, true);
     assert.ok([fallback.width, fallback.height].every(n => n >= min && n <= max));
     assert.deepEqual(fallback.stars, [7,7]);
@@ -141,6 +141,17 @@ test('True Random size bands are respected across all difficulties', () => {
       const o = buildTrueRandomOptions([star,star], () => rng.next(), size);
       assert.ok([o.width,o.height].every(n => n >= min && n <= max));
       assert.equal(ruleConflict(o.rules), null);
+    }
+  }
+});
+
+test('exact True Random dimensions survive every difficulty and retry', () => {
+  const rng = new Rng(945);
+  for (let side = 4; side <= 20; side++) for (let star = 1; star <= 7; star++) {
+    for (const retry of [false, true]) {
+      const opts = buildTrueRandomOptions([star, star], () => rng.next(), `${side}`, retry);
+      assert.deepEqual([opts.width, opts.height], [side, side]);
+      assert.equal(ruleConflict(opts.rules), null);
     }
   }
 });
@@ -155,7 +166,40 @@ test('seven-star draws include several distinct families without polyomino clues
   }
 });
 
-for (const [roll, family] of [[0.3, 'fenceShape'], [0.8, 'polyomino']] as const) {
+test('hard draws rotate rule families independently of retries, size and difficulty', () => {
+  const rng = new Rng(871);
+  const cycle = new RandomRuleCycle();
+  for (const stars of [[6, 6], [6, 7], [7, 7]] as const) {
+    for (const size of ['auto', 'small', 'medium', 'large', '20'] as const) {
+      const draws = Array.from({ length: size === 'large' || size === '20' ? 5 : 9 }, () => {
+        buildTrueRandomOptions(stars, () => rng.next(), size, true, cycle);
+        return buildTrueRandomOptions(stars, () => rng.next(), size, false, cycle);
+      });
+      assert.ok(draws.some(o => o.rules.includes('bricky')));
+      assert.ok(draws.some(o => o.rules.includes('loopy')));
+      assert.equal(draws.filter(o => o.rules.includes('polyomino')).length, 1);
+      assert.equal(new Set(draws.map(o => [...o.rules].sort().join('+'))).size, draws.length);
+      for (const o of draws) assert.equal(ruleConflict(o.rules), null);
+    }
+    const found = new Set(Array.from({ length: 500 }, () =>
+      buildTrueRandomOptions(stars, () => rng.next(), 'auto', false, cycle)).flatMap(o => o.rules));
+    assert.deepEqual(found, new Set(RANDOM_GENERATOR_RULES));
+  }
+});
+
+for (const [roll, family] of [[0.01, 'loopy'], [0.13, 'bricky']] as const) {
+  test(`True Random returns a real hard ${family} puzzle`, () => {
+    const opts = buildTrueRandomOptions([6, 7], () => roll, 'small');
+    const result = generate({ ...opts, seed: 1, maxMs: 12_000 });
+    assert.ok(result && !result.missed);
+    assert.ok(result.puzzle.clues.some(c => c.type === family));
+    const replay = solveLogically(result.puzzle);
+    assert.ok(replay.solved && replay.stars >= 6);
+    assert.ok(verify(createEngine(result.puzzle), result.solution));
+  });
+}
+
+for (const [roll, family] of [[0.3, 'fenceShape'], [0.74, 'polyomino']] as const) {
   test(`seven-star True Random with ${family} survives an independent logical solve`, () => {
     const opts = buildTrueRandomOptions([7, 7], () => roll);
     assert.ok(opts.rules.includes(family));

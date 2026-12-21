@@ -569,7 +569,7 @@ export class CompassRule implements Rule {
     return { rUp, rDown, rLeft, rRight };
   }
 
-  propagate(state: State, out: Deduction[], failure?: { cell?: number }): boolean {
+  propagate(state: State, out: Deduction[], failure?: { cell?: number; shortage?: [number, number, number] }): boolean {
     const g = state.grid;
     this.ensurePrepared(g);
     const w = g.w;
@@ -681,6 +681,12 @@ export class CompassRule implements Rule {
           fullReach.rLeft < needLeft ||
           fullReach.rRight < needRight
         ) {
+          if (failure) {
+            const need = [needUp, needRight, needDown, needLeft];
+            const available = [fullReach.rUp, fullReach.rRight, fullReach.rDown, fullReach.rLeft];
+            const i = need.findIndex((n,k) => available[k] < n);
+            failure.shortage = [i, need[i], available[i]];
+          }
           return false;
         }
         const tightUp = needUp > 0 && fullReach.rUp === needUp;

@@ -13,6 +13,7 @@ export interface Deduction {
   source?: number;
   count?: number;
   vertex?: { x: number; y: number };
+  diagonal?: [number, number];
   groups?: string[];
   rotations?: number;
   minimum?: number;
