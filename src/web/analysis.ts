@@ -8,6 +8,7 @@ import { WALL, type PlayerState } from './model.ts';
 import { edgeBetween, neighbourInDirection, vertexCells, vertexEdges } from '../engine/grid.ts';
 import { isRectangle } from '../engine/rules/boxy.ts';
 import { fenceRotations } from '../engine/rules/foreign.ts';
+import { buildEtchedMask, materialSections, meticulousTranslationKey, regionAspect, touchesFrameSide, translationKey } from '../engine/rules/dlc.ts';
 import { canonical, parseKey, regionKey, shapeSize } from '../engine/shape.ts';
 import type { Puzzle } from '../engine/types.ts';
 import { ROSE_GLYPHS } from './board.ts';
@@ -119,6 +120,20 @@ export function findViolations(puzzle: Puzzle, ps: PlayerState): Violations {
   const fenceShapes: { cell: number; sides: number }[] = [];
   const compasses: { cell: number; up: number; down: number; left: number; right: number }[] = [];
   const towers: { x: number; y: number; count: number }[] = [];
+  const etched = buildEtchedMask(g, puzzle.etched);
+  const dlcReplicas: { cell: number; symbol: number }[] = [];
+  const dlcCalipers: { cell: number; aspect: 'tall' | 'wide' | 'equal' }[] = [];
+  const dlcAnchors: { cell: number; side: 'up' | 'right' | 'down' | 'left' }[] = [];
+  const dlcBalloons: { cell: number; side: 'up' | 'right' | 'down' | 'left' }[] = [];
+  const dlcBalances: { cell: number; lean: 'equal' | 'etched' | 'pristine' }[] = [];
+  const dlcAreaAff: { cell: number; material: 'etched' | 'pristine'; value: number }[] = [];
+  const dlcPolyAff: { cell: number; material: 'etched' | 'pristine'; shape: string }[] = [];
+  let dlcSectioned: number | null = null;
+  let dlcSubmatch = false;
+  let dlcEtchedPrecision: number | null = null;
+  let dlcMeticulous = false;
+  let dlcEtchedBoxy = false;
+  let dlcEtchedNonBoxy = false;
   let boxy = false;
   let nonBoxy = false;
   for (const c of puzzle.clues) {
@@ -181,6 +196,45 @@ export function findViolations(puzzle: Puzzle, ps: PlayerState): Violations {
         break;
       case 'watchtower':
         towers.push({ x: c.x, y: c.y, count: c.count });
+        break;
+      case 'replicas':
+        dlcReplicas.push({ cell: c.cell, symbol: c.symbol });
+        break;
+      case 'calipers':
+        dlcCalipers.push({ cell: c.cell, aspect: c.aspect });
+        break;
+      case 'anchor':
+        dlcAnchors.push({ cell: c.cell, side: c.side });
+        break;
+      case 'balloon':
+        dlcBalloons.push({ cell: c.cell, side: c.side });
+        break;
+      case 'balance':
+        dlcBalances.push({ cell: c.cell, lean: c.lean });
+        break;
+      case 'sectioned':
+        dlcSectioned = c.count;
+        break;
+      case 'submatch':
+        dlcSubmatch = true;
+        break;
+      case 'areaAffinity':
+        dlcAreaAff.push({ cell: c.cell, material: c.material, value: c.value });
+        break;
+      case 'polyominoAffinity':
+        dlcPolyAff.push({ cell: c.cell, material: c.material, shape: canonical(parseKey(c.shape)) });
+        break;
+      case 'etchedPrecision':
+        dlcEtchedPrecision = c.count;
+        break;
+      case 'meticulous':
+        dlcMeticulous = true;
+        break;
+      case 'etchedBoxy':
+        dlcEtchedBoxy = true;
+        break;
+      case 'etchedNonBoxy':
+        dlcEtchedNonBoxy = true;
         break;
       case 'boxy':
         boxy = true;
@@ -359,6 +413,40 @@ export function findViolations(puzzle: Puzzle, ps: PlayerState): Violations {
     if (solitude && symbolCount(cells) !== 1) v = true;
     if (boxy && !isRectangle(g.w, cells)) v = true;
     if (nonBoxy && isRectangle(g.w, cells)) v = true;
+    // Lunar Lights DLC definite-region checks
+    if (dlcSectioned !== null && materialSections(g, cells, etched).length !== dlcSectioned) v = true;
+    if (dlcEtchedPrecision !== null && cells.filter((x) => etched[x] === 1).length !== dlcEtchedPrecision) v = true;
+    if (dlcEtchedBoxy && materialSections(g, cells, etched).some((sec) => etched[sec[0]] === 1 && !isRectangle(g.w, sec))) v = true;
+    if (dlcEtchedNonBoxy && materialSections(g, cells, etched).some((sec) => etched[sec[0]] === 1 && isRectangle(g.w, sec))) v = true;
+    if (dlcSubmatch) {
+      const secs = materialSections(g, cells, etched);
+      if (secs.length > 1) {
+        const k0 = regionKey(g.w, secs[0]);
+        if (secs.some((sec) => regionKey(g.w, sec) !== k0)) v = true;
+      }
+    }
+    for (const c of cells) {
+      for (const cal of dlcCalipers) if (cal.cell === c && regionAspect(g.w, cells) !== cal.aspect) v = true;
+      for (const anc of dlcAnchors) if (anc.cell === c && !cells.some((x) => touchesFrameSide(g, x, anc.side))) v = true;
+      for (const bal of dlcBalloons) if (bal.cell === c && cells.some((x) => touchesFrameSide(g, x, bal.side))) v = true;
+      for (const bl of dlcBalances) {
+        if (bl.cell !== c) continue;
+        const ec = cells.filter((x) => etched[x] === 1).length;
+        const pc = cells.length - ec;
+        if ((bl.lean === 'equal' && ec !== pc) || (bl.lean === 'etched' && ec <= pc) || (bl.lean === 'pristine' && pc <= ec)) v = true;
+      }
+      for (const aa of dlcAreaAff) {
+        if (aa.cell !== c) continue;
+        const want = aa.material === 'etched' ? 1 : 0;
+        if (cells.filter((x) => etched[x] === want).length !== aa.value) v = true;
+      }
+      for (const pa of dlcPolyAff) {
+        if (pa.cell !== c) continue;
+        const want = pa.material === 'etched' ? 1 : 0;
+        const mc = cells.filter((x) => etched[x] === want);
+        if (mc.length !== shapeSize(pa.shape) || regionKey(g.w, mc) !== pa.shape) v = true;
+      }
+    }
     if (v) flag(cells);
   }
   // pairwise between definite neighbours
@@ -400,6 +488,23 @@ export function findViolations(puzzle: Puzzle, ps: PlayerState): Violations {
         if ((match && !same) || (mismatch && same)) {
           flag(entries[i][1]);
           flag(entries[j][1]);
+        }
+      }
+    }
+  }
+  // Replicas: same letter must match shape+orientation; different letters must differ
+  if (dlcReplicas.length >= 2) {
+    for (let i = 0; i < dlcReplicas.length; i++) {
+      const a = dlcReplicas[i], A = definite.get(byWalls[a.cell]);
+      if (!A) continue;
+      const ka = dlcMeticulous ? meticulousTranslationKey(g.w, A, etched) : translationKey(g.w, A);
+      for (let j = i + 1; j < dlcReplicas.length; j++) {
+        const b = dlcReplicas[j], B = definite.get(byWalls[b.cell]);
+        if (!B) continue;
+        const kb = dlcMeticulous ? meticulousTranslationKey(g.w, B, etched) : translationKey(g.w, B);
+        if ((a.symbol === b.symbol && ka !== kb) || (a.symbol !== b.symbol && ka === kb)) {
+          flag(A);
+          flag(B);
         }
       }
     }
@@ -472,6 +577,18 @@ export function findViolations(puzzle: Puzzle, ps: PlayerState): Violations {
     if (!cells.every((c) => definite.has(byWalls[c]))) continue;
     if (new Set(cells.map((c) => byWalls[c])).size !== t.count) flag(cells);
   }
+  // Both bridge orientations separate the same four orthogonal pairs.
+  // Only flag when the player joins an orthogonal pair across the vertex.
+  for (const c of puzzle.clues) {
+    if (c.type !== 'crossbridge') continue;
+    for (const e of vertexEdges(g, c.x, c.y)) {
+      const a = g.edgeA[e], b = g.edgeB[e];
+      if (claimed[a] === claimed[b] || (ps.paint[a] !== 0 && ps.paint[a] === ps.paint[b])) {
+        bad.add(a);
+        bad.add(b);
+      }
+    }
+  }
   // paint across a marker
   for (const m of markers) {
     const a = g.edgeA[m.edge];
@@ -528,6 +645,11 @@ function describe(puzzle: Puzzle, cells: number[], grid: PlayerState['grid'], ro
   for (const c of puzzle.clues) {
     if (c.type === 'areaNumber' && set.has(c.cell)) return M.h.withNumber(c.value);
     if (c.type === 'polyomino' && set.has(c.cell)) return M.h.withPolyomino;
+    if ((c.type === 'replicas' || c.type === 'calipers' || c.type === 'anchor' || c.type === 'balloon' ||
+        c.type === 'balance' || c.type === 'areaAffinity' || c.type === 'polyominoAffinity') && set.has(c.cell)) {
+      const [row, col] = visibleCell(grid, c.cell, rotation);
+      return M.h.withClue(M.rule[c.type], M.h.cellAt(row, col));
+    }
     if (c.type === 'rose') for (const s of c.symbols) if (set.has(s.cell)) return M.h.withSymbol(ROSE_GLYPHS[s.symbol] ?? '');
   }
   if (cells.length === 1) {
@@ -658,7 +780,7 @@ export function nextHint(engine: Engine, ps: PlayerState, solution: ArrayLike<nu
   // the "subject" is the side with more information (a clue, or more cells)
   const clueCells = new Set<number>();
   for (const c of engine.puzzle.clues) {
-    if (c.type === 'areaNumber' || c.type === 'polyomino' || c.type === 'palisade' || c.type === 'fenceShape' || c.type === 'compass') clueCells.add(c.cell);
+    if ('cell' in c) clueCells.add(c.cell);
     if (c.type === 'rose') for (const s of c.symbols) clueCells.add(s.cell);
   }
   const info = (cells: number[]) => cells.filter((c) => clueCells.has(c)).length * 100 + cells.length;

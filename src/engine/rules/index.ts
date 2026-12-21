@@ -12,6 +12,23 @@ import { AreaNumberRule, RangeRule, SizeSeparationRule } from './size.ts';
 import { TwoRegionRule, detectTwoRegionPair, isTwoRegionPuzzle } from './twoRegion.ts';
 import { FixedWallsRule } from './walls.ts';
 import { FenceShapeRule, CompassRule } from './foreign.ts';
+import {
+  AnchorRule,
+  AreaAffinityRule,
+  BalanceRule,
+  BalloonRule,
+  CalipersRule,
+  CrossbridgeRule,
+  EtchedBoxyRule,
+  EtchedNonBoxyRule,
+  EtchedPrecisionRule,
+  MeticulousRule,
+  PolyominoAffinityRule,
+  ReplicasRule,
+  SectionedRule,
+  SubmatchRule,
+  buildEtchedMask,
+} from './dlc.ts';
 
 export type { Deduction, Rule } from './rule.ts';
 
@@ -114,6 +131,34 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   const diff = ofType(puzzle.clues, 'difference');
   if (diff.length) rules.push(new DifferenceRule(diff, grid, hasSizeSep));
   if (twoRegion) rules.push(new TwoRegionRule(detectTwoRegionPair(puzzle.clues, grid), puzzle.clues));
+
+  // Lunar Lights DLC rules
+  const etched = buildEtchedMask(grid, puzzle.etched);
+  const replicas = ofType(puzzle.clues, 'replicas');
+  if (replicas.length) rules.push(new ReplicasRule(replicas));
+  const calipers = ofType(puzzle.clues, 'calipers');
+  if (calipers.length) rules.push(new CalipersRule(calipers));
+  const anchors = ofType(puzzle.clues, 'anchor');
+  if (anchors.length) rules.push(new AnchorRule(anchors));
+  const balloons = ofType(puzzle.clues, 'balloon');
+  if (balloons.length) rules.push(new BalloonRule(balloons));
+  const balances = ofType(puzzle.clues, 'balance');
+  if (balances.length) rules.push(new BalanceRule(balances, etched));
+  const sectioned = ofType(puzzle.clues, 'sectioned');
+  if (sectioned.length) rules.push(new SectionedRule(sectioned, etched));
+  const submatch = ofType(puzzle.clues, 'submatch');
+  if (submatch.length) rules.push(new SubmatchRule(etched));
+  const areaAff = ofType(puzzle.clues, 'areaAffinity');
+  if (areaAff.length) rules.push(new AreaAffinityRule(areaAff, etched));
+  const polyAff = ofType(puzzle.clues, 'polyominoAffinity');
+  if (polyAff.length) rules.push(new PolyominoAffinityRule(polyAff, etched));
+  const etchedPrec = ofType(puzzle.clues, 'etchedPrecision');
+  if (etchedPrec.length) rules.push(new EtchedPrecisionRule(etchedPrec, etched));
+  if (ofType(puzzle.clues, 'meticulous').length) rules.push(new MeticulousRule(etched, replicas));
+  const cbs = ofType(puzzle.clues, 'crossbridge');
+  if (cbs.length) rules.push(new CrossbridgeRule(cbs));
+  if (ofType(puzzle.clues, 'etchedBoxy').length) rules.push(new EtchedBoxyRule(etched));
+  if (ofType(puzzle.clues, 'etchedNonBoxy').length) rules.push(new EtchedNonBoxyRule(etched));
 
   const baseRules = rules.slice();
   if (roseRule) roseRule.setConflictRules(baseRules);

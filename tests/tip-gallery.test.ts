@@ -9,8 +9,8 @@ import type { Puzzle } from '../src/engine/types.ts';
 
 test('all three languages contain all unique rule-grouped techniques with valid related links', () => {
   const expectedTotal = GUIDE.en.tips.length + EXTRA_TIPS.length;
-  assert.equal(EXTRA_TIPS.length, 38);
-  assert.equal(expectedTotal, 43);
+  assert.equal(EXTRA_TIPS.length, 51);
+  assert.equal(expectedTotal, 56);
   for (const lang of ['zh', 'en', 'ko'] as const) {
     const lessons = allLessons(lang);
     const idSet = new Set(lessons.map((x) => x.id));

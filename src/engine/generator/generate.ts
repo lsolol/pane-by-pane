@@ -5,7 +5,9 @@ import { Rng } from '../random.ts';
 import { buildRules } from '../rules/index.ts';
 import type { ShapeKey } from '../shape.ts';
 import { solve } from '../solver.ts';
-import type { Clue, EdgeRef, Labels, Puzzle, RuleKind } from '../types.ts';
+import { ETCHED_RULE_KINDS, type Clue, type EdgeRef, type Labels, type Puzzle, type RuleKind } from '../types.ts';
+import { buildEtchedMask, materialSections, translationKey } from '../rules/dlc.ts';
+import { isRectangle } from '../rules/boxy.ts';
 import { deriveClueUnits, flatten, type ClueUnit } from './clues.ts';
 import { isNice, punchToAtMost, punchToMultiple, randomMask, type Symmetry } from './mask.ts';
 import { catalogBank, exactPartition, growPartition, loopyPartition, mismatchPartition, pairPartition, rectangleBank, relabel, tilePartition, tileWithHoles } from './partition.ts';
@@ -140,9 +142,9 @@ const GEN_NODE_LIMIT = 30_000;
  * Rule combinations that cannot make a puzzle. Callers (the web form, the CLI)
  * show the reason; `generate` throws on them.
  */
-export type RuleConflict = 'gemini-sizeSeparation' | 'rose-solitude' | 'boxy-nonBoxy' | 'solitude-needs-symbols' | 'boxy-needs-size' | 'gemini-mingle' | 'match-mismatch' | 'match-shapes' | 'match-needs-size' | 'mismatch-gemini' | 'loopy-needs-size';
+export type RuleConflict = PairwiseRuleConflict | 'meticulous-needs-replicas' | 'solitude-needs-symbols' | 'boxy-needs-size' | 'match-needs-size' | 'loopy-needs-size';
 
-export type PairwiseRuleConflict = 'gemini-sizeSeparation' | 'rose-solitude' | 'boxy-nonBoxy' | 'gemini-mingle' | 'match-mismatch' | 'match-shapes' | 'mismatch-gemini';
+export type PairwiseRuleConflict = 'etched-boxy-nonboxy' | 'boxy-etched-nonboxy' | 'gemini-sizeSeparation' | 'rose-solitude' | 'boxy-nonBoxy' | 'gemini-mingle' | 'match-mismatch' | 'match-shapes' | 'mismatch-gemini';
 
 /**
  * Returns a mutual-exclusion conflict if adding `candidate` directly contradicts
@@ -158,12 +160,15 @@ export function pairwiseRuleConflict(selected: readonly RuleKind[], candidate: R
   if (has('match') && has('mismatch')) return 'match-mismatch';
   if (has('match') && (has('mingle') || has('delta') || has('sizeSeparation') || has('inequality'))) return 'match-shapes';
   if (has('mismatch') && has('gemini')) return 'mismatch-gemini';
+  if (has('etchedBoxy') && has('etchedNonBoxy')) return 'etched-boxy-nonboxy';
+  if (has('boxy') && has('etchedNonBoxy')) return 'boxy-etched-nonboxy';
   if (has('boxy') && has('nonBoxy')) return 'boxy-nonBoxy';
   return null;
 }
 
 export function ruleConflict(rules: readonly RuleKind[]): RuleConflict | null {
   const has = (k: RuleKind) => rules.includes(k);
+  if (has('meticulous') && !has('replicas')) return 'meticulous-needs-replicas';
   // Twin regions have the same shape, hence the same area: size separation forbids exactly that.
   if (has('gemini') && has('sizeSeparation')) return 'gemini-sizeSeparation';
   // Solitude counts every symbol; a rose window wants several per region.
@@ -180,6 +185,8 @@ export function ruleConflict(rules: readonly RuleKind[]): RuleConflict | null {
   if (has('mismatch') && has('gemini')) return 'mismatch-gemini';
   // Loopy islands are pinned only by what bounds their area or shape.
   if (has('loopy') && !['areaNumber', 'range', 'shapeBank', 'polyomino', 'rose', 'solitude', 'palisade', 'fenceShape', 'compass', 'match', 'boxy'].some((k) => has(k as RuleKind))) return 'loopy-needs-size';
+  if (has('etchedBoxy') && has('etchedNonBoxy')) return 'etched-boxy-nonboxy';
+  if (has('boxy') && has('etchedNonBoxy')) return 'boxy-etched-nonboxy';
   if (has('boxy') && has('nonBoxy')) return 'boxy-nonBoxy';
   // The symbols Solitude counts come from other rules (as in the original, it never stands alone).
   if (has('solitude') && !has('areaNumber') && !has('polyomino') && !has('palisade') && !has('fenceShape') && !has('compass')) return 'solitude-needs-symbols';
@@ -333,10 +340,81 @@ export function generate(opt: GenerateOptions): GeneratedPuzzle | null {
   let currentSolution: Labels | undefined;
   let witnessStore: WitnessStore | null = null;
   const maxClues = () => opt.maxClues ?? Math.ceil(g.activeCount * (largeBoard && opt.rules.includes('fenceShape') ? 0.62 : 0.5));
+  const needsEtched = opt.rules.some((r) => (ETCHED_RULE_KINDS as readonly RuleKind[]).includes(r));
+  let etchedCells: number[] = [];
+  const mkEtched = (sol: Labels): number[] => {
+    if (!needsEtched) return [];
+    const byLbl = new Map<number, number[]>();
+    for (let c = 0; c < g.cells; c++) {
+      if (!g.active[c]) continue;
+      const list = byLbl.get(sol[c]);
+      if (list) list.push(c);
+      else byLbl.set(sol[c], [c]);
+    }
+    const regions = [...byLbl.values()];
+    const sectioned = opt.rules.includes('sectioned');
+    const submatch = opt.rules.includes('submatch');
+    const box = opt.rules.includes('etchedBoxy');
+    const nonBox = opt.rules.includes('etchedNonBoxy');
+    const quota = opt.rules.includes('etchedPrecision');
+    const meticulous = opt.rules.includes('meticulous');
+    const minSize = Math.min(...regions.map(cells => cells.length));
+    if (quota && nonBox && minSize < 3) return [];
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const k = nonBox ? 3 : Math.min(minSize, attempt % 2 ? 1 : 2);
+      const out: number[] = [];
+      const patterns = new Map<string, number[]>();
+      for (const cells of regions) {
+        // Equal translated shapes must also use translated etchings.
+        const key = meticulous ? translationKey(g.w, cells) : '';
+        const offsets = patterns.get(key);
+        if (offsets) {
+          out.push(...offsets.map(d => cells[0] + d));
+          continue;
+        }
+        let pick: number[] = [];
+        if ((sectioned || submatch) && !quota && attempt < 3) {
+          if ((!box || isRectangle(g.w, cells)) && (!nonBox || !isRectangle(g.w, cells)) &&
+              (box || nonBox || rng.next() < 0.5)) pick = cells;
+        } else if (nonBox) {
+          if (!quota && !isRectangle(g.w, cells)) pick = cells;
+          else {
+            // A corner and its two perpendicular neighbours form an L triomino.
+            for (const c of rng.shuffle(cells.slice())) {
+              const adj = g.adj[c].filter(n => sol[n] === sol[c]);
+              const h = adj.find(n => Math.abs(n - c) === 1);
+              const v = adj.find(n => Math.abs(n - c) === g.w);
+              if (h !== undefined && v !== undefined) { pick = [c, h, v]; break; }
+            }
+          }
+        } else if (quota || box) {
+          pick = rng.shuffle(cells.slice()).slice(0, quota ? k : 1);
+        } else {
+          pick = cells.filter(() => rng.next() < 0.5);
+        }
+        if (meticulous) patterns.set(key, pick.map(c => c - cells[0]));
+        out.push(...pick);
+      }
+      if (!out.length) continue;
+      const mask = buildEtchedMask(g, out);
+      let count: number | undefined;
+      if (regions.every(cells => {
+        if (quota && cells.filter(c => mask[c]).length !== k) return false;
+        const parts = materialSections(g, cells, mask);
+        count ??= parts.length;
+        if (sectioned && parts.length !== count) return false;
+        if (submatch && parts.some(p => regionKey(g.w, p) !== regionKey(g.w, parts[0]))) return false;
+        return !(box || nonBox) || parts.every(p => !mask[p[0]] || isRectangle(g.w, p) === box);
+      })) return out;
+    }
+    return [];
+  };
   const mkPuzzle = (clues: Clue[]): Puzzle => {
     const p: Puzzle = { width: g.w, height: g.h, clues };
     if (g.holes.length) p.holes = g.holes.slice();
     if (walls.length) p.walls = walls.slice();
+    if (needsEtched && etchedCells.length) p.etched = etchedCells.slice();
     return p;
   };
 
@@ -448,7 +526,7 @@ export function generate(opt: GenerateOptions): GeneratedPuzzle | null {
         }
       }
     }
-    const skipWallChunks = ranSingleFastWalls && largeBoard && prefer === 'hard';
+    const skipWallChunks = ranSingleFastWalls && g.activeCount >= 56;
     const chunkSizes = skipWallChunks
       ? []
       : wallsKept.length >= 160 ? [32, 16, 8, 4] : wallsKept.length >= 64 ? [16, 8, 4] : wallsKept.length >= 24 ? [8, 4] : [4];
@@ -683,6 +761,8 @@ export function generate(opt: GenerateOptions): GeneratedPuzzle | null {
       }
       const wallRatio = opt.walls === true ? 0.1 + rng.next() * 0.2 : typeof opt.walls === 'number' ? opt.walls : 0;
       walls = wallMode ? allBorders(g, solution) : wallRatio > 0 ? pickWalls(g, solution, rng, wallRatio) : [];
+      etchedCells = mkEtched(solution);
+      if (needsEtched && !etchedCells.length) { report('no-clues'); continue; }
 
       // ② all true clues
       const derive = () => {
@@ -696,6 +776,7 @@ export function generate(opt: GenerateOptions): GeneratedPuzzle | null {
           polyominoesPerRegion: opt.polyominoesPerRegion,
           markersPerPair: opt.markersPerPair ?? (largeBoard && starLo === 7 && numbersOutline ? 1 : undefined),
           palisadesPerRegion: opt.palisadesPerRegion,
+          etched: etchedCells,
         });
         // Special partitions (e.g. Shape Bank) can bypass sizeBand. Reject
         // the deal intact rather than removing a required Solitude symbol.
@@ -782,8 +863,8 @@ export function generate(opt: GenerateOptions): GeneratedPuzzle | null {
       notUniqueRun = 0;
       cap = starHi;
       currentSolution = solution;
-      // Solitude counts remaining cell clues dynamically (non-monotone), so disable witness cache for it.
-      witnessStore = !solitude ? new WitnessStore(g, units, walls) : null;
+      // Solitude counts remaining cell clues dynamically (non-monotone), and Replicas checks cross-unit pairs, so disable witness cache for them.
+      witnessStore = !solitude && !opt.rules.includes('replicas') ? new WitnessStore(g, units, walls, etchedCells) : null;
       const directAnalysis = pinRes.analysis;
       let fullAnalysis: LogicalResult | null = directAnalysis && directAnalysis.stars <= cap ? directAnalysis : accept(full.clues);
       if (!fullAnalysis) {
@@ -797,7 +878,7 @@ export function generate(opt: GenerateOptions): GeneratedPuzzle | null {
         fullAnalysis = a;
       }
       if (wallsFirst) {
-        if (endMs !== undefined) deadlineMs = Date.now() + Math.floor((endMs - Date.now()) * 0.6);
+        if (endMs !== undefined) deadlineMs = Date.now() + Math.floor((endMs - Date.now()) * (g.activeCount >= 56 ? 0.4 : 0.6));
         fullAnalysis = minimiseWalls(full.clues, fullAnalysis, new Set(units));
       }
       prepared = { g, solution, walls, units, fullAnalysis, repairs, witnesses: witnessStore, bestStars: 0, tooManyCluesCount: 0, startedMs: Date.now() };
@@ -836,7 +917,8 @@ export function generate(opt: GenerateOptions): GeneratedPuzzle | null {
     const puzzle: Puzzle = { width: g.w, height: g.h, clues: finalClues };
     if (g.holes.length) puzzle.holes = g.holes.slice();
     if (finalWalls.length) puzzle.walls = finalWalls;
-    const analysis = minimiseBoard(puzzle, g, solution, endMs, requireLogical);
+    if (needsEtched && etchedCells.length) puzzle.etched = etchedCells.slice();
+    const analysis = minimiseBoard(puzzle, g, solution, endMs, requireLogical, witnessStore);
     if (!analysis) {
       report('unverified');
       continue;
@@ -910,7 +992,7 @@ export function autoSizeBand(width: number, height: number, starLo: number, star
 
 /** Check the actual board, including borders implied by markers. A stalled
  * logical solve or an incomplete search is never evidence of necessity. */
-function minimiseBoard(puzzle: Puzzle, grid: Grid, solution: Labels, deadlineMs: number | undefined, logical: boolean) {
+function minimiseBoard(puzzle: Puzzle, grid: Grid, solution: Labels, deadlineMs: number | undefined, logical: boolean, witnesses: WitnessStore | null) {
   const solitude = puzzle.clues.some(c => c.type === 'solitude');
   const expired = () => deadlineMs !== undefined && Date.now() >= deadlineMs;
   // Ordinary deletions only relax constraints, so witnesses remain valid
@@ -934,9 +1016,19 @@ function minimiseBoard(puzzle: Puzzle, grid: Grid, solution: Labels, deadlineMs:
     if (!('cell' in clue || 'edge' in clue || 'x' in clue)) continue;
     if (expired()) return null;
     const clues = puzzle.clues.filter(c => c !== clue);
-    const r = solve(createEngine({ ...puzzle, clues }, grid, true), { limit: 2, nodeLimit: GEN_NODE_LIMIT, deadlineMs, prefer: solution });
+    const trial = createEngine({ ...puzzle, clues }, grid, true);
+    if (witnesses?.allowsTrial(trial, solution)) continue;
+    const r = solve(trial, { limit: 2, nodeLimit: GEN_NODE_LIMIT, deadlineMs, prefer: solution });
+    // An inconclusive deletion invalidates the entire proof of minimality.
     if (r.aborted) return null;
-    if (r.solutions.length !== 1) continue;
+    if (r.solutions.length === 2) {
+      for (const alt of r.solutions) if (!sameLabels(alt, solution)) witnesses?.add(alt);
+      continue;
+    }
+    if (!r.solutions.length) {
+      if (solitude && 'cell' in clue) continue;
+      return null;
+    }
     // Solitude counts symbols. A deletion can change the solution rather
     // than relax it. Reject that deal instead of changing its partition.
     if ((solitude && 'cell' in clue) || !clues.some(c => c.type === clue.type)) return null;
@@ -1236,7 +1328,10 @@ class WitnessStore {
   private readonly seenSigs = new Set<string>();
   private readonly witnesses: { norm: Int32Array; regions: number[][]; unitKillers: number[]; wallKillers: number[] }[] = [];
 
-  constructor(g: Grid, units: ClueUnit[], walls: EdgeRef[]) {
+  private readonly etched?: readonly number[];
+
+  constructor(g: Grid, units: ClueUnit[], walls: EdgeRef[], etched?: readonly number[]) {
+    this.etched = etched;
     this.g = g;
     this.units = units;
     this.walls = walls;
@@ -1311,6 +1406,7 @@ class WitnessStore {
     const puz: Puzzle = g.holes.length
       ? { width: g.w, height: g.h, holes: g.holes.slice(), clues: u.clues }
       : { width: g.w, height: g.h, clues: u.clues };
+    if (this.etched?.length) puz.etched = this.etched.slice();
     const rules = buildRules(puz, g).filter((r) => r.kind !== 'core');
     return (norm, regions) => {
       for (let ri = 0; ri < rules.length; ri++) {
@@ -1367,6 +1463,13 @@ class WitnessStore {
     if (unitKillers.length > 0 || wallKillers.length > 0) {
       this.witnesses.push({ norm, regions, unitKillers, wallKillers });
     }
+  }
+
+  // Final clues may be weakened, regrouped (Replicas), or have extra marker
+  // walls. Check the actual trial rules against the cached connected regions.
+  allowsTrial(trial: ReturnType<typeof createEngine>, solution: Labels): boolean {
+    return this.witnesses.some(({ norm, regions }) =>
+      trial.rules.every(rule => rule.check(this.g, norm, regions)) && !sameLabels(norm, solution));
   }
 
   /** Returns true iff some cached alternative solution satisfies all `activeUnits` and `activeWalls`. */

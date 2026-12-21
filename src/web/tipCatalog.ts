@@ -21,7 +21,20 @@ export type RuleGroup =
   | 'inequality'
   | 'difference'
   | 'watchtower'
-  | 'compass';
+  | 'compass'
+  | 'replicas'
+  | 'calipers'
+  | 'anchor'
+  | 'balloon'
+  | 'balance'
+  | 'sectioned'
+  | 'submatch'
+  | 'areaAffinity'
+  | 'polyominoAffinity'
+  | 'etchedPrecision'
+  | 'meticulous'
+  | 'crossbridge'
+  | 'etchedBoxy';
 
 export type OriginalTipId = 'vertex' | 'parity' | 'exit' | 'border' | 'diagonal';
 export type ExtraTipId =
@@ -47,7 +60,20 @@ export type ExtraTipId =
   | 'ineqNoCycle'
   | 'diffParityBounds'
   | 'towerMid'
-  | 'compassShare';
+  | 'compassShare'
+  | 'dlcReplicasMatch'
+  | 'dlcCalipersSpan'
+  | 'dlcAnchorPath'
+  | 'dlcBalloonExclude'
+  | 'dlcBalanceCount'
+  | 'dlcSectionedBounds'
+  | 'dlcSubmatchShape'
+  | 'dlcAreaAffinityCap'
+  | 'dlcPolyAffinityFit'
+  | 'dlcEtchedQuota'
+  | 'dlcMeticulousMatch'
+  | 'dlcCrossbridge'
+  | 'dlcEtchedBoxy';
 
 export type AnyLessonId = OriginalTipId | ExtraTipId;
 
@@ -234,6 +260,58 @@ export const EXTRA_TIPS: readonly ExtraTip[] = [
     ['多罗盘同区相容性与共享象限陷阱', '两枚罗盘只有在扣除彼此及中间条带格数后计数完全自洽时才可同区；邻接互相冲突则直接画壁。', '棋盘上有多个罗盘，或罗盘与方块规则同时生效。', '检查同排/同列两罗盘的同向计数差是否能被中间条带格容纳（如左格写右 1、右格写右 2 绝不可能同区）；结合方块时，方向计数即切出的子矩形面积（下 9 为 1×9 或 3×3）。', '垂直方向的计数会在斜对角共享象限重复计算，切勿把两方向计数简单相加当作独立格数。'],
     ['Multi-compass compatibility & Boxy slices', 'Two compass clues can merge only if their directional counts remain consistent with each other and the strip between them.', 'Two compass clues consider merging, or Compass combines with Boxy rectangles.', 'For two clues in the same row/col, their count difference must match cells in the intervening strip plus the other clue; if incompatible, draw a wall. Under Boxy, counts equal sub-rectangle areas.', 'Remember diagonal cells count toward both perpendicular axes—do not reject a merge by summing them naively.'],
     ['다중 나침반 호환성과 사각형 직사각형 분할', '두 나침반 단서는 서로의 위치와 사이 띠 칸 수를 반영해도 방향 개수가 모순 없을 때만 같은 구역이 될 수 있습니다.', '두 나침반이 합쳐지려 하거나 나침반과 사각형 규칙이 함께 적용됩니다.', '같은 행/열의 두 나침반 개수 차가 사이 칸과 맞지 않으면 경계를 긋고, 사각형 규칙에서는 방향 수를 부분 직사각형 넓이로 해석합니다.', '대각 위치 칸은 가로와 세로에 동시에 세어지므로 두 방향 숫자를 단순 합산해 판단하지 마세요.']),
+  add('dlcReplicasMatch', 'rules', 'replicas', ['replicas'], ['geminiDeltaChain', 'matchFeature', 'shapeFilter'],
+    ['复刻：平移同向匹配与异字排除', '相同字母的区域必须通过平移完全重合（不许旋转或翻转）；不同字母必须形状或朝向不同。', '启用复刻规则，至少一个字母区域已封口，或两个不同字母相邻。', '立即在两个不同字母间画壁；若 A 已封口，把 A 的原方向轮廓平移到另一枚 A 处，排除越界、撞墙或面积不符的候选。', '不能旋转或镜像！竖 L 与横 L 在复刻规则中算作不同形状。'],
+    ['Replicas: translation-only match & distinct letters', 'Regions sharing a letter must match by pure translation (no rotation or reflection); different letters must not match.', 'Replicas is active, and two different letters touch or one letter region is closed.', 'Place a wall between any different letters. Once a replica closes, test its exact unrotated outline at every matching letter and discard blocked translations.', 'Do not rotate or flip—an upright L and a rotated L are different Replicas.'],
+    ['레플리카: 평행이동 일치와 다른 문자 배제', '같은 문자는 회전·뒤집기 없이 평행이동만으로 겹쳐야 하며, 다른 문자는 모양·방향이 달라야 합니다.', '레플리카 규칙에서 다른 두 문자가 맞닿거나 한 문자 구역이 확정됐습니다.', '서로 다른 문자 사이에는 즉시 경계를 긋고, 확정된 윤곽을 회전 없이 다른 같은 문자에 대어 막힌 배치를 제외합니다.', '회전이나 대칭을 허용하지 마세요. 세운 L과 누운 L은 서로 다른 형태입니다.']),
+  add('dlcCalipersSpan', 'rules', 'calipers', ['calipers'], ['boxyBounds', 'reachEnvelope', 'areaFull'],
+    ['卡尺：外接矩形跨度约束', '根据最小外接矩形的高与宽比较（tall/wide/equal）约束区域扩张方向。', '启用卡尺规则；tall 区域当前宽 w，或可达最大高度有限。', 'tall 区域若当前宽为 w，则最终高度至少 w+1；若加宽一格会使宽度 ≥ 最大可达高度，则在该边画壁。', '宽高相等不代表必须是实心正方形，只有同时启用方块（Boxy）规则才要求填满。'],
+    ['Calipers: bounding-box span limits', 'Compare the height and width of the smallest enclosing rectangle (tall / wide / equal) to prune illegal expansions.', 'Calipers is active; a tall region currently spans w columns or has a limited reachable height.', 'A tall region of width w must reach at least w+1 rows; draw a wall on any horizontal edge that would widen it to match or exceed its max reachable height.', 'Equal spans do not require a filled square unless Boxy is also active.'],
+    ['캘리퍼스: 외접 직사각형 범위 제한', '최소 외접 직사각형의 높이와 너비 비교(tall/wide/equal)로 확장 가능한 변을 좁힙니다.', '캘리퍼스 규칙에서 tall 구역의 현재 너비가 w이거나 닿을 수 있는 높이가 제한됩니다.', '너비가 w인 tall 구역은 높이가 최소 w+1이어야 합니다. 더 넓어져 최대 높이를 넘기는 변은 경계선으로 막습니다.', 'equal이라도 사각틀 규칙이 없다면 속이 찬 정사각형일 필요는 없습니다.']),
+  add('dlcAnchorPath', 'rules', 'anchor', ['anchor'], ['path', 'reachEnvelope', 'exit'],
+    ['铁锚：必触边框的唯一桥', '区域必须触碰指定方向的外框或空洞边缘；唯一能通往该边的通路必须连通。', '铁锚线索所在区域尚未触及目标边框，且剩余面积上限已知。', '从区域出发做可达搜索：把最小步距计入面积下界；若断开某条未定边会使所有目标边框格都不可达，则必须连通该边。', '注意空洞边缘也算外框边界，检查方向时不要只看矩形最外圈。'],
+    ['Anchor: forced bridge to the target frame', 'The region must touch the indicated frame edge (or hole edge); any single edge whose cut isolates all valid frame cells must join.', 'An anchored region has not yet reached its target side within its area upper bound.', 'Search reachable cells within the area limit. Add shortest distance to the minimum size, and join any single bridge required to keep target frame cells reachable.', 'Remember hole borders also act as frame edges on irregular boards.'],
+    ['닻: 목표 테두리로 향하는 필수 다리', '구역은 닻 방향의 외곽(또는 구멍 가장자리)에 닿아야 하며, 그쪽을 모두 끊어 버리는 유일한 변은 반드시 이어집니다.', '닻 구역이 아직 목표 테두리에 닿지 않았고 넓이 상한이 있습니다.', '상한 안에서 도달 가능한 거리를 하한에 더하고, 막았을 때 목표 테두리 칸이 전부 사라지는 다리 변을 연결합니다.', '비정형 창에서는 구멍의 가장자리도 테두리로 간주됩니다.']),
+  add('dlcBalloonExclude', 'rules', 'balloon', ['balloon'], ['sizeSepNeighbor', 'dlcAnchorPath', 'exit'],
+    ['气球：禁触边框与合并排除', '区域不能包含指定方向外框上的任何格子；相邻块若已触边则必须画壁。', '气球线索所在区域与某个触及目标边的连通块相邻。', '直接在该连通块与气球区域之间画壁，把所有禁边格排除出扩展候选。', '气球只禁止触碰外框，并不禁止区域朝该方向移动。'],
+    ['Balloon: exclude forbidden frame cells', 'The region may never include cells touching the indicated side of the frame; wall off any adjacent component that touches it.', 'A balloon region borders a component that already contains a forbidden-side cell.', 'Draw a border immediately between the balloon region and that component so it cannot reach the forbidden side.', 'Balloon does not forbid moving toward that direction—only touching the edge itself.'],
+    ['풍선: 금지된 테두리 칸 배제', '구역은 풍선 방향의 테두리 칸을 포함할 수 없으므로, 이미 테두리에 닿은 인접 덩어리는 막아야 합니다.', '풍선 구역이 금지된 테두리 칸을 품은 이웃 덩어리와 맞닿아 있습니다.', '두 덩어리 사이에 즉시 경계선을 그어 금지된 테두리와 합쳐지지 못하게 합니다.', '해당 방향으로 이동하는 것 자체가 금지된 것은 아니며 테두리에 닿는 것만 금지됩니다.']),
+  add('dlcBalanceCount', 'rules', 'balance', ['balance'], ['areaFull', 'dlcAreaAffinityCap', 'reachEnvelope'],
+    ['平衡：蚀刻与纯净数量比较', '跟踪区域内已确定的蚀刻/纯净格数，并与可达上限对比。', '启用平衡规则；equal 区域面积必为偶数，或某一材质已达另一材质可达上限。', '对于 equal，若当前蚀刻数等于最大可达纯净数，则不能再接纳任何蚀刻格；其余方向同理。偏多侧（etched/pristine）则要求最终面积至少 2×少侧+1。', '只统计当前区域还能到达的合法格，不要把被墙隔开的同材质格算进上限。'],
+    ['Balance: track etched vs pristine totals', 'Compare confirmed etched and pristine counts against reachable maxima to bound area and block excess material joins.', 'Balance is active; equal requires even area, or one material has caught up to the other’s reachable maximum.', 'For equal, if etched count equals max reachable pristine, wall off all remaining etched neighbors (and vice versa). For a majority, require size ≥ 2 × minority + 1.', 'Only count cells still reachable inside the area budget.'],
+    ['균형: 식각·투명 개수 비교', '확정된 식각/투명 칸 수와 도달 가능한 최댓값을 비교해 과도한 확장을 막습니다.', '균형 규칙에서 equal은 짝수 넓이가 필요하며 한 재질이 다른 재질의 도달 상한에 닿았습니다.', 'equal에서 현재 식각 수가 도달 가능한 최대 투명 수와 같으면 남은 식각 이웃을 막습니다. 우세 조건은 최소 2×열세+1 넓이가 필요합니다.', '벽으로 막힌 칸은 도달 가능 개수에서 제외하세요.']),
+  add('dlcSectionedBounds', 'rules', 'sectioned', ['sectioned'], ['areaFull', 'dlcSubmatchShape', 'dlcAreaAffinityCap'],
+    ['分段：区段总数与单材隔离', '每区必须恰好由 k 个连通同材质区段组成；面积至少为 k。', '启用分段 (k) 规则；若 k=1 则整区只能有一种材质。', 'k=1 时立即在所有蚀刻与纯净相邻边画壁；k>1 时在封口前检查连通同材质区段数是否恰好等于 k。', '目前分开的两块同材质碎片，后续仍可能通过同区第三格连成同一区段。'],
+    ['Sectioned: count connected material sections', 'Every region must split into exactly k orthogonally connected same-material sections (area ≥ k).', 'Sectioned (k) is active; when k=1, no region can mix materials.', 'When k=1, immediately place a border between every adjacent etched and pristine cell. For k>1, verify section counts on closed regions and enforce area ≥ k.', 'Two currently separate same-material fragments may still merge into one section later.'],
+    ['구역 분할: 재질 조각 수 확인', '각 구역은 직교로 연결된 같은 재질 조각 k개로 나뉘어야 하며 넓이는 최소 k입니다.', '구역 분할(k) 규칙이 켜져 있고, 특히 k=1이면 한 구역에 두 재질이 섞일 수 없습니다.', 'k=1이면 식각과 투명이 맞닿은 모든 변에 즉시 경계를 긋고, k>1이면 닫힌 구역의 조각 수를 확인합니다.', '지금 떨어진 같은 재질 조각이라도 나중에 다른 칸을 통해 하나로 합쳐질 수 있습니다.']),
+  add('dlcSubmatchShape', 'rules', 'submatch', ['submatch'], ['dlcSectionedBounds', 'matchFeature', 'shapeFilter'],
+    ['同构：区内各区段形状一致', '同一区域内的所有连通材质区段必须形状相同（允许旋转或翻转）。', '启用同构规则并配合分段；其中一个区段已确定形状与大小。', '检查区域内其余区段是否能匹配该基准形状与面积，排除会导致区段异形的边界或合并。', '同构比较的是单个连通材质区段，而不是整个区域或同一材质的全部散落格。'],
+    ['Submatch: matching shapes within a region', 'Every connected same-material section inside a region must share the same canonical shape (rotations/reflections allowed).', 'Submatch is active and one section’s shape is already determined.', 'Check that every other material section in the region can match the reference shape and size; reject closures producing mismatched sections.', 'Compare individual connected sections, not the whole region outline.'],
+    ['동형 구역: 구역 안 재질 조각 일치', '한 구역 안의 모든 같은 재질 연결 조각은 회전·반사를 허용해 같은 모양이어야 합니다.', '동형 구역 규칙에서 한 조각의 모양이 먼저 결정되었습니다.', '다른 조각들도 같은 모양과 크기를 맞출 수 있는지 점검해 어긋나는 마감을 제외합니다.', '전체 구역이 아니라 구역 내부의 개별 재질 조각을 비교합니다.']),
+  add('dlcAreaAffinityCap', 'rules', 'areaAffinity', ['areaAffinity'], ['areaFull', 'dlcBalanceCount', 'reachEnvelope'],
+    ['材质面积：单材质饱和封边', '统计区域内指定材质的全部格子（可不连通）；达到数值即封锁该材质的所有外边。', '区域已含恰好 value 个目标材质格，或可达目标材质格恰好等于 value。', '数量已满时对所有相邻目标材质格画壁；若可达数刚好等于 value，则连通通往目标材质格的唯一桥边。', '另一材质的格子仍可继续加入，不要把整个区域全部封死！'],
+    ['Area Affinity: saturate one material', 'Count all cells of the specified material (even if separated). Once saturated, block only further edges to that material.', 'A region already holds exactly `value` target-material cells, or reachable target cells equal `value`.', 'Draw walls to every adjacent target-material cell once full; if reachable target cells exactly meet `value`, join any mandatory bridge edge.', 'The opposite material can still join—do not close edges to the other material.'],
+    ['재질 넓이: 지정 재질 포화 차단', '떨어진 조각을 포함해 지정된 재질의 칸 수만 셉니다. 목표 수에 닿으면 그 재질 이웃만 막습니다.', '구역의 목표 재질 칸 수가 목표값에 도달했거나 도달 가능 칸 수가 정확히 목표값입니다.', '가득 찼으면 인접한 목표 재질 칸과의 변을 막고, 도달 수가 딱 맞으면 필수 다리 변을 연결합니다.', '반대 재질 칸은 계속 붙을 수 있으므로 구역 전체를 닫지 마세요.']),
+  add('dlcPolyAffinityFit', 'rules', 'polyominoAffinity', ['polyominoAffinity'], ['shapeFilter', 'dlcAreaAffinityCap', 'dlcSectionedBounds'],
+    ['材质拼块：指定材质轮廓筛选', '拼块图案描述区域内指定材质全部格子的形状（白底=纯净，黑底=蚀刻）。', '启用材质拼块且区域已包含部分目标材质格。', '检验旋转/翻转后的图案是否仍能在可达格内覆盖已确定的全部目标材质格；一旦目标格数满额且匹配，立刻封锁该材质的所有外边。', '另一种材质可以延伸到该拼块轮廓之外。'],
+    ['Polyomino Affinity: fit the material outline', 'The capsule shape describes the specified material’s cells inside the region (white = pristine, dark = etched).', 'Polyomino Affinity is active and the region already contains one or more target-material cells.', 'Keep only orientations/translations covering all confirmed target cells within reachable space. Once target count equals shape size, wall off further target-material neighbors.', 'The other material is allowed to extend beyond this outline.'],
+    ['재질 도형: 지정 재질 윤곽 맞추기', '캡슐 속 도형은 구역 내 지정 재질(흰색=투명, 어두움=식각) 전체의 모양을 뜻합니다.', '재질 도형 규칙에서 목표 재질 칸이 일부 확정되었습니다.', '도달 범위 안에서 확정된 목표 칸을 모두 덮는 회전·평행이동 배치만 남기고, 크기가 다 차면 목표 재질 이웃을 막습니다.', '다른 재질은 이 도형 바깥으로 뻗어나갈 수 있습니다.']),
+  add('dlcEtchedQuota', 'rules', 'etchedPrecision', ['etchedPrecision'], ['dlcAreaAffinityCap', 'areaFull', 'dlcBalanceCount'],
+    ['蚀刻精确（配额）：每区固定蚀刻格数', '每个区域内的蚀刻玻璃格数必须恰好等于 n；达到 n 即封锁相邻蚀刻格。', '启用蚀刻精确 (n) 规则；某区域已含 n 个蚀刻格，或可达蚀刻格恰好等于 n。', '蚀刻格满额时立即对所有相邻蚀刻格画壁；若可达蚀刻格刚好为 n，则必须连通通往蚀刻格的唯一桥边。', '纯净格数量不受此限，不要把纯净格邻居也一并封边！'],
+    ['Etched Precision (Quota): exact etched count per region', 'Every region must contain exactly n etched cells; once saturated, block all further etched neighbors.', 'Etched Precision (n) is active and a region already holds n etched cells, or reachable etched cells equal n.', 'Place a border to every adjacent etched cell once full; if reachable etched cells exactly match n, join any mandatory bridge to reach them.', 'Pristine cells are unrestricted—do not close edges to pristine neighbors.'],
+    ['식각 정밀(할당): 구역마다 고정된 식각 칸 수', '모든 구역의 식각 유리 칸 수가 정확히 n개여야 하며, n에 닿으면 남은 식각 이웃을 막습니다.', '식각 정밀(n) 규칙에서 구역이 이미 n개의 식각 칸을 품었거나 도달 가능한 식각 칸이 딱 n개입니다.', '가득 찼으면 인접한 식각 칸과의 변을 막고, 도달 수가 딱 맞으면 필수 다리 변을 연결합니다.', '투명 유리 칸은 제한이 없으므로 함께 막지 마세요.']),
+  add('dlcMeticulousMatch', 'rules', 'meticulous', ['meticulous'], ['dlcReplicasMatch', 'matchFeature', 'dlcSubmatchShape'],
+    ['一丝不苟：形状与蚀刻位置同时匹配', '只有当两个区域的轮廓和蚀刻玻璃格位置也完全一致时，才视为相同形状。', '启用一丝不苟并配合复刻/匹配规则；两个轮廓相同但蚀刻分布不同的区域在对比。', '在判定“同形”时同时比较每个相对坐标的蚀刻状态；轮廓一样但蚀刻位置不符视为异形。', '不要只看外轮廓！普通同形矩形若一块含蚀刻格而另一块全纯净，在此规则下算作不同形状。'],
+    ['Meticulous: match etched cells as well as shape', 'Two regions are only considered the same shape if their etched-cell patterns also match.', 'Meticulous is active alongside Replicas or another shape-comparison rule.', 'Compare each cell’s etched/pristine bit along with its relative coordinates; identical outlines with different etched patterns do not match.', 'Do not ignore the etched overlay—two identical rectangles with different etched cells are distinct shapes.'],
+    ['세심함: 모양과 식각 패턴 동시 일치', '윤곽뿐 아니라 식각 유리 칸 위치까지 일치해야 같은 모양으로 인정됩니다.', '세심함 규칙이 레플리카 등 모양 비교 규칙과 함께 켜져 있습니다.', '상대 좌표마다 식각 여부를 함께 비교해, 윤곽만 같고 식각 배치가 다르면 다른 모양으로 처리합니다.', '외곽 모양만 보고 판단하지 마세요. 같은 직사각형이라도 식각 칸이 다르면 다른 모양입니다.']),
+  add('dlcCrossbridge', 'rules', 'crossbridge', ['crossbridge'], ['diagonal', 'path', 'vertex'],
+    ['交叉桥：角桥顶点正交分隔', '标记顶点处的四条正交邻边必须全部画为边界，防止四个相邻格在该角合并。', '顶点处存在交叉桥标记。', '把该顶点周围的四条正交边都设为边界；对角两格只有通过棋盘其他正交路径才可属于同一区域。', '本版交叉桥不改变正交邻接拓扑，不会在顶点处直接建立对角跨格连通。'],
+    ['Crossbridges: orthogonal corner separation', 'All four orthogonal edges meeting at a marked corner must be borders, keeping the four surrounding cells separated at that vertex.', 'A crossbridge marks an interior vertex.', 'Mark all four orthogonal edges around the vertex as borders; diagonal cells can share a region only via another orthogonal path.', 'In this build, crossbridges do not alter orthogonal grid adjacency or create direct diagonal links across the vertex.'],
+    ['교차 다리: 꼭짓점 직교 분리', '표시된 꼭짓점에서 만나는 네 직교 변은 모두 경계여야 하며, 네 인접 칸이 그 꼭짓점에서 합쳐지지 않도록 합니다.', '내부 꼭짓점에 교차 다리 표시가 있습니다.', '꼭짓점 주위 네 직교 변을 모두 경계로 표시하세요. 대각선 두 칸은 다른 직교 경로로만 같은 구역이 될 수 있습니다.', '현재 버전에서는 교차 다리가 직교 인접 구조를 바꾸거나 꼭짓점을 가로질러 직접 연결하지 않습니다.']),
+  add('dlcEtchedBoxy', 'rules', 'etchedBoxy', ['etchedBoxy', 'etchedNonBoxy'], ['boxyBounds', 'nonBoxyBend', 'dlcSectionedBounds'],
+    ['蚀刻方块 / 非方块：区段矩形约束', '检查每个连通蚀刻区段是否必须为实心矩形（etchedBoxy）或禁止为矩形（etchedNonBoxy）。', '启用蚀刻方块或蚀刻非方块规则，并有已封闭或待封闭的蚀刻区段。', '对每个连通蚀刻区段单独判断外接矩形填充状态；蚀刻非方块下，每个蚀刻区段至少需要 3 格并带转角。', '约束对象是“连通蚀刻区段”本身，而非整个区域轮廓。'],
+    ['Etched Boxy / Non-Boxy: section rectangles', 'Requires every connected etched section to be a filled rectangle (Etched Boxy) or forbids rectangular etched sections (Etched Non-Boxy).', 'Either etched-boxyness rule is active with a connected etched section.', 'Check each connected etched section independently: fill its bounding box for Etched Boxy, or force at least 3 cells and a bend for Etched Non-Boxy.', 'Apply this to individual etched sections, not the whole region outline.'],
+    ['식각 사각틀 / 금지: 조각 직사각형 조건', '각 연결된 식각 조각이 직사각형이어야 하거나(식각 사각틀) 직사각형이 될 수 없습니다(금지).', '식각 사각틀 또는 금지 규칙이 켜져 있습니다.', '연결된 식각 조각마다 외접 직사각형 조건을 확인하세요. 금지 규칙에서는 최소 3칸과 꺾임이 필요합니다.', '전체 구역이 아니라 개별 식각 조각에 적용됩니다.']),
 ];
 
 export const ORIGINAL_METADATA = {
@@ -254,6 +332,7 @@ export const RULE_GROUP_ORDER: readonly RuleGroup[] = [
   'general', 'loopy', 'bricky', 'palisade', 'rose', 'geminiDelta', 'shapeBank',
   'areaRange', 'mingle', 'mismatch', 'match', 'solitude', 'boxy', 'nonBoxy',
   'sizeSeparation', 'inequality', 'difference', 'watchtower', 'compass',
+  'replicas', 'calipers', 'anchor', 'balloon', 'balance', 'sectioned', 'submatch', 'areaAffinity', 'polyominoAffinity', 'etchedPrecision', 'meticulous', 'crossbridge', 'etchedBoxy',
 ];
 
 export const RULE_GROUPS: Record<Lang, Record<RuleGroup, string>> = {
@@ -277,6 +356,19 @@ export const RULE_GROUPS: Record<Lang, Record<RuleGroup, string>> = {
     difference: '差值',
     watchtower: '瞭望塔',
     compass: '罗盘',
+    replicas: '复刻 (DLC)',
+    calipers: '卡尺 (DLC)',
+    anchor: '铁锚 (DLC)',
+    balloon: '气球 (DLC)',
+    balance: '平衡 (DLC)',
+    sectioned: '分段 (DLC)',
+    submatch: '同构 (DLC)',
+    areaAffinity: '材质面积 (DLC)',
+    polyominoAffinity: '材质拼块 (DLC)',
+    etchedPrecision: '蚀刻精确 (DLC)',
+    meticulous: '一丝不苟 (DLC)',
+    crossbridge: '交叉桥 (DLC)',
+    etchedBoxy: '蚀刻方块 / 非方块 (DLC)',
   },
   en: {
     general: 'Cross-rule',
@@ -298,6 +390,19 @@ export const RULE_GROUPS: Record<Lang, Record<RuleGroup, string>> = {
     difference: 'Difference',
     watchtower: 'Watchtower',
     compass: 'Compass',
+    replicas: 'Replicas (DLC)',
+    calipers: 'Calipers (DLC)',
+    anchor: 'Anchor (DLC)',
+    balloon: 'Balloon (DLC)',
+    balance: 'Balance (DLC)',
+    sectioned: 'Sectioned (DLC)',
+    submatch: 'Submatch (DLC)',
+    areaAffinity: 'Area Affinity (DLC)',
+    polyominoAffinity: 'Polyomino Affinity (DLC)',
+    etchedPrecision: 'Etched Precision (DLC)',
+    meticulous: 'Meticulous (DLC)',
+    crossbridge: 'Crossbridges (DLC)',
+    etchedBoxy: 'Etched Boxy / Non-Boxy (DLC)',
   },
   ko: {
     general: '공통 기초',
@@ -319,6 +424,19 @@ export const RULE_GROUPS: Record<Lang, Record<RuleGroup, string>> = {
     difference: '넓이의 차이',
     watchtower: '감시탑',
     compass: '나침반',
+    replicas: '레플리카 (DLC)',
+    calipers: '캘리퍼스 (DLC)',
+    anchor: '닻 (DLC)',
+    balloon: '풍선 (DLC)',
+    balance: '균형 (DLC)',
+    sectioned: '구역 분할 (DLC)',
+    submatch: '동형 구역 (DLC)',
+    areaAffinity: '재질 넓이 (DLC)',
+    polyominoAffinity: '재질 도형 (DLC)',
+    etchedPrecision: '식각 정밀 (DLC)',
+    meticulous: '세심함 (DLC)',
+    crossbridge: '교차 다리 (DLC)',
+    etchedBoxy: '식각 사각틀 / 금지 (DLC)',
   },
 };
 

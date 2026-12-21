@@ -15,7 +15,7 @@ import { readLevelProgress, saveLevelProgress, completeLevel, chapterProgress } 
 import { encodeBoard, decodeBoard } from './sharedBoard.ts';
 import { restoredPuzzleArgs, type LastPuzzle } from './lastPuzzle.ts';
 import { formatDifficultyBadge, formatStars } from './difficultyStars.ts';
-import { buildTrueRandomOptions, RandomRuleCycle, type RandomSize } from './randomGenerator.ts';
+import { buildDlcRandomOptions, buildTrueRandomOptions, RandomRuleCycle, type RandomSize } from './randomGenerator.ts';
 import { uniqueRuleClues } from './ruleHelp.ts';
 import { renderBeginnerTips } from './beginnerTips.ts';
 import { createWalkthroughController } from './walkthroughUi.ts';
@@ -31,6 +31,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const form = $<HTMLFormElement>('gen-form');
 const genBtn = $<HTMLButtonElement>('generate');
 const randomCycle = new RandomRuleCycle();
+const dlcCycle = new RandomRuleCycle();
 const randomSize = $<HTMLSelectElement>('random-size');
 for (let side = 4; side <= 20; side++) randomSize.add(new Option(side + ' × ' + side, String(side)));
 try {
@@ -41,6 +42,7 @@ randomSize.addEventListener('change', () => {
   try { localStorage.setItem('pbp:randomSize', randomSize.value); } catch { /* session only */ }
 });
 const genRandomBtn = $<HTMLButtonElement>('generate-random');
+const genDlcBtn = $<HTMLButtonElement>('generate-random-dlc');
 const genStatus = $('gen-status');
 const genBanner = $('gen-banner');
 const genBannerText = $('gen-banner-text');
@@ -343,7 +345,7 @@ window.addEventListener('beforeunload', () => {
   stopActiveWorkers();
   while (idleWorkers.length) idleWorkers.pop()!.terminate();
 });
-let lastWasTrueRandom = false;
+let lastGenMode: 'manual' | 'random-base' | 'random-dlc' = 'manual';
 let lastGenAttempt = 0;
 let lastGenSummary: { seconds?: string; seed: number } | null = null;
 let hypothesis: { key: string; checkpoint: PlayerCheckpoint } | null = null;
@@ -515,7 +517,7 @@ function optionsFromHash(): GenerateOptions | null {
 
 function setGeneratingButtons(busy: boolean, message = ''): void {
   genBtn.disabled = busy;
-  genRandomBtn.disabled = busy;
+  genRandomBtn.disabled = genDlcBtn.disabled = busy;
   genBanner.hidden = !busy;
   genBannerText.textContent = busy ? message : '';
 }
@@ -541,7 +543,7 @@ function starDistance(got: number, lo: number, hi: number): number {
 function startGenerate(
   opts: GenerateOptions,
   scrollUp = false,
-  trueRandomRetries = 0,
+  randomMode?: 'base' | 'dlc',
   size: RandomSize = 'auto',
 ): void {
   stopActiveWorkers();
@@ -562,6 +564,7 @@ function startGenerate(
       puzzle: m.puzzle, solution: m.solution, stars: m.analysis.stars, difficulty: m.analysis.difficulty,
     }));
     history.replaceState(null, '', '#' + link);
+    lastGenMode = randomMode === 'dlc' ? 'random-dlc' : randomMode === 'base' ? 'random-base' : 'manual';
     loadPuzzle(m.puzzle, Int32Array.from(m.solution), m.analysis.stars, m.analysis.difficulty);
     if (scrollUp) window.scrollTo({ top: 0, behavior: 'smooth' });
     saveLast({ puzzle: m.puzzle, solution: m.solution, stars: m.analysis.stars, difficulty: m.analysis.difficulty, hash: location.hash });
@@ -574,7 +577,9 @@ function startGenerate(
   const pool = maxWorkerPool();
   const starLo = opts.stars?.[0] ?? 1;
   const explicitSeed = opts.seed !== undefined;
-  const raceTrueRandom = !explicitSeed && trueRandomRetries > 0;
+  const trueRandomRetries = 3;
+  const raceTrueRandom = !explicitSeed && randomMode !== undefined;
+  const randomOptions = randomMode === 'dlc' ? buildDlcRandomOptions : buildTrueRandomOptions;
   const raceManualSeeds = !explicitSeed && !raceTrueRandom && (starLo >= 4 || opts.width * opts.height >= 64);
   // Give the selected family the full first race, even on a 6–7 range.
   const raceSameRules = raceTrueRandom && starLo >= 6;
@@ -623,7 +628,7 @@ function startGenerate(
       if (runId !== genRunId) return;
       if (remainingRandom > 0) {
         remainingRandom--;
-        launchLane(buildTrueRandomOptions(opts.stars ?? [1, 7], Math.random, size, remainingRandom === 0));
+        launchLane(randomOptions(opts.stars ?? [1, 7], Math.random, size, remainingRandom === 0));
         return;
       }
       pending--;
@@ -680,7 +685,7 @@ function startGenerate(
 
   for (let i = 0; i < lanes; i++) {
     if (raceTrueRandom) {
-      launchLane(i === 0 || raceSameRules ? opts : buildTrueRandomOptions(opts.stars ?? [1, 7], Math.random, size));
+      launchLane(i === 0 || raceSameRules ? opts : randomOptions(opts.stars ?? [1, 7], Math.random, size));
     } else if (raceManualSeeds && lanes > 1) {
       const baseAttempts = opts.attempts ?? (opts.width * opts.height >= 144 ? 120 : 300);
       launchLane({
@@ -1136,7 +1141,7 @@ function playPreset(index: number): void {
     setGeneratingButtons(false);
     genStatus.textContent = '';
   }
-  lastWasTrueRandom = false;
+  lastGenMode = 'manual';
   const { puzzle, solution, stars, difficulty } = entry.level;
   history.replaceState(null, '', location.pathname + location.search);
   progress.recent = entry.key;
@@ -1284,6 +1289,11 @@ function loadPuzzle(p: Puzzle, solution: Int32Array, stars: number, difficulty: 
 }
 
 /** Full rule explanations inside the goal dialog. */
+const dlcRuleOrder = [
+  'replicas', 'calipers', 'anchor', 'balloon', 'balance', 'sectioned', 'submatch',
+  'areaAffinity', 'polyominoAffinity', 'etchedPrecision', 'meticulous', 'crossbridge', 'etchedBoxy', 'etchedNonBoxy',
+] as const;
+
 function buildRulesInfo(p: Puzzle): void {
   rulesInfo.replaceChildren();
   const add = (name: string, text: string, extra?: HTMLElement[]) => {
@@ -1295,7 +1305,7 @@ function buildRulesInfo(p: Puzzle): void {
     rulesInfo.append(div);
   };
   const kinds = new Set(p.clues.map((c) => c.type));
-  if (p.clues.some(c => ['match', 'mismatch', 'mingle', 'gemini', 'delta', 'shapeBank', 'polyomino'].includes(c.type))) {
+  if (p.clues.some(c => ['match', 'mismatch', 'mingle', 'gemini', 'delta', 'shapeBank', 'polyomino', 'submatch', 'polyominoAffinity'].includes(c.type))) {
     const convention = document.createElement('p');
     convention.textContent = M.shapeConvention;
     rulesInfo.append(convention);
@@ -1342,7 +1352,12 @@ function buildRulesInfo(p: Puzzle): void {
       add(M.rule.bricky, M.desc.bricky);
     } else if (c.type === 'loopy') {
       add(M.rule.loopy, M.desc.loopy);
+    } else if (c.type === 'sectioned' || c.type === 'etchedPrecision') {
+      add(M.rule[c.type], M.desc[c.type](c.count));
     }
+  }
+  for (const kind of dlcRuleOrder) {
+    if (kind !== 'sectioned' && kind !== 'etchedPrecision' && kinds.has(kind)) add(M.rule[kind], M.desc[kind]);
   }
   if (kinds.has('polyomino')) add(M.rule.polyomino, M.desc.polyomino);
   if (kinds.has('gemini')) add(M.rule.gemini, M.desc.gemini, [edgeBadgeIcon('gemini', 18)]);
@@ -1410,9 +1425,15 @@ function buildGoalBar(p: Puzzle, stars: number): void {
     else if (c.type === 'palisade') specs.set('palisade', () => chip(M.chip.palisade));
     else if (c.type === 'bricky') specs.set('bricky', () => chip(M.chip.bricky));
     else if (c.type === 'loopy') specs.set('loopy', () => chip(M.chip.loopy));
+    else if (c.type === 'sectioned' || c.type === 'etchedPrecision') specs.set(c.type, () => chip(M.chip[c.type](c.count)));
     else if (c.type === 'watchtower') specs.set('watchtower', () => chip(M.chip.watchtower));
   }
   for (const k of ['areaNumber', 'range', 'shapeBank', 'rose', 'solitude', 'polyomino', 'boxy', 'nonBoxy', 'gemini', 'delta', 'inequality', 'difference', 'mingle', 'match', 'mismatch', 'palisade', 'watchtower', 'fenceShape', 'compass', 'bricky', 'loopy', 'sizeSeparation']) specs.get(k)?.();
+  const kinds = new Set(p.clues.map(c => c.type));
+  for (const kind of dlcRuleOrder) {
+    if (kind === 'sectioned' || kind === 'etchedPrecision') specs.get(kind)?.();
+    else if (kinds.has(kind)) chip(M.chip[kind]);
+  }
   chip('?', [], 'info').setAttribute('aria-label', M.chip.open);
   goalArea.hidden = false;
   board.layout();
@@ -1549,6 +1570,9 @@ function conflictMessage(conflict: RuleConflict): string {
   return {
     'gemini-sizeSeparation': M.warnGeminiSizeSep,
     'rose-solitude': M.warnRoseSolitude,
+    'etched-boxy-nonboxy': M.warnEtchedBoxyNonBoxy,
+    'boxy-etched-nonboxy': M.warnBoxyEtchedNonBoxy,
+    'meticulous-needs-replicas': M.warnMeticulousNeedsReplicas,
     'boxy-nonBoxy': M.warnBoxyNonBoxy,
     'solitude-needs-symbols': M.warnSolitudeNeedsSymbols,
     'boxy-needs-size': M.warnBoxyNeedsSize,
@@ -1597,25 +1621,30 @@ function generateFromForm(): void {
     warn(conflictMessage(conflict));
     return;
   }
-  lastWasTrueRandom = false;
+  lastGenMode = 'manual';
   if (generatorDialog.open) generatorDialog.close();
   if (settingsDialog.open) settingsDialog.close();
   startGenerate(o, true);
 }
 
 /** Keep the chosen size band across worker retries. */
-function generateTrueRandom(): void {
+function generateTrueRandom(): void { generateRandom('base'); }
+function generateDlcRandom(): void { generateRandom('dlc'); }
+
+function generateRandom(mode: 'base' | 'dlc'): void {
   const num = (id: string) => Number($<HTMLInputElement>(id).value);
   const stars = normalizeStars(num('starLo'), num('starHi'));
   const size = randomSize.value as RandomSize;
-  const o = buildTrueRandomOptions(stars, Math.random, size, false, randomCycle);
-  lastWasTrueRandom = true;
+  const o = mode === 'dlc'
+    ? buildDlcRandomOptions(stars, Math.random, size, false, dlcCycle)
+    : buildTrueRandomOptions(stars, Math.random, size, false, randomCycle);
   if (generatorDialog.open) generatorDialog.close();
   if (settingsDialog.open) settingsDialog.close();
-  startGenerate(o, true, 3, size);
+  startGenerate(o, true, mode, size);
 }
 
 genRandomBtn.addEventListener('click', generateTrueRandom);
+genDlcBtn.addEventListener('click', generateDlcRandom);
 
 $('done-walkthrough').addEventListener('click', () => {
   if (!current || hypothesis || timerPaused) return;
@@ -1642,7 +1671,8 @@ $('done-new').addEventListener('click', () => {
     else openLevelBrowser();
     return;
   }
-  if (lastWasTrueRandom) {
+  if (lastGenMode === 'random-dlc') return generateDlcRandom();
+  if (lastGenMode === 'random-base') {
     generateTrueRandom();
     return;
   }
@@ -2007,7 +2037,7 @@ refreshPresetUi();
 
 function openLink(opts: GenerateOptions): void {
   cancelGeneration();
-  lastWasTrueRandom = false;
+  lastGenMode = 'manual';
   writeOptions(opts);
   const encoded = new URLSearchParams(location.hash.slice(1)).get('board');
   if (encoded !== null) {

@@ -240,7 +240,10 @@
                 <option value="large" data-i18n="randomLarge">大 · 12–20</option>
               </select>
             </label>
-            <button type="button" id="generate-random" class="primary" data-i18n="trueRandom">完全随机生成</button>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px">
+              <button type="button" id="generate-random" class="primary" data-i18n="trueRandom">完全随机生成</button>
+              <button type="button" id="generate-random-dlc" class="primary" style="min-height:42px;font-weight:650" data-i18n="trueRandomDlc">DLC 随机生成</button>
+            </div>
             <p class="small muted" data-i18n="trueRandomHint">按难度和尺寸随机选取规则。数字表示每边格数。</p>
           </div>
           <div class="section-title generator-custom-title" data-i18n="newWindow">새 창 만들기</div>
@@ -252,6 +255,7 @@
           </label>
           <fieldset id="rules">
             <legend data-i18n="rules">규칙</legend>
+            <div class="rule-group-label" id="rules-base-label" data-i18n="rulesBaseGroup">Original game</div>
             <label><input type="checkbox" value="areaNumber" checked /> <span data-i18n="rule.areaNumber">넓이의 수</span></label>
             <label><input type="checkbox" value="range" /> <span data-i18n="rule.range">넓이의 범위</span></label>
             <label><input type="checkbox" value="shapeBank" /> <span data-i18n="rule.shapeBank">도형 창고</span></label>
@@ -273,6 +277,21 @@
             <label><input type="checkbox" value="watchtower" /> <span data-i18n="rule.watchtower">감시탑</span></label>
             <label><input type="checkbox" value="bricky" /> <span data-i18n="rule.bricky">벽돌 무늬</span></label>
             <label><input type="checkbox" value="loopy" /> <span data-i18n="rule.loopy">질긴 고리</span></label>
+            <div class="rule-group-label" id="rules-dlc-label" data-i18n="rulesDlcGroup">Lunar Lights DLC</div>
+            <label><input type="checkbox" value="replicas" /> <span data-i18n="rule.replicas">레플리카</span></label>
+            <label><input type="checkbox" value="calipers" /> <span data-i18n="rule.calipers">캘리퍼스</span></label>
+            <label><input type="checkbox" value="anchor" /> <span data-i18n="rule.anchor">닻</span></label>
+            <label><input type="checkbox" value="balloon" /> <span data-i18n="rule.balloon">풍선</span></label>
+            <label><input type="checkbox" value="balance" /> <span data-i18n="rule.balance">균형</span></label>
+            <label><input type="checkbox" value="sectioned" /> <span data-i18n="rule.sectioned">구역 분할</span></label>
+            <label><input type="checkbox" value="submatch" /> <span data-i18n="rule.submatch">동형 구역</span></label>
+            <label><input type="checkbox" value="areaAffinity" /> <span data-i18n="rule.areaAffinity">재질 넓이</span></label>
+            <label><input type="checkbox" value="polyominoAffinity" /> <span data-i18n="rule.polyominoAffinity">재질 도형</span></label>
+            <label><input type="checkbox" value="etchedPrecision" /> <span data-i18n="rule.etchedPrecision">식각 정밀</span></label>
+            <label><input type="checkbox" value="meticulous" /> <span data-i18n="rule.meticulous">세심함</span></label>
+            <label><input type="checkbox" value="crossbridge" /> <span data-i18n="rule.crossbridge">교차 다리</span></label>
+            <label><input type="checkbox" value="etchedBoxy" /> <span data-i18n="rule.etchedBoxy">식각 사각틀</span></label>
+            <label><input type="checkbox" value="etchedNonBoxy" /> <span data-i18n="rule.etchedNonBoxy">식각 사각틀 금지</span></label>
           </fieldset>
           <label id="rose-row" hidden><span data-i18n="roseCount">장미창 기호 수</span>
             <input type="number" id="rose" min="1" max="5" value="2" />

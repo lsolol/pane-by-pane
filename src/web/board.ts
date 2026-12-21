@@ -1153,8 +1153,52 @@ export class Board {
     // cells that carry a clue: their error hatching leaves the middle clear so the clue stays readable
     const clueCells = new Set<number>();
     for (const clue of p.clues) {
-      if (clue.type === 'areaNumber' || clue.type === 'polyomino' || clue.type === 'palisade' || clue.type === 'fenceShape' || clue.type === 'compass') clueCells.add(clue.cell);
+      if (
+        clue.type === 'areaNumber' || clue.type === 'polyomino' || clue.type === 'palisade' ||
+        clue.type === 'fenceShape' || clue.type === 'compass' ||
+        clue.type === 'replicas' || clue.type === 'calipers' || clue.type === 'anchor' ||
+        clue.type === 'balloon' || clue.type === 'balance' || clue.type === 'areaAffinity' ||
+        clue.type === 'polyominoAffinity'
+      ) clueCells.add(clue.cell);
       else if (clue.type === 'rose') for (const sym of clue.symbols) clueCells.add(sym.cell);
+    }
+    // Lunar Lights DLC: etched glass swirl filigree overlay and dashed material seams
+    const etchedSet = p.etched?.length ? new Set(p.etched) : null;
+    if (etchedSet) {
+      ctx.save();
+      for (const c of etchedSet) {
+        if (!g.active[c]) continue;
+        const x = cellX(c), y = cellY(c);
+        ctx.fillStyle = theme === 'dark' ? 'rgba(8,10,18,0.28)' : 'rgba(22,18,32,0.16)';
+        ctx.fillRect(x, y, s, s);
+        ctx.strokeStyle = theme === 'dark' ? 'rgba(225,220,255,0.20)' : 'rgba(20,16,28,0.20)';
+        ctx.lineWidth = Math.max(0.85, s * 0.025);
+        const swirls: [number, number, number][] = [
+          [0.26, 0.30, 0.14], [0.74, 0.28, 0.12], [0.30, 0.74, 0.12], [0.72, 0.70, 0.15],
+        ];
+        for (const [fx, fy, fr] of swirls) {
+          const sx = x + fx * s, sy = y + fy * s, sr = fr * s;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 1.55);
+          ctx.arc(sx, sy, sr * 0.52, Math.PI * 1.55, Math.PI * 0.25, true);
+          ctx.stroke();
+        }
+      }
+      // Subtle dashed seam between adjacent etched and pristine cells
+      ctx.strokeStyle = theme === 'dark' ? 'rgba(240,235,255,0.34)' : 'rgba(25,20,18,0.34)';
+      ctx.lineWidth = Math.max(1, s * 0.026);
+      ctx.setLineDash([Math.max(2.5, s * 0.075), Math.max(2, s * 0.06)]);
+      ctx.beginPath();
+      for (let e = 0; e < g.edges; e++) {
+        if (ps.edge[e] !== NONE || ps.fixed[e]) continue;
+        if (etchedSet.has(g.edgeA[e]) === etchedSet.has(g.edgeB[e])) continue;
+        const [x1, y1, x2, y2] = this.edgeSegment(e);
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
     }
     for (let c = 0; c < g.cells; c++) {
       if (!g.active[c]) continue;
@@ -1253,7 +1297,14 @@ export class Board {
         const shift = (this.rotation / 90) & 3;
         const [up, right, down, left] = [0, 1, 2, 3].map((d) => dirs[(d - shift + 4) & 3]);
         this.compassTile(clue.cell, up, right, down, left);
-      }
+      } else if (clue.type === 'replicas') this.replicaTile(clue.symbol, clue.cell);
+      else if (clue.type === 'calipers') this.caliperTile(clue.aspect, clue.cell);
+      else if (clue.type === 'anchor') this.anchorTile(clue.side, clue.cell);
+      else if (clue.type === 'balloon') this.balloonTile(clue.side, clue.cell);
+      else if (clue.type === 'balance') this.balanceTile(clue.lean, clue.cell);
+      else if (clue.type === 'areaAffinity') this.areaAffinityTile(clue.material, clue.value, clue.cell);
+      else if (clue.type === 'polyominoAffinity') this.polyAffinityTile(clue.material, clue.shape, clue.cell);
+      else if (clue.type === 'crossbridge') this.crossbridgeVertex(clue.x, clue.y, clue.pair);
     }
     ctx.globalAlpha = 1;
     if (lit > 0 && this.complete) this.drawShine();
@@ -1892,6 +1943,279 @@ export class Board {
         put(down, cx, cy + off + 0.5);
         put(left, cx - off, cy + 0.5);
         put(right, cx + off, cy + 0.5);
+      }
+      ctx.restore();
+    });
+  }
+
+  private crossbridgeVertex(vx: number, vy: number, pair: 'main' | 'anti'): void {
+    const px = this.pad + vx * this.cell;
+    const py = this.pad + vy * this.cell;
+    const r = this.cell * 0.28;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(px, py);
+    if (pair === 'anti') ctx.rotate(Math.PI / 2);
+    // Smooth curved diagonal lead-came corner bridge matching official ss_4.jpg & thumb_crossbridges.png
+    const drawArc = (stroke: string, lw: number) => {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.moveTo(0, r);
+      ctx.quadraticCurveTo(0, 0, -r, 0);
+      ctx.stroke();
+    };
+    drawArc('#f5f0e6', Math.max(4, this.cell * 0.1));
+    drawArc('#1e2228', Math.max(2, this.cell * 0.055));
+    ctx.restore();
+  }
+
+  /** Rotatable Palisade (fenceShape): 45°-rotated diamond with dashed open sides and centre dot, matching the original game. */
+  private replicaTile(symbol: number, cell: number): void {
+    const g = this.grid!;
+    const cx = this.pad + ((cell % g.w) + 0.5) * this.cell;
+    const cy = this.pad + (Math.floor(cell / g.w) + 0.5) * this.cell;
+    const r = this.cell * 0.34;
+    const letter = String.fromCharCode(65 + (symbol % 26));
+    const accents = ['#a8342a', '#2e4a38', '#6b4480', '#38588f', '#9a6220', '#2b7a78'];
+    const accent = accents[symbol % accents.length];
+    this.drawUpright(cx, cy, () => {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 0.85, cy - r);
+      ctx.lineTo(cx + r * 0.42, cy - r);
+      ctx.lineTo(cx + r * 0.85, cy - r * 0.57);
+      ctx.lineTo(cx + r * 0.85, cy + r);
+      ctx.lineTo(cx - r * 0.85, cy + r);
+      ctx.closePath();
+      ctx.fillStyle = '#f7efe0';
+      ctx.fill();
+      ctx.strokeStyle = '#2e261f';
+      ctx.lineWidth = Math.max(1.4, this.cell * 0.042);
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + r * 0.42, cy - r);
+      ctx.lineTo(cx + r * 0.42, cy - r * 0.57);
+      ctx.lineTo(cx + r * 0.85, cy - r * 0.57);
+      ctx.fillStyle = '#e2d4b8';
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(cx - r * 0.54, cy, Math.max(1.5, r * 0.14), 0, Math.PI * 2);
+      ctx.arc(cx + r * 0.54, cy, Math.max(1.5, r * 0.14), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#2e261f';
+      ctx.font = `700 ${Math.round(this.cell * 0.36)}px Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(letter, cx, cy + this.cell * 0.02);
+      ctx.restore();
+    });
+  }
+
+  private caliperTile(aspect: 'tall' | 'wide' | 'equal', cell: number): void {
+    const g = this.grid!;
+    const cx = this.pad + ((cell % g.w) + 0.5) * this.cell;
+    const cy = this.pad + (Math.floor(cell / g.w) + 0.5) * this.cell;
+    const shift = (this.rotation / 90) & 3;
+    const eff = aspect === 'equal' ? 'equal' : (shift % 2 === 1 ? (aspect === 'tall' ? 'wide' : 'tall') : aspect);
+    const s = this.cell * 0.34;
+    const vw = eff === 'tall' ? s * 0.34 : eff === 'wide' ? s * 0.30 : s * 0.32;
+    const vx = eff === 'wide' ? s * 0.98 : eff === 'tall' ? s * 0.55 : s * 0.82;
+    const vy = eff === 'tall' ? s * 1.02 : eff === 'wide' ? s * 0.55 : s * 0.82;
+    this.drawUpright(cx, cy, () => {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      ctx.moveTo(-vw, -vy); ctx.lineTo(vw, -vy);
+      ctx.lineTo(vw * 0.62, -vy * 0.72); ctx.lineTo(vw * 0.62, -vw * 0.62);
+      ctx.lineTo(vx * 0.72, -vw * 0.62); ctx.lineTo(vx, -vw);
+      ctx.lineTo(vx, vw); ctx.lineTo(vx * 0.72, vw * 0.62);
+      ctx.lineTo(vw * 0.62, vw * 0.62); ctx.lineTo(vw * 0.62, vy * 0.72);
+      ctx.lineTo(vw, vy); ctx.lineTo(-vw, vy);
+      ctx.lineTo(-vw * 0.62, vy * 0.72); ctx.lineTo(-vw * 0.62, vw * 0.62);
+      ctx.lineTo(-vx * 0.72, vw * 0.62); ctx.lineTo(-vx, vw);
+      ctx.lineTo(-vx, -vw); ctx.lineTo(-vx * 0.72, -vw * 0.62);
+      ctx.lineTo(-vw * 0.62, -vw * 0.62); ctx.lineTo(-vw * 0.62, -vy * 0.72);
+      ctx.closePath();
+      ctx.fillStyle = '#1b1c20';
+      ctx.strokeStyle = '#f5f0e6';
+      ctx.lineWidth = Math.max(1.5, this.cell * 0.045);
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  private anchorTile(side: 'up' | 'right' | 'down' | 'left', cell: number): void {
+    const g = this.grid!;
+    const cx = this.pad + ((cell % g.w) + 0.5) * this.cell;
+    const cy = this.pad + (Math.floor(cell / g.w) + 0.5) * this.cell;
+    const angle = side === 'down' ? 0 : side === 'left' ? Math.PI / 2 : side === 'up' ? Math.PI : -Math.PI / 2;
+    const u = this.cell * 0.022;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const draw = (stroke: string, lw: number) => {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.arc(0, -10.5 * u, 3.2 * u, 0, Math.PI * 2);
+      ctx.moveTo(0, -7 * u); ctx.lineTo(0, 10 * u);
+      ctx.moveTo(-6 * u, -4 * u); ctx.lineTo(6 * u, -4 * u);
+      ctx.moveTo(-10 * u, 4 * u);
+      ctx.bezierCurveTo(-10 * u, 11 * u, -4 * u, 13 * u, 0, 13 * u);
+      ctx.bezierCurveTo(4 * u, 13 * u, 10 * u, 11 * u, 10 * u, 4 * u);
+      ctx.moveTo(-12.5 * u, 5.5 * u); ctx.lineTo(-10 * u, 1.5 * u); ctx.lineTo(-6.5 * u, 4.5 * u);
+      ctx.moveTo(12.5 * u, 5.5 * u); ctx.lineTo(10 * u, 1.5 * u); ctx.lineTo(6.5 * u, 4.5 * u);
+      ctx.stroke();
+    };
+    draw('#f5f0e6', Math.max(3.6, 4.4 * u));
+    draw('#1e2228', Math.max(1.8, 2.3 * u));
+    ctx.restore();
+  }
+
+  private balloonTile(side: 'up' | 'right' | 'down' | 'left', cell: number): void {
+    const g = this.grid!;
+    const cx = this.pad + ((cell % g.w) + 0.5) * this.cell;
+    const cy = this.pad + (Math.floor(cell / g.w) + 0.5) * this.cell;
+    const angle = side === 'up' ? 0 : side === 'right' ? Math.PI / 2 : side === 'down' ? Math.PI : -Math.PI / 2;
+    const u = this.cell * 0.022;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, -14 * u);
+    ctx.bezierCurveTo(-7.5 * u, -14 * u, -11 * u, -8.5 * u, -11 * u, -3 * u);
+    ctx.bezierCurveTo(-11 * u, 3 * u, -5.5 * u, 7 * u, -3 * u, 8.5 * u);
+    ctx.lineTo(3 * u, 8.5 * u);
+    ctx.bezierCurveTo(5.5 * u, 7 * u, 11 * u, 3 * u, 11 * u, -3 * u);
+    ctx.bezierCurveTo(11 * u, -8.5 * u, 7.5 * u, -14 * u, 0, -14 * u);
+    ctx.closePath();
+    ctx.fillStyle = '#f7f4ec';
+    ctx.fill();
+    ctx.strokeStyle = '#1e2228';
+    ctx.lineWidth = Math.max(1.5, 2.1 * u);
+    ctx.stroke();
+    ctx.lineWidth = Math.max(0.9, 1.3 * u);
+    ctx.beginPath();
+    ctx.moveTo(0, -14 * u); ctx.bezierCurveTo(-3.8 * u, -8 * u, -3.8 * u, 3 * u, -2 * u, 8.5 * u);
+    ctx.moveTo(0, -14 * u); ctx.bezierCurveTo(3.8 * u, -8 * u, 3.8 * u, 3 * u, 2 * u, 8.5 * u);
+    ctx.moveTo(-2.5 * u, 8.5 * u); ctx.lineTo(-2 * u, 12 * u); ctx.lineTo(2 * u, 12 * u); ctx.lineTo(2.5 * u, 8.5 * u);
+    ctx.stroke();
+    ctx.fillStyle = '#1e2228';
+    ctx.fillRect(-3 * u, 11.8 * u, 6 * u, 4 * u);
+    ctx.restore();
+  }
+
+  private balanceTile(lean: 'equal' | 'etched' | 'pristine', cell: number): void {
+    const g = this.grid!;
+    const cx = this.pad + ((cell % g.w) + 0.5) * this.cell;
+    const cy = this.pad + (Math.floor(cell / g.w) + 0.5) * this.cell;
+    const r = this.cell * 0.29;
+    this.drawUpright(cx, cy, () => {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = lean === 'etched' ? '#3a3d45' : '#f7f4ec';
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      if (lean === 'equal') {
+        ctx.fillStyle = '#3a3d45';
+        ctx.fillRect(cx, cy - r, r, r * 2);
+      } else if (lean === 'pristine') {
+        ctx.fillStyle = '#3a3d45';
+        ctx.fillRect(cx + r * 0.42, cy - r, r, r * 2);
+      } else {
+        ctx.fillStyle = '#f7f4ec';
+        ctx.fillRect(cx - r, cy - r, r * 0.58, r * 2);
+      }
+      if (lean !== 'pristine') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = Math.max(0.9, r * 0.09);
+        ctx.beginPath();
+        ctx.arc(cx + r * 0.42, cy - r * 0.22, r * 0.2, 0, Math.PI * 1.5);
+        ctx.moveTo(cx + r * 0.55, cy + r * 0.3);
+        ctx.arc(cx + r * 0.38, cy + r * 0.3, r * 0.17, 0, Math.PI * 1.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = '#1e2228';
+      ctx.lineWidth = Math.max(1.6, this.cell * 0.045);
+      ctx.stroke();
+    });
+  }
+
+  private areaAffinityTile(material: 'etched' | 'pristine', value: number, cell: number): void {
+    const g = this.grid!;
+    const cx = this.pad + ((cell % g.w) + 0.5) * this.cell;
+    const cy = this.pad + (Math.floor(cell / g.w) + 0.5) * this.cell;
+    const r = this.cell * 0.30;
+    const dark = material === 'etched';
+    this.drawUpright(cx, cy, () => {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = dark ? '#2e3138' : '#f7f4ec';
+      ctx.fill();
+      ctx.strokeStyle = dark ? '#f5f0e6' : '#1e2228';
+      ctx.lineWidth = Math.max(1.6, this.cell * 0.045);
+      ctx.stroke();
+      ctx.fillStyle = dark ? '#f7f4ec' : '#1e2228';
+      ctx.font = `700 ${Math.round(this.cell * 0.34)}px Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(value), cx, cy + this.cell * 0.015);
+      ctx.restore();
+    });
+  }
+
+  private polyAffinityTile(material: 'etched' | 'pristine', shapeKey: ShapeKey, cell: number): void {
+    const g = this.grid!;
+    const cx = this.pad + ((cell % g.w) + 0.5) * this.cell;
+    const cy = this.pad + (Math.floor(cell / g.w) + 0.5) * this.cell;
+    const dark = material === 'etched';
+    const cells = parseKey(shapeKey);
+    const maxX = Math.max(...cells.map(c => c[0]));
+    const maxY = Math.max(...cells.map(c => c[1]));
+    const step = Math.min(this.cell * 0.16, (this.cell * 0.56) / Math.max(maxX + 1, maxY + 1));
+    const pw = (maxX + 1) * step, ph = (maxY + 1) * step;
+    const padX = Math.max(4, step * 0.65), padY = Math.max(4, step * 0.65);
+    this.drawUpright(cx, cy, () => {
+      const ctx = this.ctx;
+      ctx.save();
+      const bx = cx - pw / 2 - padX, by = cy - ph / 2 - padY;
+      const bw = pw + padX * 2, bh = ph + padY * 2;
+      const rad = Math.min(bw, bh) * 0.45;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, rad);
+      ctx.fillStyle = dark ? '#2e3138' : '#f7f4ec';
+      ctx.fill();
+      ctx.strokeStyle = dark ? '#f5f0e6' : '#1e2228';
+      ctx.lineWidth = Math.max(1.4, this.cell * 0.04);
+      ctx.stroke();
+      ctx.strokeStyle = dark ? '#f5f0e6' : '#2e3138';
+      ctx.lineWidth = Math.max(1, step * 0.15);
+      for (const [qx, qy] of cells) {
+        const sx = cx - pw / 2 + qx * step + step * 0.08;
+        const sy = cy - ph / 2 + qy * step + step * 0.08;
+        ctx.strokeRect(sx, sy, step * 0.84, step * 0.84);
       }
       ctx.restore();
     });

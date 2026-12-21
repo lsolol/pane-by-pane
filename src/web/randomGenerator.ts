@@ -1,7 +1,7 @@
 import { ruleConflict, type GenerateOptions } from '../engine/generator/generate.ts';
 import type { RuleKind } from '../engine/types.ts';
 
-/** All rule kinds supported by the interactive puzzle generator. */
+/** All base-game rule kinds supported by the interactive puzzle generator. */
 export const RANDOM_GENERATOR_RULES: readonly RuleKind[] = [
   'areaNumber',
   'range',
@@ -25,6 +25,86 @@ export const RANDOM_GENERATOR_RULES: readonly RuleKind[] = [
   'bricky',
   'loopy',
 ];
+
+/** Lunar Lights DLC rule kinds supported by the interactive puzzle generator. */
+export const DLC_GENERATOR_RULES: readonly RuleKind[] = [
+  'replicas',
+  'calipers',
+  'anchor',
+  'balloon',
+  'balance',
+  'sectioned',
+  'submatch',
+  'areaAffinity',
+  'polyominoAffinity',
+  'etchedPrecision',
+  'meticulous',
+  'crossbridge',
+  'etchedBoxy',
+  'etchedNonBoxy',
+];
+
+const dlcFallback: readonly (readonly RuleKind[])[] = [
+  ['areaNumber', 'anchor'], ['areaNumber', 'balance'], ['areaNumber', 'sectioned'],
+];
+const dlcLargeFallback: readonly (readonly RuleKind[])[] = [
+  ['polyomino', 'sectioned'], ['polyomino', 'anchor'],
+];
+const dlcFamilies: readonly (readonly RuleKind[])[] = [
+  ...dlcFallback,
+  ['areaNumber', 'calipers'], ['areaNumber', 'balloon'], ['areaNumber', 'areaAffinity'],
+  ['areaNumber', 'etchedPrecision'], ['areaNumber', 'etchedBoxy'], ['areaNumber', 'etchedNonBoxy'],
+  ['areaNumber', 'polyominoAffinity'], ['areaNumber', 'submatch'],
+  ['areaNumber', 'replicas'], ['areaNumber', 'replicas', 'meticulous'],
+];
+const dlcMediumFamilies: readonly (readonly RuleKind[])[] = [
+  ['polyomino', 'anchor'], ['polyomino', 'sectioned'], ['range', 'anchor'], ['range', 'balance'],
+  ['polyomino', 'balloon'], ['polyomino', 'calipers'], ['polyomino', 'etchedBoxy'], ['polyomino', 'etchedNonBoxy'],
+  ['polyomino', 'areaAffinity'], ['polyomino', 'replicas'], ['polyomino', 'replicas', 'meticulous'],
+];
+const dlcLargeFamilies: readonly (readonly RuleKind[])[] = [
+  ['polyomino', 'sectioned'], ['polyomino', 'anchor'], ['polyomino', 'balloon'], ['polyomino', 'calipers'],
+  ['polyomino', 'etchedBoxy'], ['polyomino', 'etchedNonBoxy'], ['polyomino', 'replicas'],
+];
+
+/** Build True Random generation options for Lunar Lights DLC rules. */
+export function buildDlcRandomOptions(
+  stars: readonly [number, number] = [1, 7],
+  rand: () => number = Math.random,
+  size: RandomSize = 'auto',
+  lastRetry = false,
+  cycle?: RandomRuleCycle,
+): GenerateOptions {
+  const a = Math.min(7, Math.max(1, Math.round(stars[0])));
+  const b = Math.min(7, Math.max(1, Math.round(stars[1])));
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  const side = Number(size);
+  const band = Number.isInteger(side) && side >= 4 && side <= 20 ? [side, side] as const
+    : size === 'medium' || size === 'small' || size === 'large' ? bands[size] : [4, 6] as const;
+  const isLarge = size === 'large' || (Number.isInteger(side) && side >= 10);
+  const isMedium = !isLarge && (size === 'medium' || (Number.isInteger(side) && side >= 7));
+  const max = size === 'medium' ? (lo >= 6 ? 8 : 9) : size === 'large' ? 13 : band[1];
+  const width = randInt(rand, band[0], max);
+  const height = randInt(rand, Math.max(band[0], width - 1), Math.min(max, width + 1));
+  const families = lastRetry
+    ? (isLarge || isMedium ? dlcLargeFallback : dlcFallback)
+    : (isLarge ? dlcLargeFamilies : isMedium ? dlcMediumFamilies : dlcFamilies);
+  const index = cycle && !lastRetry
+    ? cycle.draw('dlc/' + size + '/' + lo + '-' + hi, families.length, rand)
+    : randInt(rand, 0, families.length - 1);
+  const rules = [...families[index]];
+  return {
+    width,
+    height,
+    rules,
+    stars: [lo, hi],
+    mask: 'rect',
+    walls: isLarge || isMedium,
+    attempts: 120,
+    maxMs: isLarge ? 12_000 : 8_000,
+  };
+}
 
 /** Strong standalone/backbone rules that reliably produce unique puzzles. */
 const ANCHOR_RULES: readonly RuleKind[] = [

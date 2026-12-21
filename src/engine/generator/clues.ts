@@ -1,7 +1,9 @@
 import type { Grid } from '../grid.ts';
 import type { Rng } from '../random.ts';
 import { isRectangleKey, regionKey, type ShapeKey } from '../shape.ts';
-import type { Clue, Labels, RuleKind } from '../types.ts';
+import type { Clue, Labels, RuleKind, Side } from '../types.ts';
+import { buildEtchedMask, materialSections, regionAspect, touchesFrameSide, translationKey } from '../rules/dlc.ts';
+import { isRectangle } from '../rules/boxy.ts';
 import { neighbourInDirection, vertexCells } from '../grid.ts';
 import { canonicalFenceSides } from '../rules/foreign.ts';
 import { adjacentRegions, findTips, hasCross, regionsOf } from './partition.ts';
@@ -44,6 +46,8 @@ export interface ClueOptions {
   compassesPerRegion?: number;
   /** Watchtower: max vertex candidates per region (default 2) */
   towersPerRegion?: number;
+  /** Etched glass cells for Lunar Lights DLC rules. */
+  etched?: readonly number[];
 }
 
 /** The Palisade tile of a cell in a solution: which of its sides are borders (N=1, E=2, S=4, W=8). */
@@ -222,6 +226,85 @@ export function deriveClueUnits(g: Grid, labels: Labels, rng: Rng, opt: ClueOpti
     }
   }
 
+  // Lunar Lights DLC cell clues (placed before areaNumber so they aren't starved of cells)
+  const etched = buildEtchedMask(g, opt.etched);
+  const allSides: readonly Side[] = ['up', 'right', 'down', 'left'];
+  if (has('replicas')) {
+    const keyToSym = new Map<string, number>();
+    let nextSym = 0;
+    for (const r of regions.keys()) {
+      const tk = translationKey(g.w, regions[r]);
+      let sym = keyToSym.get(tk);
+      if (sym === undefined) {
+        sym = nextSym++;
+        keyToSym.set(tk, sym);
+      }
+      const [cell] = someCells(r, 1);
+      if (cell !== undefined) units.push({ kind: 'replicas', clues: [{ type: 'replicas', cell, symbol: sym }] });
+    }
+  }
+  if (has('calipers')) {
+    for (const r of regions.keys()) {
+      const aspect = regionAspect(g.w, regions[r]);
+      const [cell] = someCells(r, 1);
+      if (cell !== undefined) units.push({ kind: 'calipers', clues: [{ type: 'calipers', cell, aspect }] });
+    }
+  }
+  if (has('anchor')) {
+    for (const r of regions.keys()) {
+      const sides = allSides.filter((s) => regions[r].some((c) => touchesFrameSide(g, c, s)));
+      if (!sides.length) continue;
+      const [cell] = someCells(r, 1);
+      if (cell !== undefined) units.push({ kind: 'anchor', clues: [{ type: 'anchor', cell, side: rng.pick(sides) }] });
+    }
+  }
+  if (has('balloon')) {
+    for (const r of regions.keys()) {
+      const sides = allSides.filter((s) => !regions[r].some((c) => touchesFrameSide(g, c, s)));
+      if (!sides.length) continue;
+      const [cell] = someCells(r, 1);
+      if (cell !== undefined) units.push({ kind: 'balloon', clues: [{ type: 'balloon', cell, side: rng.pick(sides) }] });
+    }
+  }
+  if (has('balance')) {
+    for (const r of regions.keys()) {
+      const ec = regions[r].filter((c) => etched[c] === 1).length;
+      const pc = regions[r].length - ec;
+      const lean = ec > pc ? 'etched' : pc > ec ? 'pristine' : 'equal';
+      const [cell] = someCells(r, 1);
+      if (cell !== undefined) units.push({ kind: 'balance', clues: [{ type: 'balance', cell, lean }] });
+    }
+  }
+  if (has('areaAffinity')) {
+    for (const r of regions.keys()) {
+      const ec = regions[r].filter((c) => etched[c] === 1).length;
+      const pc = regions[r].length - ec;
+      const mats: ('etched' | 'pristine')[] = [];
+      if (ec > 0) mats.push('etched');
+      if (pc > 0) mats.push('pristine');
+      if (!mats.length) continue;
+      const mat = rng.pick(mats);
+      const val = mat === 'etched' ? ec : pc;
+      const [cell] = someCells(r, 1);
+      if (cell !== undefined) units.push({ kind: 'areaAffinity', clues: [{ type: 'areaAffinity', cell, material: mat, value: val }] });
+    }
+  }
+  if (has('polyominoAffinity')) {
+    for (const r of regions.keys()) {
+      const eCells = regions[r].filter((c) => etched[c] === 1);
+      const pCells = regions[r].filter((c) => etched[c] === 0);
+      const choices: { mat: 'etched' | 'pristine'; cells: number[] }[] = [];
+      if (eCells.length) choices.push({ mat: 'etched', cells: eCells });
+      if (pCells.length) choices.push({ mat: 'pristine', cells: pCells });
+      if (!choices.length) continue;
+      const pick = rng.pick(choices);
+      const [cell] = someCells(r, 1);
+      if (cell !== undefined) {
+        units.push({ kind: 'polyominoAffinity', clues: [{ type: 'polyominoAffinity', cell, material: pick.mat, shape: regionKey(g.w, pick.cells) }] });
+      }
+    }
+  }
+
   if (has('areaNumber')) {
     for (const r of regions.keys()) {
       for (const cell of someCells(r, opt.numbersPerRegion ?? sizes[r])) {
@@ -251,6 +334,60 @@ export function deriveClueUnits(g: Grid, labels: Labels, rng: Rng, opt: ClueOpti
       if (!has('match') || shapes.length > 1) {
         units.push({ kind: 'shapeBank', clues: [{ type: 'shapeBank', shapes: rng.shuffle(shapes) }], required: has('match') || undefined });
       }
+    }
+    if (has('sectioned')) {
+      const counts = regions.map((reg) => materialSections(g, reg, etched).length);
+      if (counts.length && counts.every((n) => n === counts[0])) {
+        units.push({ kind: 'sectioned', clues: [{ type: 'sectioned', count: counts[0] }], required: true });
+      }
+    }
+    if (has('submatch')) {
+      const ok = regions.every((reg) => {
+        const secs = materialSections(g, reg, etched);
+        if (secs.length <= 1) return true;
+        const k0 = regionKey(g.w, secs[0]);
+        return secs.every((s) => regionKey(g.w, s) === k0);
+      });
+      if (ok) units.push({ kind: 'submatch', clues: [{ type: 'submatch' }], required: true });
+    }
+    if (has('etchedPrecision')) {
+      const counts = regions.map((reg) => reg.filter((c) => etched[c] === 1).length);
+      if (counts.length && counts[0] > 0 && counts.every((n) => n === counts[0])) {
+        units.push({ kind: 'etchedPrecision', clues: [{ type: 'etchedPrecision', count: counts[0] }], required: true });
+      }
+    }
+    if (has('meticulous')) {
+      units.push({ kind: 'meticulous', clues: [{ type: 'meticulous' }], required: true });
+    }
+    if (has('crossbridge')) {
+      // Find any interior 2x2 vertex where diagonal cells differ from orthogonal neighbors
+      const candidates: { x: number; y: number; pair: 'main' | 'anti' }[] = [];
+      for (let vy = 1; vy < g.h; vy++) {
+        for (let vx = 1; vx < g.w; vx++) {
+          const tl = (vy - 1) * g.w + (vx - 1);
+          const tr = (vy - 1) * g.w + vx;
+          const bl = vy * g.w + (vx - 1);
+          const br = vy * g.w + vx;
+          if (!g.active[tl] || !g.active[tr] || !g.active[bl] || !g.active[br]) continue;
+          if (labels[tl] !== labels[tr] && labels[tl] !== labels[bl] && labels[br] !== labels[tr] && labels[br] !== labels[bl]) {
+            candidates.push({ x: vx, y: vy, pair: 'main' });
+          } else if (labels[tr] !== labels[tl] && labels[tr] !== labels[br] && labels[bl] !== labels[tl] && labels[bl] !== labels[br]) {
+            candidates.push({ x: vx, y: vy, pair: 'anti' });
+          }
+        }
+      }
+      if (candidates.length) {
+        const pick = rng.pick(candidates);
+        units.push({ kind: 'crossbridge', clues: [{ type: 'crossbridge', ...pick }], required: true });
+      }
+    }
+    if (has('etchedBoxy')) {
+      const ok = regions.every((reg) => materialSections(g, reg, etched).every((s) => etched[s[0]] !== 1 || isRectangle(g.w, s)));
+      if (ok) units.push({ kind: 'etchedBoxy', clues: [{ type: 'etchedBoxy' }], required: true });
+    }
+    if (has('etchedNonBoxy')) {
+      const ok = regions.every((reg) => materialSections(g, reg, etched).every((s) => etched[s[0]] !== 1 || !isRectangle(g.w, s)));
+      if (ok) units.push({ kind: 'etchedNonBoxy', clues: [{ type: 'etchedNonBoxy' }], required: true });
     }
 
     // Track edges that already carry a border marker so two markers never stack on the same edge.

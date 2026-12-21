@@ -1,6 +1,6 @@
 {
   "name": "pane-by-pane",
-  "version": "1.7.1",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Puzzle engine (generator + solver) for a Glimmith-style grid partition game",

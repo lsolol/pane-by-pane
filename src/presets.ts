@@ -30,8 +30,34 @@ const requiredString = (v: unknown, field: string): string => {
 const SHAPE_KEY_RE = /^\d+,\d+(?:;\d+,\d+)*$/;
 const validShapeKey = (v: unknown): v is string => typeof v === 'string' && SHAPE_KEY_RE.test(v);
 
-function validateClue(c: Record<string, unknown>, cellCount: number): boolean {
+function validateClue(c: Record<string, unknown>, cellCount: number, width: number): boolean {
+  const cell = integer(c.cell) && c.cell >= 0 && c.cell < cellCount;
+  const material = c.material === 'etched' || c.material === 'pristine';
   switch (c.type) {
+    case 'replicas':
+      return cell && integer(c.symbol) && c.symbol >= 0;
+    case 'calipers':
+      return cell && (c.aspect === 'tall' || c.aspect === 'wide' || c.aspect === 'equal');
+    case 'anchor':
+    case 'balloon':
+      return cell && (c.side === 'up' || c.side === 'down' || c.side === 'left' || c.side === 'right');
+    case 'balance':
+      return cell && (c.lean === 'equal' || c.lean === 'etched' || c.lean === 'pristine');
+    case 'sectioned':
+    case 'etchedPrecision':
+      return integer(c.count) && c.count >= 1 && c.count <= cellCount;
+    case 'areaAffinity':
+      return cell && material && integer(c.value) && c.value >= 0 && c.value <= cellCount;
+    case 'polyominoAffinity':
+      return cell && material && validShapeKey(c.shape);
+    case 'crossbridge':
+      return integer(c.x) && c.x > 0 && c.x < width && integer(c.y) && c.y > 0 &&
+        c.y < cellCount / width && (c.pair === 'main' || c.pair === 'anti');
+    case 'submatch':
+    case 'meticulous':
+    case 'etchedBoxy':
+    case 'etchedNonBoxy':
+      return true;
     case 'areaNumber':
       return integer(c.cell) && integer(c.value) && c.value >= 1;
     case 'range': {
@@ -109,8 +135,12 @@ export function parsePresetPack(
     }
     const width = p.width;
     const cellCount = p.width * p.height;
-    if (p.clues.length > 600 || p.clues.some((c) => !record(c) || !RULE_KINDS.includes(c.type as never) || !validateClue(c, cellCount))) {
+    if (p.clues.length > 600 || p.clues.some((c) => !record(c) || !RULE_KINDS.includes(c.type as never) || !validateClue(c, cellCount, width))) {
       throw new Error(`Level ${i + 1}: unknown or malformed clue`);
+    }
+    if (p.etched !== undefined && (!Array.isArray(p.etched) ||
+        p.etched.some((n) => !integer(n) || n < 0 || n >= cellCount))) {
+      throw new Error(`Level ${i + 1}: invalid etched cells`);
     }
     if (p.holes !== undefined && (!Array.isArray(p.holes) ||
         p.holes.some((n) => !integer(n) || n < 0 || n >= cellCount))) {

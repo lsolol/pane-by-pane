@@ -6,7 +6,7 @@ import type { ShapeKey } from './shape.ts';
  *
  * Cells are `y * width + x`. Edge clues reference the two cells they sit between.
  */
-export type RuleKind =
+export type BaseRuleKind =
   | 'areaNumber'
   | 'range'
   | 'shapeBank'
@@ -30,7 +30,25 @@ export type RuleKind =
   | 'fenceShape'
   | 'compass';
 
-export const RULE_KINDS: readonly RuleKind[] = [
+export type DlcRuleKind =
+  | 'replicas'
+  | 'calipers'
+  | 'anchor'
+  | 'balloon'
+  | 'balance'
+  | 'sectioned'
+  | 'submatch'
+  | 'areaAffinity'
+  | 'polyominoAffinity'
+  | 'etchedPrecision'
+  | 'meticulous'
+  | 'crossbridge'
+  | 'etchedBoxy'
+  | 'etchedNonBoxy';
+
+export type RuleKind = BaseRuleKind | DlcRuleKind;
+
+export const BASE_RULE_KINDS: readonly BaseRuleKind[] = [
   'areaNumber',
   'range',
   'shapeBank',
@@ -54,6 +72,37 @@ export const RULE_KINDS: readonly RuleKind[] = [
   'fenceShape',
   'compass',
 ];
+
+export const DLC_RULE_KINDS: readonly DlcRuleKind[] = [
+  'replicas',
+  'calipers',
+  'anchor',
+  'balloon',
+  'balance',
+  'sectioned',
+  'submatch',
+  'areaAffinity',
+  'polyominoAffinity',
+  'etchedPrecision',
+  'meticulous',
+  'crossbridge',
+  'etchedBoxy',
+  'etchedNonBoxy',
+];
+
+export const ETCHED_RULE_KINDS: readonly DlcRuleKind[] = [
+  'balance',
+  'sectioned',
+  'submatch',
+  'areaAffinity',
+  'polyominoAffinity',
+  'etchedPrecision',
+  'meticulous',
+  'etchedBoxy',
+  'etchedNonBoxy',
+];
+
+export const RULE_KINDS: readonly RuleKind[] = [...BASE_RULE_KINDS, ...DLC_RULE_KINDS];
 
 export interface EdgeRef {
   a: number;
@@ -223,6 +272,103 @@ export interface CompassClue {
   right: number;
 }
 
+export type Side = 'up' | 'right' | 'down' | 'left';
+export type GlassMaterial = 'etched' | 'pristine';
+export type CaliperAspect = 'tall' | 'wide' | 'equal';
+export type BalanceLean = 'equal' | 'etched' | 'pristine';
+
+/** Replicas (DLC): same symbol = same shape and orientation (translation only). Different symbols must differ. */
+export interface ReplicasClue {
+  type: 'replicas';
+  cell: number;
+  symbol: number;
+}
+
+/** Calipers (DLC): compares bounding-box height vs width of the region. */
+export interface CalipersClue {
+  type: 'calipers';
+  cell: number;
+  aspect: CaliperAspect;
+}
+
+/** Anchor (DLC): the region must touch the outer frame on `side`. */
+export interface AnchorClue {
+  type: 'anchor';
+  cell: number;
+  side: Side;
+}
+
+/** Balloon (DLC): the region cannot touch the outer frame on `side`. */
+export interface BalloonClue {
+  type: 'balloon';
+  cell: number;
+  side: Side;
+}
+
+/** Balance (DLC): compares etched vs pristine cell counts within the region. */
+export interface BalanceClue {
+  type: 'balance';
+  cell: number;
+  lean: BalanceLean;
+}
+
+/** Sectioned (DLC): every region is made of exactly `count` connected sections of etched or pristine glass. */
+export interface SectionedClue {
+  type: 'sectioned';
+  count: number;
+}
+
+/** Submatch (DLC): within each region, all connected material sections share the same shape. */
+export interface SubmatchClue {
+  type: 'submatch';
+}
+
+/** Area Affinity (DLC): counts all cells of `material` inside the region. */
+export interface AreaAffinityClue {
+  type: 'areaAffinity';
+  cell: number;
+  material: GlassMaterial;
+  value: number;
+}
+
+/** Polyomino Affinity (DLC): depicts the shape of the `material` cells in the region. */
+export interface PolyominoAffinityClue {
+  type: 'polyominoAffinity';
+  cell: number;
+  material: GlassMaterial;
+  shape: ShapeKey;
+}
+
+/** Etched Precision / Quota (DLC): the number of etched cells in each region is exactly `count`. */
+export interface EtchedPrecisionClue {
+  type: 'etchedPrecision';
+  count: number;
+}
+
+/** Meticulous (DLC): regions are only considered the same shape if their etched cells also match. */
+export interface MeticulousClue {
+  type: 'meticulous';
+}
+
+/** Crossbridge (DLC): connects diagonally opposite cells across vertex (x, y) without merging crossing paths. */
+export interface CrossbridgeClue {
+  type: 'crossbridge';
+  x: number;
+  y: number;
+  /** 'main' = TL-BR bridge, 'anti' = TR-BL bridge */
+  pair: 'main' | 'anti';
+}
+
+/** Etched Boxy (DLC): every connected etched section must form a filled rectangle. */
+export interface EtchedBoxyClue {
+  type: 'etchedBoxy';
+}
+
+/** Etched Non-Boxy (DLC): no connected etched section may form a rectangle. */
+export interface EtchedNonBoxyClue {
+  type: 'etchedNonBoxy';
+}
+
 export type Clue =
   | AreaNumberClue
   | RangeClue
@@ -245,7 +391,21 @@ export type Clue =
   | LoopyClue
   | WatchtowerClue
   | FenceShapeClue
-  | CompassClue;
+  | CompassClue
+  | ReplicasClue
+  | CalipersClue
+  | AnchorClue
+  | BalloonClue
+  | BalanceClue
+  | SectionedClue
+  | SubmatchClue
+  | AreaAffinityClue
+  | PolyominoAffinityClue
+  | EtchedPrecisionClue
+  | MeticulousClue
+  | CrossbridgeClue
+  | EtchedBoxyClue
+  | EtchedNonBoxyClue;
 
 export interface Puzzle {
   width: number;
@@ -254,6 +414,8 @@ export interface Puzzle {
   holes?: number[];
   /** borders that are part of the board: no region may span one */
   walls?: EdgeRef[];
+  /** cells (y*width+x) with etched glass (Lunar Lights DLC). Omitted = all pristine. */
+  etched?: number[];
   clues: Clue[];
 }
 
