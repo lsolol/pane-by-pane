@@ -6,7 +6,7 @@ import type { CompassRule } from './foreign.ts';
 /** Enumerate connected regions by including/excluding the next frontier
  * component. No partial list is ever used as a complete list of options. */
 export function regionOptions(state: State, rules: Rule[], out: Deduction[], small: boolean, lists?: number[][][],
-  catalog?: { ids: Set<number>; deadline: number; target?: number; reject?: (cells: number[], inside: Int32Array) => boolean }): boolean {
+  catalog?: { ids: Set<number>; deadline: number; target?: number; allow?: (cell: number) => boolean; reject?: (cells: number[], inside: Int32Array) => boolean }): boolean {
   const g = state.grid;
   const hooks = rules.filter(r => r.placementConflict);
   const compass = rules.find(r => r.kind === 'compass') as CompassRule | undefined;
@@ -48,6 +48,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
       if (lo > hi || cells.length + comp.cells.length > hi) return;
       if (id !== base.id && (state.mergeConflict(base, comp) ||
         conflicts.some(r => r.mergeConflict!(state, base, comp)))) return;
+      if (catalog?.allow && comp.cells.some(c => !catalog.allow!(c))) return;
       for (const c of comp.cells) {
         for (let j = 0; j < g.adj[c].length; j++) {
           if (state.edge[g.adjEdge[c][j]] === WALL && inside[g.adj[c][j]]) return;

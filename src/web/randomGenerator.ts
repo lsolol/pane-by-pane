@@ -72,12 +72,13 @@ const compact: readonly Family[] = [
   [['loopy', 'range'], ['loopy', 'areaNumber'], ['loopy', 'nonBoxy', 'range']],
   [['bricky', 'rose'], ['bricky', 'areaNumber'], ['bricky', 'loopy', 'range']],
   [['fenceShape', 'range'], ['watchtower', 'range'], ['watchtower', 'areaNumber']],
-  [['shapeBank', 'delta'], ['gemini', 'areaNumber'], ['boxy', 'solitude', 'fenceShape']],
+  [['shapeBank', 'delta'], ['gemini', 'areaNumber']],
   [['match', 'nonBoxy'], ['mismatch', 'range'], ['mingle', 'range']],
   [['compass', 'range'], ['solitude', 'compass'], ['solitude', 'areaNumber']],
   [['polyomino', 'range', 'difference'], ['polyomino', 'range', 'inequality']],
   [['sizeSeparation', 'range'], ['difference', 'areaNumber'], ['inequality', 'areaNumber']],
   [['rose', 'range'], ['rose', 'sizeSeparation']],
+  [['boxy', 'areaNumber'], ['boxy', 'mismatch'], ['boxy', 'range', 'inequality']],
 ];
 const wide: readonly Family[] = [
   [['loopy', 'range'], ['loopy', 'nonBoxy', 'range'], ['loopy', 'mingle', 'range']],
@@ -109,19 +110,23 @@ function hardOptions(lo: number, hi: number, size: RandomSize, band: readonly [n
     : randInt(rand, 0, families.length - 1);
   const family = families[index];
   const rules: RuleKind[] = retry
-    ? large ? ['polyomino'] : lo === 7 ? ['rose', 'range'] : ['polyomino', 'range']
+    ? large ? ['polyomino'] : lo === 7 ? ['rose', 'range'] : hi === 6 ? ['polyomino'] : ['polyomino', 'range']
     : [...family[randInt(rand, 0, family.length - 1)]];
   // Prefer compact boards for costly placement searches. Exact dimensions
   // always win, including 4×4 where Loopy has little space for an island.
   const min = large ? band[0] : band ? Math.min(band[1], Math.max(6, band[0])) : 6;
   const max = large ? band[1] : band ? Math.max(min, Math.min(8, band[1])) : 7;
-  const width = randInt(rand, min, max);
-  const height = randInt(rand, Math.max(min, width - 2), Math.min(max, width + 2));
+  let width = randInt(rand, min, max);
+  let height = randInt(rand, Math.max(min, width - 2), Math.min(max, width + 2));
+  if (rules.includes('boxy') && rules.includes('mismatch') && (!band || band[0] <= 6)) {
+    width = Math.min(width, 6);
+    height = Math.min(height, 6);
+  }
   if (Math.min(width, height) < 5 && rules.includes('loopy')) rules.splice(0, rules.length, 'fenceShape', 'range');
   return {
     width, height, rules, stars: [lo, hi],
     // A wider choice of rectangle factors leaves more placements to compare.
-    ...(rules.includes('boxy') ? { minSize: 2, maxSize: 6 } : {}),
+    ...(rules.includes('boxy') ? { minSize: 2, maxSize: Math.max(6, Math.min(8, Math.max(width, height) + 1)) } : {}),
     mask: rules.includes('match') ? 'symmetric' : 'rect',
     walls: large && rules.length === 1,
     roseSymbols: rules.includes('rose') ? 3 : 2,

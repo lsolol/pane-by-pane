@@ -171,7 +171,7 @@ test('hard draws rotate rule families independently of retries, size and difficu
   const cycle = new RandomRuleCycle();
   for (const stars of [[6, 6], [6, 7], [7, 7]] as const) {
     for (const size of ['auto', 'small', 'medium', 'large', '20'] as const) {
-      const draws = Array.from({ length: size === 'large' || size === '20' ? 5 : 9 }, () => {
+      const draws = Array.from({ length: size === 'large' || size === '20' ? 5 : 10 }, () => {
         buildTrueRandomOptions(stars, () => rng.next(), size, true, cycle);
         return buildTrueRandomOptions(stars, () => rng.next(), size, false, cycle);
       });
@@ -199,7 +199,7 @@ for (const [roll, family] of [[0.01, 'loopy'], [0.13, 'bricky']] as const) {
   });
 }
 
-for (const [roll, family] of [[0.3, 'fenceShape'], [0.74, 'polyomino']] as const) {
+for (const [roll, family] of [[0.25, 'fenceShape'], [0.65, 'polyomino']] as const) {
   test(`seven-star True Random with ${family} survives an independent logical solve`, () => {
     const opts = buildTrueRandomOptions([7, 7], () => roll);
     assert.ok(opts.rules.includes(family));

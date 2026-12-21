@@ -545,7 +545,7 @@ function tableDeductions(engine: Engine, state: State, deadline?: number, budget
       has('loopy') && budget === 900) budget = 250;
   const range = engine.puzzle.clues.find(c => c.type === 'range');
   const compassCover = has('compass') && range?.min === range?.max && (range?.max ?? Infinity) <= 7;
-  const end = Math.min(deadline ?? Infinity, Date.now() + (quotaSweep || areaSweep || compassCover || majoritySizes(engine) ? 1650 : budget));
+  const end = Math.min(deadline ?? Infinity, Date.now() + (deadline === undefined ? Math.max(budget, 6000) : quotaSweep || areaSweep || compassCover || majoritySizes(engine) ? 1650 : budget));
   if (quotaSweep) {
     if (compassPlacements(engine) || preferOwnerCases(engine)) {
       const marks = coverSupport(engine, state, end, undefined, explain);

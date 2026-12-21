@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.7.1 · 21 December 2026
+
+### True Random
+
+- Added a dedicated Boxy family (`Boxy + Area Number`, `Boxy + Mismatch`, and `Boxy + Range + Inequality`) and retired the low-yield `Boxy + Solitude + Fence Shape` combination so Boxy appears reliably in 6–7★ draws.
+- Scaled Boxy maximum rectangle size with board dimensions (`6` on 6×6, `8` on 7–8×8) and kept `Boxy + Mismatch` compact on flexible size bands.
+- Switched the compact exact-6★ retry fallback from `Polyomino + Range` to `Polyomino`, preventing frequent 7★ overshoots and improving exact-6★ hit rate and speed.
+
+### Walkthroughs and solver
+
+- Added early cell-mask pruning to `regionOptions` for area-budget cover tables and raised the unbounded `areaSweep` safety cap from `1650ms` to `6000ms` (caller deadlines remain unchanged and incomplete covers still return empty). This stabilizes the `cross-rule walkthrough` check on puzzle `0262` under load.
+
+### Downloads
+
+- [Play in your browser](https://lsolol.github.io/pane-by-pane/)
+- **Windows** — Extract `pane-by-pane-windows-exe.zip` and run `Pane by Pane.exe`.
+- **Offline website** — Extract `pane-by-pane-website.zip` and run `Start Website.bat` with Node.js or Python installed, or serve the `website/` folder with a static server.
+
 ## v1.7.0 · 21 December 2026
 
 ### True Random

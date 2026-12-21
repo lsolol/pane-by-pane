@@ -329,7 +329,8 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
       const reject = placementFilter(state, fixed.map(c => [c]), demand[a], demand);
       if (!regionOptions(state, rules, [], false, lists, {
         ids: new Set([state.compOf[fixed[0]]]), deadline, target: demand[a],
-        reject: (cells, inside) => cells.some(c => !(budget.masks[c] & bit)) || reject(cells, inside),
+        allow: c => !!(budget.masks[c] & bit),
+        reject,
       }) || lists.length !== h + 1) return [];
     }
   } else if (compass) {
