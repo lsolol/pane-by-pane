@@ -60,6 +60,10 @@
         ],
         "walls": [
           {
+            "a": 82,
+            "b": 83
+          },
+          {
             "a": 84,
             "b": 85
           },
@@ -77,22 +81,19 @@
             "type": "polyominoAffinity",
             "cell": 4,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 6,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 8,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "balloon",
@@ -103,15 +104,13 @@
             "type": "polyominoAffinity",
             "cell": 22,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 24,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "balloon",
@@ -122,15 +121,13 @@
             "type": "polyominoAffinity",
             "cell": 26,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 28,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "balloon",
@@ -141,15 +138,13 @@
             "type": "polyominoAffinity",
             "cell": 30,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 32,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "balloon",
@@ -170,43 +165,37 @@
             "type": "polyominoAffinity",
             "cell": 44,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 46,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 48,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 50,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 52,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 54,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "balloon",
@@ -227,43 +216,37 @@
             "type": "polyominoAffinity",
             "cell": 66,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 68,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 70,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 72,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 74,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 76,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "balloon",
@@ -274,36 +257,31 @@
             "type": "polyominoAffinity",
             "cell": 88,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 90,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 94,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 96,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 98,
             "material": "etched",
-            "shape": "0,0;0,2",
-            "separate": true
+            "shape": "0,0;0,2"
           }
         ]
       },

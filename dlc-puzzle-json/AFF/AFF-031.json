@@ -5,29 +5,34 @@
   "levels": [
     {
       "id": "AFF-031",
-      "title": "AFF-031 (6×6) · Official 4",
+      "title": "AFF-031 (7×6) · Official 4",
       "officialDifficulty": 4,
       "puzzle": {
-        "width": 6,
+        "width": 7,
         "height": 6,
         "etched": [
-          7,
           8,
-          10,
+          9,
+          11,
           12,
-          13,
+          14,
           15,
           17,
+          19,
           20,
-          22,
-          24,
+          23,
           25,
-          27,
+          28,
           29,
-          30,
           31,
           33,
-          35
+          34,
+          35,
+          36,
+          37,
+          39,
+          40,
+          41
         ],
         "clues": [
           {
@@ -37,33 +42,31 @@
           },
           {
             "type": "polyominoAffinity",
-            "cell": 8,
+            "cell": 9,
             "material": "etched",
-            "shape": "0,0;2,0",
-            "separate": true
+            "shape": "0,0;3,0"
           },
           {
             "type": "polyominoAffinity",
-            "cell": 10,
+            "cell": 11,
             "material": "pristine",
             "shape": "0,0;2,0"
           },
           {
             "type": "polyominoAffinity",
-            "cell": 19,
+            "cell": 22,
             "material": "pristine",
-            "shape": "0,0;2,0",
-            "separate": true
+            "shape": "0,0;3,0"
           },
           {
             "type": "polyominoAffinity",
-            "cell": 23,
+            "cell": 26,
             "material": "etched",
             "shape": "0,0;2,0"
           },
           {
             "type": "polyominoAffinity",
-            "cell": 33,
+            "cell": 38,
             "material": "pristine",
             "shape": "0,0;2,0"
           }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T09:52:25.942Z",
+  "generatedAt": "2026-12-26T15:34:44.379Z",
   "totalScreenshots": 804,
   "transcribed": 804,
   "missingCount": 0,
@@ -480,9 +480,9 @@
       "id": "AFF-031",
       "prefix": "AFF",
       "file": "AFF/AFF-031.json",
-      "size": "6x6",
+      "size": "7x6",
       "holes": 0,
-      "etched": 17,
+      "etched": 22,
       "walls": 0,
       "clues": 6,
       "rules": [
@@ -515,7 +515,7 @@
       "file": "AFF/AFF-033.json",
       "size": "7x7",
       "holes": 0,
-      "etched": 26,
+      "etched": 22,
       "walls": 0,
       "clues": 10,
       "rules": [
@@ -549,7 +549,7 @@
       "file": "AFF/AFF-035.json",
       "size": "9x5",
       "holes": 0,
-      "etched": 13,
+      "etched": 14,
       "walls": 10,
       "clues": 9,
       "rules": [
@@ -2210,7 +2210,7 @@
       "file": "BAL/BAL-034.json",
       "size": "11x11",
       "holes": 43,
-      "etched": 36,
+      "etched": 42,
       "walls": 0,
       "clues": 24,
       "rules": [
@@ -2355,7 +2355,7 @@
       "file": "BAL/BAL-043.json",
       "size": "10x10",
       "holes": 0,
-      "etched": 45,
+      "etched": 50,
       "walls": 0,
       "clues": 29,
       "rules": [
@@ -2874,9 +2874,9 @@
       "prefix": "BLO",
       "file": "BLO/BLO-016.json",
       "size": "5x11",
-      "holes": 6,
+      "holes": 2,
       "etched": 0,
-      "walls": 1,
+      "walls": 11,
       "clues": 8,
       "rules": [
         "nonBoxy",
@@ -3892,7 +3892,7 @@
       "size": "8x9",
       "holes": 20,
       "etched": 0,
-      "walls": 14,
+      "walls": 15,
       "clues": 4,
       "rules": [
         "calipers"
@@ -4802,7 +4802,7 @@
       "file": "EBX/EBX-027.json",
       "size": "10x5",
       "holes": 8,
-      "etched": 17,
+      "etched": 18,
       "walls": 3,
       "clues": 4,
       "rules": [
@@ -5264,7 +5264,7 @@
       "file": "EBX/EBX-054.json",
       "size": "9x9",
       "holes": 0,
-      "etched": 56,
+      "etched": 60,
       "walls": 0,
       "clues": 2,
       "rules": [
@@ -5316,7 +5316,7 @@
       "size": "11x9",
       "holes": 18,
       "etched": 26,
-      "walls": 2,
+      "walls": 3,
       "clues": 37,
       "rules": [
         "sectioned",
@@ -5402,7 +5402,7 @@
       "file": "FIN/FIN-006.json",
       "size": "15x15",
       "holes": 64,
-      "etched": 32,
+      "etched": 72,
       "walls": 48,
       "clues": 55,
       "rules": [
@@ -5705,11 +5705,11 @@
       "id": "GRD-018",
       "prefix": "GRD",
       "file": "GRD/GRD-018.json",
-      "size": "10x10",
+      "size": "10x11",
       "holes": 4,
       "etched": 0,
       "walls": 0,
-      "clues": 98,
+      "clues": 108,
       "rules": [
         "boxy",
         "bricky",
@@ -9037,7 +9037,7 @@
       "prefix": "REP",
       "file": "REP/REP-062.json",
       "size": "11x11",
-      "holes": 19,
+      "holes": 23,
       "etched": 0,
       "walls": 0,
       "clues": 18,
@@ -9610,7 +9610,7 @@
       "file": "SEC/SEC-026.json",
       "size": "11x11",
       "holes": 0,
-      "etched": 81,
+      "etched": 82,
       "walls": 44,
       "clues": 12,
       "rules": [
@@ -10517,9 +10517,9 @@
       "id": "SUB-019",
       "prefix": "SUB",
       "file": "SUB/SUB-019.json",
-      "size": "8x7",
+      "size": "8x8",
       "holes": 4,
-      "etched": 22,
+      "etched": 30,
       "walls": 0,
       "clues": 3,
       "rules": [
@@ -10817,7 +10817,7 @@
       "file": "SUB/SUB-037.json",
       "size": "8x7",
       "holes": 0,
-      "etched": 27,
+      "etched": 28,
       "walls": 0,
       "clues": 3,
       "rules": [
@@ -10933,7 +10933,7 @@
       "file": "SUB/SUB-044.json",
       "size": "13x10",
       "holes": 0,
-      "etched": 66,
+      "etched": 65,
       "walls": 0,
       "clues": 2,
       "rules": [
@@ -11079,7 +11079,7 @@
       "id": "SUB-053",
       "prefix": "SUB",
       "file": "SUB/SUB-053.json",
-      "size": "9x9",
+      "size": "9x8",
       "holes": 0,
       "etched": 36,
       "walls": 0,
@@ -11131,7 +11131,7 @@
       "file": "SUB/SUB-056.json",
       "size": "12x7",
       "holes": 12,
-      "etched": 31,
+      "etched": 36,
       "walls": 0,
       "clues": 3,
       "rules": [
@@ -11180,10 +11180,10 @@
       "id": "TSQ-002",
       "prefix": "TSQ",
       "file": "TSQ/TSQ-002.json",
-      "size": "8x6",
+      "size": "6x5",
       "holes": 0,
       "etched": 0,
-      "walls": 10,
+      "walls": 9,
       "clues": 6,
       "rules": [
         "replicas",
@@ -11715,7 +11715,7 @@
       "file": "TSQ/TSQ-034.json",
       "size": "9x4",
       "holes": 3,
-      "etched": 19,
+      "etched": 18,
       "walls": 6,
       "clues": 7,
       "rules": [
@@ -12017,7 +12017,7 @@
       "file": "TSQ/TSQ-052.json",
       "size": "8x8",
       "holes": 8,
-      "etched": 27,
+      "etched": 28,
       "walls": 0,
       "clues": 12,
       "rules": [
@@ -12070,7 +12070,7 @@
       "file": "TSQ/TSQ-055.json",
       "size": "9x10",
       "holes": 20,
-      "etched": 25,
+      "etched": 27,
       "walls": 0,
       "clues": 14,
       "rules": [
@@ -13035,7 +13035,7 @@
       "size": "11x11",
       "holes": 0,
       "etched": 0,
-      "walls": 24,
+      "walls": 25,
       "clues": 35,
       "rules": [
         "loopy",

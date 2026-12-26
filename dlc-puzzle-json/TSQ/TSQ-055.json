@@ -43,15 +43,17 @@
           23,
           29,
           32,
-          38,
+          39,
           41,
           42,
           47,
           49,
           55,
-          58,
+          57,
+          59,
           60,
           64,
+          65,
           67,
           68,
           69,
@@ -74,15 +76,13 @@
             "type": "polyominoAffinity",
             "cell": 14,
             "material": "pristine",
-            "shape": "1,0;0,1",
-            "separate": true
+            "shape": "1,0;0,1"
           },
           {
             "type": "polyominoAffinity",
             "cell": 21,
             "material": "pristine",
-            "shape": "0,0;0,1;1,1;2,2",
-            "separate": true
+            "shape": "0,0;0,1;1,1;2,2"
           },
           {
             "type": "polyominoAffinity",
@@ -100,36 +100,31 @@
             "type": "polyominoAffinity",
             "cell": 34,
             "material": "etched",
-            "shape": "1,0;0,1",
-            "separate": true
+            "shape": "2,0;0,1;1,1"
           },
           {
             "type": "polyominoAffinity",
             "cell": 39,
             "material": "pristine",
-            "shape": "0,0;2,0;0,1;1,1",
-            "separate": true
+            "shape": "0,0;2,0;0,1;1,1"
           },
           {
             "type": "polyominoAffinity",
             "cell": 41,
             "material": "etched",
-            "shape": "1,0;0,1",
-            "separate": true
+            "shape": "2,0;0,1;1,1"
           },
           {
             "type": "polyominoAffinity",
             "cell": 58,
             "material": "etched",
-            "shape": "1,0;0,1",
-            "separate": true
+            "shape": "2,0;0,1;1,1"
           },
           {
             "type": "polyominoAffinity",
             "cell": 65,
             "material": "etched",
-            "shape": "0,0;2,0",
-            "separate": true
+            "shape": "0,0;2,0"
           },
           {
             "type": "polyominoAffinity",

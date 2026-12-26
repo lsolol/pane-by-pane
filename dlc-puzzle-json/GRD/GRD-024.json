@@ -127,7 +127,7 @@
           {
             "type": "fenceShape",
             "cell": 68,
-            "sides": 5
+            "sides": 4
           },
           {
             "type": "fenceShape",
@@ -182,7 +182,7 @@
           {
             "type": "fenceShape",
             "cell": 103,
-            "sides": 5
+            "sides": 4
           },
           {
             "type": "fenceShape",

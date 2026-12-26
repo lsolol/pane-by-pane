@@ -5,83 +5,79 @@
   "levels": [
     {
       "id": "TSQ-002",
-      "title": "TSQ-002 (8×6) · Official 2",
+      "title": "TSQ-002 (6×5) · Official 2",
       "officialDifficulty": 2,
       "puzzle": {
-        "width": 8,
-        "height": 6,
+        "width": 6,
+        "height": 5,
         "walls": [
           {
-            "a": 3,
-            "b": 4
+            "a": 2,
+            "b": 3
           },
           {
-            "a": 11,
-            "b": 12
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 18,
+            "b": 24
           },
           {
             "a": 19,
-            "b": 20
-          },
-          {
-            "a": 27,
-            "b": 28
-          },
-          {
-            "a": 35,
-            "b": 36
-          },
-          {
-            "a": 43,
-            "b": 44
-          },
-          {
-            "a": 32,
-            "b": 33
-          },
-          {
-            "a": 40,
-            "b": 41
-          },
-          {
-            "a": 32,
-            "b": 40
-          },
-          {
-            "a": 33,
-            "b": 41
+            "b": 25
           }
         ],
         "clues": [
           {
             "type": "replicas",
-            "cell": 7,
+            "cell": 5,
             "symbol": 0
           },
           {
             "type": "replicas",
-            "cell": 26,
+            "cell": 13,
             "symbol": 1
           },
           {
             "type": "replicas",
-            "cell": 32,
+            "cell": 18,
             "symbol": 0
           },
           {
             "type": "replicas",
-            "cell": 38,
+            "cell": 22,
             "symbol": 1
           },
           {
             "type": "replicas",
-            "cell": 44,
+            "cell": 27,
             "symbol": 2
           },
           {
             "type": "crossbridge",
             "x": 1,
-            "y": 5,
+            "y": 4,
             "pair": "main"
           }
         ]
@@ -92,7 +88,7 @@
       "crossbridgeVertices": [
         {
           "x": 1,
-          "y": 5
+          "y": 4
         }
       ]
     }

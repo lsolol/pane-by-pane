@@ -5,11 +5,11 @@
   "levels": [
     {
       "id": "GRD-018",
-      "title": "GRD-018 (10×10) · Official 7",
+      "title": "GRD-018 (10×11) · Official 7",
       "officialDifficulty": 7,
       "puzzle": {
         "width": 10,
-        "height": 10,
+        "height": 11,
         "holes": [
           0,
           1,
@@ -501,6 +501,56 @@
           {
             "type": "calipers",
             "cell": 99,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 100,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 101,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 102,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 103,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 104,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 105,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 106,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 107,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 108,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 109,
             "aspect": "equal"
           }
         ]

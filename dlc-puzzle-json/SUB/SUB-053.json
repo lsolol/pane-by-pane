@@ -5,11 +5,11 @@
   "levels": [
     {
       "id": "SUB-053",
-      "title": "SUB-053 (9×9) · Official 5",
+      "title": "SUB-053 (9×8) · Official 5",
       "officialDifficulty": 5,
       "puzzle": {
         "width": 9,
-        "height": 9,
+        "height": 8,
         "etched": [
           1,
           2,

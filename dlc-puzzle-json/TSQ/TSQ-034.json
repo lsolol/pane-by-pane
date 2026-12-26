@@ -29,7 +29,6 @@
           16,
           22,
           24,
-          25,
           26,
           27,
           28,
@@ -83,8 +82,7 @@
             "type": "polyominoAffinity",
             "cell": 22,
             "material": "pristine",
-            "shape": "1,0;0,1",
-            "separate": true
+            "shape": "1,0;0,1"
           },
           {
             "type": "polyominoAffinity",
@@ -96,15 +94,13 @@
             "type": "polyominoAffinity",
             "cell": 25,
             "material": "pristine",
-            "shape": "1,0;0,1",
-            "separate": true
+            "shape": "1,0;0,1"
           },
           {
             "type": "polyominoAffinity",
             "cell": 26,
             "material": "etched",
-            "shape": "1,0;0,1",
-            "separate": true
+            "shape": "1,0;0,1"
           }
         ]
       },

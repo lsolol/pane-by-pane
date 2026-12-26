@@ -153,8 +153,7 @@
             "type": "polyominoAffinity",
             "cell": 63,
             "material": "etched",
-            "shape": "0,0;1,1",
-            "separate": true
+            "shape": "0,0;2,2"
           },
           {
             "type": "polyominoAffinity",
@@ -214,14 +213,13 @@
             "type": "polyominoAffinity",
             "cell": 118,
             "material": "etched",
-            "shape": "0,0;0,1;1,1"
+            "shape": "0,0;0,1;0,2;1,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 121,
             "material": "etched",
-            "shape": "1,0;0,1",
-            "separate": true
+            "shape": "2,0;0,1"
           },
           {
             "type": "polyominoAffinity",

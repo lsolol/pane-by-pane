@@ -101,13 +101,13 @@
             "type": "polyominoAffinity",
             "cell": 57,
             "material": "etched",
-            "shape": "0,0;1,0"
+            "shape": "0,0;2,0"
           },
           {
             "type": "polyominoAffinity",
             "cell": 59,
             "material": "pristine",
-            "shape": "0,0;0,1;1,1"
+            "shape": "0,0;0,1;2,1"
           },
           {
             "type": "balance",

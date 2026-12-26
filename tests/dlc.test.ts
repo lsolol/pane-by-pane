@@ -863,18 +863,69 @@ test('Selective root passes preserve all verified partitions on seeded small boa
 });
 
 test('Official DLC selective roots preserve verified witnesses and known multiple solutions', () => {
-  const multiple = ['ANC-026', 'BAL-030', 'BLO-016', 'TSQ-002', 'TSQ-019', 'XB-057'];
+  const multiple = ['ANC-026', 'BAL-030'];
+  const auditedUnique = ['AFF-035', 'BLO-016', 'CAL-029', 'TSQ-002', 'TSQ-019', 'XB-057'];
   for (const id of ['CAL-055', 'CAL-056', 'MET-056', 'ANC-008', 'REP-067', 'BAL-036', 'TSQ-039',
-    'MET-039', 'MET-041', 'MET-043', 'MET-054', ...multiple]) {
+    'MET-039', 'MET-041', 'MET-043', 'MET-054', ...auditedUnique, ...multiple]) {
     const file = 'dlc-puzzle-json/' + id.split('-')[0] + '/' + id + '.json';
     const engine = createEngine(JSON.parse(readFileSync(file, 'utf8')).levels[0].puzzle);
     // MET-043 has a verified witness but exhaustive uniqueness is expensive.
     const result = solve(engine, { limit: id === 'MET-043' ? 1 : 2, deadlineMs: Date.now() + 30000 });
     assert.equal(result.aborted, false, id);
-    // MET-041's two independently tileable halves have no matching marker outlines.
-    assert.equal(result.solutions.length, multiple.includes(id) ? 2 : id === 'MET-041' ? 0 : 1, id);
+    assert.equal(result.solutions.length, multiple.includes(id) ? 2 : 1, id);
     for (const labels of result.solutions) assert.ok(verify(engine, labels), id);
   }
+});
+
+test('Official FIN boards accept independently solved partitions', () => {
+  // Each letter identifies one region. Dots mark holes.
+  const solutions = {
+    'FIN-001': [
+      '....ABBBB..',
+      '....ACCCCCD',
+      'EFFAACGHHCD',
+      'EFFAICGHHCD',
+      'EEF.IGG.HCD',
+      'JEFFIG.CHCK',
+      'J.LFI.CCCCK',
+      'JJLFFFCCMKK',
+      'JLL...MMMKK',
+    ],
+    'FIN-006': [
+      '....ABBBCCC....',
+      '....ABDDCEE....',
+      '....ADBEECE....',
+      '....DDFFCCG....',
+      'HHIDDJJFCGGGKLK',
+      'HHIIMJNJCGGKKLK',
+      'OIHMMNJJGCLLLKK',
+      'OHHMNNPGGLLQQRR',
+      'OSNNNTPTTLUUQUR',
+      'ONSSNPTTLTTUUQR',
+      'ONSSNPLLLVTTUQQ',
+      '....NPLWVVT....',
+      '....XXLWVYY....',
+      '....LLXWYVV....',
+      '....WWWWYYV....',
+    ],
+  };
+  for (const [id, rows] of Object.entries(solutions)) {
+    const file = 'dlc-puzzle-json/FIN/' + id + '.json';
+    const puzzle = JSON.parse(readFileSync(file, 'utf8')).levels[0].puzzle;
+    assert.equal(rows.length, puzzle.height, id);
+    assert.ok(rows.every(row => row.length === puzzle.width), id);
+    const labels = Int32Array.from([...rows.join('')], c => c === '.' ? -1 : c.charCodeAt(0) - 65);
+    assert.ok(verify(createEngine(puzzle), labels), id);
+  }
+});
+
+test('Meticulous rejects incompatible marker outlines on the earlier MET-041 transcription', () => {
+  const puzzle = JSON.parse(readFileSync('dlc-puzzle-json/MET/MET-041.json', 'utf8')).levels[0].puzzle;
+  // Move the etching from (row 5, column 4) back to (row 2, column 5).
+  puzzle.etched = puzzle.etched.filter((cell: number) => cell !== 54).concat(25);
+  const result = solve(createEngine(puzzle), { limit: 1, deadlineMs: Date.now() + 30000 });
+  assert.equal(result.aborted, false);
+  assert.equal(result.solutions.length, 0);
 });
 
 test('DLC whole regions and shallow probes retain every domino tiling with preference', () => {

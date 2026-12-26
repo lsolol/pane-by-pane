@@ -42,8 +42,7 @@
             "type": "polyominoAffinity",
             "cell": 11,
             "material": "pristine",
-            "shape": "1,0;0,1",
-            "separate": true
+            "shape": "2,0;0,2"
           },
           {
             "type": "polyominoAffinity",

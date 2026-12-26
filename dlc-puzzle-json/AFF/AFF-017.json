@@ -31,8 +31,7 @@
             "type": "polyominoAffinity",
             "cell": 2,
             "material": "etched",
-            "shape": "0,0;1,1",
-            "separate": true
+            "shape": "0,0;2,1"
           },
           {
             "type": "polyominoAffinity",
