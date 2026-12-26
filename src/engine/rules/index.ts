@@ -146,13 +146,15 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   const calipers = ofType(puzzle.clues, 'calipers');
   if (calipers.length) rules.push(new CalipersRule(calipers));
   const anchors = ofType(puzzle.clues, 'anchor');
-  if (anchors.length) rules.push(new AnchorRule(anchors));
   const balloons = ofType(puzzle.clues, 'balloon');
-  if (balloons.length) rules.push(new BalloonRule(balloons));
+  const balloon = balloons.length ? new BalloonRule(balloons) : undefined;
+  if (anchors.length) rules.push(new AnchorRule(anchors, balloon));
+  if (balloon) rules.push(balloon);
   const balances = ofType(puzzle.clues, 'balance');
   if (balances.length) rules.push(new BalanceRule(balances, etched));
   const sectioned = ofType(puzzle.clues, 'sectioned');
-  if (sectioned.length) rules.push(new SectionedRule(sectioned, etched));
+  if (sectioned.length) rules.push(new SectionedRule(sectioned, etched, balances,
+    !!ofType(puzzle.clues, 'etchedNonBoxy').length, !!ofType(puzzle.clues, 'pristineNonBoxy').length));
   const submatch = ofType(puzzle.clues, 'submatch');
   if (submatch.length) rules.push(new SubmatchRule(etched, sectioned[0]?.count));
   const areaAff = ofType(puzzle.clues, 'areaAffinity');

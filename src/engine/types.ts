@@ -92,6 +92,10 @@ export const DLC_RULE_KINDS: readonly DlcRuleKind[] = [
   'crossbridge',
   'etchedBoxy',
   'etchedNonBoxy',
+  'etchedRange',
+  'pristineRange',
+  'pristineBoxy',
+  'pristineNonBoxy',
 ];
 
 export const ETCHED_RULE_KINDS: readonly DlcRuleKind[] = [

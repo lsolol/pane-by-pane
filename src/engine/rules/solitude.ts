@@ -1,5 +1,5 @@
 import type { Grid } from '../grid.ts';
-import type { Clue } from '../types.ts';
+import { DLC_RULE_KINDS, type Clue } from '../types.ts';
 import { RoseRule } from './rose.ts';
 
 /**
@@ -14,6 +14,7 @@ export class SolitudeRule extends RoseRule {
 
   constructor(clues: Clue[], grid: Grid) {
     super({ type: 'rose', symbolCount: 1, symbols: symbolCells(clues).map((cell) => ({ cell, symbol: 0 })) }, grid);
+    this.fastSolitude = !!grid.extraEdges?.length || clues.some(c => DLC_RULE_KINDS.some(kind => kind === c.type));
     this.wallTechnique = 'one-symbol';
   }
 }

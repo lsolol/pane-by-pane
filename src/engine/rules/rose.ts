@@ -18,6 +18,9 @@ export class RoseRule implements Rule {
   protected wallTechnique = 'same-symbol';
   private seenStamp: Int32Array;
   private stamp = 0;
+  protected fastSolitude = false;
+  private reachCount: Int32Array;
+  private soleOwner: Int32Array;
   private heldCache: Int16Array;
   private baseHeld: Int16Array;
   private stack: number[] = [];
@@ -75,6 +78,8 @@ export class RoseRule implements Rule {
     this.subNeutral = new Int32Array(n);
     this.symbolOf = new Int8Array(grid.cells).fill(-1);
     this.seenStamp = new Int32Array(grid.cells);
+    this.reachCount = new Int32Array(n);
+    this.soleOwner = new Int32Array(n);
     this.heldCache = new Int16Array(grid.cells);
     this.baseHeld = new Int16Array(grid.cells);
     for (const s of clue.symbols) {
@@ -147,6 +152,16 @@ export class RoseRule implements Rule {
     }
     for (const id of ids) {
       if (heldCache[id] === full || shared[id]) continue;
+      if (this.fastSolitude && !neutral[id]) {
+        const root = compById[id]!;
+        // The sole exit is already mandatory. For larger degrees, two
+        // edge-disjoint paths to symbols rule out every compulsory bridge.
+        if (root.cells.length === 1 && adj[id].length === 1) {
+          out.push({ edge: adj[id][0], value: JOIN, technique: 'rose-bridge', tier: 3, source: root.cells[0], symbol: 0 });
+          continue;
+        }
+        if (this.twoShortPaths(state, root)) continue;
+      }
       if (!this.symbolBridges(state, compById[id]!, full & ~heldCache[id], out, failure)) return false;
     }
     return this.k !== 1 || this.solitudeOwners(state, heldCache, out);
@@ -161,6 +176,27 @@ export class RoseRule implements Rule {
       this.heldCache[c.id] = h;
     }
     return this.narrowExit(state, this.heldCache, out);
+  }
+
+  private twoShortPaths(state: State, root: Comp): boolean {
+    const { grid: g, compOf, compById } = state;
+    let first = -1;
+    for (const edge of this.adj[root.id]) {
+      const v = compOf[g.edgeA[edge]] === root.id ? compOf[g.edgeB[edge]] : compOf[g.edgeA[edge]];
+      if (v === first || this.hasConflict(state, root, compById[v]!)) continue;
+      let found = !!this.heldCache[v];
+      if (!found) for (const next of this.adj[v]) {
+        const w = compOf[g.edgeA[next]] === v ? compOf[g.edgeB[next]] : compOf[g.edgeA[next]];
+        if (this.heldCache[w] && !this.hasConflict(state, root, compById[w]!)) {
+          found = true;
+          break;
+        }
+      }
+      if (!found) continue;
+      if (first >= 0) return true;
+      first = v;
+    }
+    return false;
   }
 
   private symbolBridges(state: State, root: Comp, need: number, out: Deduction[], failure?: {cell?: number; missing?: number}): boolean {
@@ -246,8 +282,8 @@ export class RoseRule implements Rule {
     }
     if (owners.length < 2) return true;
 
-    const reachCount = new Int32Array(g.cells);
-    const soleOwner = new Int32Array(g.cells).fill(-1);
+    const { reachCount, soleOwner } = this;
+    reachCount.fill(0); // soleOwner is only read when reachCount is one.
     const seen = this.seenStamp;
     const stack = this.stack;
 

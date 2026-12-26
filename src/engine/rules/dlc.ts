@@ -111,6 +111,8 @@ interface DlcScratch {
   open: number[];
   openSeen: Int32Array;
   openStamp: number;
+  aspectSeen: Int32Array;
+  aspectStamp: number;
   firstExit: Int32Array;
   conflictSeen: Int32Array;
   conflictStamp: number;
@@ -154,6 +156,7 @@ function dlcScratchFor(g: Grid): DlcScratch {
     s = {
       open: [], openSeen: new Int32Array(g.edges), openStamp: 0,
       conflictSeen: new Int32Array(g.cells), conflictStamp: 0,
+      aspectSeen: new Int32Array(g.cells), aspectStamp: 0,
       firstExit: new Int32Array(g.cells), via: new Int32Array(g.edges),
       islandSeen: new Int32Array(g.cells), otherSeen: new Int32Array(g.cells),
       sealedSeen: new Int32Array(g.cells), sealedKey: [],
@@ -297,6 +300,8 @@ function sameMaterialReach(rules: readonly Rule[], state: State, comp: Comp, sec
   }
   const stamp = s.matReachStamp;
   const reach = s.matReach;
+  if (++s.conflictStamp >= 0x3fffffff) { s.conflictSeen.fill(0); s.conflictStamp = 1; }
+  const mark = s.conflictStamp;
   const mat = etched[sec[0]];
   const q = s.q;
   q.length = 0;
@@ -314,7 +319,13 @@ function sameMaterialReach(rules: readonly Rule[], state: State, comp: Comp, sec
       const b = nbs[j];
       if (reach[b] === stamp || etched[b] !== mat) continue;
       const ob = state.comp(b);
-      if (ob.id !== comp.id && hasConflict(state, comp, ob, rules)) continue;
+      if (ob.id !== comp.id && s.conflictSeen[ob.id] !== mark) {
+        if (s.conflictSeen[ob.id] === -mark || hasConflict(state, comp, ob, rules)) {
+          s.conflictSeen[ob.id] = -mark;
+          continue;
+        }
+        s.conflictSeen[ob.id] = mark;
+      }
       reach[b] = stamp;
       q.push(b);
     }
@@ -434,6 +445,18 @@ function reachableCells(rules: readonly Rule[], state: State, comp: Comp, blocke
     }
   }
   return { cells: q, dist };
+}
+
+function twoDirectExits(rules: readonly Rule[], state: State, comp: Comp, etched: Uint8Array, want: number): boolean {
+  const g = state.grid;
+  let found = false;
+  for (const edge of openEdges(state, comp)) {
+    const nb = state.compOf[g.edgeA[edge]] === comp.id ? g.edgeB[edge] : g.edgeA[edge];
+    if (etched[nb] !== want || hasConflict(state, comp, state.comp(nb), rules)) continue;
+    if (found) return true;
+    found = true;
+  }
+  return false;
 }
 
 // A BFS tree path uses exactly one exit from the source component. Removing
@@ -781,22 +804,19 @@ export class CalipersRule extends DlcReachRule implements Rule {
   private clues: readonly CalipersClue[];
   private byCell = new Map<number, CaliperAspect>();
 
+  private globalAspect?: CaliperAspect;
+
   constructor(clues: readonly CalipersClue[]) {
     super();
     this.clues = clues;
     for (const c of clues) this.byCell.set(c.cell, c.aspect);
   }
 
-  private aspectsOf(comp: Comp): Set<CaliperAspect> {
-    const s = new Set<CaliperAspect>();
-    for (const c of comp.cells) {
-      const a = this.byCell.get(c);
-      if (a) s.add(a);
-    }
-    return s;
-  }
-
   init(state: State): boolean {
+    const first = this.clues[0]?.aspect;
+    if (this.byCell.size === state.grid.activeCount && this.clues.every(c => c.aspect === first)) {
+      this.globalAspect = first;
+    }
     for (const c of this.clues) {
       if (c.aspect !== 'equal') {
         if (!state.narrow(state.comp(c.cell), 2, state.grid.activeCount)) return false;
@@ -806,6 +826,7 @@ export class CalipersRule extends DlcReachRule implements Rule {
   }
 
   mergeConflict(_state: State, A: Comp, B: Comp): boolean {
+    if (this.globalAspect) return false;
     let aspect: CaliperAspect | undefined;
     for (let i = 0; i < 2; i++) for (const cell of (i ? B : A).cells) {
       const next = this.byCell.get(cell);
@@ -816,19 +837,77 @@ export class CalipersRule extends DlcReachRule implements Rule {
     return false;
   }
 
+  // In unrestricted islands every component sees the same bounding box.
+  // Internal walls, shape restrictions and capacity caps invalidate sharing.
+  private islandBounds(state: State) {
+    const g = state.grid;
+    const bounds = new Array<{ w: number; h: number; valid: boolean }>(g.cells);
+    const q: number[] = [];
+    for (const comp of state.comps.values()) {
+      const start = comp.cells[0];
+      if (bounds[start]) continue;
+      const box = { w: 0, h: 0, valid: true };
+      bounds[start] = box;
+      q.length = 0;
+      q.push(start);
+      let x0 = g.w, y0 = g.h, x1 = 0, y1 = 0, cap = g.activeCount;
+      for (let i = 0; i < q.length; i++) {
+        const a = q[i], c = state.comp(a);
+        cap = Math.min(cap, c.hi);
+        if (c.shapes || c.areaMask !== undefined) box.valid = false;
+        const x = a % g.w, y = Math.floor(a / g.w);
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        for (let j = 0; j < g.adj[a].length; j++) {
+          const b = g.adj[a][j];
+          if (state.edge[g.adjEdge[a][j]] === WALL) {
+            if (bounds[b] === box) box.valid = false;
+          } else if (!bounds[b]) {
+            bounds[b] = box;
+            q.push(b);
+          }
+        }
+      }
+      box.valid &&= cap >= q.length;
+      box.w = x1 - x0 + 1;
+      box.h = y1 - y0 + 1;
+    }
+    return bounds;
+  }
+
   propagate(state: State, out: Deduction[]): boolean {
     const g = state.grid;
-    const done = new Set<number>();
+    const scratch = dlcScratchFor(g);
+    if (++scratch.aspectStamp >= 0x3fffffff) { scratch.aspectSeen.fill(0); scratch.aspectStamp = 1; }
+    const { aspectSeen, aspectStamp } = scratch;
+    const islands = this.globalAspect && this.conflicts.every(r => r === this)
+      ? this.islandBounds(state) : undefined;
     for (const c of this.clues) {
       const comp = state.comp(c.cell);
-      if (done.has(comp.id)) continue;
-      done.add(comp.id);
-      const aspects = this.aspectsOf(comp);
-      if (aspects.size > 1) return false;
       const aspect = c.aspect;
+      if (this.byCell.get(c.cell) !== aspect) return false;
+      if (aspectSeen[comp.id] === aspectStamp) continue;
+      aspectSeen[comp.id] = aspectStamp;
+      if (!this.globalAspect) for (const cell of comp.cells) {
+        const other = this.byCell.get(cell);
+        if (other && other !== aspect) return false;
+      }
       if (state.isClosed(comp)) {
         if (regionAspect(g.w, comp.cells) !== aspect) return false;
         continue;
+      }
+      // Local witnesses certify all bounds without scanning the island.
+      // Opposite axial exits give span 3 and either alone gives span 2.
+      // For equal, span 2 on both axes suffices for every planar exit.
+      if (comp.cells.length === 1 && !g.extraEdges?.length && comp.hi >= 2) {
+        let horizontal = 0, vertical = 0;
+        for (let i = 0; i < g.adj[c.cell].length; i++) {
+          const nb = g.adj[c.cell][i];
+          if (state.edge[g.adjEdge[c.cell][i]] || hasConflict(state, comp, state.comp(nb), this.conflicts)) continue;
+          if (nb % g.w === c.cell % g.w) vertical++;
+          else horizontal++;
+        }
+        if (aspect === 'equal' ? horizontal && vertical : aspect === 'tall' ? vertical >= 2 : horizontal >= 2) continue;
       }
       // Compute current bounding box and reachable bounding box
       let minX = Infinity, maxX = -1, minY = Infinity, maxY = -1;
@@ -838,6 +917,13 @@ export class CalipersRule extends DlcReachRule implements Rule {
         if (y < minY) minY = y; if (y > maxY) maxY = y;
       }
       const curW = maxX - minX + 1, curH = maxY - minY + 1;
+      const box = islands?.[c.cell];
+      // If the current aspect already works, no exit can be mandatory.
+      // Strict slack also rules out a wall on any one planar extension.
+      if (box?.valid && !g.extraEdges?.length && (aspect === 'equal'
+        ? curW === curH && box.w > curH && box.h > curW
+        : aspect === 'tall' ? curH > curW && box.h > curW + 1
+          : curW > curH && box.w > curH + 1)) continue;
       const { cells: reach } = reachableCells(this.conflicts, state, comp);
       let rMinX = minX, rMaxX = maxX, rMinY = minY, rMaxY = maxY;
       for (const cell of reach) {
@@ -912,10 +998,11 @@ export class CalipersRule extends DlcReachRule implements Rule {
   }
 
   placementConflict(state: State, base: Comp, cells: readonly number[]): boolean {
-    const aspects = this.aspectsOf(base);
-    if (!aspects.size) return false;
-    const actual = regionAspect(state.grid.w, cells);
-    for (const a of aspects) if (a !== actual) return true;
+    let actual: CaliperAspect | undefined;
+    for (const cell of base.cells) {
+      const a = this.byCell.get(cell);
+      if (a && a !== (actual ??= regionAspect(state.grid.w, cells))) return true;
+    }
     return false;
   }
 
@@ -933,14 +1020,36 @@ export class AnchorRule extends DlcReachRule implements Rule {
   private clues: readonly AnchorClue[];
   private byCell = new Map<number, Side[]>();
 
-  constructor(clues: readonly AnchorClue[]) {
+  private balloon?: BalloonRule;
+
+  constructor(clues: readonly AnchorClue[], balloon?: BalloonRule) {
     super();
+    this.balloon = balloon;
     this.clues = clues;
     for (const c of clues) {
       const list = this.byCell.get(c.cell);
       if (list) list.push(c.side);
       else this.byCell.set(c.cell, [c.side]);
     }
+  }
+
+  private sideMask(comp: Comp): number {
+    let m = 0;
+    const cells = comp.cells;
+    for (let i = 0; i < cells.length; i++) {
+      const list = this.byCell.get(cells[i]);
+      if (!list) continue;
+      for (let j = 0; j < list.length; j++) {
+        const side = list[j];
+        m |= side === 'up' ? 1 : side === 'down' ? 2 : side === 'left' ? 4 : 8;
+      }
+    }
+    return m;
+  }
+
+  mergeConflict(_state: State, a: Comp, b: Comp): boolean {
+    return !!this.balloon && !!((this.sideMask(a) & this.balloon.sideMask(b)) |
+      (this.sideMask(b) & this.balloon.sideMask(a)));
   }
 
   init(): boolean {
@@ -1036,7 +1145,7 @@ export class BalloonRule implements Rule {
     }
   }
 
-  private sideMask(comp: Comp): number {
+  sideMask(comp: Comp): number {
     let m = 0;
     const cells = comp.cells;
     for (let i = 0; i < cells.length; i++) {
@@ -1279,7 +1388,15 @@ export class SectionedRule implements Rule {
   private etched: Uint8Array;
   private count: number;
 
-  constructor(clues: readonly SectionedClue[], etched: Uint8Array) {
+  private balances: readonly BalanceClue[];
+  private minE: number;
+  private minP: number;
+
+  constructor(clues: readonly SectionedClue[], etched: Uint8Array, balances: readonly BalanceClue[] = [],
+    etchedNonBoxy = false, pristineNonBoxy = false) {
+    this.balances = balances;
+    this.minE = etchedNonBoxy ? 3 : 1;
+    this.minP = pristineNonBoxy ? 3 : 1;
     this.etched = etched;
     this.count = clues[0].count;
   }
@@ -1289,6 +1406,16 @@ export class SectionedRule implements Rule {
   }
 
   init(state: State, out: Deduction[]): boolean {
+    // Two sections imply both materials. A planar non-rectangle needs a bend.
+    if (this.count === 2 && !state.grid.extraEdges?.length && this.minE + this.minP > 2) {
+      const e = this.minE, p = this.minP;
+      for (const comp of state.comps.values()) if (!state.narrow(comp, e + p, comp.hi)) return false;
+      for (const c of this.balances) {
+        const lo = c.lean === 'equal' ? 2 * Math.max(e, p)
+          : c.lean === 'etched' ? p + Math.max(e, p + 1) : e + Math.max(p, e + 1);
+        if (!state.narrow(state.comp(c.cell), lo, state.grid.activeCount)) return false;
+      }
+    }
     for (const comp of state.comps.values()) {
       if (!state.narrow(comp, Math.max(comp.lo, this.count), comp.hi)) return false;
     }
@@ -1428,8 +1555,18 @@ export class SubmatchRule extends DlcReachRule implements Rule {
     this.etched = etched;
   }
 
-  init(): boolean {
-    return true;
+  init(state: State): boolean {
+    if (this.sectionCount !== 2) return true;
+    let total = 0;
+    for (const c of state.comps.values()) total += countMaterial(c.cells, this.etched, 'etched');
+    return 2 * total === state.grid.activeCount;
+  }
+
+  mergeConflict(_state: State, a: Comp, b: Comp): boolean {
+    if (this.sectionCount !== 2) return false;
+    const half = Math.floor(Math.min(a.hi, b.hi) / 2);
+    const e = countMaterial(a.cells, this.etched, 'etched') + countMaterial(b.cells, this.etched, 'etched');
+    return Math.max(e, a.cells.length + b.cells.length - e) > half;
   }
 
   propagate(state: State, out: Deduction[]): boolean {
@@ -1446,6 +1583,15 @@ export class SubmatchRule extends DlcReachRule implements Rule {
     for (const comp of state.comps.values()) {
       const secs = componentSections(g, comp.cells, this.etched);
       const count = this.sectionCount;
+      if (count === 2) {
+        const e = countMaterial(comp.cells, this.etched, 'etched'), p = comp.cells.length - e;
+        const half = Math.floor(comp.hi / 2);
+        if (!state.narrow(comp, 2 * Math.max(e, p), comp.hi)) return false;
+        if (e === half || p === half) for (const edge of openEdges(state, comp)) {
+          const nb = state.compOf[g.edgeA[edge]] === comp.id ? g.edgeB[edge] : g.edgeA[edge];
+          if ((this.etched[nb] ? e : p) === half) out.push({ edge, value: WALL, technique: 'submatch-full', tier: 2 });
+        }
+      }
       if (count > 1) {
         const lo = Math.ceil(comp.lo / count) * count;
         const hi = Math.floor(comp.hi / count) * count;
@@ -1598,6 +1744,53 @@ export class AreaAffinityRule extends DlcReachRule implements Rule {
     return Math.max(etched, e) + Math.max(pristine, p) > Math.min(A.hi, B.hi);
   }
 
+  // Closed regions already consume their own supply. Each member of the
+  // open clique requires a distinct final region, even for equal targets.
+  private budget(state: State, out: Deduction[], material: GlassMaterial): boolean {
+    const key = material === 'etched' ? 'e' : 'p';
+    const clique: Comp[] = [];
+    let demand = 0;
+    for (const clue of this.clues) {
+      if (clue.material !== material || !clue.value) continue;
+      const c = state.comp(clue.cell);
+      if (state.isClosed(c) || clique.includes(c)) continue;
+      if (clique.every(k => this.materialFacts(k.cells)[key] !== clue.value ||
+          hasConflict(state, k, c, this.conflicts))) {
+        clique.push(c);
+        demand += clue.value;
+      }
+    }
+    if (!demand) return true;
+    const amount = (c: Comp) => countMaterial(c.cells, this.etched, material);
+    const open: Comp[] = [];
+    let supply = 0;
+    for (const c of state.comps.values()) {
+      const n = amount(c);
+      if (!n || state.isClosed(c)) continue;
+      supply += n;
+      if (supply > demand) return true;
+      if (!clique.includes(c)) open.push(c);
+    }
+    if (supply < demand) return false;
+    const g = state.grid;
+    next: for (const u of open) {
+      let sole: Comp | undefined;
+      for (const k of clique) {
+        if (amount(k) + amount(u) > this.materialFacts(k.cells)[key] || hasConflict(state, k, u, this.conflicts)) continue;
+        if (sole) continue next;
+        sole = k;
+      }
+      if (!sole || !state.narrow(u, u.lo, sole.hi)) return false;
+      for (const edge of openEdges(state, u)) {
+        const other = state.comp(state.compOf[g.edgeA[edge]] === u.id ? g.edgeB[edge] : g.edgeA[edge]);
+        if (other.id !== sole.id && hasConflict(state, sole, other, this.conflicts)) {
+          out.push({ edge, value: WALL, technique: 'affinity-reach', tier: 2 });
+        }
+      }
+    }
+    return true;
+  }
+
   propagate(state: State, out: Deduction[]): boolean {
     const g = state.grid;
     for (const c of this.clues) {
@@ -1629,7 +1822,7 @@ export class AreaAffinityRule extends DlcReachRule implements Rule {
         forceMaterialExits(this.conflicts, state, comp, this.etched, c.material, c.value, 'affinity-reach', out);
       }
     }
-    return true;
+    return this.budget(state, out, 'etched') && this.budget(state, out, 'pristine');
   }
 
   placementConflict(_state: State, base: Comp, cells: readonly number[]): boolean {
@@ -1691,7 +1884,8 @@ export class PolyominoAffinityRule extends DlcReachRule implements Rule {
   private clues: readonly PolyominoAffinityClue[];
   private etched: Uint8Array;
   private hasClue: Uint8Array;
-  private byCell = new Map<number, { clue: PolyominoAffinityClue; key: ShapeKey; size: number; vars: Pt[][]; separate: boolean; compKeys: ShapeKey[] }[]>();
+  private incompatible = false;
+  private byCell = new Map<number, { sig: string; parts: string; clue: PolyominoAffinityClue; key: ShapeKey; size: number; vars: Pt[][]; separate: boolean; compKeys: ShapeKey[] }[]>();
 
   constructor(clues: readonly PolyominoAffinityClue[], etched: Uint8Array) {
     super();
@@ -1705,9 +1899,13 @@ export class PolyominoAffinityRule extends DlcReachRule implements Rule {
       const size = shapeSize(clue.shape);
       const vars = orientations(cells);
       const separate = !!clue.separate;
-      const compKeys = separate ? componentShapeKeys(cells) : [];
-      const entry = { clue, key, size, vars, separate, compKeys };
+      const compKeys = componentShapeKeys(cells);
+      const parts = compKeys.join('|');
+      const sig = separate ? 'S:' + parts : 'C:' + key;
+      const entry = { clue, key, size, vars, separate, sig, parts, compKeys };
       const list = this.byCell.get(clue.cell);
+      if (list?.some(x => x.clue.material === clue.material &&
+          (x.separate === separate ? x.sig !== sig : x.parts !== parts))) this.incompatible = true;
       if (list) list.push(entry);
       else this.byCell.set(clue.cell, [entry]);
     }
@@ -1726,6 +1924,7 @@ export class PolyominoAffinityRule extends DlcReachRule implements Rule {
   }
 
   init(state: State): boolean {
+    if (this.incompatible) return false;
     for (const c of this.clues) {
       if (!state.narrow(state.comp(c.cell), Math.max(1, shapeSize(c.shape)), state.grid.activeCount)) return false;
     }
@@ -1740,6 +1939,12 @@ export class PolyominoAffinityRule extends DlcReachRule implements Rule {
         const list = this.byCell.get(cell);
         if (!list) continue;
         for (const e of list) {
+          // A fixed layout may also satisfy a separate clue with the same pieces.
+          if (holder === A) for (const b of other.cells) {
+            if (!this.hasClue[b]) continue;
+            for (const x of this.byCell.get(b)!) if (x.clue.material === e.clue.material &&
+                (x.separate === e.separate ? x.sig !== e.sig : x.parts !== e.parts)) return true;
+          }
           if (countMaterial(holder.cells, this.etched, e.clue.material) + countMaterial(other.cells, this.etched, e.clue.material) > e.size) {
             return true;
           }
@@ -1774,8 +1979,8 @@ export class PolyominoAffinityRule extends DlcReachRule implements Rule {
       }
       if (!state.narrow(comp, Math.max(comp.lo, comp.cells.length + (entry.size - mc.length)), comp.hi)) return false;
       // Verify at least one valid placement of shape covers `mc` within reachable cells (exact mode only)
-      if (mc.length > 0 && !entry.separate) {
-        const { cells: reach } = reachableCells(this.conflicts, state, comp);
+      if ((mc.length > 0 || entry.size <= 6) && !entry.separate) {
+        const { cells: reach, dist } = reachableCells(this.conflicts, state, comp);
         const s = dlcScratchFor(g);
         if (++s.polyStamp >= 0x3fffffff) {
           s.polyReach.fill(0);
@@ -1792,6 +1997,43 @@ export class PolyominoAffinityRule extends DlcReachRule implements Rule {
           }
         }
         if (reachMat < entry.size) return false;
+        if (!mc.length) {
+          if (reachMat > 32) continue;
+          // Anchor each orientation by its first point. Ignore constraints that
+          // can only remove placements, so common cells remain mandatory.
+          let count = 0, nearest = Infinity;
+          let common: number[] = [];
+          scan: for (const a of reach) {
+            if (reachSet[a] !== ps) continue;
+            variants: for (const shape of entry.vars) {
+              const dx = a % g.w - shape[0][0], dy = Math.floor(a / g.w) - shape[0][1];
+              const cells: number[] = [];
+              for (const [x, y] of shape) {
+                const cell = (y + dy) * g.w + x + dx;
+                if (x + dx < 0 || x + dx >= g.w || reachSet[cell] !== ps) continue variants;
+                cells.push(cell);
+              }
+              if (++count > 64) break scan;
+              for (const cell of cells) nearest = Math.min(nearest, dist[cell]);
+              common = count === 1 ? cells : common.filter(cell => cells.includes(cell));
+            }
+          }
+          if (!count) return false;
+          if (count > 64) continue;
+          let needed = Math.max(nearest, common.length);
+          const exits = new Set<number>();
+          for (const cell of common) {
+            needed = Math.max(needed, dist[cell]);
+            exits.add(s.firstExit[cell]);
+          }
+          if (!state.narrow(comp, comp.cells.length + needed, comp.hi)) return false;
+          // Only a witness path's first exit can be indispensable.
+          for (const edge of exits) {
+            const alt = reachableCells(this.conflicts, state, comp, edge).cells;
+            if (common.some(cell => !alt.includes(cell))) out.push({ edge, value: JOIN, technique: 'poly-affinity-place', tier: 2 });
+          }
+          continue;
+        }
         if (!placeShape(state, comp, mc, comp.cells, reachSet, ps, entry.vars, 'poly-affinity-place', out, this.etched)) return false;
       } else if (mc.length > 0 && entry.separate) {
         const { cells: reach } = reachableCells(this.conflicts, state, comp);
@@ -1889,6 +2131,10 @@ export class EtchedPrecisionRule extends DlcReachRule implements Rule {
             out.push({ edge: e, value: WALL, technique: 'etched-quota-full', tier: 1 });
           }
         }
+        continue;
+      }
+      if (this.count === 1 && ec === 0 && twoDirectExits(this.conflicts, state, comp, this.etched, 1)) {
+        if (!state.narrow(comp, comp.cells.length + 1, comp.hi)) return false;
         continue;
       }
       const { cells: reach } = reachableCells(this.conflicts, state, comp);
@@ -2020,6 +2266,10 @@ export class MaterialRangeRule extends DlcReachRule implements Rule {
         if (mc >= this.min) continue;
       }
       if (mc < this.min) {
+        if (this.min === 1 && mc === 0 && twoDirectExits(this.conflicts, state, comp, this.etched, this.material === 'etched' ? 1 : 0)) {
+          if (!state.narrow(comp, comp.cells.length + 1, comp.hi)) return false;
+          continue;
+        }
         const { cells: reach } = reachableCells(this.conflicts, state, comp);
         const maxM = countMaterial(reach, this.etched, this.material);
         if (maxM < this.min) return false;
@@ -2079,11 +2329,83 @@ export class MeticulousRule extends DlcReachRule implements Rule {
     this.delta = opts.delta ?? [];
   }
 
+  private totalEtched = 0;
+
+  isMatch(): boolean { return this.match; }
+
+  private exceeds(size: number, etched: number, hi: number, total: number): boolean {
+    return etched * total > hi * this.totalEtched ||
+      (size - etched) * total > hi * (total - this.totalEtched);
+  }
+
+  private matchBounds(state: State, out: Deduction[]): boolean {
+    const g = state.grid, total = g.activeCount;
+    const gcd = (a: number, b: number) => {
+      while (b) [a, b] = [b, a % b];
+      return a;
+    };
+    let area = total, etched = this.totalEtched, pristine = total - etched;
+    let lo = 1, hi = total, allowed = -1n;
+    const seen = new Uint8Array(g.cells);
+    const q: number[] = [];
+    for (const c of state.comps.values()) {
+      lo = Math.max(lo, c.lo, c.cells.length);
+      hi = Math.min(hi, c.hi);
+      if (c.areaMask !== undefined) allowed &= c.areaMask;
+      const start = c.cells[0];
+      if (seen[start]) continue;
+      seen[start] = 1;
+      q.length = 0;
+      q.push(start);
+      let n = 0;
+      for (let i = 0; i < q.length; i++) {
+        const a = q[i];
+        n += this.etched[a];
+        for (let j = 0; j < g.adj[a].length; j++) {
+          const b = g.adj[a][j];
+          if (seen[b] || state.edge[g.adjEdge[a][j]] === WALL) continue;
+          seen[b] = 1;
+          q.push(b);
+        }
+      }
+      area = gcd(area, q.length);
+      etched = gcd(etched, n);
+      pristine = gcd(pristine, q.length - n);
+    }
+    let min = Infinity, max = 0, mask = 0n;
+    for (let a = lo; a <= hi; a++) {
+      if (area % a || !(allowed & (1n << BigInt(a)))) continue;
+      const e = a * this.totalEtched / total, p = a - e;
+      if (!Number.isInteger(e) || (e && etched % e) || (p && pristine % p)) continue;
+      min = Math.min(min, a);
+      max = a;
+      if (a <= 64) mask |= 1n << BigInt(a);
+    }
+    if (!max) return false;
+    for (const c of state.comps.values()) {
+      if (this.exceeds(c.cells.length, countMaterial(c.cells, this.etched, 'etched'), max, total) ||
+          !state.narrow(c, min, max) || (max <= 64 && !state.restrictAreas(c, mask))) return false;
+    }
+    for (let edge = 0; edge < g.edges; edge++) {
+      if (state.edge[edge]) continue;
+      const a = state.comp(g.edgeA[edge]), b = state.comp(g.edgeB[edge]);
+      if (this.mergeConflict(state, a, b)) out.push({ edge, value: WALL, technique: 'merge-conflict', tier: 2 });
+    }
+    return true;
+  }
+
   mergeConflict(state: State, A: Comp, B: Comp): boolean {
+    if (this.match && this.exceeds(A.cells.length + B.cells.length,
+        countMaterial(A.cells, this.etched, 'etched') + countMaterial(B.cells, this.etched, 'etched'),
+        Math.min(A.hi, B.hi), state.grid.activeCount)) return true;
     return this.replicas?.mergeConflict(state, A, B) ?? false;
   }
 
   init(state: State, out: Deduction[]): boolean {
+    if (this.match) {
+      this.totalEtched = 0;
+      for (const c of state.comps.values()) this.totalEtched += countMaterial(c.cells, this.etched, 'etched');
+    }
     if (this.replicas && !this.replicas.init(state, out)) return false;
     const g = state.grid;
     for (const c of this.gemini) {
@@ -2105,6 +2427,7 @@ export class MeticulousRule extends DlcReachRule implements Rule {
     if (!this.replicas && !this.mismatch && !this.match && !this.mingle && !this.gemini.length && !this.delta.length) return true;
     const g = state.grid;
 
+    if (this.match && !this.matchBounds(state, out)) return false;
     if (this.replicas && !this.replicas.propagate(state, out)) return false;
 
     if (this.mismatch || this.match || this.mingle || this.gemini.length || this.delta.length) {

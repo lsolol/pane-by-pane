@@ -1,3 +1,4 @@
+import { MeticulousRule } from './rules/dlc.ts';
 import { DLC_RULE_KINDS } from './types.ts';
 import { compassPair, compassPaths } from './compassPaths.ts';
 import { popcount4 } from './rules/foreign.ts';
@@ -582,7 +583,7 @@ function retryTable(state: State, last: number): boolean {
   return state.unknownCount < last && (state.unknownCount <= 60 || state.unknownCount <= Math.floor(last * 0.7));
 }
 
-const dlcKinds = new Set<string>(DLC_RULE_KINDS);
+const dlcKinds = new Set<string>([...DLC_RULE_KINDS, 'forcedBridges']);
 const tableClues = new Set(['compass', 'rose', 'solitude', 'gemini', 'polyomino', 'boxy',
   'bricky', 'watchtower', 'mismatch', 'match', 'range', 'areaNumber']);
 
@@ -990,7 +991,7 @@ function regionCases(engine: Engine, state: State, deadline?: number): Deduction
       // Test local edge support at that fixed size. Each trial only runs
       // propagation, never another comparison or a recursive solve.
       if (technique === 'match-cases' && viable && Number(choice) > 12 && !s.isComplete() &&
-          !matchPairSupport(s, Number(choice), deadline)) {
+          !g.extraEdges?.length && !matchPairSupport(s, Number(choice), deadline)) {
         viable = false;
         failure.rule = 'match';
       }
@@ -1050,7 +1051,7 @@ function regionCases(engine: Engine, state: State, deadline?: number): Deduction
     }, 'region-cases');
     if (ds.length) return ds;
   }
-  if (engine.rules.some(r => r.kind === 'match')) {
+  if (engine.rules.some(r => r.kind === 'match' || (r instanceof MeticulousRule && r.isMatch()))) {
     const c = state.compById[state.compIds[0]]!;
     const sizes = [];
     for (let i = c.lo; i <= c.hi; i++) if (g.activeCount % i === 0) sizes.push(i);

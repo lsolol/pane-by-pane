@@ -1,9 +1,9 @@
-import { vertexCells } from './grid.ts';
+import { buildEtchedMask } from './rules/dlc.ts';
 import { createEngine, initialState, propagate, verify, type Engine } from './engine.ts';
 import { JOIN, WALL, type Comp, type State } from './state.ts';
 import { DLC_RULE_KINDS, type Labels, type Puzzle } from './types.ts';
 
-const dlcKinds = new Set<string>(DLC_RULE_KINDS);
+const dlcKinds = new Set<string>([...DLC_RULE_KINDS, 'forcedBridges']);
 
 /**
  * Solver A: complete search. Its only job is to answer "how many solutions?"
@@ -39,17 +39,22 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
   const dlc = engine.rules.some(r => dlcKinds.has(r.kind));
   const clues = dlc ? new Uint8Array(engine.grid.cells) : undefined;
   if (clues) for (const c of engine.puzzle.clues) {
-    if (c.type === 'crossbridge') {
-      for (const cell of vertexCells(engine.grid, c.x, c.y)) if (cell >= 0) clues[cell]++;
-    }
     if ('cell' in c) clues[c.cell]++;
     if ('symbols' in c) for (const s of c.symbols) clues[s.cell]++;
   }
 
   const material = clues && engine.puzzle.etched?.length &&
-    engine.puzzle.clues.some(c => ['sectioned', 'submatch', 'etchedBoxy', 'pristineNonBoxy'].includes(c.type)) &&
+    engine.puzzle.clues.some(c => ['sectioned', 'submatch', 'etchedBoxy', 'etchedNonBoxy', 'pristineBoxy', 'pristineNonBoxy'].includes(c.type)) &&
     clues.reduce((n, v) => n + Number(v > 0), 0) * 4 <= engine.grid.activeCount
-    ? new Set(engine.puzzle.etched) : undefined;
+    ? buildEtchedMask(engine.grid, engine.puzzle.etched) : undefined;
+
+  // initialState already ran full propagation.
+  if (clues && nodeLimit >= 200 && start.unknownCount >= 16) {
+    const now = Date.now();
+    const end = deadlineMs === undefined ? now + 250
+      : Math.min(deadlineMs, now + Math.min(600, Math.floor((deadlineMs - now) / 4)));
+    if (!probeRoot(engine, start, clues, end)) return res;
+  }
 
   // Iterative DFS avoids deep call-stack growth on large grids (up to 20x20).
   const stack: State[] = [start];
@@ -84,8 +89,49 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
   return res;
 }
 
+function probeRoot(engine: Engine, root: State, clues: Uint8Array, end: number): boolean {
+  const g = engine.grid;
+  const priority = new Int32Array(g.cells);
+  for (let pass = 0; pass < 2 && Date.now() < end; pass++) {
+    const before = root.unknownCount;
+    for (const c of root.comps.values()) {
+      priority[c.id] = (c.cells.some(x => clues[x]) ? 4 : 0) +
+        (c.lo === c.hi || c.shapes ? 2 : 0) + Number(c.cells.length < c.lo);
+    }
+    const score = (e: number) => priority[root.compOf[g.edgeA[e]]] + priority[root.compOf[g.edgeB[e]]];
+    const edges: number[] = [];
+    for (let e = 0; e < g.edges; e++) if (!root.edge[e]) edges.push(e);
+    edges.sort((a, b) => score(b) - score(a));
+    for (const e of edges) {
+      if (root.edge[e]) continue;
+      if (Date.now() >= end) return true;
+      const wall = root.clone();
+      if (!wall.setEdge(e, WALL) || !propagate(engine, wall, { small: true })) {
+        if (!root.setEdge(e, JOIN)) return false;
+      } else {
+        if (Date.now() >= end) return true;
+        const join = root.clone();
+        if (!join.setEdge(e, JOIN) || !propagate(engine, join, { small: true })) {
+          if (!root.setEdge(e, WALL)) return false;
+        } else {
+          const count = root.unknownCount;
+          for (const i of edges) {
+            const v = wall.edge[i];
+            if (!root.edge[i] && (v === JOIN || v === WALL) && v === join.edge[i] && !root.setEdge(i, v)) return false;
+          }
+          if (root.unknownCount === count) continue;
+        }
+      }
+      if (!propagate(engine, root)) return false;
+      if (root.isComplete()) return true;
+    }
+    if (before === root.unknownCount) break;
+  }
+  return true;
+}
+
 /** Pick the unknown edge on the most constrained open component. */
-export function chooseEdge(state: State, clues?: Uint8Array, material?: ReadonlySet<number>): number {
+export function chooseEdge(state: State, clues?: Uint8Array, material?: Uint8Array): number {
   let bestScore = Infinity;
   let bestEdge = -1;
   for (const id of state.compIds) {
@@ -104,8 +150,8 @@ export function chooseEdge(state: State, clues?: Uint8Array, material?: Readonly
     let score = count * 4 + tight - Math.min(comp.cells.length, 3) * 0.1;
     if (clues) {
       if (material && comp.cells.length > 1) {
-        const firstMaterial = material.has(comp.cells[0]);
-        if (comp.cells.some(cell => material.has(cell) !== firstMaterial)) score -= 0.35;
+        const firstMaterial = material[comp.cells[0]];
+        if (comp.cells.some(cell => material[cell] !== firstMaterial)) score -= 0.35;
       }
       // Resolve forced growth and clue-bearing components before free cells.
       score -= (comp.cells.length < comp.lo ? 5 : 0) + 5 * Math.min(marks, 2)

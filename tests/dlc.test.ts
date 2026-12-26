@@ -612,3 +612,130 @@ test('DLC witnesses preserve all verified partitions on seeded holed grids with 
   }
   assert.ok(solvable >= 20);
 });
+
+test('DLC frame masks and shape signatures reject only incompatible clues', () => {
+  const engine = createEngine({ width: 3, height: 3, clues: [
+    { type: 'anchor', cell: 4, side: 'up' }, { type: 'balloon', cell: 5, side: 'up' },
+  ] });
+  const state = new State(engine.grid);
+  const anchor = engine.rules.find(r => r instanceof AnchorRule)!;
+  assert.ok(anchor.mergeConflict(state, state.comp(4), state.comp(5)));
+  assert.ok(anchor.mergeConflict(state, state.comp(5), state.comp(4)));
+  const clue = { type: 'polyominoAffinity', cell: 0, material: 'etched', shape: '0,0;1,0;2,0' } as const;
+  const bend = { ...clue, shape: '0,0;1,0;1,1' };
+  const mask = buildEtchedMask(engine.grid, [0, 1, 2]);
+  assert.equal(new PolyominoAffinityRule([clue, bend], mask).init(state), false);
+  const rule = new PolyominoAffinityRule([clue, { ...bend, cell: 1 }], mask);
+  assert.ok(rule.mergeConflict(state, state.comp(0), state.comp(1)));
+  const compatible = new PolyominoAffinityRule([clue, { ...clue, separate: true }], mask);
+  assert.ok(compatible.init(state));
+});
+
+test('Submatch with two sections requires equal totals and caps each material', () => {
+  const g = makeGrid(4, 2);
+  assert.equal(new SubmatchRule(buildEtchedMask(g, [0, 1]), 2).init(new State(g)), false);
+  const rule = new SubmatchRule(buildEtchedMask(g, [0, 1, 2, 3]), 2);
+  const state = new State(g);
+  assert.ok(state.setEdge(edgeBetween(g, 0, 1), JOIN));
+  assert.ok(state.narrow(state.comp(0), 2, 4));
+  assert.ok(rule.mergeConflict(state, state.comp(0), state.comp(2)));
+  const out: Deduction[] = [];
+  assert.ok(rule.propagate(state, out));
+  assert.equal(state.comp(0).lo, 4);
+  assert.ok(out.some(d => d.edge === edgeBetween(g, 1, 2) && d.value === WALL));
+});
+
+test('Meticulous Match intersects pocket sizes and material capacities', () => {
+  const g = makeGrid(4, 2);
+  const rule = new MeticulousRule(buildEtchedMask(g, [0, 1, 2, 3]), [], { match: true });
+  const state = new State(g);
+  assert.ok(rule.isMatch() && rule.init(state, []));
+  for (const a of [1, 5]) assert.ok(state.setEdge(edgeBetween(g, a, a + 1), WALL));
+  assert.ok(rule.propagate(state, []));
+  assert.equal(state.comp(0).areaMask, 20n); // two or four
+  assert.ok(state.narrow(state.comp(0), 2, 2));
+  assert.ok(rule.mergeConflict(state, state.comp(0), state.comp(1)));
+  const uneven = new MeticulousRule(buildEtchedMask(g, [0, 1, 4, 2]), [], { match: true });
+  const other = new State(g);
+  assert.ok(uneven.init(other, []));
+  for (const a of [1, 5]) assert.ok(other.setEdge(edgeBetween(g, a, a + 1), WALL));
+  assert.ok(uneven.propagate(other, []));
+  assert.equal(other.comp(0).hi, 2);
+});
+
+test('empty material affinity needs an actual placement and a path to every common cell', () => {
+  const g = makeGrid(5, 1);
+  const clue = { type: 'polyominoAffinity', cell: 0, material: 'etched', shape: '0,0;1,0' } as const;
+  const rule = new PolyominoAffinityRule([clue], buildEtchedMask(g, [3, 4]));
+  const state = new State(g), out: Deduction[] = [];
+  assert.ok(rule.propagate(state, out));
+  assert.equal(state.comp(0).lo, 5);
+  assert.ok(out.some(d => d.value === JOIN && d.edge === edgeBetween(g, 0, 1)));
+  assert.equal(new PolyominoAffinityRule([clue], buildEtchedMask(g, [2, 4])).propagate(new State(g), []), false);
+});
+
+test('Area Affinity clique cannot spend the same material twice', () => {
+  const g = makeGrid(3, 2);
+  const clue = { type: 'areaAffinity', cell: 0, material: 'etched', value: 1 } as const;
+  const clues = [clue, { ...clue, cell: 2, value: 2 }];
+  const scarce = new AreaAffinityRule(clues, buildEtchedMask(g, [3, 5]));
+  assert.equal(scarce.propagate(new State(g), []), false);
+  const exact = new AreaAffinityRule(clues, buildEtchedMask(g, [0, 3, 5]));
+  exact.setConflictRules([exact]);
+  const state = new State(g);
+  assert.ok(state.narrow(state.comp(2), 1, 4));
+  assert.ok(exact.propagate(state, []));
+  assert.equal(state.comp(3).hi, 4);
+});
+
+test('Sectioned non-boxy lower bounds respect balance, symmetry and bridges', () => {
+  for (const etched of [false, true]) for (const bridge of [false, true]) {
+    const engine = createEngine({ width: 4, height: 2, etched: [0, 2, 3, 5],
+      cornerBridges: bridge ? [{ a: 0, b: 5 }] : [], clues: [
+        { type: 'sectioned', count: 2 }, { type: etched ? 'etchedNonBoxy' : 'pristineNonBoxy' },
+        { type: 'balance', cell: 1, lean: 'equal' },
+        { type: 'balance', cell: 2, lean: etched ? 'pristine' : 'etched' },
+      ] });
+    const state = new State(engine.grid);
+    assert.ok(engine.rules.find(r => r instanceof SectionedRule)!.init(state, []));
+    assert.deepEqual([0, 1, 2].map(c => state.comp(c).lo), bridge ? [2, 2, 2] : [4, 6, 7]);
+  }
+});
+
+test('DLC root probes preserve exhaustive randomized Meticulous Match partitions', () => {
+  let seed = 897;
+  const cells = Array.from({ length: 12 }, (_, i) => i);
+  for (let trial = 0; trial < 5; trial++) {
+    for (let i = 11; i > 0; i--) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const j = seed % (i + 1);
+      [cells[i], cells[j]] = [cells[j], cells[i]];
+    }
+    const engine = createEngine({ width: 4, height: 3, etched: cells.slice(0, 6),
+      clues: [{ type: 'meticulous' }, { type: 'match' }] });
+    assert.ok(initialState(engine)!.unknownCount >= 16);
+    // Enumerate all equal-size partitions independently, fixing the least
+    // remaining cell in each group to avoid permutations of region labels.
+    const expected = new Set<string>(), labels = new Int32Array(12);
+    function visit(rest: number, size: number, id: number) {
+      if (!rest) {
+        if (verify(engine, labels)) expected.add(labels.join());
+        return;
+      }
+      const first = rest & -rest;
+      for (let group = rest; group; group = (group - 1) & rest) {
+        if (!(group & first)) continue;
+        let n = 0;
+        for (let bits = group; bits; bits &= bits - 1) n++;
+        if (n !== size) continue;
+        for (let i = 0; i < 12; i++) if (group & (1 << i)) labels[i] = id;
+        visit(rest ^ group, size, id + 1);
+      }
+    }
+    for (const size of [1, 2, 3, 4, 6, 12]) visit(4095, size, 0);
+    const result = solve(engine, { limit: expected.size + 1 });
+    assert.equal(result.aborted, false);
+    assert.deepEqual(new Set(result.solutions.map(l => l.join())), expected);
+    assert.equal(solve(engine, { limit: 1 }).solutions.length, 1);
+  }
+});
