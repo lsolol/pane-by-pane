@@ -105,12 +105,14 @@ export class FenceShapeRule implements Rule {
         rots,
       };
     });
+    // A three-sided fence can still extend through a diagonal bridge.
+    const bridged = new Set(g.extraEdges?.flat());
     this.adjDeadEnds = [];
     for (let i = 0; i < this.prepared.length; i++) {
       const f = this.prepared[i];
-      if (f.wallCount !== 3) continue;
+      if (f.wallCount !== 3 || bridged.has(f.cell)) continue;
       for (const [e, n] of [[f.e1, f.n1], [f.e2, f.n2]] as const) {
-        if (e < 0 || n < 0) continue;
+        if (e < 0 || n < 0 || bridged.has(n)) continue;
         const j = byCell.get(n);
         if (j !== undefined && this.prepared[j].wallCount === 3) {
           this.adjDeadEnds.push([e, f.cell, n]);

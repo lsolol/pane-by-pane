@@ -70,6 +70,7 @@ function hypoSkillWeight(tier: number): number {
 export const SKILL_WEIGHT: Record<string, number> = {
   // Tier 1: Trivial / direct local facts
   'fixed-wall': 0.05,
+  'bridge-join': 0.05,
   'marker-wall': 0.08,
   'same-symbol': 0.10,
   'one-symbol': 0.12,
@@ -176,7 +177,7 @@ function traceScore(base: number, denom: number, cover: number, peak: number,
 function staticDifficultyBase(engine: Engine): number {
   const g = engine.grid;
   const rk = new Set<string>();
-  for (const r of engine.rules) if (r.kind !== 'core') rk.add(r.kind);
+  for (const r of engine.rules) if (r.kind !== 'core' && r.kind !== 'forcedBridges') rk.add(r.kind);
   let clueCells = 0;
   for (const c of engine.puzzle.clues) {
     if ('cell' in c) clueCells++;
@@ -422,6 +423,7 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
 
 /** Human-readable names for techniques (used by the web UI's hints). */
 export const TECHNIQUE_LABELS: Record<string, string> = {
+  'bridge-join': '유리 다리 양쪽은 같은 영역입니다',
   'fixed-wall': '미리 그어진 경계선입니다',
   'marker-wall': '마커가 있는 자리는 경계선입니다',
   'same-symbol': '같은 기호끼리는 한 구역이 될 수 없습니다',

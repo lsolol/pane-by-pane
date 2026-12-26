@@ -122,6 +122,7 @@ export interface BuildWalkthroughOptions {
  */
 export const TECHNIQUE_TO_LESSON: Record<string, string> = {
   'fixed-wall': 'border',
+  'bridge-join': 'dlcCrossbridge',
   'marker-wall': 'border',
   'same-symbol': 'roseSeparate',
   'one-symbol': 'roseSeparate',
@@ -201,6 +202,7 @@ export const TECHNIQUE_TO_LESSON: Record<string, string> = {
 
 export const SIMPLE_BATCH_TECHNIQUES = new Set([
   'fixed-wall',
+  'bridge-join',
   'marker-wall',
   'same-symbol',
   'one-symbol',
@@ -1030,6 +1032,7 @@ export function buildWalkthrough(puzzle: Puzzle, opts: BuildWalkthroughOptions =
 const TECHNIQUE_NAMES: Record<WalkthroughLang, Record<string, string>> = {
   zh: {
     'fixed-wall': '既定边界',
+    'bridge-join': '既定玻璃桥连通',
     'marker-wall': '标记边界',
     'same-symbol': '同符号隔离',
     'one-symbol': '单符号分隔',
@@ -1108,6 +1111,7 @@ const TECHNIQUE_NAMES: Record<WalkthroughLang, Record<string, string>> = {
   },
   en: {
     'fixed-wall': 'Given Border',
+    'bridge-join': 'Glass Bridge Channel',
     'marker-wall': 'Marker Border',
     'same-symbol': 'Same-Symbol Separation',
     'one-symbol': 'Single-Symbol Separation',
@@ -1186,6 +1190,7 @@ const TECHNIQUE_NAMES: Record<WalkthroughLang, Record<string, string>> = {
   },
   ko: {
     'fixed-wall': '주어진 경계선',
+    'bridge-join': '유리 다리 연결',
     'marker-wall': '표식 경계선',
     'same-symbol': '같은 기호 분리',
     'one-symbol': '단일 기호 분리',
@@ -1267,6 +1272,7 @@ const TECHNIQUE_NAMES: Record<WalkthroughLang, Record<string, string>> = {
 const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
   zh: {
     'fixed-wall': '棋盘既定边线直接构成不可跨越的区域边界。',
+    'bridge-join': '实心玻璃桥直接连通两端格子，无法切割，因此两侧必属同一区域。',
     'marker-wall': '边线上的规则标记要求此处必须为边界。',
     'same-symbol': '同一区域内不允许包含该组相同条件，因此在两者之间画上边界。',
     'one-symbol': '每个区域至多容纳一个该类核心线索，两枚线索不能合并进同一区域。',
@@ -1345,6 +1351,7 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
   },
   en: {
     'fixed-wall': 'This border is printed directly on the board and cannot be crossed.',
+    'bridge-join': 'A solid glass bridge permanently connects its two diagonal cells into the same region.',
     'marker-wall': 'An edge clue sits here, forcing this edge to stay a border.',
     'same-symbol': 'The active rules forbid joining these two cells into one region, so separate them with a border.',
     'one-symbol': 'Each region may hold only one clue symbol of this kind, forcing a border between the two.',
@@ -1423,6 +1430,7 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
   },
   ko: {
     'fixed-wall': '처음부터 퍼즐에 주어진 경계선입니다.',
+    'bridge-join': '유리 다리로 이어진 양쪽 칸은 자를 수 없어 항상 같은 구역에 속합니다.',
     'marker-wall': '변 위 단서 표식으로 인해 경계선이 고정됩니다.',
     'same-symbol': '같은 조건 칸끼리는 한 구역으로 합칠 수 없어 경계를 긋습니다.',
     'one-symbol': '한 구역에는 핵심 기호가 하나만 들어갈 수 있어 두 기호 사이를 나눕니다.',

@@ -369,10 +369,8 @@ export function deriveClueUnits(g: Grid, labels: Labels, rng: Rng, opt: ClueOpti
           const bl = vy * g.w + (vx - 1);
           const br = vy * g.w + vx;
           if (!g.active[tl] || !g.active[tr] || !g.active[bl] || !g.active[br]) continue;
-          if (labels[tl] !== labels[tr] && labels[tl] !== labels[bl] && labels[br] !== labels[tr] && labels[br] !== labels[bl]) {
+          if (labels[tl] === labels[br] && labels[tr] === labels[bl] && labels[tl] !== labels[tr]) {
             candidates.push({ x: vx, y: vy, pair: 'main' });
-          } else if (labels[tr] !== labels[tl] && labels[tr] !== labels[br] && labels[bl] !== labels[tl] && labels[bl] !== labels[br]) {
-            candidates.push({ x: vx, y: vy, pair: 'anti' });
           }
         }
       }

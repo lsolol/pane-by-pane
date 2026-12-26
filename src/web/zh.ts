@@ -325,6 +325,7 @@ export const zh: Messages = {
       'etched-quota-full': '区域内的蚀刻格数已达配额。',
       'etched-quota-reach': '要凑齐蚀刻格配额，必须经过这里。',
       'crossbridge-split': '交叉桥周围共边的两格必须分开。',
+      'bridge-join': '玻璃桥连通的两格必定属于同一区域。',
       'fixed-wall': '这里有一条预设的分界线。',
       'marker-wall': '边线索所在的格边必须是分界线。',
       'same-symbol': '两个相同符号不能处于同一区域。',

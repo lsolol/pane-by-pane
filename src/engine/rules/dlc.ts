@@ -1,6 +1,6 @@
 import { isRectangle } from './boxy.ts';
 import type { Grid } from '../grid.ts';
-import { vertexCells } from '../grid.ts';
+import { edgeBetween, vertexCells } from '../grid.ts';
 import { canonical, orientations, parseKey, regionKey, shapeSize, type Pt, type ShapeKey } from '../shape.ts';
 import { JOIN, UNKNOWN, WALL, type Comp, type State } from '../state.ts';
 import type {
@@ -540,24 +540,17 @@ function propagateReplicaPairs(
   return true;
 }
 
-// A key can span multiple regions or multiple symbols, never both.
-// Remember both facts so the outcome does not depend on clue order.
 class ReplicaKeys {
   readonly bySymbol = new Map<number, string>();
-  private owners = new Map<string, { region: number; symbol: number; mixed: boolean; shared: boolean }>();
+  private byKey = new Map<string, number>();
 
-  add(symbol: number, region: number, key: string): boolean {
+  add(symbol: number, key: string): boolean {
     const prev = this.bySymbol.get(symbol);
-    if (prev !== undefined && prev !== key) return false;
+    if (prev !== undefined) return prev === key;
+    if (this.byKey.has(key)) return false;
     this.bySymbol.set(symbol, key);
-    const owner = this.owners.get(key);
-    if (!owner) {
-      this.owners.set(key, { region, symbol, mixed: false, shared: false });
-      return true;
-    }
-    owner.mixed ||= owner.symbol !== symbol;
-    owner.shared ||= owner.region !== region;
-    return !(owner.mixed && owner.shared);
+    this.byKey.set(key, symbol);
+    return true;
   }
 }
 
@@ -582,16 +575,43 @@ export class ReplicasRule implements Rule {
     return this.etched ? meticulousTranslationKey(w, cells, this.etched) : translationKey(w, cells);
   }
 
-  init(): boolean { return true; }
+  init(state: State, out: Deduction[]): boolean {
+    for (let i = 0; i < this.clues.length; i++) {
+      const a = this.clues[i];
+      for (let j = 0; j < i; j++) {
+        const b = this.clues[j];
+        if (a.symbol === b.symbol) continue;
+        const edge = edgeBetween(state.grid, a.cell, b.cell);
+        if (edge >= 0) out.push({ edge, value: WALL, technique: 'replicas-diff', tier: 1 });
+      }
+    }
+    return true;
+  }
+
+  mergeConflict(state: State, A: Comp, B: Comp): boolean {
+    let symbol: number | undefined;
+    for (let i = 0; i < this.clues.length; i++) {
+      const clue = this.clues[i];
+      const id = state.compOf[clue.cell];
+      if (id !== A.id && id !== B.id) continue;
+      if (symbol !== undefined && symbol !== clue.symbol) return true;
+      symbol = clue.symbol;
+    }
+    return false;
+  }
 
   propagate(state: State, out: Deduction[]): boolean {
     const g = state.grid;
+    const owners = new Map<number, number>();
     const keys = new ReplicaKeys();
     const templates = new Map<number, readonly number[]>();
     for (const { cell, symbol } of this.clues) {
       const comp = state.comp(cell);
+      const owner = owners.get(comp.id);
+      if (owner !== undefined && owner !== symbol) return false;
+      owners.set(comp.id, symbol);
       if (!state.isClosed(comp)) continue;
-      if (!keys.add(symbol, comp.id, this.key(g.w, comp.cells))) return false;
+      if (!keys.add(symbol, this.key(g.w, comp.cells))) return false;
       templates.set(symbol, comp.cells);
     }
 
@@ -629,7 +649,10 @@ export class ReplicasRule implements Rule {
     for (const clue of this.clues) {
       if (inside[clue.cell] !== stamp) continue;
       for (const other of this.clues) {
-        if (inside[other.cell] === stamp) continue;
+        if (inside[other.cell] === stamp) {
+          if (other.symbol !== clue.symbol) return true;
+          continue;
+        }
         const comp = state.comp(other.cell);
         if (!state.isClosed(comp)) continue;
         key ??= this.key(state.grid.w, cells);
@@ -643,7 +666,7 @@ export class ReplicasRule implements Rule {
     const keys = new ReplicaKeys();
     for (const { cell, symbol } of this.clues) {
       const id = labels[cell];
-      if (!regions[id] || !keys.add(symbol, id, this.key(grid.w, regions[id]))) return false;
+      if (!regions[id] || !keys.add(symbol, this.key(grid.w, regions[id]))) return false;
     }
     return true;
   }
@@ -1694,11 +1717,17 @@ export class EtchedPrecisionRule implements Rule {
   }
 
   regionSizes(): RegionSizes {
-    return {};
+    return this.count >= 1 ? { lo: this.count } : {};
   }
 
-  init(): boolean {
-    return true;
+  init(state: State): boolean {
+    if (this.count < 1) return true;
+    let total = 0;
+    for (const comp of state.comps.values()) {
+      total += countMaterial(comp.cells, this.etched, 'etched');
+      if (!state.narrow(comp, Math.max(comp.lo, this.count), comp.hi)) return false;
+    }
+    return total > 0 && total % this.count === 0;
   }
 
   mergeConflict(_state: State, A: Comp, B: Comp): boolean {
@@ -1711,7 +1740,7 @@ export class EtchedPrecisionRule implements Rule {
       const ec = countMaterial(comp.cells, this.etched, 'etched');
       if (ec > this.count) return false;
       if (state.isClosed(comp)) {
-        if (ec !== 0 && ec !== this.count) return false;
+        if (ec !== this.count) return false;
         continue;
       }
       if (ec === this.count) {
@@ -1723,7 +1752,6 @@ export class EtchedPrecisionRule implements Rule {
         }
         continue;
       }
-      if (ec === 0) continue; // pure-pristine region is allowed (QTA-008 / QTA-014)
       const { cells: reach } = reachableCells(state, comp);
       const maxE = countMaterial(reach, this.etched, 'etched');
       if (maxE < this.count) return false;
@@ -1746,13 +1774,13 @@ export class EtchedPrecisionRule implements Rule {
 
   placementConflict(_state: State, _base: Comp, cells: readonly number[]): boolean {
     const ec = countMaterial(cells, this.etched, 'etched');
-    return ec !== 0 && ec !== this.count;
+    return ec !== this.count;
   }
 
   check(_grid: Grid, _labels: Labels, regions: number[][]): boolean {
     return regions.every((reg) => {
       const ec = countMaterial(reg, this.etched, 'etched');
-      return ec === 0 || ec === this.count;
+      return ec === this.count;
     });
   }
 }
@@ -1824,11 +1852,18 @@ export class MaterialRangeRule implements Rule {
   }
 
   regionSizes(): RegionSizes {
-    return {};
+    return this.min >= 1 ? { lo: this.min } : {};
   }
 
   init(state: State): boolean {
-    return this.min <= this.max && state.grid.activeCount >= 0;
+    if (this.min > this.max) return false;
+    if (this.min < 1) return true;
+    let total = 0;
+    for (const comp of state.comps.values()) {
+      total += countMaterial(comp.cells, this.etched, this.material);
+      if (!state.narrow(comp, Math.max(comp.lo, this.min), comp.hi)) return false;
+    }
+    return total >= this.min;
   }
 
   mergeConflict(_state: State, A: Comp, B: Comp): boolean {
@@ -1841,7 +1876,7 @@ export class MaterialRangeRule implements Rule {
       const mc = countMaterial(comp.cells, this.etched, this.material);
       if (mc > this.max) return false;
       if (state.isClosed(comp)) {
-        if (mc !== 0 && mc < this.min) return false;
+        if (mc < this.min) return false;
         continue;
       }
       if (mc === this.max) {
@@ -1853,7 +1888,7 @@ export class MaterialRangeRule implements Rule {
         }
         if (mc >= this.min) continue;
       }
-      if (mc > 0 && mc < this.min) {
+      if (mc < this.min) {
         const { cells: reach } = reachableCells(state, comp);
         const maxM = countMaterial(reach, this.etched, this.material);
         if (maxM < this.min) return false;
@@ -1877,13 +1912,13 @@ export class MaterialRangeRule implements Rule {
 
   placementConflict(_state: State, _base: Comp, cells: readonly number[]): boolean {
     const mc = countMaterial(cells, this.etched, this.material);
-    return mc !== 0 && (mc < this.min || mc > this.max);
+    return mc < this.min || mc > this.max;
   }
 
   check(_grid: Grid, _labels: Labels, regions: number[][]): boolean {
     return regions.every((reg) => {
       const mc = countMaterial(reg, this.etched, this.material);
-      return mc === 0 || (mc >= this.min && mc <= this.max);
+      return mc >= this.min && mc <= this.max;
     });
   }
 }
@@ -1914,7 +1949,12 @@ export class MeticulousRule implements Rule {
     this.delta = opts.delta ?? [];
   }
 
+  mergeConflict(state: State, A: Comp, B: Comp): boolean {
+    return this.replicas?.mergeConflict(state, A, B) ?? false;
+  }
+
   init(state: State, out: Deduction[]): boolean {
+    if (this.replicas && !this.replicas.init(state, out)) return false;
     const g = state.grid;
     for (const c of this.gemini) {
       const idx = g.adj[c.edge.a].indexOf(c.edge.b);
@@ -2057,6 +2097,28 @@ export class MeticulousRule implements Rule {
   }
 }
 
+/** Solid glass channels also occur independently of crossbridge clues. */
+export class ForcedBridgesRule implements Rule {
+  readonly kind = 'forcedBridges';
+
+  init(state: State, out: Deduction[]): boolean {
+    const g = state.grid;
+    for (const [a, b] of g.extraEdges ?? []) {
+      out.push({ edge: edgeBetween(g, a, b), value: JOIN, technique: 'bridge-join', tier: 1 });
+    }
+    return true;
+  }
+
+  propagate(state: State): boolean {
+    const g = state.grid;
+    return g.extraEdges?.every(([a, b]) => state.edge[edgeBetween(g, a, b)] !== WALL) ?? true;
+  }
+
+  check(grid: Grid, labels: Labels): boolean {
+    return grid.extraEdges?.every(([a, b]) => labels[a] === labels[b]) ?? true;
+  }
+}
+
 /** 12. Crossbridge (DLC): connects diagonally opposite cells across vertex (x, y)
  *  without merging crossing paths through the corner. */
 export class CrossbridgeRule implements Rule {
@@ -2076,6 +2138,18 @@ export class CrossbridgeRule implements Rule {
 
   init(): boolean {
     return true;
+  }
+
+  mergeConflict(state: State, A: Comp, B: Comp): boolean {
+    for (const c of this.clues) {
+      const cells = this.bridgeCells(state.grid, c);
+      if (!cells) return false;
+      const [b1, b2, x1, x2] = cells;
+      const onBridge = (k: Comp) => state.comp(b1) === k || state.comp(b2) === k;
+      const across = (k: Comp) => state.comp(x1) === k || state.comp(x2) === k;
+      if ((onBridge(A) && across(B)) || (onBridge(B) && across(A))) return true;
+    }
+    return false;
   }
 
   propagate(state: State, out: Deduction[]): boolean {

@@ -19,6 +19,7 @@ import {
   BalloonRule,
   CalipersRule,
   CrossbridgeRule,
+  ForcedBridgesRule,
   EtchedBoxyRule,
   EtchedNonBoxyRule,
   EtchedPrecisionRule,
@@ -42,6 +43,7 @@ function ofType<T extends Clue['type']>(clues: Clue[], t: T): Extract<Clue, { ty
 /** Build rule objects for a puzzle. The core propagator is always last. */
 export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   const rules: Rule[] = [];
+  if (grid.extraEdges?.length) rules.push(new ForcedBridgesRule());
   if (puzzle.walls?.length) rules.push(new FixedWallsRule(puzzle.walls, grid));
   const an = ofType(puzzle.clues, 'areaNumber');
   if (an.length) rules.push(new AreaNumberRule(an));

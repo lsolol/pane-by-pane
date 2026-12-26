@@ -38,42 +38,100 @@ test('DLC rule helpers: translationKey, regionAspect, touchesFrameSide, material
   assert.equal(materialSections(g, [0, 1, 2, 5], etched).length, 2);
 });
 
-test('Replicas compare different symbols only across distinct regions', () => {
+test('Replicas allow only matching symbols in one region, including under Meticulous', () => {
   for (const meticulous of [false, true]) {
-    const puzzle: Puzzle = {
-      width: 2, height: 2,
-      clues: [
-        { type: 'replicas', cell: 0, symbol: 0 },
-        { type: 'replicas', cell: 1, symbol: 1 },
-      ],
-    };
-    if (meticulous) puzzle.clues.push({ type: 'meticulous' });
+    for (const symbol of [0, 1]) {
+      const same = symbol === 0;
+      const puzzle: Puzzle = {
+        width: 2, height: 2,
+        clues: [
+          { type: 'replicas', cell: 0, symbol: 0 },
+          { type: 'replicas', cell: 1, symbol },
+        ],
+      };
+      if (meticulous) puzzle.clues.push({ type: 'meticulous' });
+      const engine = createEngine(puzzle);
+      const rows = Int32Array.from([0, 0, 1, 1]);
+      const columns = Int32Array.from([0, 1, 0, 1]);
+      assert.equal(verify(engine, rows), same);
+      assert.equal(verify(engine, columns), same);
+      if (meticulous) assert.equal(verify(createEngine({ ...puzzle, etched: [0] }), columns), !same);
+
+      const rule = engine.rules.find(r => r.kind === (meticulous ? 'meticulous' : 'replicas'))!;
+      const state = new State(engine.grid);
+      const edge = edgeBetween(engine.grid, 0, 1);
+      const out: Parameters<typeof rule.init>[1] = [];
+      assert.ok(rule.init(state, out));
+      assert.deepEqual(out, same ? [] : [{ edge, value: WALL, technique: 'replicas-diff', tier: 1 }]);
+      assert.equal(rule.mergeConflict!(state, state.comp(0), state.comp(1)), !same);
+      assert.equal(rule.placementConflict!(state, state.comp(0), [0, 1], Int32Array.from([1, 1, 0, 0]), 1), !same);
+      assert.ok(state.setEdge(edge, JOIN));
+      assert.equal(rule.propagate(state, []), same);
+      assert.equal(rule.propagate(stateFromLabels(engine.grid, rows), []), same);
+      const closed = stateFromLabels(engine.grid, columns);
+      assert.equal(rule.propagate(closed, []), same);
+      assert.equal(rule.placementConflict!(closed, closed.comp(0), [0, 2], Int32Array.from([1, 0, 1, 0]), 1), !same);
+    }
+  }
+});
+
+test('Crossbridges and standalone corner bridges force every glass channel to join', () => {
+  const puzzles: Puzzle[] = [
+    { width: 2, height: 2, clues: [{ type: 'crossbridge', x: 1, y: 1, pair: 'main' }] },
+    { width: 2, height: 2, clues: [], cornerBridges: [{ a: 0, b: 3 }] },
+  ];
+  for (const puzzle of puzzles) {
     const engine = createEngine(puzzle);
-    const rows = Int32Array.from([0, 0, 1, 1]);
-    assert.ok(verify(engine, rows));
-    assert.equal(verify(engine, Int32Array.from([0, 1, 0, 1])), false);
-    const rule = engine.rules.find(r => r.kind === (meticulous ? 'meticulous' : 'replicas'))!;
+    assert.equal(verify(engine, Int32Array.from([0, 1, 2, 3])), false);
+    assert.equal(engine.grid.extraEdges?.length, puzzle.cornerBridges ? 1 : 2);
+    const { solutions } = solve(puzzle, { limit: 20 });
+    assert.ok(solutions.length);
+    for (const labels of solutions) {
+      for (const [a, b] of engine.grid.extraEdges!) assert.equal(labels[a], labels[b]);
+    }
+  }
+});
+
+test('Positive material requirements apply even to regions with none of that material', () => {
+  for (const clue of [
+    { type: 'etchedPrecision', count: 1 },
+    { type: 'etchedRange', min: 1 },
+    { type: 'pristineRange', min: 1 },
+  ] as const) {
+    const puzzle = { width: 2, height: 1, etched: [0], clues: [clue] };
+    const engine = createEngine(puzzle);
+    assert.equal(verify(engine, Int32Array.from([0, 1])), false);
+    assert.ok(verify(engine, Int32Array.from([0, 0])));
+    const rule = engine.rules.find(r => r.kind === clue.type)!;
     const state = new State(engine.grid);
+    const cell = clue.type === 'pristineRange' ? 0 : 1;
+    assert.ok(rule.placementConflict!(state, state.comp(cell), [cell], Int32Array.from([1 - cell, cell]), 1));
     const out: Parameters<typeof rule.init>[1] = [];
     assert.ok(rule.init(state, out));
     assert.ok(rule.propagate(state, out));
-    assert.deepEqual(out, []);
-    assert.ok(state.setEdge(edgeBetween(engine.grid, 0, 1), JOIN));
-    assert.ok(rule.propagate(state, out));
-    assert.ok(rule.propagate(stateFromLabels(engine.grid, rows), []));
-    const columns = stateFromLabels(engine.grid, Int32Array.from([0, 1, 0, 1]));
-    assert.equal(rule.propagate(columns, []), false);
-    assert.ok(rule.placementConflict!(columns, columns.comp(0), [0, 2], Int32Array.from([1, 0, 1, 0]), 1));
-
-    // A second A region conflicts with B in the first, even if A was seen first.
-    const extra = { type: 'replicas' as const, cell: 2, symbol: 0 };
-    for (const clues of [[extra, ...puzzle.clues], [...puzzle.clues, extra]]) {
-      assert.equal(verify(createEngine({ ...puzzle, clues }), rows), false);
-    }
-    if (meticulous) {
-      assert.ok(verify(createEngine({ ...puzzle, etched: [0] }), Int32Array.from([0, 1, 0, 1])));
-    }
+    assert.ok(out.some(d => d.value === JOIN && d.edge === 0));
+    assert.equal(rule.propagate(stateFromLabels(engine.grid, Int32Array.from([0, 1])), []), false);
   }
+});
+
+test('Adjacent three-sided fences can extend through a bridge beside a hole', () => {
+  const puzzle: Puzzle = {
+    width: 3, height: 2, holes: [2, 3, 4], cornerBridges: [{ a: 1, b: 5 }],
+    clues: [
+      { type: 'fenceShape', cell: 0, sides: 7 },
+      { type: 'fenceShape', cell: 1, sides: 7 },
+      { type: 'range', min: 3 },
+    ],
+  };
+  const engine = createEngine(puzzle);
+  const rule = engine.rules.find(r => r.kind === 'fenceShape')!;
+  const state = new State(engine.grid);
+  const out: Parameters<typeof rule.init>[1] = [];
+  assert.ok(state.narrow(state.comp(0), 3, 3));
+  assert.ok(rule.init(state, out));
+  assert.ok(rule.propagate(state, out));
+  assert.ok(!out.some(d => d.value === WALL && d.edge === edgeBetween(engine.grid, 0, 1)));
+  assert.ok(solveLogically(puzzle).solved);
 });
 
 test('DLC rules verify valid and reject invalid solutions', () => {

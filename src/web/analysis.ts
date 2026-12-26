@@ -736,7 +736,7 @@ export function nextHint(engine: Engine, ps: PlayerState, solution: ArrayLike<nu
   const initOut: Deduction[] = [];
   for (const r of engine.rules) if (!r.init(state, initOut)) return null;
   for (const d of initOut) {
-    if (d.technique === 'fixed-wall' && !state.setEdge(d.edge, d.value)) return null;
+    if ((d.technique === 'fixed-wall' || d.technique === 'bridge-join') && !state.setEdge(d.edge, d.value)) return null;
   }
   for (const f of facts) if (!state.setEdge(f.edge, f.value)) return null;
   const paintSeparated = (e: number): boolean => {
@@ -747,7 +747,7 @@ export function nextHint(engine: Engine, ps: PlayerState, solution: ArrayLike<nu
   let ds: Deduction[] = [];
   const seenInit = new Set<number>();
   for (const d of initOut) {
-    if (d.technique === 'fixed-wall') continue;
+    if (d.technique === 'fixed-wall' || d.technique === 'bridge-join') continue;
     if (d.value === EWALL && paintSeparated(d.edge)) continue;
     if (state.edge[d.edge] === UNKNOWN && !seenInit.has(d.edge)) {
       seenInit.add(d.edge);
