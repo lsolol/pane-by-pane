@@ -544,7 +544,7 @@ export class NonBoxyRule implements Rule {
       if (!this.dropRect(state, rawComp)) return false;
       let comp = state.compById[rawComp.id]!;
       // Pin non-rectangle shape sets for small bounded components (size <= 4) so shape-place applies.
-      if (comp.shapes === null && comp.hi <= 4) {
+      if (!g.extraEdges?.length && comp.shapes === null && comp.hi <= 4) {
         if (comp.lo > comp.hi) return false;
         const allowed: ShapeKey[] = [];
         if (comp.lo <= 3 && comp.hi >= 3) {

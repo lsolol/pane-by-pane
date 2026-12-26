@@ -790,8 +790,9 @@ export class WatchtowerRule implements Rule {
 
       for (let pi = 0; pi < parts.length; pi++) {
         const p = parts[pi];
-        // Planar non-crossing rule: around a 4-cell vertex with 2 regions, alternating [0, 1, 1, 0] is impossible.
-        if (t.isFullQuad && t.count === 2 && p[0] === p[3] && p[1] === p[2] && p[0] !== p[1]) continue;
+        // Planar non-crossing rule: around a 4-cell vertex with 2 regions, alternating [0, 1, 1, 0] is impossible
+        // unless diagonal edges (crossbridge / cornerBridges) are present.
+        if (!state.grid.extraEdges?.length && t.isFullQuad && t.count === 2 && p[0] === p[3] && p[1] === p[2] && p[0] !== p[1]) continue;
 
         let ok = true;
         for (let ei = 0; ei < t.edgePairs.length; ei++) {
@@ -928,8 +929,8 @@ export class WatchtowerRule implements Rule {
       if (t.count === 1 && k < t.cells.length) return true;
       if (k === t.cells.length && t.count > 1) return true;
       if (1 + (t.cells.length - k) < t.count) return true;
-      // Also disallow planar alternating checkerboard on 2-region 4-cell towers
-      if (t.isFullQuad && t.count === 2 && k === 2) {
+      // Also disallow planar alternating checkerboard on 2-region 4-cell towers (unless diagonal edges exist)
+      if (!state.grid.extraEdges?.length && t.isFullQuad && t.count === 2 && k === 2) {
         const [nw, ne, sw, se] = t.cells;
         if ((inside[nw] === stamp && inside[se] === stamp) || (inside[ne] === stamp && inside[sw] === stamp)) {
           return true;

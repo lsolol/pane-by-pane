@@ -30,8 +30,9 @@ export function ownerQuotas(state: State, rules: Rule[], out: Deduction[]): bool
       // fit in the area budget. Ignore obstacles for a safe lower bound.
       const anchor = owner.cells[0];
       const x = anchor % g.w, y = Math.floor(anchor / g.w);
+      const useManhattan = !g.extraEdges?.length && max < g.w + g.h;
       const tooFar = (c: number) => Math.abs(c % g.w - x) + Math.abs(Math.floor(c / g.w) - y) >= max;
-      if (max < g.w + g.h && cells.some(tooFar)) return false;
+      if (useManhattan && cells.some(tooFar)) return false;
       minArea[i] = Math.max(minArea[i], cells.length, ...fixed.map(c => c.lo));
       if (cells.length > max || compass?.overQuota(cells, g.w)) return false;
       const seen = new Uint8Array(g.cells);
@@ -44,7 +45,7 @@ export function ownerQuotas(state: State, rules: Rule[], out: Deduction[]): bool
           if (seen[other.id] || !(masks[other.id] & bit)) continue;
           seen[other.id] = 2;
           if (masks[other.id] !== bit && (cells.length + other.cells.length > Math.min(max, other.hi) ||
-            (max < g.w + g.h && other.cells.some(tooFar)) ||
+            (useManhattan && other.cells.some(tooFar)) ||
             fixed.some(m => state.mergeConflict(m, other)) || compass?.overQuota(cells.concat(other.cells), g.w))) continue;
           seen[other.id] = 1;
           queue.push(other.id);

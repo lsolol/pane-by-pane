@@ -1,4 +1,4 @@
-import { makeGrid, type Grid } from './grid.ts';
+import { makeGrid, vertexCells, type Grid } from './grid.ts';
 import { buildRules, type Deduction, type Rule } from './rules/index.ts';
 import { State, UNKNOWN } from './state.ts';
 import { regionOptions } from './rules/regionOptions.ts';
@@ -14,7 +14,22 @@ export interface Engine {
 }
 
 export function createEngine(puzzle: Puzzle, cachedGrid?: Grid, skipValidate = false): Engine {
-  const grid = cachedGrid ?? makeGrid(puzzle.width, puzzle.height, puzzle.holes ?? []);
+  let grid = cachedGrid;
+  if (!grid) {
+    const base = makeGrid(puzzle.width, puzzle.height, puzzle.holes ?? []);
+    const extras: [number, number][] = [];
+    for (const cb of puzzle.cornerBridges ?? []) {
+      extras.push([cb.a, cb.b]);
+    }
+    for (const c of puzzle.clues) {
+      if (c.type === 'crossbridge') {
+        const [nw, ne, sw, se] = vertexCells(base, c.x, c.y);
+        if (nw >= 0 && se >= 0) extras.push([nw, se]);
+        if (ne >= 0 && sw >= 0) extras.push([ne, sw]);
+      }
+    }
+    grid = extras.length ? makeGrid(puzzle.width, puzzle.height, puzzle.holes ?? [], extras) : base;
+  }
   if (!skipValidate) validate(puzzle, grid);
   return { puzzle, grid, rules: buildRules(puzzle, grid) };
 }
@@ -22,6 +37,7 @@ export function createEngine(puzzle: Puzzle, cachedGrid?: Grid, skipValidate = f
 function validate(p: Puzzle, g: Grid): void {
   const cellOk = (c: number) => Number.isInteger(c) && c >= 0 && c < g.cells && g.active[c] === 1;
   for (const w of p.walls ?? []) if (!cellOk(w.a) || !cellOk(w.b)) throw new Error('bad fixed wall');
+  for (const cb of p.cornerBridges ?? []) if (!cellOk(cb.a) || !cellOk(cb.b)) throw new Error('bad corner bridge');
   for (const c of p.clues) {
     switch (c.type) {
       case 'areaNumber':
@@ -72,6 +88,8 @@ export interface PropagateOptions {
   /** Optional integer edge-settlement counter + early-stop cap (used by bifurcate). */
   settledRef?: { count: number };
   maxEdges?: number;
+  /** Use bounded small refinement & regionOptions budgets (fast search nodes). */
+  small?: boolean;
 }
 
 /**
@@ -150,7 +168,7 @@ export function propagate(engine: Engine, state: State, opts: PropagateOptions =
     out.length = 0;
     const v0 = state.version;
     const u0 = state.unknownCount;
-    const failed = directRound(engine, state, out, !!settledRef, opts.failure);
+    const failed = directRound(engine, state, out, !!(opts.small || settledRef), opts.failure);
     if (failed) {
       if (opts.failure) opts.failure.rule = failed;
       return false;

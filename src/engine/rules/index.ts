@@ -22,8 +22,11 @@ import {
   EtchedBoxyRule,
   EtchedNonBoxyRule,
   EtchedPrecisionRule,
+  MaterialRangeRule,
   MeticulousRule,
   PolyominoAffinityRule,
+  PristineBoxyRule,
+  PristineNonBoxyRule,
   ReplicasRule,
   SectionedRule,
   SubmatchRule,
@@ -58,8 +61,9 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   if (po.length) rules.push(new PolyominoRule(po));
   const ge = ofType(puzzle.clues, 'gemini');
   const de = ofType(puzzle.clues, 'delta');
-  if (ge.length) rules.push(new PairShapeRule('gemini', ge, grid, de));
-  if (de.length) rules.push(new PairShapeRule('delta', de, grid));
+  const hasMeticulous = ofType(puzzle.clues, 'meticulous').length > 0;
+  if (ge.length && !hasMeticulous) rules.push(new PairShapeRule('gemini', ge, grid, de));
+  if (de.length && !hasMeticulous) rules.push(new PairShapeRule('delta', de, grid));
   const ro = ofType(puzzle.clues, 'rose');
   if (ro.length > 1) throw new Error('only one rose clue per puzzle');
   const roseRule = ro.length ? new RoseRule(ro[0], grid) : null;
@@ -89,13 +93,13 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   if (boxyRule) rules.push(boxyRule);
   if (nonBoxy) rules.push(new NonBoxyRule());
   if (ineq.length) rules.push(new InequalityRule(ineq, grid));
-  if (hasMingle) rules.push(new MingleRule());
-  if (match) {
+  if (hasMingle && !hasMeticulous) rules.push(new MingleRule());
+  if (match && !hasMeticulous) {
     const owners = roseRule ?? solitudeRule;
     const count = owners ? owners.symbolOf.reduce((n, symbol) => n + Number(symbol === 0), 0) : undefined;
     rules.push(new MatchRule(count));
   }
-  const mismatchRule = mismatch ? new MismatchRule(boxy, nonBoxy) : null;
+  const mismatchRule = mismatch && !hasMeticulous ? new MismatchRule(boxy, nonBoxy) : null;
   if (mismatchRule) rules.push(mismatchRule);
   const fences = ofType(puzzle.clues, 'fenceShape');
   const fenceRule = fences.length ? new FenceShapeRule(fences) : null;
@@ -106,7 +110,7 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   const pal = ofType(puzzle.clues, 'palisade');
   if (pal.length) rules.push(new PalisadeRule(pal));
 
-  const twoRegion = isTwoRegionPuzzle(puzzle.clues, grid);
+  const twoRegion = !grid.extraEdges?.length && isTwoRegionPuzzle(puzzle.clues, grid);
   let twoSizes = twoRegion;
   if (!twoSizes && (rangeRule || sbRule)) {
     let lo = rangeRule ? rangeRule.min : 1;
@@ -135,7 +139,7 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   // Lunar Lights DLC rules
   const etched = buildEtchedMask(grid, puzzle.etched);
   const replicas = ofType(puzzle.clues, 'replicas');
-  if (replicas.length) rules.push(new ReplicasRule(replicas));
+  if (replicas.length && !hasMeticulous) rules.push(new ReplicasRule(replicas));
   const calipers = ofType(puzzle.clues, 'calipers');
   if (calipers.length) rules.push(new CalipersRule(calipers));
   const anchors = ofType(puzzle.clues, 'anchor');
@@ -154,11 +158,17 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   if (polyAff.length) rules.push(new PolyominoAffinityRule(polyAff, etched));
   const etchedPrec = ofType(puzzle.clues, 'etchedPrecision');
   if (etchedPrec.length) rules.push(new EtchedPrecisionRule(etchedPrec, etched));
-  if (ofType(puzzle.clues, 'meticulous').length) rules.push(new MeticulousRule(etched, replicas));
+  const etchedRange = ofType(puzzle.clues, 'etchedRange');
+  if (etchedRange.length) rules.push(new MaterialRangeRule('etchedRange', etchedRange, etched, grid));
+  const pristineRange = ofType(puzzle.clues, 'pristineRange');
+  if (pristineRange.length) rules.push(new MaterialRangeRule('pristineRange', pristineRange, etched, grid));
+  if (hasMeticulous) rules.push(new MeticulousRule(etched, replicas, { mismatch, match, mingle: hasMingle, gemini: ge, delta: de }));
   const cbs = ofType(puzzle.clues, 'crossbridge');
   if (cbs.length) rules.push(new CrossbridgeRule(cbs));
   if (ofType(puzzle.clues, 'etchedBoxy').length) rules.push(new EtchedBoxyRule(etched));
   if (ofType(puzzle.clues, 'etchedNonBoxy').length) rules.push(new EtchedNonBoxyRule(etched));
+  if (ofType(puzzle.clues, 'pristineBoxy').length) rules.push(new PristineBoxyRule(etched));
+  if (ofType(puzzle.clues, 'pristineNonBoxy').length) rules.push(new PristineNonBoxyRule(etched));
 
   const baseRules = rules.slice();
   if (roseRule) roseRule.setConflictRules(baseRules);

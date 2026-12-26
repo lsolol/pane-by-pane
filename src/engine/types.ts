@@ -41,10 +41,14 @@ export type DlcRuleKind =
   | 'areaAffinity'
   | 'polyominoAffinity'
   | 'etchedPrecision'
+  | 'etchedRange'
+  | 'pristineRange'
   | 'meticulous'
   | 'crossbridge'
   | 'etchedBoxy'
-  | 'etchedNonBoxy';
+  | 'etchedNonBoxy'
+  | 'pristineBoxy'
+  | 'pristineNonBoxy';
 
 export type RuleKind = BaseRuleKind | DlcRuleKind;
 
@@ -97,9 +101,13 @@ export const ETCHED_RULE_KINDS: readonly DlcRuleKind[] = [
   'areaAffinity',
   'polyominoAffinity',
   'etchedPrecision',
+  'etchedRange',
+  'pristineRange',
   'meticulous',
   'etchedBoxy',
   'etchedNonBoxy',
+  'pristineBoxy',
+  'pristineNonBoxy',
 ];
 
 export const RULE_KINDS: readonly RuleKind[] = [...BASE_RULE_KINDS, ...DLC_RULE_KINDS];
@@ -337,12 +345,28 @@ export interface PolyominoAffinityClue {
   cell: number;
   material: GlassMaterial;
   shape: ShapeKey;
+  /** When true, `shape` represents disconnected components matched as a multiset of canonical shapes. */
+  separate?: boolean;
 }
 
 /** Etched Precision / Quota (DLC): the number of etched cells in each region is exactly `count`. */
 export interface EtchedPrecisionClue {
   type: 'etchedPrecision';
   count: number;
+}
+
+/** Etched Range / Min / Max (DLC): every region has min ≤ etchedCount ≤ max. */
+export interface EtchedRangeClue {
+  type: 'etchedRange';
+  min?: number;
+  max?: number;
+}
+
+/** Pristine Range / Min / Max / Precision (DLC): every region has min ≤ pristineCount ≤ max. */
+export interface PristineRangeClue {
+  type: 'pristineRange';
+  min?: number;
+  max?: number;
 }
 
 /** Meticulous (DLC): regions are only considered the same shape if their etched cells also match. */
@@ -367,6 +391,16 @@ export interface EtchedBoxyClue {
 /** Etched Non-Boxy (DLC): no connected etched section may form a rectangle. */
 export interface EtchedNonBoxyClue {
   type: 'etchedNonBoxy';
+}
+
+/** Pristine Boxy (DLC): every connected pristine section must form a filled rectangle. */
+export interface PristineBoxyClue {
+  type: 'pristineBoxy';
+}
+
+/** Pristine Non-Boxy (DLC): no connected pristine section may form a rectangle. */
+export interface PristineNonBoxyClue {
+  type: 'pristineNonBoxy';
 }
 
 export type Clue =
@@ -402,10 +436,14 @@ export type Clue =
   | AreaAffinityClue
   | PolyominoAffinityClue
   | EtchedPrecisionClue
+  | EtchedRangeClue
+  | PristineRangeClue
   | MeticulousClue
   | CrossbridgeClue
   | EtchedBoxyClue
-  | EtchedNonBoxyClue;
+  | EtchedNonBoxyClue
+  | PristineBoxyClue
+  | PristineNonBoxyClue;
 
 export interface Puzzle {
   width: number;
@@ -414,6 +452,8 @@ export interface Puzzle {
   holes?: number[];
   /** borders that are part of the board: no region may span one */
   walls?: EdgeRef[];
+  /** diagonal corner bridges around holes (Lunar Lights DLC). */
+  cornerBridges?: EdgeRef[];
   /** cells (y*width+x) with etched glass (Lunar Lights DLC). Omitted = all pristine. */
   etched?: number[];
   clues: Clue[];

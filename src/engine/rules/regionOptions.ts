@@ -3,6 +3,25 @@ import type { Rule, Deduction } from './rule.ts';
 import { regionKey } from '../shape.ts';
 import type { CompassRule } from './foreign.ts';
 
+interface RoScratch {
+  inside: Int32Array;
+  status: Int8Array;
+  possible: Uint32Array;
+}
+const roScratchCache = new WeakMap<State['grid'], RoScratch>();
+function roScratchFor(g: State['grid']): RoScratch {
+  let s = roScratchCache.get(g);
+  if (!s) {
+    s = {
+      inside: new Int32Array(g.cells),
+      status: new Int8Array(g.cells),
+      possible: new Uint32Array(g.cells),
+    };
+    roScratchCache.set(g, s);
+  }
+  return s;
+}
+
 /** Enumerate connected regions by including/excluding the next frontier
  * component. No partial list is ever used as a complete list of options. */
 export function regionOptions(state: State, rules: Rule[], out: Deduction[], small: boolean, lists?: number[][][],
@@ -11,24 +30,34 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
   const hooks = rules.filter(r => r.placementConflict);
   const compass = rules.find(r => r.kind === 'compass') as CompassRule | undefined;
   const conflicts = rules.filter(r => r.mergeConflict);
-  const inside = new Int32Array(g.cells);
-  const status = new Int8Array(g.cells);
+  const sc = roScratchFor(g);
+  const inside = sc.inside;
+  const status = sc.status;
+  inside.fill(0);
+  status.fill(0);
   const cells: number[] = [];
   const frontier: number[] = [];
-  const possible = new Uint32Array(g.cells);
+  const possible = sc.possible;
   let total = catalog ? 900000 : lists ? 60000 : small ? 400 : 18000;
   const ordered = [];
   for (const base of state.comps.values()) {
     if (catalog && !catalog.ids.has(base.id)) continue;
     if (!lists && (base.shapes || base.hi > 64 ||
       (small && base.hi > 5) || (base.hi > 8 && base.lo <= 1 && base.cells.length < 2))) continue;
-    ordered.push({ base, slack: base.hi - base.cells.length, fixed: base.lo === base.hi, exits: state.openEdges(base).length });
+    let exits = 0;
+    for (const cell of base.cells) for (const edge of g.adjEdge[cell]) {
+      if (!state.edge[edge]) exits++;
+    }
+    if (!exits && !catalog) continue;
+    ordered.push({ base, slack: base.hi - base.cells.length, fixed: base.lo === base.hi, exits });
   }
   ordered.sort((a, b) => a.slack - b.slack || Number(b.fixed) - Number(a.fixed) || a.exits - b.exits);
-  for (const { base } of ordered) {
+  for (const { base, exits } of ordered) {
     if (catalog && Date.now() >= catalog.deadline) return false;
-    if (catalog && state.isClosed(base)) lists!.push([base.cells.slice()]);
-    if (state.isClosed(base)) continue;
+    if (!exits) {
+      lists!.push([base.cells.slice()]);
+      continue;
+    }
     if (lists && base.plc && base.plc.length <= 64) {
       lists.push(base.plc.map(p => [...p.cells]));
       continue;

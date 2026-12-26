@@ -369,7 +369,7 @@ export class PairShapeRule implements Rule {
         if (!state.narrow(A, lo, hi) || !state.narrow(B, lo, hi)) return false;
         A = compById[A.id]!;
         B = compById[B.id]!;
-        if (A.lo === A.hi && A.lo <= 5 && A.shapes === null) {
+        if (!g.extraEdges?.length && A.lo === A.hi && A.lo <= 5 && A.shapes === null) {
           const allowed = allPolyominoes(A.lo).filter((k) => !A.notShapes.has(k) && !B.notShapes.has(k));
           if (!state.restrictShapes(A, allowed)) return false;
           A = compById[A.id]!;
@@ -472,11 +472,11 @@ export class MingleRule implements Rule {
         if (!state.narrow(comp, 2, comp.hi)) return false;
         comp = compById[comp.id]!;
       }
-      if (comp.lo === 2 && comp.notShapes.has(KEY_O1) && comp.notShapes.has(KEY_I2)) {
+      if (!g.extraEdges?.length && comp.lo === 2 && comp.notShapes.has(KEY_O1) && comp.notShapes.has(KEY_I2)) {
         if (!state.narrow(comp, 3, comp.hi)) return false;
         comp = compById[comp.id]!;
       }
-      if (comp.shapes === null && comp.hi <= 3) {
+      if (!g.extraEdges?.length && comp.shapes === null && comp.hi <= 3) {
         const allowed = SMALL_1_TO_3.filter((k) => {
           const sz = shapeSize(k);
           return sz >= comp.lo && sz <= comp.hi && !comp.notShapes.has(k);
@@ -757,7 +757,7 @@ export class MatchRule implements Rule {
 
     this.exactSize = lo === hi ? lo : null;
 
-    if (commonShapes === null && (hi <= 6 || (lo === 7 && hi === 7))) {
+    if (!state.grid.extraEdges?.length && commonShapes === null && (hi <= 6 || (lo === 7 && hi === 7))) {
       commonShapes = new Set();
       for (let n = lo; n <= hi; n++) {
         if (pocketGcd % n) continue;
@@ -873,6 +873,7 @@ export class MismatchRule implements Rule {
   }
 
   refine(state: State, out: Deduction[], small = false): boolean {
+    if (state.grid.extraEdges?.length && !this.rectangles) return true;
     const v = state.version;
     const {pocketOf, sizes, minLos, inner} = this.pockets(state);
     const maxHis = sizes.map(() => 0);
@@ -979,7 +980,7 @@ export class MismatchRule implements Rule {
           if (!state.restrictShapes(comp, allowed)) return false;
         }
       }
-    } else {
+    } else if (!state.grid.extraEdges?.length) {
       let commonExact: number | null = null;
       let uniformExact = true;
       for (const comp of state.comps.values()) {
@@ -1090,7 +1091,7 @@ export class MismatchRule implements Rule {
       }
     }
 
-    if (pinned.size === 0) return true;
+    if (pinned.size === 0 || (state.grid.extraEdges?.length && !this.rectangles)) return true;
 
     // counting: a pocket cannot be cut when every shape a piece could take is already taken elsewhere
     const pinnedPocket = new Map<number, ShapeKey[]>();

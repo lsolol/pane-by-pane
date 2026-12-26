@@ -22,8 +22,24 @@ export class SolitudeRule extends RoseRule {
 export function symbolCells(clues: Clue[]): number[] {
   const out = new Set<number>();
   for (const c of clues) {
-    if (c.type === 'areaNumber' || c.type === 'polyomino' || c.type === 'palisade' || c.type === 'fenceShape' || c.type === 'compass') out.add(c.cell);
-    else if (c.type === 'rose') for (const s of c.symbols) out.add(s.cell);
+    if (
+      c.type === 'areaNumber' ||
+      c.type === 'polyomino' ||
+      c.type === 'palisade' ||
+      c.type === 'fenceShape' ||
+      c.type === 'compass' ||
+      c.type === 'replicas' ||
+      c.type === 'calipers' ||
+      c.type === 'anchor' ||
+      c.type === 'balloon' ||
+      c.type === 'balance' ||
+      c.type === 'areaAffinity' ||
+      c.type === 'polyominoAffinity'
+    ) {
+      out.add(c.cell);
+    } else if (c.type === 'rose') {
+      for (const s of c.symbols) out.add(s.cell);
+    }
   }
   return [...out].sort((a, b) => a - b);
 }

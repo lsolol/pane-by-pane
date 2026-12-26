@@ -1,6 +1,8 @@
 import { createEngine, initialState, propagate, verify, type Engine } from './engine.ts';
 import { JOIN, WALL, type Comp, type State } from './state.ts';
-import type { Labels, Puzzle } from './types.ts';
+import { DLC_RULE_KINDS, type Labels, type Puzzle } from './types.ts';
+
+const dlcKinds = new Set<string>(DLC_RULE_KINDS);
 
 /**
  * Solver A: complete search. Its only job is to answer "how many solutions?"
@@ -33,6 +35,12 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
   const res: SolveResult = { solutions: [], nodes: 0, aborted: false };
   const start = initialState(engine);
   if (!start) return res;
+  const dlc = engine.rules.some(r => dlcKinds.has(r.kind));
+  const clues = dlc ? new Uint8Array(engine.grid.cells) : undefined;
+  if (clues) for (const c of engine.puzzle.clues) {
+    if ('cell' in c) clues[c.cell]++;
+    if ('symbols' in c) for (const s of c.symbols) clues[s.cell]++;
+  }
 
   // Iterative DFS avoids deep call-stack growth on large grids (up to 20x20).
   const stack: State[] = [start];
@@ -42,7 +50,7 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
     // Only propagate a sibling if the first branch did not reach the limit.
     const pending = deferred.pop()!;
     if (pending >= 0 && (!state.setEdge(pending >> 1, pending & 1 ? WALL : JOIN) ||
-        !propagate(engine, state))) continue;
+        !propagate(engine, state, { small: true }))) continue;
     res.nodes++;
     if (res.nodes > nodeLimit || (deadlineMs !== undefined && Date.now() >= deadlineMs)) {
       res.aborted = true;
@@ -56,9 +64,10 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
       }
       continue;
     }
-    const e = chooseEdge(state);
+    const e = chooseEdge(state, clues);
     const g = engine.grid;
-    const wallFirst = opts.prefer && opts.prefer[g.edgeA[e]] !== opts.prefer[g.edgeB[e]];
+    const wallFirst = opts.prefer ? opts.prefer[g.edgeA[e]] !== opts.prefer[g.edgeB[e]]
+      : dlc && preferWall(state.comp(g.edgeA[e]), state.comp(g.edgeB[e]));
     // The parent remains immutable while its clone is live (copy-on-write).
     stack.push(state, state.clone());
     deferred.push(2 * e + (wallFirst ? 0 : 1), 2 * e + (wallFirst ? 1 : 0));
@@ -67,28 +76,41 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
 }
 
 /** Pick the unknown edge on the most constrained open component. */
-export function chooseEdge(state: State): number {
-  let best: Comp | null = null;
+export function chooseEdge(state: State, clues?: Uint8Array): number {
   let bestScore = Infinity;
   let bestEdge = -1;
-  for (const comp of state.comps.values()) {
-    let count = 0, first = -1;
-    for (const cell of comp.cells) for (const edge of state.grid.adjEdge[cell]) {
-      if (state.edge[edge]) continue;
-      if (!count++) first = edge;
+  for (const id of state.compIds) {
+    const comp = state.compById[id]!;
+    let count = 0, first = -1, marks = 0;
+    for (const cell of comp.cells) {
+      if (clues) marks += clues[cell];
+      for (const edge of state.grid.adjEdge[cell]) {
+        if (state.edge[edge]) continue;
+        if (!count++) first = edge;
+      }
     }
     if (!count) continue;
     // fewer exits first; then components with tight facts; then bigger ones
     const tight = (comp.shapes ? 0 : 1) + (comp.lo === comp.hi ? 0 : 1);
-    const score = count * 4 + tight - Math.min(comp.cells.length, 3) * 0.1;
+    let score = count * 4 + tight - Math.min(comp.cells.length, 3) * 0.1;
+    if (clues) {
+      // Resolve forced growth and clue-bearing components before free cells.
+      score -= (comp.cells.length < comp.lo ? 5 : 0) + 5 * Math.min(marks, 2)
+        + 3 * comp.cells.length / comp.hi;
+    }
     if (score < bestScore) {
       bestScore = score;
-      best = comp;
       bestEdge = first;
     }
   }
-  if (!best) throw new Error('no open edge on incomplete state');
+  if (bestEdge < 0) throw new Error('no open edge on incomplete state');
   return bestEdge;
+}
+
+function preferWall(a: Comp, b: Comp): boolean {
+  const size = a.cells.length + b.cells.length;
+  return a.cells.length >= a.lo && b.cells.length >= b.lo &&
+    (size >= Math.min(a.hi, b.hi) || size > 4);
 }
 
 export function countSolutions(puzzle: Puzzle | Engine, limit = 2): number {

@@ -252,7 +252,7 @@ export function generate(opt: GenerateOptions): GeneratedPuzzle | null {
   const explicitSize = opt.minSize !== undefined || opt.maxSize !== undefined;
   // Big outlines often fit in only one place. Keep automatically sized
   // polyominoes small while respecting explicit region sizes in saved links.
-  const polyLimit = !explicitSize && starHi >= 5 && opt.rules.includes('polyomino') ? 6 : undefined;
+  const polyLimit = !explicitSize && starHi >= 5 && (opt.rules.includes('polyomino') || opt.rules.includes('polyominoAffinity')) ? 6 : undefined;
   /** Precision: every region has exactly this many cells */
   const precisionN = opt.rules.includes('range') && opt.minSize !== undefined && opt.minSize === opt.maxSize ? opt.minSize : undefined;
   // Rose with four or more symbols and nothing else: the original's hard rose

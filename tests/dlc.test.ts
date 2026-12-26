@@ -5,8 +5,8 @@ import { solve } from '../src/engine/solver.ts';
 import { solveLogically } from '../src/engine/logical.ts';
 import { generate, pairwiseRuleConflict, ruleConflict } from '../src/engine/generator/generate.ts';
 import { parsePresetPack } from '../src/presets.ts';
-import { JOIN, State } from '../src/engine/state.ts';
-import { CrossbridgeRule, buildEtchedMask, materialSections, regionAspect, touchesFrameSide, translationKey } from '../src/engine/rules/dlc.ts';
+import { JOIN, WALL, State, stateFromLabels } from '../src/engine/state.ts';
+import { AnchorRule, SectionedRule, ReplicasRule, SubmatchRule, PolyominoAffinityRule, CrossbridgeRule, buildEtchedMask, materialSections, regionAspect, touchesFrameSide, translationKey } from '../src/engine/rules/dlc.ts';
 import { regionKey } from '../src/engine/shape.ts';
 import { DLC_RULE_KINDS, type Puzzle } from '../src/engine/types.ts';
 import { RandomRuleCycle, DLC_GENERATOR_RULES, buildDlcRandomOptions } from '../src/web/randomGenerator.ts';
@@ -36,6 +36,44 @@ test('DLC rule helpers: translationKey, regionAspect, touchesFrameSide, material
 
   const etched = buildEtchedMask(g, [0, 1, 5]);
   assert.equal(materialSections(g, [0, 1, 2, 5], etched).length, 2);
+});
+
+test('Replicas compare different symbols only across distinct regions', () => {
+  for (const meticulous of [false, true]) {
+    const puzzle: Puzzle = {
+      width: 2, height: 2,
+      clues: [
+        { type: 'replicas', cell: 0, symbol: 0 },
+        { type: 'replicas', cell: 1, symbol: 1 },
+      ],
+    };
+    if (meticulous) puzzle.clues.push({ type: 'meticulous' });
+    const engine = createEngine(puzzle);
+    const rows = Int32Array.from([0, 0, 1, 1]);
+    assert.ok(verify(engine, rows));
+    assert.equal(verify(engine, Int32Array.from([0, 1, 0, 1])), false);
+    const rule = engine.rules.find(r => r.kind === (meticulous ? 'meticulous' : 'replicas'))!;
+    const state = new State(engine.grid);
+    const out: Parameters<typeof rule.init>[1] = [];
+    assert.ok(rule.init(state, out));
+    assert.ok(rule.propagate(state, out));
+    assert.deepEqual(out, []);
+    assert.ok(state.setEdge(edgeBetween(engine.grid, 0, 1), JOIN));
+    assert.ok(rule.propagate(state, out));
+    assert.ok(rule.propagate(stateFromLabels(engine.grid, rows), []));
+    const columns = stateFromLabels(engine.grid, Int32Array.from([0, 1, 0, 1]));
+    assert.equal(rule.propagate(columns, []), false);
+    assert.ok(rule.placementConflict!(columns, columns.comp(0), [0, 2], Int32Array.from([1, 0, 1, 0]), 1));
+
+    // A second A region conflicts with B in the first, even if A was seen first.
+    const extra = { type: 'replicas' as const, cell: 2, symbol: 0 };
+    for (const clues of [[extra, ...puzzle.clues], [...puzzle.clues, extra]]) {
+      assert.equal(verify(createEngine({ ...puzzle, clues }), rows), false);
+    }
+    if (meticulous) {
+      assert.ok(verify(createEngine({ ...puzzle, etched: [0] }), Int32Array.from([0, 1, 0, 1])));
+    }
+  }
 });
 
 test('DLC rules verify valid and reject invalid solutions', () => {
@@ -244,4 +282,132 @@ test('non-rectangular etchings combine with quota and retain essential visible c
     const trial = { ...puzzle, clues: puzzle.clues.filter(c => c !== clue) };
     assert.equal(solve(trial, { limit: 2 }).solutions.length, 2);
   }
+});
+
+test('meticulous overrides mismatch, match, and mingle with etched-aware symmetry keys', () => {
+  // Two 1x2 horizontal bars: same plain shape, different etched patterns (one etched, one pristine).
+  const labels = Int32Array.from([0, 0, 1, 1]);
+  const mismatchDiff = { width: 2, height: 2, etched: [0], clues: [{ type: 'meticulous' as const }, { type: 'mismatch' as const }] };
+  assert.equal(verify(createEngine(mismatchDiff), labels), true);
+  // Two 1x2 bars with matching etched patterns (one etched cell at one end of each) must fail mismatch.
+  const mismatchSame = { width: 2, height: 2, etched: [0, 3], clues: [{ type: 'meticulous' as const }, { type: 'mismatch' as const }] };
+  assert.equal(verify(createEngine(mismatchSame), labels), false);
+  // Under match, matching etched patterns (even rotated/reflected) pass; differing etched patterns fail.
+  const matchSame = { width: 2, height: 2, etched: [0, 3], clues: [{ type: 'meticulous' as const }, { type: 'match' as const }] };
+  assert.equal(verify(createEngine(matchSame), labels), true);
+  const matchDiff = { width: 2, height: 2, etched: [0], clues: [{ type: 'meticulous' as const }, { type: 'match' as const }] };
+  assert.equal(verify(createEngine(matchDiff), labels), false);
+  // Adjacent 1x2 bars under mingle follow the same etched-aware rule.
+  const mingleDiff = { width: 2, height: 2, etched: [0], clues: [{ type: 'meticulous' as const }, { type: 'mingle' as const }] };
+  assert.equal(verify(createEngine(mingleDiff), labels), true);
+  const mingleSame = { width: 2, height: 2, etched: [0, 3], clues: [{ type: 'meticulous' as const }, { type: 'mingle' as const }] };
+  assert.equal(verify(createEngine(mingleSame), labels), false);
+});
+
+test('polyominoAffinity separate mode matches multiset of disconnected components', () => {
+  // 4x2 grid with two non-adjacent etched cells at (0,0) and (3,1) in one region.
+  const okPuzzle = {
+    width: 4,
+    height: 2,
+    etched: [0, 7],
+    clues: [{ type: 'polyominoAffinity' as const, cell: 0, material: 'etched' as const, shape: '0,0;2,0', separate: true }],
+  };
+  const oneRegion = new Int32Array([0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.equal(verify(createEngine(okPuzzle), oneRegion), true);
+  // Two adjacent etched cells form a 1x2 domino, not two 1x1 components.
+  const badDomino = {
+    width: 4,
+    height: 2,
+    etched: [0, 1],
+    clues: [{ type: 'polyominoAffinity' as const, cell: 0, material: 'etched' as const, shape: '0,0;2,0', separate: true }],
+  };
+  assert.equal(verify(createEngine(badDomino), oneRegion), false);
+});
+
+test('new DLC partial propagators solve sectioned, balance, submatch, and material boxy safely', () => {
+  // Balance mergeConflict rejects opposite leans in one component and solves BAL-009-style lean cleanly.
+  const balPuzzle = {
+    width: 3,
+    height: 2,
+    etched: [0, 1, 2],
+    clues: [
+      { type: 'balance' as const, cell: 0, lean: 'etched' as const },
+      { type: 'balance' as const, cell: 3, lean: 'pristine' as const },
+    ],
+  };
+  const eng = createEngine(balPuzzle);
+  const res = solve(eng, { limit: 2 });
+  assert.equal(res.aborted, false);
+  assert.ok(res.solutions.length >= 1);
+  assert.ok(verify(eng, res.solutions[0]));
+
+  // Sectioned(2) + EtchedBoxy + PristineNonBoxy on a small 3x2 grid (1 etched corner + 5-cell non-rect pristine).
+  const secPuzzle = {
+    width: 3,
+    height: 2,
+    etched: [0],
+    clues: [
+      { type: 'sectioned' as const, count: 2 },
+      { type: 'etchedBoxy' as const },
+      { type: 'pristineNonBoxy' as const },
+    ],
+  };
+  const secEng = createEngine(secPuzzle);
+  const secRes = solve(secEng, { limit: 2 });
+  assert.equal(secRes.aborted, false);
+  assert.ok(secRes.solutions.length >= 1);
+  assert.ok(verify(secEng, secRes.solutions[0]));
+});
+
+test('closed replicas constrain translation and etched alignment', () => {
+  const g = makeGrid(3, 3);
+  const state = new State(g);
+  const clues = [0, 6].map(cell => ({ type: 'replicas' as const, cell, symbol: 1 }));
+  assert.ok(state.setEdge(edgeBetween(g, 0, 1), JOIN));
+  for (const [a, b] of [[0, 3], [1, 4], [1, 2]]) assert.ok(state.setEdge(edgeBetween(g, a, b), WALL));
+  const out: Parameters<ReplicasRule['propagate']>[1] = [];
+  assert.ok(new ReplicasRule(clues).propagate(state, out));
+  assert.ok(out.some(d => d.technique === 'replicas-place' && d.edge === edgeBetween(g, 6, 7) && d.value === JOIN));
+  assert.ok(out.some(d => d.technique === 'replicas-place' && d.edge === edgeBetween(g, 6, 3) && d.value === WALL));
+  assert.equal(new ReplicasRule(clues, buildEtchedMask(g, [0, 7])).propagate(state, []), false);
+});
+
+test('Submatch and exact affinity extend a straight triple and exclude turns', () => {
+  const g = makeGrid(3, 3);
+  const etched = buildEtchedMask(g, [0, 1, 2]);
+  const clue = { type: 'polyominoAffinity' as const, cell: 3, material: 'pristine' as const, shape: regionKey(3, [0, 1, 2]) };
+  for (const rule of [new SubmatchRule(etched), new PolyominoAffinityRule([clue], etched)]) {
+    const state = new State(g);
+    for (const [a, b] of [[0, 1], [1, 2], [0, 3], [3, 4]]) assert.ok(state.setEdge(edgeBetween(g, a, b), JOIN));
+    const out: Parameters<typeof rule.propagate>[1] = [];
+    assert.ok(rule.propagate(state, out));
+    const technique = rule.kind === 'submatch' ? 'submatch-place' : 'poly-affinity-place';
+    assert.ok(out.some(d => d.technique === technique && d.edge === edgeBetween(g, 4, 5) && d.value === JOIN));
+    assert.ok(out.some(d => d.technique === technique && d.edge === edgeBetween(g, 3, 6) && d.value === WALL));
+    const separate = new PolyominoAffinityRule([{ ...clue, separate: true }], etched);
+    const other: typeof out = [];
+    assert.ok(separate.propagate(state, other));
+    assert.deepEqual(other, []);
+    assert.ok(state.setEdge(edgeBetween(g, 4, 5), WALL));
+    assert.equal(rule.propagate(state, []), false);
+  }
+});
+
+test('tight anchor preserves both shortest paths around a wall', () => {
+  const g = makeGrid(3, 3);
+  const state = new State(g);
+  assert.ok(state.setEdge(edgeBetween(g, 4, 1), WALL));
+  assert.ok(state.narrow(state.comp(4), 3, 3));
+  const rule = new AnchorRule([{ type: 'anchor', cell: 4, side: 'up' }]);
+  const out: Parameters<typeof rule.propagate>[1] = [];
+  assert.ok(rule.propagate(state, out));
+  assert.deepEqual(out.map(d => [d.edge, d.value]), [[edgeBetween(g, 4, 7), WALL]]);
+});
+
+test('Sectioned requires the only exit leading to a material change', () => {
+  const g = makeGrid(3, 1);
+  const rule = new SectionedRule([{ type: 'sectioned', count: 2 }], buildEtchedMask(g, [2]));
+  const out: Parameters<typeof rule.propagate>[1] = [];
+  assert.ok(rule.propagate(new State(g), out));
+  assert.ok(out.some(d => d.technique === 'sectioned-reach' && d.edge === edgeBetween(g, 1, 2) && d.value === JOIN));
 });

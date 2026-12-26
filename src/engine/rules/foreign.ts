@@ -125,7 +125,7 @@ export class FenceShapeRule implements Rule {
       const c = this.prepared[i];
       const openSides = 4 - c.wallCount;
       const minArea = 1 + openSides;
-      const maxArea = c.wallCount === 4 ? 1 : state.comp(c.cell).hi;
+      const maxArea = c.wallCount === 4 && !state.grid.extraEdges?.length ? 1 : state.comp(c.cell).hi;
       if (!state.narrow(state.comp(c.cell), minArea, maxArea)) return false;
     }
     return this.propagate(state, out);

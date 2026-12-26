@@ -23,12 +23,19 @@ export interface Grid {
   /** adj[c]: active neighbouring cells of c; adjEdge[c][i] is the edge to adj[c][i]. */
   readonly adj: readonly (readonly number[])[];
   readonly adjEdge: readonly (readonly number[])[];
+  /** optional diagonal bridge edges (Lunar Lights crossbridges / cornerBridges). */
+  readonly extraEdges?: readonly (readonly [number, number])[];
 }
 
 const cache = new Map<string, Grid>();
 const MAX_MASKED_CACHE = 256;
 
-export function makeGrid(w: number, h: number, holes: readonly number[] = []): Grid {
+export function makeGrid(
+  w: number,
+  h: number,
+  holes: readonly number[] = [],
+  extraEdges: readonly (readonly [number, number])[] = [],
+): Grid {
   if (w < 1 || h < 1) throw new Error(`invalid grid ${w}x${h}`);
   const cells = w * h;
   const active = new Uint8Array(cells).fill(1);
@@ -37,7 +44,22 @@ export function makeGrid(w: number, h: number, holes: readonly number[] = []): G
     active[c] = 0;
   }
   const holeList = holes.length ? [...new Set(holes)].sort((a, b) => a - b) : [];
-  const key = holeList.length ? `${w}x${h}:${holeList.join(',')}` : `${w}x${h}`;
+  const normExtra: [number, number][] = [];
+  if (extraEdges.length) {
+    const seen = new Set<string>();
+    for (const [a0, b0] of extraEdges) {
+      if (!Number.isInteger(a0) || !Number.isInteger(b0) || a0 < 0 || b0 < 0 || a0 >= cells || b0 >= cells || a0 === b0) continue;
+      if (!active[a0] || !active[b0]) continue;
+      const a = Math.min(a0, b0), b = Math.max(a0, b0);
+      const k = `${a}-${b}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      normExtra.push([a, b]);
+    }
+    normExtra.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+  }
+  let key = holeList.length ? `${w}x${h}:${holeList.join(',')}` : `${w}x${h}`;
+  if (normExtra.length) key += `|x:${normExtra.map(([a, b]) => `${a}-${b}`).join(',')}`;
   const hit = cache.get(key);
   if (hit) return hit;
   let activeCount = 0;
@@ -63,6 +85,9 @@ export function makeGrid(w: number, h: number, holes: readonly number[] = []): G
       if (y < h - 1) link(c, c + w);
     }
   }
+  for (const [a, b] of normExtra) {
+    if (!adj[a].includes(b)) link(a, b);
+  }
   const g: Grid = {
     w,
     h,
@@ -75,6 +100,7 @@ export function makeGrid(w: number, h: number, holes: readonly number[] = []): G
     edgeB: Int32Array.from(edgeB),
     adj,
     adjEdge,
+    ...(normExtra.length ? { extraEdges: normExtra } : {}),
   };
   if (holeList.length && cache.size >= MAX_MASKED_CACHE) {
     for (const k of cache.keys()) {
