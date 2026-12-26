@@ -143,7 +143,7 @@ export function directRound(engine: Engine, state: State, out: Deduction[], smal
   for (;;) {
     const version = state.version;
     for (const r of engine.rules) {
-      if (!r.propagate(state, out, failure)) return r.kind;
+      if (!r.propagate(state, out, failure, small)) return r.kind;
       if (failure) failure.cell = undefined;
     }
     if (out.length || state.isComplete()) return null;

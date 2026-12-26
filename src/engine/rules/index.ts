@@ -144,7 +144,11 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   const replicas = ofType(puzzle.clues, 'replicas');
   if (replicas.length && !hasMeticulous) rules.push(new ReplicasRule(replicas));
   const calipers = ofType(puzzle.clues, 'calipers');
-  if (calipers.length) rules.push(new CalipersRule(calipers));
+  if (calipers.length) {
+    const rule = new CalipersRule(calipers);
+    rules.push(rule);
+    if (boxyRule) boxyRule.calipers = rule;
+  }
   const anchors = ofType(puzzle.clues, 'anchor');
   const balloons = ofType(puzzle.clues, 'balloon');
   const balloon = balloons.length ? new BalloonRule(balloons) : undefined;
@@ -156,7 +160,8 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   if (sectioned.length) rules.push(new SectionedRule(sectioned, etched, balances,
     !!ofType(puzzle.clues, 'etchedNonBoxy').length, !!ofType(puzzle.clues, 'pristineNonBoxy').length));
   const submatch = ofType(puzzle.clues, 'submatch');
-  if (submatch.length) rules.push(new SubmatchRule(etched, sectioned[0]?.count));
+  if (submatch.length) rules.push(new SubmatchRule(etched, sectioned[0]?.count,
+    !!ofType(puzzle.clues, 'etchedNonBoxy').length || !!ofType(puzzle.clues, 'pristineNonBoxy').length));
   const areaAff = ofType(puzzle.clues, 'areaAffinity');
   if (areaAff.length) rules.push(new AreaAffinityRule(areaAff, etched));
   const polyAff = ofType(puzzle.clues, 'polyominoAffinity');

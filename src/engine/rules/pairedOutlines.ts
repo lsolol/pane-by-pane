@@ -5,7 +5,7 @@ import { WALL, type State } from '../state.ts';
  * with both marker components and can grow by adjoining cells. Include
  * joined components on both sides until closure, even across gaps.
  * An unfinished inventory never contributes a deduction. */
-export function pairedOutlines(state: State, a: number, b: number, deadline = Infinity) {
+export function pairedOutlines(state: State, a: number, b: number, deadline = Infinity, etched?: Uint8Array) {
   const g = state.grid;
   const bits = Array.from(g.active, (_, c) => 1n << BigInt(c));
   const cells = Array.from(g.active.keys()).filter((c) => g.active[c]);
@@ -27,7 +27,7 @@ export function pairedOutlines(state: State, a: number, b: number, deadline = In
         const x = (dest % g.w) + (t & 1 ? -1 : 1) * (t & 4 ? dy : dx);
         const y = Math.floor(dest / g.w) + (t & 2 ? -1 : 1) * (t & 4 ? dx : dy);
         const d = y * g.w + x;
-        if (x >= 0 && x < g.w && g.active[d] && c !== d) {
+        if (x >= 0 && x < g.w && y >= 0 && y < g.h && g.active[d] && c !== d && (!etched || etched[c] === etched[d])) {
           image[c] = d;
           inverse[d] = c;
         }

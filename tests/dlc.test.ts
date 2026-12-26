@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { coverSupport, majoritySizes } from '../src/engine/cover.ts';
+import { pairedOutlines } from '../src/engine/rules/pairedOutlines.ts';
+import { EtchedPrecisionRule, type MeticulousOptions } from '../src/engine/rules/dlc.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createEngine, initialState, propagate, verify } from '../src/engine/engine.ts';
@@ -737,5 +741,310 @@ test('DLC root probes preserve exhaustive randomized Meticulous Match partitions
     assert.equal(result.aborted, false);
     assert.deepEqual(new Set(result.solutions.map(l => l.join())), expected);
     assert.equal(solve(engine, { limit: 1 }).solutions.length, 1);
+  }
+});
+
+test('Meticulous cover distinguishes material patterns and skips the majority shortcut', () => {
+  for (const type of ['mismatch', 'delta'] as const) for (const same of [false, true]) {
+    const engine = createEngine({ width: 4, height: 1, etched: same ? [0, 3] : [0], clues: [
+      { type: 'meticulous' }, { type: 'range', min: 2, max: 2 },
+      type === 'delta' ? { type, edge: { a: 1, b: 2 } } : { type },
+    ] });
+    const state = new State(engine.grid);
+    for (const c of state.comps.values()) state.narrow(c, 2, 2);
+    const marks = coverSupport(engine, state, Infinity);
+    assert.equal(marks.length, same ? 0 : 3);
+    assert.equal(solve(engine).solutions.length, same ? 0 : 1);
+  }
+  const clues: Puzzle['clues'] = [{ type: 'range', min: 2 }, { type: 'mismatch' }, { type: 'sizeSeparation' },
+    { type: 'areaNumber', cell: 0, value: 2 }, { type: 'areaNumber', cell: 4, value: 3 }];
+  assert.ok(majoritySizes(createEngine({ width: 5, height: 1, clues })));
+  assert.equal(majoritySizes(createEngine({ width: 5, height: 1, clues: [...clues, { type: 'meticulous' }] })), undefined);
+});
+
+test('Meticulous placement hooks exclude self and distinguish adjacency, pair polarity and quotas', () => {
+  const g = makeGrid(6, 1), state = new State(g);
+  state.setEdge(0, JOIN);
+  state.setEdge(1, WALL);
+  const edge = { a: 1, b: 2 };
+  function reject(opts: MeticulousOptions, cells: number[], material = [0, 2, 4]) {
+    const rule = new MeticulousRule(buildEtchedMask(g, material), [], opts);
+    assert.ok(rule.init(state, []));
+    const inside = new Int32Array(6);
+    for (const c of cells) inside[c] = 1;
+    return rule.placementConflict(state, state.comp(cells[0]), cells, inside, 1);
+  }
+  assert.ok(!reject({ mismatch: true }, [0, 1]));
+  assert.ok(reject({ mismatch: true }, [4, 5]));
+  assert.ok(!reject({ mingle: true }, [4, 5]));
+  assert.ok(reject({ mingle: true }, [2, 3]));
+  assert.ok(reject({ match: true }, [2]));
+  assert.ok(reject({ match: true }, [2, 3, 4, 5]));
+  assert.ok(!reject({ match: true }, [2, 3]));
+  for (const same of [false, true]) {
+    const opts: MeticulousOptions = same ? { gemini: [{ type: 'gemini', edge }] } : { delta: [{ type: 'delta', edge }] };
+    assert.equal(reject(opts, [2, 3]), !same);
+    assert.equal(reject(opts, [2, 3], [0]), same);
+    assert.ok(reject(opts, [0, 1, 2]));
+  }
+  const pair = new State(makeGrid(4, 1));
+  pair.setEdge(1, WALL);
+  for (const c of pair.comps.values()) pair.narrow(c, 2, 2);
+  assert.equal(pairedOutlines(pair, 1, 2, Infinity, buildEtchedMask(pair.grid, [0]))?.length, 0);
+  assert.equal(pairedOutlines(pair, 1, 2, Infinity, buildEtchedMask(pair.grid, [0, 3]))?.length, 1);
+  assert.equal(pairedOutlines(pair, 1, 2, 0), undefined);
+});
+
+test('Etched precision rejects empty pockets, joins indivisible cuts and fills a single-region pocket', () => {
+  const g = makeGrid(4, 1);
+  const rule = (cells: number[]) => new EtchedPrecisionRule([{ type: 'etchedPrecision', count: 2 }], buildEtchedMask(g, cells));
+  const cut = new State(g);
+  cut.setEdge(1, WALL);
+  assert.equal(rule([0, 1]).propagate(cut, []), false);
+  const marks: Deduction[] = [];
+  assert.ok(rule([0, 1, 2, 3]).propagate(new State(g), marks));
+  assert.deepEqual([...new Set(marks.filter(d => d.value === JOIN).map(d => d.edge))].sort(), [0, 2]);
+  const square = makeGrid(2, 2), out: Deduction[] = [];
+  assert.ok(rule([0, 3]).propagate(new State(square), out));
+  assert.equal(new Set(out.filter(d => d.value === JOIN).map(d => d.edge)).size, 4);
+  const blocked = new State(square);
+  blocked.setEdge(0, WALL);
+  assert.equal(rule([0, 3]).propagate(blocked, []), false);
+});
+
+test('Sectioned counts internal material edges including extra edges and removes cut edges from both sides', () => {
+  for (const extra of [false, true]) {
+    const g = extra ? makeGrid(5, 1, [2], [[1, 3]]) : makeGrid(4, 1);
+    const rule = new SectionedRule([{ type: 'sectioned', count: 2 }], buildEtchedMask(g, [0, 1]));
+    const state = new State(g), out: Deduction[] = [];
+    assert.ok(rule.propagate(state, out));
+    assert.ok(out.some(d => d.edge === edgeBetween(g, 1, extra ? 3 : 2) && d.value === JOIN));
+    for (const c of state.comps.values()) state.narrow(c, 1, 2);
+    assert.equal(rule.propagate(state, []), false);
+  }
+});
+
+test('Submatch checks section divisibility, material balance and bounded section sums', () => {
+  const g = makeGrid(6, 1);
+  for (const k of [2, 3]) {
+    const rule = new SubmatchRule(buildEtchedMask(g, [0, 1, 4]), k);
+    const out: Deduction[] = [];
+    assert.ok(rule.propagate(new State(g), out));
+    assert.ok(out.some(d => d.edge === 1 && d.value === JOIN));
+    const cut = new State(g);
+    cut.setEdge(1, WALL);
+    assert.equal(rule.propagate(cut, []), false);
+  }
+  const state = new State(g);
+  for (const c of state.comps.values()) state.narrow(c, 4, 4);
+  assert.equal(new SubmatchRule(buildEtchedMask(g, [0, 2, 4]), 2).propagate(state, []), false);
+  assert.ok(new SubmatchRule(buildEtchedMask(g, [])).propagate(new State(g), []));
+});
+
+test('Selective root passes preserve all verified partitions on seeded small boards', () => {
+  let seed = 93;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0);
+  for (let trial = 0; trial < 10; trial++) {
+    const etched = Array.from({ length: 6 }, (_, i) => i).filter(() => random() >>> 31);
+    const cell = random() % 6;
+    const cases: Puzzle['clues'][] = [
+      [{ type: 'meticulous' }, { type: 'mismatch' }, { type: 'range', max: 4 }],
+      [{ type: 'balance', cell, lean: 'equal' }, { type: 'range', max: 6 }],
+      [{ type: 'match' }, { type: 'replicas', cell, symbol: 0 }],
+      [{ type: 'anchor', cell, side: 'left' }],
+      [{ type: 'boxy' }, { type: 'solitude' }, { type: 'calipers', cell, aspect: 'wide' },
+        { type: 'calipers', cell: (cell + 3) % 6, aspect: 'wide' }],
+      [{ type: 'meticulous' }, { type: 'gemini', edge: { a: 1, b: 4 } }],
+      [{ type: 'sectioned', count: 2 }, { type: 'submatch' }],
+      [{ type: 'etchedPrecision', count: 2 }],
+    ];
+    for (const clues of cases) exhaustiveDlc({ width: 3, height: 2, etched, clues });
+  }
+});
+
+test('Official DLC selective roots preserve verified witnesses and known multiple solutions', () => {
+  const multiple = ['ANC-026', 'BAL-030', 'BLO-016', 'TSQ-002', 'TSQ-019', 'XB-057'];
+  for (const id of ['CAL-055', 'CAL-056', 'MET-056', 'ANC-008', 'REP-067', 'BAL-036', 'TSQ-039',
+    'MET-039', 'MET-041', 'MET-043', 'MET-054', ...multiple]) {
+    const file = 'dlc-puzzle-json/' + id.split('-')[0] + '/' + id + '.json';
+    const engine = createEngine(JSON.parse(readFileSync(file, 'utf8')).levels[0].puzzle);
+    // MET-043 has a verified witness but exhaustive uniqueness is expensive.
+    const result = solve(engine, { limit: id === 'MET-043' ? 1 : 2, deadlineMs: Date.now() + 30000 });
+    assert.equal(result.aborted, false, id);
+    // MET-041's two independently tileable halves have no matching marker outlines.
+    assert.equal(result.solutions.length, multiple.includes(id) ? 2 : id === 'MET-041' ? 0 : 1, id);
+    for (const labels of result.solutions) assert.ok(verify(engine, labels), id);
+  }
+});
+
+test('DLC whole regions and shallow probes retain every domino tiling with preference', () => {
+  for (const [width, height, expected] of [[2, 2, 2], [4, 3, 11]]) {
+    const engine = createEngine({ width, height, clues: [
+      { type: 'anchor', cell: 0, side: 'up' }, { type: 'range', min: 2, max: 2 },
+    ] });
+    const prefer = Int32Array.from({ length: width * height }, (_, i) => i >> 1);
+    const r = solve(engine, { limit: 100, prefer });
+    assert.equal(r.aborted, false);
+    assert.equal(new Set(r.solutions.map(l => l.join())).size, expected);
+    assert.equal(r.solutions.length, expected);
+    assert.ok(r.solutions.every(l => verify(engine, l)));
+    assert.equal(solve(engine, { limit: 2, prefer }).solutions.length, 2);
+  }
+});
+
+test('Replica catalogs preserve shared regions and exclude singleton keys across symbols', () => {
+  const clue = (cell: number, symbol = 1) => ({ type: 'replicas' as const, cell, symbol });
+  const g = makeGrid(5, 1), state = new State(g);
+  state.setEdge(edgeBetween(g, 0, 1), WALL);
+  state.setEdge(edgeBetween(g, 2, 3), WALL);
+  const out: Deduction[] = [];
+  assert.ok(new ReplicasRule([clue(0), clue(1, 2), clue(2, 2), clue(3, 2)]).propagate(state, out));
+  for (const a of [1, 3]) assert.ok(out.some(d => d.edge === edgeBetween(g, a, a + 1) && d.value === JOIN));
+  const corridor = makeGrid(68, 1, [65]), long = new State(corridor);
+  long.narrow(long.comp(66), 2, 2);
+  const marks: Deduction[] = [];
+  assert.ok(new ReplicasRule([clue(0), clue(66)]).propagate(long, marks));
+  assert.ok(marks.some(d => d.edge === edgeBetween(corridor, 0, 1) && d.value === JOIN));
+  assert.ok(marks.some(d => d.edge === edgeBetween(corridor, 1, 2) && d.value === WALL));
+  const puzzle: Puzzle = { width: 5, height: 1, holes: [2], etched: [0],
+    clues: [clue(0), clue(3), { type: 'meticulous' }] };
+  assert.equal(solve(puzzle).solutions.length, 0);
+  assert.equal(solve({ ...puzzle, etched: [0, 3] }).solutions.length, 2);
+});
+
+test('Anchor Steiner cost counts a shared junction once and respects holes and bridges', () => {
+  for (const [g, cell, size] of [
+    [makeGrid(3, 3), 4, 3],
+    [makeGrid(5, 5, [2]), 12, 4],
+    [makeGrid(5, 5, [2], [[12, 6]]), 12, 4],
+    [makeGrid(3, 3, [], [[4, 0]]), 4, 2],
+  ] as const) {
+    const rule = new AnchorRule([{ type: 'anchor', cell, side: 'up' }, { type: 'anchor', cell, side: 'left' }]);
+    const state = new State(g), out: Deduction[] = [];
+    assert.ok(rule.propagate(state, out));
+    assert.equal(state.comp(cell).lo, size);
+    assert.equal(out.filter(d => d.value === JOIN).length, 0);
+    const capped = new State(g);
+    capped.narrow(capped.comp(cell), 1, size - 1);
+    assert.equal(rule.propagate(capped, []), false);
+  }
+});
+
+test('Calipers filters Boxy before rectangle caps and detects incompatible clues', () => {
+  const engine = createEngine({ width: 20, height: 20, clues: [
+    { type: 'boxy' }, { type: 'calipers', cell: 210, aspect: 'equal' },
+    { type: 'calipers', cell: 211, aspect: 'wide' },
+  ] });
+  const box = engine.rules.find(r => r.kind === 'boxy') as import('../src/engine/rules/boxy.ts').BoxyRule;
+  const state = new State(engine.grid);
+  const rects = box.ownerRectangles(state, 210);
+  assert.ok(rects?.length && rects.every(c => regionAspect(20, c) === 'equal'));
+  state.setEdge(edgeBetween(engine.grid, 210, 211), JOIN);
+  assert.deepEqual(box.ownerRectangles(state, 210), []);
+});
+
+test('DLC cached one-pass hypothesis still reaches fixpoint and counts settled edges', async () => {
+  const { allDeductions } = await import('../src/engine/logical.ts');
+  const engine = createEngine({ width: 6, height: 1, clues: [{ type: 'anchor', cell: 0, side: 'up' }] });
+  const anchor = engine.rules.find(r => r.kind === 'anchor')!;
+  anchor.propagate = (state, out) => {
+    if (state.edge[0] !== JOIN) return true;
+    if (state.edge[3] === WALL) return false;
+    for (const edge of [1, 2, 3]) out.push({ edge, value: WALL, technique: 'anchor-distance', tier: 2 });
+    return true;
+  };
+  const marks = allDeductions(engine, new State(engine.grid));
+  assert.ok(marks?.some(d => d.edge === 0 && d.value === WALL && d.technique === 'bifurcation' && d.tier === 5));
+  const { buildWalkthrough } = await import('../src/engine/walkthrough.ts');
+  const puzzle = JSON.parse(readFileSync('dlc-puzzle-json/BLO/BLO-012.json', 'utf8')).levels[0].puzzle;
+  const logical = solveLogically(puzzle), trace = buildWalkthrough(puzzle);
+  assert.ok(logical.solved && trace.solved && !trace.usedSearchFallback);
+  for (let i = 1; i < trace.steps.length; i++) assert.deepEqual(trace.steps[i].beforeEdges, trace.steps[i - 1].afterEdges);
+});
+
+test('joint Submatch completes unsealed rotated dominoes around holes and respects extra edges', () => {
+  for (const bridge of [false, true]) {
+    // Either a horizontal and vertical domino or two diagonal dominoes.
+    const g = bridge ? makeGrid(3, 2, [2, 3], [[0, 4], [1, 5]]) : makeGrid(3, 2, [3, 4]);
+    const state = new State(g);
+    const rule = new SubmatchRule(buildEtchedMask(g, bridge ? [0, 4] : [0, 1]), 2);
+    assert.ok(state.setEdge(edgeBetween(g, 1, bridge ? 4 : 2), JOIN));
+    assert.ok(state.narrow(state.comp(1), 4, 4));
+    const marks: Deduction[] = [];
+    assert.ok(rule.propagate(state, marks));
+    const joint = marks.filter(d => d.technique === 'submatch-place');
+    if (bridge) assert.ok(!joint.some(d => d.value === JOIN));
+    else assert.ok(joint.some(d => d.edge === edgeBetween(g, 2, 5) && d.value === JOIN));
+    const small: Deduction[] = [];
+    assert.ok(rule.propagate(state, small, undefined, true));
+    assert.ok(!small.some(d => d.technique === 'submatch-place'));
+  }
+});
+
+test('joint Submatch discards truncated catalogs', () => {
+  const grid = makeGrid(6, 6);
+  const state = new State(grid);
+  assert.ok(state.setEdge(edgeBetween(grid, 14, 15), JOIN));
+  assert.ok(state.narrow(state.comp(14), 2, 12));
+  const etched = Array.from({ length: 36 }, (_, i) => i).filter(i => i % 6 < 3);
+  const marks: Deduction[] = [];
+  assert.ok(new SubmatchRule(buildEtchedMask(grid, etched), 2).propagate(state, marks));
+  assert.ok(!marks.some(d => d.technique === 'submatch-place'));
+});
+
+function exhaustiveDlc(puzzle: Puzzle) {
+  const engine = createEngine(puzzle);
+  const labels = new Int32Array(engine.grid.cells).fill(-1);
+  const expected = new Set<string>();
+  function visit(cell: number, next: number) {
+    if (cell === labels.length) {
+      if (verify(engine, labels)) expected.add(labels.join());
+      return;
+    }
+    if (!engine.grid.active[cell]) return visit(cell + 1, next);
+    for (let id = 0; id <= next; id++) {
+      labels[cell] = id;
+      visit(cell + 1, Math.max(next, id + 1));
+    }
+  }
+  visit(0, 0);
+  const result = solve(engine, { limit: expected.size + 2 });
+  assert.equal(result.aborted, false);
+  assert.deepEqual(new Set(result.solutions.map(l => l.join())), expected, JSON.stringify(puzzle));
+  assert.equal(result.solutions.length, expected.size);
+  return { engine, expected, solutions: result.solutions };
+}
+
+test('DLC shallow Rose and adaptive ordering preserve every partition and preferred branch', () => {
+  const { engine, expected, solutions } = exhaustiveDlc({ width: 3, height: 3, clues: [
+    { type: 'meticulous' }, { type: 'rose', symbolCount: 2, symbols: [
+      { cell: 0, symbol: 0 }, { cell: 2, symbol: 0 }, { cell: 6, symbol: 1 }, { cell: 8, symbol: 1 },
+    ] },
+  ] });
+  assert.ok(expected.size > 1);
+  const prefer = solutions[solutions.length - 1];
+  const ordered = solve(engine, { limit: expected.size + 1, prefer });
+  assert.deepEqual(ordered.solutions[0], prefer);
+  assert.deepEqual(new Set(ordered.solutions.map(l => l.join())), expected);
+});
+
+test('seeded DLC combinations agree with exhaustive connected partitions', () => {
+  let seed = 1703;
+  const pick = (n: number) => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) >>> 8) % n;
+  for (let trial = 0; trial < 10; trial++) {
+    const etched = [0, 1, 2, 3, 4, 5].filter(() => pick(2));
+    const board = { width: 3, height: 2, etched };
+    const a = pick(2) + 3 * pick(2), edge = { a, b: a + 1 };
+    for (const type of ['mismatch', 'match', 'gemini', 'delta', 'replicas'] as const) {
+      exhaustiveDlc({ ...board, clues: [{ type: 'meticulous' }, ...(
+        type === 'replicas' ? [{ type, cell: a, symbol: 0 }, { type, cell: a + 1, symbol: pick(2) }] :
+        type === 'gemini' || type === 'delta' ? [{ type, edge }] : [{ type }])] });
+    }
+    exhaustiveDlc({ ...board, holes: [pick(3)], clues: [{ type: 'anchor', cell: 3 + pick(3), side: 'up' }] });
+    exhaustiveDlc({ ...board, clues: [{ type: 'sectioned', count: 2 },
+      { type: 'crossbridge', x: 1 + pick(2), y: 1, pair: pick(2) ? 'main' : 'anti' }] });
+    for (const count of [2, 3]) exhaustiveDlc({ ...board, clues: [
+      { type: 'sectioned', count }, { type: 'submatch' }, { type: 'nonBoxy' },
+    ] });
   }
 });

@@ -1,3 +1,4 @@
+import { buildEtchedMask, meticulousFreeKey } from './rules/dlc.ts';
 import { canCompareOwners, ownerCases } from './ownerCases.ts';
 import { propagate, verify, type Engine } from './engine.ts';
 import { JOIN, WALL, State } from './state.ts';
@@ -22,7 +23,7 @@ interface Cover {
 export function majoritySizes(engine: Engine) {
   const { clues } = engine.puzzle;
   const size = clues.find(c => c.type === 'range')?.min;
-  if (!size || size > 5 || !clues.some(c => c.type === 'mismatch') ||
+  if (clues.some(c => c.type === 'meticulous') || !size || size > 5 || !clues.some(c => c.type === 'mismatch') ||
       !clues.some(c => c.type === 'sizeSeparation')) return;
   const numbers = clues.filter(c => c.type === 'areaNumber');
   const large = numbers.find(c => 2 * c.value > engine.grid.activeCount)?.value;
@@ -286,6 +287,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
   const owners = budget ? budget.anchors : clues.some((c) => c.type === 'solitude')
     ? symbolCells(clues)
     : rose?.symbols.filter((s) => s.symbol === 0).map((s) => s.cell) ?? groups[0];
+  const etched = clues.some(c => c.type === 'meticulous') ? buildEtchedMask(g, engine.puzzle.etched) : undefined;
   const distinct = clues.some((c) => c.type === 'mismatch');
   const pairs = clues.filter((c) => c.type === 'gemini' || c.type === 'delta');
   const nums = clues.filter((c) => c.type === 'areaNumber').map((c) => c.cell);
@@ -423,7 +425,7 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
       if (separate) for (const c of cells) adjMask |= neighbours[c];
       let shape = 0;
       if (distinct || pairs.length) {
-        const key = regionKey(g.w, cells);
+        const key = etched ? meticulousFreeKey(g.w, cells, etched) : regionKey(g.w, cells);
         if (!shapes.has(key)) shapes.set(key, shapes.size + 1);
         shape = shapes.get(key)!;
       }

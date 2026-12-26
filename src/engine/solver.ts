@@ -1,3 +1,7 @@
+import { RoseRule } from './rules/rose.ts';
+import type { Deduction } from './rules/rule.ts';
+import { completeRegions } from './rules/regionOptions.ts';
+import { selectiveRoot } from './rootDeductions.ts';
 import { buildEtchedMask } from './rules/dlc.ts';
 import { createEngine, initialState, propagate, verify, type Engine } from './engine.ts';
 import { JOIN, WALL, type Comp, type State } from './state.ts';
@@ -37,6 +41,9 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
   const start = initialState(engine);
   if (!start) return res;
   const dlc = engine.rules.some(r => dlcKinds.has(r.kind));
+  const rose = dlc ? engine.rules.find((r): r is RoseRule => r instanceof RoseRule && r.k > 1) : undefined;
+  // Signed immediate refutations per edge across sibling subtrees.
+  const failures = dlc && !opts.prefer ? new Int32Array(engine.grid.edges) : undefined;
   const clues = dlc ? new Uint8Array(engine.grid.cells) : undefined;
   if (clues) for (const c of engine.puzzle.clues) {
     if ('cell' in c) clues[c.cell]++;
@@ -48,48 +55,143 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
     clues.reduce((n, v) => n + Number(v > 0), 0) * 4 <= engine.grid.activeCount
     ? buildEtchedMask(engine.grid, engine.puzzle.etched) : undefined;
 
+  // Large, loosely bounded regions benefit more from a broad root
+  // sweep than from constructing catalogs at every descendant.
+  const broad = dlc && engine.puzzle.clues.some(c =>
+    ['compass', 'crossbridge', 'sectioned', 'submatch', 'match'].includes(c.type)) &&
+    engine.grid.activeCount >= 30;
+  const recorded = new Set<string>();
   // initialState already ran full propagation.
-  if (clues && nodeLimit >= 200 && start.unknownCount >= 16) {
+  if (clues && nodeLimit >= 200 && start.unknownCount > 0) {
     const now = Date.now();
     const end = deadlineMs === undefined ? now + 250
       : Math.min(deadlineMs, now + Math.min(600, Math.floor((deadlineMs - now) / 4)));
-    if (!probeRoot(engine, start, clues, end)) return res;
+    if (!selectiveRoot(engine, start, end)) return res;
+    if (broad && start.unknownCount >= 16 && !probeRoot(engine, start, clues, end,
+      child => record(child) && res.solutions.length >= limit)) return res;
   }
 
   // Iterative DFS avoids deep call-stack growth on large grids (up to 20x20).
-  const stack: State[] = [start];
-  const deferred: number[] = [-1];
-  while (stack.length > 0) {
-    const state = stack.pop()!;
-    // Only propagate a sibling if the first branch did not reach the limit.
-    const pending = deferred.pop()!;
-    if (pending >= 0 && (!state.setEdge(pending >> 1, pending & 1 ? WALL : JOIN) ||
-        !propagate(engine, state, { small: true }))) continue;
-    res.nodes++;
-    if (res.nodes > nodeLimit || (deadlineMs !== undefined && Date.now() >= deadlineMs)) {
+
+  type Branch = { state: State; depth: number } & (
+    { kind: 'ready' } | { kind: 'edge'; edge: number; value: typeof JOIN | typeof WALL }
+    | { kind: 'region'; cells: number[] });
+  const stack: Branch[] = [{ kind: 'ready', state: start, depth: 0 }];
+  const g = engine.grid;
+  // Probes can rediscover a solution in a different pivot's subtree.
+  function record(state: State): boolean {
+    const labels = state.labels();
+    if (!verify(engine, labels)) return false;
+    if (dlc) {
+      const key = state.edge.join('');
+      if (recorded.has(key)) return true;
+      recorded.add(key);
+    }
+    res.solutions.push(labels);
+    return true;
+  }
+  search: while (stack.length) {
+    const task = stack.pop()!;
+    const { state } = task;
+    const depth = task.depth + 1;
+    if (dlc && Date.now() >= (deadlineMs ?? Infinity)) { res.aborted = true; break; }
+    if (task.kind === 'edge' && (!state.setEdge(task.edge, task.value) ||
+        !propagate(engine, state, { small: true }))) {
+      if (failures) failures[task.edge] += task.value === WALL ? 1 : -1;
+      continue;
+    }
+    if (task.kind === 'region') {
+      const inside = new Set(task.cells);
+      for (const c of task.cells) for (let j = 0; j < g.adj[c].length; j++) {
+        if (!state.setEdge(g.adjEdge[c][j], inside.has(g.adj[c][j]) ? JOIN : WALL)) continue search;
+      }
+      if (!propagate(engine, state, { small: true })) continue;
+    }
+    // initialState already runs full Rose refinement at the root.
+    if (rose && task.depth === 1 && state.unknownCount <= 160 && !state.isComplete()) {
+      const marks: Deduction[] = [];
+      const end = Math.min(deadlineMs ?? Infinity, Date.now() + 4);
+      if (!rose.refine(state, marks, false, end, 80)) continue;
+      for (const d of marks) if (!state.setEdge(d.edge, d.value)) continue search;
+      if (marks.length && !propagate(engine, state, { small: true })) continue;
+    }
+    if (++res.nodes > nodeLimit || (deadlineMs !== undefined && Date.now() >= deadlineMs)) {
       res.aborted = true;
       break;
     }
     if (state.isComplete()) {
-      const labels = state.labels();
-      if (verify(engine, labels)) {
-        res.solutions.push(labels);
-        if (res.solutions.length >= limit) break;
-      }
+      record(state);
+      if (res.solutions.length >= limit) break;
       continue;
     }
-    const e = chooseEdge(state, clues, material);
-    const g = engine.grid;
-    const wallFirst = opts.prefer ? opts.prefer[g.edgeA[e]] !== opts.prefer[g.edgeB[e]]
-      : dlc && preferWall(state.comp(g.edgeA[e]), state.comp(g.edgeB[e]));
-    // The parent remains immutable while its clone is live (copy-on-write).
-    stack.push(state, state.clone());
-    deferred.push(2 * e + (wallFirst ? 0 : 1), 2 * e + (wallFirst ? 1 : 0));
+    let edge = chooseEdge(state, clues, material);
+    const wallFirst = (e: number) => opts.prefer ? opts.prefer[g.edgeA[e]] !== opts.prefer[g.edgeB[e]]
+      : dlc && (failures![e] + (preferWall(state.comp(g.edgeA[e]), state.comp(g.edgeB[e])) ? 1 : -1) > 0);
+    if (clues && !broad) {
+      const ranked = rankedEdges(state, clues, edge);
+      edge = ranked[0];
+      const end = Math.min(deadlineMs ?? Infinity, Date.now() + (task.depth ? 12 : 40));
+      let best: { children: State[]; min: number; sum: number } | undefined;
+      if (task.depth <= 2 && state.unknownCount >= 16) {
+        probes: for (const e of ranked.slice(0, 4)) {
+          const children: State[] = [];
+          for (const v of wallFirst(e) ? [WALL, JOIN] as const : [JOIN, WALL] as const) {
+            if (Date.now() >= end) break probes;
+            const child = state.clone();
+            if (!child.setEdge(e, v) || !propagate(engine, child, { small: true }) ||
+                (child.isComplete() && !record(child))) {
+              if (children.length) stack.push({ kind: 'ready', state: children[0], depth });
+              else stack.push({ kind: 'edge', state, depth, edge: e, value: v === WALL ? JOIN : WALL });
+              continue search;
+            }
+            if (res.solutions.length >= limit) break search;
+            children.push(child);
+          }
+          const [a, b] = children;
+          const n = state.unknownCount;
+          for (let i = 0; i < g.edges; i++) {
+            if (!state.edge[i] && a.edge[i] && a.edge[i] === b.edge[i] &&
+                !state.setEdge(i, a.edge[i] as 1 | 2)) continue search;
+          }
+          if (n !== state.unknownCount) {
+            if (propagate(engine, state, { small: true })) stack.push({ kind: 'ready', state, depth });
+            continue search;
+          }
+          const min = n - Math.max(a.unknownCount, b.unknownCount);
+          const sum = 2 * n - a.unknownCount - b.unknownCount;
+          if (!best || min > best.min || (min === best.min && sum > best.sum)) best = { children, min, sum };
+        }
+      }
+      if (best) {
+        for (const child of best.children.reverse()) if (!child.isComplete()) stack.push({ kind: 'ready', state: child, depth });
+        continue;
+      }
+      for (const id of new Set([state.compOf[g.edgeA[edge]], state.compOf[g.edgeB[edge]]])) {
+        const catalog = completeRegions(state, engine.rules, id, end, 8, 160);
+        if (!catalog || catalog.length < 2) continue;
+        const options = [...new Map(catalog.map(c => [c.slice().sort((a,b) => a-b).join(','), c])).values()];
+        if (options.length < 2) continue;
+        const pref = opts.prefer;
+        if (pref) {
+          const label = pref[state.compById[id]!.cells[0]];
+          const score = (cells: number[]) => cells.reduce((n,c) => n + (pref[c] === label ? 1 : -1), 0);
+          options.sort((a,b) => score(b) - score(a));
+        }
+        // Copy-on-write requires the parent to run last, after all clones.
+        for (let i = options.length - 1; i >= 0; i--) {
+          stack.push({ kind: 'region', cells: options[i], state: i === options.length - 1 ? state : state.clone(), depth });
+        }
+        continue search;
+      }
+    }
+    const first = wallFirst(edge) ? WALL : JOIN;
+    stack.push({ kind: 'edge', state, depth, edge, value: first === WALL ? JOIN : WALL },
+      { kind: 'edge', state: state.clone(), depth, edge, value: first });
   }
   return res;
 }
 
-function probeRoot(engine: Engine, root: State, clues: Uint8Array, end: number): boolean {
+function probeRoot(engine: Engine, root: State, clues: Uint8Array, end: number, enough: (child: State) => boolean): boolean {
   const g = engine.grid;
   const priority = new Int32Array(g.cells);
   for (let pass = 0; pass < 2 && Date.now() < end; pass++) {
@@ -109,11 +211,13 @@ function probeRoot(engine: Engine, root: State, clues: Uint8Array, end: number):
       if (!wall.setEdge(e, WALL) || !propagate(engine, wall, { small: true })) {
         if (!root.setEdge(e, JOIN)) return false;
       } else {
+        if (wall.isComplete() && enough(wall)) return false;
         if (Date.now() >= end) return true;
         const join = root.clone();
         if (!join.setEdge(e, JOIN) || !propagate(engine, join, { small: true })) {
           if (!root.setEdge(e, WALL)) return false;
         } else {
+          if (join.isComplete() && enough(join)) return false;
           const count = root.unknownCount;
           for (const i of edges) {
             const v = wall.edge[i];
@@ -128,6 +232,20 @@ function probeRoot(engine: Engine, root: State, clues: Uint8Array, end: number):
     if (before === root.unknownCount) break;
   }
   return true;
+}
+
+export function rankedEdges(state: State, clues: Uint8Array, seed = -1): number[] {
+  const g = state.grid, pressure = new Float64Array(g.cells);
+  for (const c of state.comps.values()) {
+    const marks = c.cells.reduce((n,x) => n + clues[x], 0);
+    pressure[c.id] = 6 / (1 + state.openEdges(c).length) + 4 * Number(c.lo > c.cells.length)
+      + 3 * c.cells.length / c.hi + 3 * Math.min(2, marks) + Number(c.lo === c.hi)
+      + 5 / (1 + (c.plc?.length ?? c.shapes?.size ?? Infinity));
+  }
+  const score = (e: number) => pressure[state.compOf[g.edgeA[e]]] + pressure[state.compOf[g.edgeB[e]]] + Number(e === seed);
+  const edges: number[] = [];
+  for (let e = 0; e < g.edges; e++) if (!state.edge[e]) edges.push(e);
+  return edges.sort((a,b) => score(b) - score(a));
 }
 
 /** Pick the unknown edge on the most constrained open component. */

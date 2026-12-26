@@ -167,7 +167,7 @@ export class RoseRule implements Rule {
     return this.k !== 1 || this.solitudeOwners(state, heldCache, out);
   }
 
-  refine(state: State, out: Deduction[], small = false): boolean {
+  refine(state: State, out: Deduction[], small = false, deadline = Infinity, maxCandidates = Infinity): boolean {
     if (small || this.k < 2 || out.length) return true;
     this.resetConflicts();
     for (const c of state.comps.values()) {
@@ -175,7 +175,7 @@ export class RoseRule implements Rule {
       if (h < 0) return false;
       this.heldCache[c.id] = h;
     }
-    return this.narrowExit(state, this.heldCache, out);
+    return this.narrowExit(state, this.heldCache, out, deadline, maxCandidates);
   }
 
   private twoShortPaths(state: State, root: Comp): boolean {
@@ -361,7 +361,7 @@ export class RoseRule implements Rule {
    * Thus e1 and e2 are both JOIN, and any unknown edge connecting their outside
    * endpoints directly is WALL.
    */
-  private narrowExit(state: State, heldArr: Int16Array, out: Deduction[]): boolean {
+  private narrowExit(state: State, heldArr: Int16Array, out: Deduction[], deadline: number, maxCandidates: number): boolean {
     const g = state.grid;
     // Candidate cut edges: unknown edges adjacent to at least one symbol component or bounded by walls/frame.
     const candidates: number[] = [];
@@ -380,7 +380,7 @@ export class RoseRule implements Rule {
       for (let i = 0; i < esb.length; i++) if (state.edge[esb[i]] === WALL) wb++;
       if (esa.length - wa <= 2 || esb.length - wb <= 2) candidates.push(e);
     }
-    if (candidates.length < 2) return true;
+    if (candidates.length < 2 || candidates.length > maxCandidates) return true;
 
     // A two-edge cut crosses every cycle zero or two times. Its edges must
     // therefore occur in precisely the same fundamental cycles. Give each
@@ -458,6 +458,7 @@ export class RoseRule implements Rule {
     const inSub = new Uint8Array(g.cells);
 
     for (let ci = 0; ci < candidates.length; ci++) {
+      if (deadline !== Infinity && Date.now() >= deadline) break;
       const e1 = candidates[ci];
       if (last.get(tags[e1]) === e1) continue;
       // Run Tarjan bridge search from g.edgeA[e1] skipping edge e1 to detect small 2-edge cuts {e1, e2}.

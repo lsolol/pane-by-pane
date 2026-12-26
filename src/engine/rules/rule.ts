@@ -42,7 +42,7 @@ export interface Rule {
    * Push edge deductions to `out`, and/or narrow component facts in place.
    * Return false on contradiction. Must not set edges directly.
    */
-  propagate(state: State, out: Deduction[], failure?: { cell?: number }): boolean;
+  propagate(state: State, out: Deduction[], failure?: { cell?: number }, small?: boolean): boolean;
 
   /** More expensive deductions after ordinary propagation reaches a fixed point. */
   refine?(state: State, out: Deduction[], small?: boolean): boolean;

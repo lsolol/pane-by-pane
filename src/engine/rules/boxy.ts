@@ -1,3 +1,4 @@
+import type { CalipersRule } from './dlc.ts';
 import type { Grid } from '../grid.ts';
 import { otherCell } from '../grid.ts';
 import { allPolyominoes, canonical, isRectangleKey, type Pt, type ShapeKey } from '../shape.ts';
@@ -83,6 +84,7 @@ const MAX_RECTS = 60;
  */
 export class BoxyRule implements Rule {
   readonly kind = 'boxy';
+  calipers?: CalipersRule;
   private readonly ownerCells: number[] | null;
   private readonly hasShapeRule: boolean;
   private conflictRules: Rule[] = [];
@@ -187,8 +189,11 @@ export class BoxyRule implements Rule {
     const g = state.grid;
     const h = b.y1 - b.y0 + 1;
     const w = b.x1 - b.x0 + 1;
+    const aspect = this.calipers?.componentAspect(comp);
+    if (aspect === false) return [];
+    const fits = (x: number, y: number) => !aspect || aspect === (x === y ? 'equal' : x > y ? 'wide' : 'tall');
     if (state.isClosed(comp) || comp.cells.length === comp.hi) {
-      if (w * h !== comp.cells.length || w * h < comp.lo || w * h > comp.hi) return [];
+      if (!fits(w, h) || w * h !== comp.cells.length || w * h < comp.lo || w * h > comp.hi) return [];
       return [b];
     }
     const spans = (len: number, lo0: number, hi0: number, size: number) =>
@@ -201,6 +206,7 @@ export class BoxyRule implements Rule {
         const area = rw * rh;
         if (area > comp.hi) break;
         if (area < comp.lo) continue;
+        if (!fits(rw, rh)) continue;
         combos += cx * spans(rh, b.y0, b.y1, g.h);
       }
     }
@@ -215,6 +221,7 @@ export class BoxyRule implements Rule {
             const area = rw * (y1 - y0 + 1);
             if (area > comp.hi) break;
             if (area < comp.lo) continue;
+            if (!fits(rw, y1 - y0 + 1)) continue;
             if (!this.rectOk(state, comp, x0, x1, y0, y1)) continue;
             rects.push({ x0, x1, y0, y1 });
           }
@@ -377,6 +384,9 @@ export class BoxyRule implements Rule {
     const g = state.grid;
     const h = b.y1 - b.y0 + 1;
     const w = b.x1 - b.x0 + 1;
+    const aspect = this.calipers?.componentAspect(comp);
+    if (aspect === false) return false;
+    const fits = (x: number, y: number) => !aspect || aspect === (x === y ? 'equal' : x > y ? 'wide' : 'tall');
     // count the rectangles containing the box with an area in [lo, hi] before enumerating them
     const spans = (len: number, lo0: number, hi0: number, size: number) => Math.max(0, Math.min(lo0, size - len) - Math.max(0, hi0 - len + 1) + 1);
     let combos = 0;
@@ -387,6 +397,7 @@ export class BoxyRule implements Rule {
         const area = rw * rh;
         if (area > comp.hi) break;
         if (area < comp.lo) continue;
+        if (!fits(rw, rh)) continue;
         combos += cx * spans(rh, b.y0, b.y1, g.h);
       }
     }
@@ -409,6 +420,7 @@ export class BoxyRule implements Rule {
             const area = rw * (y1 - y0 + 1);
             if (area > comp.hi) break;
             if (area < comp.lo) continue;
+            if (!fits(rw, y1 - y0 + 1)) continue;
             if (!this.rectOk(state, comp, x0, x1, y0, y1)) continue;
             count++;
             for (let y = y0; y <= y1; y++) {

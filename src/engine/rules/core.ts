@@ -26,6 +26,8 @@ import type { Deduction, Rule } from './rule.ts';
  */
 export class CoreRule implements Rule {
   readonly kind = 'core';
+  // Non-reentrant work space. No buffer escapes into a State.
+  private scratchCache = new WeakMap<Grid, Scratch>();
   private rules: Rule[];
   private conflictRules: Rule[] | null = null;
   private placementRules: Rule[] | null = null;
@@ -44,7 +46,7 @@ export class CoreRule implements Rule {
   buildLookaheadDeps(state: State): number[][] {
     this.ensureRuleHooks();
     const g = state.grid;
-    const scratch = scratchFor(g);
+    const scratch = scratchFor(g, this.scratchCache);
     if (scratch.cStamp >= 0x3fffffff) {
       scratch.conflictStamp.fill(0);
       scratch.cStamp = 0;
@@ -216,7 +218,7 @@ export class CoreRule implements Rule {
     const g = state.grid;
     if (!ok && globalMin === 1 && state.unknownCount === g.edges && g.activeCount === g.cells &&
         !state.compIds.some(id => state.compById[id]!.lo > 1)) return true;
-    const scratch = scratchFor(g);
+    const scratch = scratchFor(g, this.scratchCache);
     const disc = scratch.pDisc;
     const low = scratch.pLow;
     const sub = scratch.pSub;
@@ -434,7 +436,7 @@ export class CoreRule implements Rule {
     const dirtyIds = this.dirtyCompIdsOnce;
     this.dirtyCompIdsOnce = null;
     const g = state.grid;
-    const scratch = scratchFor(g);
+    const scratch = scratchFor(g, this.scratchCache);
     if (scratch.cStamp >= 0x3fffffff) {
       scratch.conflictStamp.fill(0);
       scratch.cStamp = 0;
@@ -463,7 +465,8 @@ export class CoreRule implements Rule {
       out.push({ edge, value, technique, tier, source, count });
     };
 
-    const open: number[] = [];
+    const open = scratch.open;
+    open.length = 0;
     const compById = state.compById;
     const checkComp = (comp: Comp): boolean => {
       source = comp.cells[0];
@@ -670,14 +673,16 @@ export class CoreRule implements Rule {
     failure?: { cell?: number; budget?: number[] },
   ): boolean {
     const g = state.grid;
-    const comps: Comp[] = [];
+    const comps = scratch.comps;
+    comps.length = 0;
     for (const comp of state.comps.values()) {
       if (comp.lo >= 2 || comp.hi === 1) comps.push(comp);
     }
     if (comps.length < 2) return true;
     comps.sort((a, b) => ((b.lo === b.hi ? 1000 : 0) + b.lo) - ((a.lo === a.hi ? 1000 : 0) + a.lo));
 
-    const clique: Comp[] = [];
+    const clique = scratch.clique;
+    clique.length = 0;
     let sumLo = 0;
     for (let i = 0; i < comps.length; i++) {
       const c = comps[i];
@@ -696,7 +701,8 @@ export class CoreRule implements Rule {
     }
     if (clique.length < 2 || sumLo !== g.activeCount) return true;
 
-    const inClique = new Uint8Array(g.cells);
+    const inClique = scratch.inClique;
+    inClique.fill(0);
     for (let i = 0; i < clique.length; i++) {
       const m = clique[i];
       inClique[m.id] = 1;
@@ -1009,6 +1015,10 @@ export class CoreRule implements Rule {
 
 /** Per-grid scratch buffers for placement, reachability, conflict cache, and pockets. */
 interface Scratch {
+  inClique: Uint8Array;
+  comps: Comp[];
+  clique: Comp[];
+  open: number[];
   inCompStamp: Int32Array;
   unionStamp: Int32Array;
   plcStamp: number;
@@ -1049,13 +1059,13 @@ interface Scratch {
   pInPocket: Int32Array;
   pStamp: number;
 }
-const scratchCache = new WeakMap<Grid, Scratch>();
-function scratchFor(g: Grid): Scratch {
+function scratchFor(g: Grid, scratchCache: WeakMap<Grid, Scratch>): Scratch {
   let s = scratchCache.get(g);
   if (!s) {
     const cells = g.cells;
     const edges = g.edges;
     s = {
+      inClique: new Uint8Array(cells), comps: [], clique: [], open: [],
       inCompStamp: new Int32Array(cells),
       unionStamp: new Int32Array(cells),
       plcStamp: 0,

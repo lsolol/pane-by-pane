@@ -25,7 +25,8 @@ function roScratchFor(g: State['grid']): RoScratch {
 /** Enumerate connected regions by including/excluding the next frontier
  * component. No partial list is ever used as a complete list of options. */
 export function regionOptions(state: State, rules: Rule[], out: Deduction[], small: boolean, lists?: number[][][],
-  catalog?: { ids: Set<number>; deadline: number; target?: number; allow?: (cell: number) => boolean; reject?: (cells: number[], inside: Int32Array) => boolean }): boolean {
+  catalog?: { ids: Set<number>; skipPlcCache?: true; maxOptions?: number; visits?: number; deadline: number; target?: number; allow?: (cell: number) => boolean; reject?: (cells: number[], inside: Int32Array) => boolean },
+  deadline = catalog?.deadline): boolean {
   const g = state.grid;
   const hooks = rules.filter(r => r.placementConflict);
   const compass = rules.find(r => r.kind === 'compass') as CompassRule | undefined;
@@ -39,6 +40,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
   const frontier: number[] = [];
   const possible = sc.possible;
   let total = catalog ? 900000 : lists ? 60000 : small ? 400 : 18000;
+  const skipPlcCache = catalog?.skipPlcCache ?? !!catalog;
   const ordered = [];
   for (const base of state.comps.values()) {
     if (catalog && !catalog.ids.has(base.id)) continue;
@@ -53,24 +55,24 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
   }
   ordered.sort((a, b) => a.slack - b.slack || Number(b.fixed) - Number(a.fixed) || a.exits - b.exits);
   for (const { base, exits } of ordered) {
-    if (catalog && Date.now() >= catalog.deadline) return false;
+    if (deadline !== undefined && Date.now() >= deadline) return false;
     if (!exits) {
       lists!.push([base.cells.slice()]);
       continue;
     }
-    if (lists && base.plc && base.plc.length <= 64) {
+    if (!skipPlcCache && lists && base.plc && base.plc.length <= 64) {
       lists.push(base.plc.map(p => [...p.cells]));
       continue;
     }
     const options: number[][] = [];
-    const limit = catalog ? 25000 : 64;
-    let budget = Math.min(total, catalog?.target ? total : catalog ? 300000 : lists ? 2500 : small ? 48 : 800);
+    const limit = catalog?.maxOptions ?? (catalog ? 25000 : 64);
+    let budget = Math.min(total, catalog?.visits ?? Infinity, catalog?.target ? total : catalog ? 300000 : lists ? 2500 : small ? 48 : 800);
     const start = budget;
     let count = 0, min = Infinity, max = 0;
     possible.fill(0);
     const visit = (id: number, index: number, lo: number, hi: number): void => {
       if (--budget < 0) return;
-      if (catalog && (budget & 2047) === 0 && Date.now() >= catalog.deadline) { budget = -1; return; }
+      if (deadline !== undefined && (budget & 2047) === 0 && Date.now() >= deadline) { budget = -1; return; }
       const comp = state.compById[id]!;
       lo = Math.max(lo, comp.lo);
       hi = Math.min(hi, comp.hi);
@@ -109,7 +111,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
         }
         if (valid) {
           if (lists && count < limit) options.push(cells.slice());
-          count++;
+          if (++count > limit && catalog?.maxOptions) budget = -1;
           min = Math.min(min, cells.length);
           max = Math.max(max, cells.length);
           for (const c of cells) possible[c]++;
@@ -149,4 +151,14 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
     if (total <= 0 || out.length) break;
   }
   return true;
+}
+
+/** Explicit catalogs bypass base.plc. Never expose a prefix on cutoff. */
+export function completeRegions(state: State, rules: Rule[], id: number, deadline: number,
+  maxOptions: number, visits: number): number[][] | undefined {
+  const lists: number[][][] = [];
+  if (!regionOptions(state, rules, [], false, lists, {
+    ids: new Set([id]), skipPlcCache: true, deadline, maxOptions, visits,
+  }) || Date.now() >= deadline) return;
+  return lists[0];
 }
