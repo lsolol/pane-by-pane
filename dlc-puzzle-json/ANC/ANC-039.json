@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-039",
+  "source": "dlc-puzzle-screenshots/ANC-039.jpg",
+  "levels": [
+    {
+      "id": "ANC-039",
+      "title": "ANC-039 (8×8) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          6,
+          7,
+          8,
+          15,
+          19,
+          20,
+          43,
+          44,
+          48,
+          55,
+          56,
+          57,
+          62,
+          63
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 6,
+            "max": 6
+          },
+          {
+            "type": "fenceShape",
+            "cell": 10,
+            "sides": 1
+          },
+          {
+            "type": "anchor",
+            "cell": 16,
+            "side": "right"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 17,
+            "sides": 3
+          },
+          {
+            "type": "anchor",
+            "cell": 22,
+            "side": "down"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 24,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 39,
+            "sides": 7
+          },
+          {
+            "type": "anchor",
+            "cell": 41,
+            "side": "left"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 46,
+            "sides": 1
+          },
+          {
+            "type": "anchor",
+            "cell": 47,
+            "side": "up"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 53,
+            "sides": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (6)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-040",
+  "source": "dlc-puzzle-screenshots/AFF-040.jpg",
+  "levels": [
+    {
+      "id": "AFF-040",
+      "title": "AFF-040 (7×10) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 10,
+        "holes": [
+          4,
+          5,
+          6,
+          12,
+          13,
+          20,
+          27,
+          42,
+          49,
+          56,
+          57,
+          63,
+          64,
+          65
+        ],
+        "etched": [
+          2,
+          3,
+          10,
+          11,
+          18,
+          19,
+          21,
+          22,
+          23,
+          28,
+          29,
+          31,
+          32,
+          33,
+          36,
+          37,
+          38,
+          40,
+          41,
+          46,
+          47,
+          48,
+          50,
+          51,
+          58,
+          59,
+          66,
+          67
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "1,0;2,0;0,1;1,1",
+              "2,0;1,1;2,1;0,2;1,2;2,2"
+            ]
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 1,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 11,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 34,
+            "material": "etched",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 35,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 58,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 68,
+            "material": "pristine",
+            "value": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-040",
+  "source": "dlc-puzzle-screenshots/SEC-040.jpg",
+  "levels": [
+    {
+      "id": "SEC-040",
+      "title": "SEC-040 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "etched": [
+          2,
+          7,
+          9,
+          12,
+          13,
+          16,
+          18,
+          22,
+          26,
+          28,
+          33,
+          38,
+          39,
+          40,
+          42,
+          44,
+          46,
+          49,
+          51,
+          52,
+          53,
+          56,
+          59,
+          61,
+          63
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 8
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 40,
+            "b": 48
+          },
+          {
+            "a": 46,
+            "b": 47
+          },
+          {
+            "a": 53,
+            "b": 61
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 9,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 10,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 17,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 18,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 13,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 14,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 21,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 22,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 41,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 42,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 49,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 50,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 45,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 46,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 53,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 54,
+            "sides": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Palisade"
+      ]
+    }
+  ]
+}

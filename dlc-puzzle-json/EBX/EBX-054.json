@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-054",
+  "source": "dlc-puzzle-screenshots/EBX-054.jpg",
+  "levels": [
+    {
+      "id": "EBX-054",
+      "title": "EBX-054 (9×9) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          25,
+          27,
+          28,
+          29,
+          30,
+          31,
+          33,
+          35,
+          36,
+          37,
+          38,
+          39,
+          41,
+          43,
+          45,
+          46,
+          47,
+          49,
+          51,
+          53,
+          55,
+          57,
+          59,
+          61,
+          62,
+          63,
+          65,
+          67,
+          69,
+          71,
+          73,
+          75,
+          77,
+          79
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 54,
+                "symbol": 0
+              },
+              {
+                "cell": 72,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy"
+      ]
+    }
+  ]
+}

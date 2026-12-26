@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-024",
+  "source": "dlc-puzzle-screenshots/QTA-024.jpg",
+  "levels": [
+    {
+      "id": "QTA-024",
+      "title": "QTA-024 (7×4) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 4,
+        "holes": [
+          0,
+          7,
+          14
+        ],
+        "etched": [
+          10,
+          11,
+          12,
+          17,
+          18,
+          19,
+          23,
+          24,
+          25,
+          26
+        ],
+        "clues": [
+          {
+            "type": "pristineRange",
+            "max": 3
+          },
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Pristine Maximum (3)",
+        "Precision (5)"
+      ]
+    }
+  ]
+}

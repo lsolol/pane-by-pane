@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-034",
+  "source": "dlc-puzzle-screenshots/SEC-034.jpg",
+  "levels": [
+    {
+      "id": "SEC-034",
+      "title": "SEC-034 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          6,
+          42
+        ],
+        "etched": [
+          24,
+          33
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 5
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 28,
+                "symbol": 0
+              },
+              {
+                "cell": 37,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (5)",
+        "Rose Windows"
+      ]
+    }
+  ]
+}

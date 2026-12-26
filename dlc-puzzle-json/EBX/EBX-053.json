@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-053",
+  "source": "dlc-puzzle-screenshots/EBX-053.jpg",
+  "levels": [
+    {
+      "id": "EBX-053",
+      "title": "EBX-053 (9×9) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          18,
+          20,
+          22,
+          24,
+          26,
+          36,
+          38,
+          40,
+          42,
+          44,
+          54,
+          56,
+          58,
+          60,
+          62,
+          72,
+          74,
+          76,
+          78,
+          80
+        ],
+        "clues": [
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 10,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 12,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 14,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 16,
+            "value": 9
+          },
+          {
+            "type": "areaNumber",
+            "cell": 28,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 30,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 32,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 34,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 46,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 48,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 50,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 52,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 64,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 66,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 68,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 70,
+            "value": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Pristine Non-Boxy"
+      ]
+    }
+  ]
+}

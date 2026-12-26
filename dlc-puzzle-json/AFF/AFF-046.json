@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-046",
+  "source": "dlc-puzzle-screenshots/AFF-046.jpg",
+  "levels": [
+    {
+      "id": "AFF-046",
+      "title": "AFF-046 (10×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 10,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          2,
+          7,
+          8,
+          9,
+          10,
+          19,
+          20,
+          29,
+          44,
+          45,
+          53,
+          54,
+          55,
+          56,
+          63,
+          64,
+          65,
+          66,
+          73,
+          74,
+          75,
+          76
+        ],
+        "etched": [
+          3,
+          5,
+          12,
+          14,
+          16,
+          18,
+          21,
+          23,
+          25,
+          27,
+          30,
+          32,
+          34,
+          36,
+          38,
+          41,
+          43,
+          47,
+          49,
+          50,
+          52,
+          58,
+          61,
+          67,
+          69,
+          70,
+          72,
+          78
+        ],
+        "walls": [
+          {
+            "a": 4,
+            "b": 5
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 42,
+            "b": 52
+          },
+          {
+            "a": 47,
+            "b": 57
+          },
+          {
+            "a": 60,
+            "b": 70
+          },
+          {
+            "a": 69,
+            "b": 79
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "min": 1,
+            "max": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 4,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 5,
+            "material": "pristine",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 24,
+            "material": "pristine",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 25,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 42,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 47,
+            "material": "pristine",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 52,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 57,
+            "material": "pristine",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 60,
+            "material": "pristine",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 69,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 4,
+              "b": 5
+            },
+            "value": 2
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 24,
+              "b": 25
+            },
+            "value": 0
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 42,
+              "b": 52
+            },
+            "value": 2
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 47,
+              "b": 57
+            },
+            "value": 3
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 60,
+              "b": 70
+            },
+            "value": 4
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 69,
+              "b": 79
+            },
+            "value": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Range (1-3)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-007",
+  "source": "dlc-puzzle-screenshots/QTA-007.jpg",
+  "levels": [
+    {
+      "id": "QTA-007",
+      "title": "QTA-007 (6×3) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 6,
+        "height": 3,
+        "holes": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "etched": [
+          5,
+          7,
+          8,
+          10,
+          11,
+          14
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "balance",
+            "cell": 0,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 5,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)"
+      ]
+    }
+  ]
+}

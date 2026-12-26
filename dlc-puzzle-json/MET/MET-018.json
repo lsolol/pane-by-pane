@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-018",
+  "source": "dlc-puzzle-screenshots/MET-018.jpg",
+  "levels": [
+    {
+      "id": "MET-018",
+      "title": "MET-018 (5×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 6,
+        "holes": [
+          0,
+          4,
+          5,
+          9,
+          25,
+          29
+        ],
+        "etched": [
+          6,
+          15,
+          19,
+          21,
+          24
+        ],
+        "walls": [
+          {
+            "a": 15,
+            "b": 20
+          },
+          {
+            "a": 19,
+            "b": 24
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "balance",
+            "cell": 6,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 7,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 8,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 11,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 12,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 13,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 16,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 18,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 21,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 22,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 23,
+            "lean": "pristine"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mingle",
+        "Solitude",
+        "Balance"
+      ]
+    }
+  ]
+}

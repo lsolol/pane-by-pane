@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-043",
+  "source": "dlc-puzzle-screenshots/QTA-043.jpg",
+  "levels": [
+    {
+      "id": "QTA-043",
+      "title": "QTA-043 (12×10) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 12,
+        "height": 10,
+        "holes": [
+          0,
+          11,
+          12,
+          23,
+          48,
+          59,
+          60,
+          71,
+          96,
+          107,
+          108,
+          119
+        ],
+        "etched": [
+          1,
+          5,
+          9,
+          10,
+          21,
+          22,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          32,
+          34,
+          35,
+          38,
+          46,
+          53,
+          55,
+          56,
+          72,
+          73,
+          74,
+          76,
+          77,
+          78,
+          82,
+          83,
+          97,
+          98,
+          99,
+          101,
+          102,
+          109,
+          113,
+          114
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 4
+          },
+          {
+            "type": "range",
+            "min": 12,
+            "max": 12
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 9,
+            "count": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (4)",
+        "Precision (12)",
+        "Watchtower"
+      ]
+    }
+  ]
+}

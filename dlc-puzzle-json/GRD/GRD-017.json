@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-017",
+  "source": "dlc-puzzle-screenshots/GRD-017.jpg",
+  "levels": [
+    {
+      "id": "GRD-017",
+      "title": "GRD-017 (10×6) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 10,
+        "height": 6,
+        "walls": [
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 14,
+            "b": 24
+          },
+          {
+            "a": 15,
+            "b": 25
+          },
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 44,
+            "b": 45
+          },
+          {
+            "a": 34,
+            "b": 44
+          },
+          {
+            "a": 35,
+            "b": 45
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "compass",
+            "cell": 2,
+            "up": -1,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 7,
+            "up": -1,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 10,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 3
+          },
+          {
+            "type": "compass",
+            "cell": 15,
+            "up": -1,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 23,
+            "up": -1,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 28,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 3
+          },
+          {
+            "type": "compass",
+            "cell": 31,
+            "up": -1,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 36,
+            "up": -1,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 44,
+            "up": -1,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 49,
+            "up": -1,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 52,
+            "up": -1,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 57,
+            "up": -1,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 4,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Compass"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    }
+  ]
+}

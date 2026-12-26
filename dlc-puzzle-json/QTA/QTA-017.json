@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-017",
+  "source": "dlc-puzzle-screenshots/QTA-017.jpg",
+  "levels": [
+    {
+      "id": "QTA-017",
+      "title": "QTA-017 (7×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "etched": [
+          10,
+          16,
+          18,
+          22,
+          26,
+          30,
+          32,
+          38
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 9
+          },
+          {
+            "a": 9,
+            "b": 16
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 12,
+            "b": 19
+          },
+          {
+            "a": 16,
+            "b": 23
+          },
+          {
+            "a": 17,
+            "b": 24
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 23,
+            "b": 30
+          },
+          {
+            "a": 24,
+            "b": 31
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 28,
+            "b": 35
+          },
+          {
+            "a": 32,
+            "b": 39
+          },
+          {
+            "a": 33,
+            "b": 40
+          },
+          {
+            "a": 37,
+            "b": 38
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 35,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)",
+        "Mismatch",
+        "Replicas"
+      ]
+    }
+  ]
+}

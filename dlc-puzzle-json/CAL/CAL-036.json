@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-036",
+  "source": "dlc-puzzle-screenshots/CAL-036.jpg",
+  "levels": [
+    {
+      "id": "CAL-036",
+      "title": "CAL-036 (9×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 6,
+        "holes": [
+          8,
+          45
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1;1,1",
+              "1,0;2,0;0,1;1,1"
+            ]
+          },
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 22,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 38,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 40,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 42,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 44,
+            "aspect": "tall"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Calipers"
+      ]
+    }
+  ]
+}

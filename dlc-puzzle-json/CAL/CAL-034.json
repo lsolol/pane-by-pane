@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-034",
+  "source": "dlc-puzzle-screenshots/CAL-034.jpg",
+  "levels": [
+    {
+      "id": "CAL-034",
+      "title": "CAL-034 (7×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "boxy"
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 5,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 19,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 35,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 37,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 39,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 41,
+            "aspect": "tall"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Boxy",
+        "Bricky",
+        "Calipers"
+      ]
+    }
+  ]
+}

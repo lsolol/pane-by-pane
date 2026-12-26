@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-061",
+  "source": "dlc-puzzle-screenshots/REP-061.jpg",
+  "levels": [
+    {
+      "id": "REP-061",
+      "title": "REP-061 (9×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 8,
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1;1,1"
+            ]
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 33,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 47,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 51,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 53,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 63,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 65,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 67,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 69,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 71,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Replicas"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-018",
+  "source": "dlc-puzzle-screenshots/SEC-018.jpg",
+  "levels": [
+    {
+      "id": "SEC-018",
+      "title": "SEC-018 (6×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 5,
+        "etched": [
+          0,
+          1,
+          2,
+          6,
+          8,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          21,
+          23,
+          27,
+          28,
+          29
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "balance",
+            "cell": 6,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 7,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 12,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 13,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Balance"
+      ]
+    }
+  ]
+}

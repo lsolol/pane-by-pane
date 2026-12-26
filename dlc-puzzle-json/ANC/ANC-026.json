@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-026",
+  "source": "dlc-puzzle-screenshots/ANC-026.jpg",
+  "levels": [
+    {
+      "id": "ANC-026",
+      "title": "ANC-026 (7×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 8,
+        "clues": [
+          {
+            "type": "compass",
+            "cell": 0,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 2
+          },
+          {
+            "type": "compass",
+            "cell": 11,
+            "up": 0,
+            "down": 0,
+            "left": 1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 13,
+            "up": 1,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 15,
+            "up": 2,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 22,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 1
+          },
+          {
+            "type": "anchor",
+            "cell": 23,
+            "side": "up"
+          },
+          {
+            "type": "compass",
+            "cell": 24,
+            "up": -1,
+            "down": 7,
+            "left": 8,
+            "right": 3
+          },
+          {
+            "type": "compass",
+            "cell": 26,
+            "up": -1,
+            "down": 3,
+            "left": -1,
+            "right": 0
+          },
+          {
+            "type": "compass",
+            "cell": 35,
+            "up": 3,
+            "down": -1,
+            "left": -1,
+            "right": 2
+          },
+          {
+            "type": "compass",
+            "cell": 39,
+            "up": -1,
+            "down": -1,
+            "left": 1,
+            "right": -1
+          },
+          {
+            "type": "anchor",
+            "cell": 49,
+            "side": "up"
+          },
+          {
+            "type": "compass",
+            "cell": 50,
+            "up": 3,
+            "down": -1,
+            "left": -1,
+            "right": 4
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

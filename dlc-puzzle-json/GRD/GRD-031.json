@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-031",
+  "source": "dlc-puzzle-screenshots/GRD-031.jpg",
+  "levels": [
+    {
+      "id": "GRD-031",
+      "title": "GRD-031 (10×10) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 10,
+        "height": 10,
+        "clues": [
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "replicas",
+            "cell": 11,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 34,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 36,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 41,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 43,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 56,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 58,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 64,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 77,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 81,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 85,
+            "symbol": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Loopy",
+        "Bricky",
+        "Replicas"
+      ]
+    }
+  ]
+}

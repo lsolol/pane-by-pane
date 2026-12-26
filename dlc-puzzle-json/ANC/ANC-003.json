@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-003",
+  "source": "dlc-puzzle-screenshots/ANC-003.jpg",
+  "levels": [
+    {
+      "id": "ANC-003",
+      "title": "ANC-003 (4×4) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "holes": [
+          0,
+          1,
+          7,
+          11,
+          15
+        ],
+        "walls": [
+          {
+            "a": 4,
+            "b": 5
+          },
+          {
+            "a": 8,
+            "b": 12
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 4,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 12,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Anchor"
+      ]
+    }
+  ]
+}

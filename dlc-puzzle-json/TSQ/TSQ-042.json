@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-042",
+  "source": "dlc-puzzle-screenshots/TSQ-042.jpg",
+  "levels": [
+    {
+      "id": "TSQ-042",
+      "title": "TSQ-042 (8×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "holes": [
+          4,
+          5,
+          6,
+          7,
+          14,
+          15,
+          32,
+          33,
+          40,
+          41,
+          42,
+          43
+        ],
+        "etched": [
+          9,
+          10,
+          17,
+          18,
+          29,
+          30,
+          37,
+          38
+        ],
+        "clues": [
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 16,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 23,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 31,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 37,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 45,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Pristine Non-Boxy",
+        "Calipers"
+      ]
+    }
+  ]
+}

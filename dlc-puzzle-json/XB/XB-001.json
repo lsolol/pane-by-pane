@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-001",
+  "source": "dlc-puzzle-screenshots/XB-001.jpg",
+  "levels": [
+    {
+      "id": "XB-001",
+      "title": "XB-001 (4×4) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "walls": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 1,
+            "b": 5
+          },
+          {
+            "a": 2,
+            "b": 6
+          },
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 8,
+            "b": 12
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 1,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-017",
+  "source": "dlc-puzzle-screenshots/TSQ-017.jpg",
+  "levels": [
+    {
+      "id": "TSQ-017",
+      "title": "TSQ-017 (7×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          6,
+          42,
+          48
+        ],
+        "etched": [
+          16,
+          18,
+          23,
+          30,
+          33,
+          38
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 1
+          },
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 5,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 13,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 14,
+            "aspect": "tall"
+          },
+          {
+            "type": "anchor",
+            "cell": 16,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 18,
+            "side": "up"
+          },
+          {
+            "type": "calipers",
+            "cell": 20,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "tall"
+          },
+          {
+            "type": "anchor",
+            "cell": 23,
+            "side": "right"
+          },
+          {
+            "type": "calipers",
+            "cell": 27,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 28,
+            "aspect": "tall"
+          },
+          {
+            "type": "anchor",
+            "cell": 30,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 33,
+            "side": "up"
+          },
+          {
+            "type": "calipers",
+            "cell": 34,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 35,
+            "aspect": "tall"
+          },
+          {
+            "type": "anchor",
+            "cell": 38,
+            "side": "down"
+          },
+          {
+            "type": "calipers",
+            "cell": 41,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 43,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 44,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 45,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 46,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 47,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (1)",
+        "Calipers",
+        "Anchor"
+      ]
+    }
+  ]
+}

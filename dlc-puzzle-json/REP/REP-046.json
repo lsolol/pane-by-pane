@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-046",
+  "source": "dlc-puzzle-screenshots/REP-046.jpg",
+  "levels": [
+    {
+      "id": "REP-046",
+      "title": "REP-046 (9×10) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 10,
+        "holes": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          16,
+          17,
+          26,
+          35,
+          45,
+          54,
+          55,
+          62,
+          63,
+          64,
+          70,
+          71,
+          72,
+          73,
+          74,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          85,
+          86,
+          87,
+          88,
+          89
+        ],
+        "clues": [
+          {
+            "type": "match"
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 37,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 61,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Match",
+        "Replicas"
+      ]
+    }
+  ]
+}

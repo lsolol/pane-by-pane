@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-031",
+  "source": "dlc-puzzle-screenshots/ANC-031.jpg",
+  "levels": [
+    {
+      "id": "ANC-031",
+      "title": "ANC-031 (7×7) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "walls": [
+          {
+            "a": 1,
+            "b": 8
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 33,
+            "b": 40
+          },
+          {
+            "a": 39,
+            "b": 40
+          },
+          {
+            "a": 40,
+            "b": 41
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "anchor",
+            "cell": 9,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 11,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 18,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 26,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 38,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "solitude"
+      ]
+    }
+  ]
+}

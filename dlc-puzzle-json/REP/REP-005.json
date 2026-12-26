@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-005",
+  "source": "dlc-puzzle-screenshots/REP-005.jpg",
+  "levels": [
+    {
+      "id": "REP-005",
+      "title": "REP-005 (7×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "holes": [
+          0,
+          1,
+          7,
+          21,
+          28,
+          35,
+          36
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;1,0;0,1;1,1;0,2"
+            ]
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Replicas"
+      ]
+    }
+  ]
+}

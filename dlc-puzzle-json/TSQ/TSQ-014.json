@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-014",
+  "source": "dlc-puzzle-screenshots/TSQ-014.jpg",
+  "levels": [
+    {
+      "id": "TSQ-014",
+      "title": "TSQ-014 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          5,
+          6,
+          7,
+          13,
+          14,
+          20
+        ],
+        "etched": [
+          9,
+          10,
+          11,
+          15,
+          16,
+          18,
+          19,
+          22,
+          26,
+          29,
+          30,
+          32,
+          33,
+          37,
+          38,
+          39,
+          45
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 3,
+            "material": "etched",
+            "shape": "0,0;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 8,
+            "material": "etched",
+            "shape": "0,0;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 12,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 21,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 27,
+            "material": "etched",
+            "shape": "0,0"
+          },
+          {
+            "type": "anchor",
+            "cell": 30,
+            "side": "up"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 36,
+            "material": "etched",
+            "shape": "0,0;1,1;2,1"
+          },
+          {
+            "type": "anchor",
+            "cell": 39,
+            "side": "up"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 40,
+            "material": "etched",
+            "shape": "0,0;0,1;2,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 45,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Polyomino Affinity",
+        "Anchor"
+      ]
+    }
+  ]
+}

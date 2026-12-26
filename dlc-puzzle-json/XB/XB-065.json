@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-065",
+  "source": "dlc-puzzle-screenshots/XB-065.jpg",
+  "levels": [
+    {
+      "id": "XB-065",
+      "title": "XB-065 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          15,
+          16,
+          23,
+          40,
+          47,
+          48,
+          55,
+          56,
+          57,
+          58,
+          61,
+          62,
+          63
+        ],
+        "walls": [
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 18,
+            "b": 26
+          },
+          {
+            "a": 19,
+            "b": 27
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 33,
+            "b": 34
+          },
+          {
+            "a": 25,
+            "b": 33
+          },
+          {
+            "a": 26,
+            "b": 34
+          },
+          {
+            "a": 29,
+            "b": 30
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 29,
+            "b": 37
+          },
+          {
+            "a": 30,
+            "b": 38
+          },
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 42,
+            "b": 43
+          },
+          {
+            "a": 34,
+            "b": 42
+          },
+          {
+            "a": 35,
+            "b": 43
+          },
+          {
+            "a": 44,
+            "b": 45
+          },
+          {
+            "a": 52,
+            "b": 53
+          },
+          {
+            "a": 44,
+            "b": 52
+          },
+          {
+            "a": 45,
+            "b": 53
+          }
+        ],
+        "clues": [
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 18,
+                "symbol": 0
+              },
+              {
+                "cell": 21,
+                "symbol": 0
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 6,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Loopy",
+        "Rose Window"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 6
+        }
+      ]
+    }
+  ]
+}

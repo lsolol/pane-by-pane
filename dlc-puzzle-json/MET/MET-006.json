@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-006",
+  "source": "dlc-puzzle-screenshots/MET-006.jpg",
+  "levels": [
+    {
+      "id": "MET-006",
+      "title": "MET-006 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "holes": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "etched": [
+          3,
+          7,
+          8,
+          11,
+          12,
+          15
+        ],
+        "walls": [
+          {
+            "a": 6,
+            "b": 7
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 6,
+              "b": 7
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous"
+      ]
+    }
+  ]
+}

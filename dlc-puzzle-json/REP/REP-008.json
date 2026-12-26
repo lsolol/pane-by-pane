@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-008",
+  "source": "dlc-puzzle-screenshots/REP-008.jpg",
+  "levels": [
+    {
+      "id": "REP-008",
+      "title": "REP-008 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1"
+            ]
+          },
+          {
+            "type": "replicas",
+            "cell": 1,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Replicas"
+      ]
+    }
+  ]
+}

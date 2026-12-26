@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-025",
+  "source": "dlc-puzzle-screenshots/CAL-025.jpg",
+  "levels": [
+    {
+      "id": "CAL-025",
+      "title": "CAL-025 (5×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          },
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 9,
+            "b": 14
+          },
+          {
+            "a": 10,
+            "b": 15
+          },
+          {
+            "a": 22,
+            "b": 23
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 2
+          },
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 20,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Minimum (2)",
+        "Calipers"
+      ]
+    }
+  ]
+}

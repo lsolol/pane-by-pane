@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-015",
+  "source": "dlc-puzzle-screenshots/REP-015.jpg",
+  "levels": [
+    {
+      "id": "REP-015",
+      "title": "REP-015 (7×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          6,
+          42,
+          48
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 37,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 43,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 44,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Mingle",
+        "Replicas"
+      ]
+    }
+  ]
+}

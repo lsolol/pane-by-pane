@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-039",
+  "source": "dlc-puzzle-screenshots/REP-039.jpg",
+  "levels": [
+    {
+      "id": "REP-039",
+      "title": "REP-039 (5×8) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 8,
+        "holes": [
+          0,
+          4,
+          35,
+          39
+        ],
+        "walls": [
+          {
+            "a": 7,
+            "b": 12
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 33,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 34,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (3)",
+        "Replicas"
+      ]
+    }
+  ]
+}

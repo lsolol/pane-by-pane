@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-013",
+  "source": "dlc-puzzle-screenshots/AFF-013.jpg",
+  "levels": [
+    {
+      "id": "AFF-013",
+      "title": "AFF-013 (7×6) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "holes": [
+          0,
+          1,
+          6,
+          13,
+          14,
+          15,
+          21,
+          22,
+          27,
+          28,
+          29,
+          30,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          39,
+          40,
+          41
+        ],
+        "etched": [
+          2,
+          3,
+          4,
+          5,
+          10,
+          11,
+          16,
+          17,
+          18,
+          23,
+          25,
+          26
+        ],
+        "walls": [
+          {
+            "a": 17,
+            "b": 18
+          },
+          {
+            "a": 17,
+            "b": 24
+          }
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 7,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 20,
+            "material": "etched",
+            "shape": "0,0;1,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 38,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

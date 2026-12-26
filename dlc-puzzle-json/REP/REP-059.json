@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-059",
+  "source": "dlc-puzzle-screenshots/REP-059.jpg",
+  "levels": [
+    {
+      "id": "REP-059",
+      "title": "REP-059 (5×8) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 8,
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 2
+          },
+          {
+            "type": "compass",
+            "cell": 14,
+            "up": -1,
+            "down": -1,
+            "left": 1,
+            "right": -1
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 23,
+            "symbol": 1
+          },
+          {
+            "type": "compass",
+            "cell": 26,
+            "up": 2,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 4
+          },
+          {
+            "type": "compass",
+            "cell": 33,
+            "up": 2,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "replicas",
+            "cell": 35,
+            "symbol": 3
+          },
+          {
+            "type": "compass",
+            "cell": 37,
+            "up": 1,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 38,
+            "up": 2,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas",
+        "Compass"
+      ]
+    }
+  ]
+}

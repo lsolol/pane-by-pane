@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-030",
+  "source": "dlc-puzzle-screenshots/SUB-030.jpg",
+  "levels": [
+    {
+      "id": "SUB-030",
+      "title": "SUB-030 (8×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "etched": [
+          0,
+          1,
+          2,
+          14,
+          22,
+          23,
+          25,
+          28,
+          33,
+          36,
+          44,
+          46
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "sectioned",
+            "count": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Sectioned (4)"
+      ]
+    }
+  ]
+}

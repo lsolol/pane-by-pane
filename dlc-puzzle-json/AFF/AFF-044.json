@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-044",
+  "source": "dlc-puzzle-screenshots/AFF-044.jpg",
+  "levels": [
+    {
+      "id": "AFF-044",
+      "title": "AFF-044 (8×8) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "etched": [
+          0,
+          1,
+          2,
+          8,
+          9,
+          14,
+          16,
+          17,
+          19,
+          20,
+          22,
+          27,
+          28,
+          30,
+          36,
+          38,
+          43,
+          44,
+          54
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 24,
+            "material": "etched",
+            "shape": "0,0;1,0;2,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 40,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 56,
+            "material": "etched",
+            "shape": "0,0;1,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 57,
+            "material": "etched",
+            "shape": "0,0;1,0;2,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 59,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1;2,1"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

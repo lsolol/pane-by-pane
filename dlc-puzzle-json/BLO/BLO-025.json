@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-025",
+  "source": "dlc-puzzle-screenshots/BLO-025.jpg",
+  "levels": [
+    {
+      "id": "BLO-025",
+      "title": "BLO-025 (10×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 10,
+        "height": 8,
+        "holes": [
+          9,
+          18,
+          19,
+          23,
+          26,
+          29,
+          37,
+          40,
+          44,
+          50,
+          54,
+          59,
+          60,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          78,
+          79
+        ],
+        "walls": [
+          {
+            "a": 4,
+            "b": 5
+          },
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 42,
+            "b": 52
+          },
+          {
+            "a": 52,
+            "b": 53
+          },
+          {
+            "a": 46,
+            "b": 56
+          }
+        ],
+        "clues": [
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "balloon",
+            "cell": 2,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 3,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 7,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 11,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 14,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 21,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 25,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 28,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 32,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 35,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 39,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 46,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 49,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 53,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 57,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 58,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "mismatch"
+      ]
+    }
+  ]
+}

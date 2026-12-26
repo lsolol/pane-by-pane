@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-047",
+  "source": "dlc-puzzle-screenshots/SEC-047.jpg",
+  "levels": [
+    {
+      "id": "SEC-047",
+      "title": "SEC-047 (8×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "etched": [
+          0,
+          2,
+          6,
+          9,
+          21,
+          24,
+          39,
+          41,
+          51,
+          54,
+          61,
+          63
+        ],
+        "walls": [
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 52,
+            "b": 53
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 39,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 41,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 51,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 54,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 61,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 63,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Replicas"
+      ]
+    }
+  ]
+}

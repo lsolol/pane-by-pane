@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-038",
+  "source": "dlc-puzzle-screenshots/TSQ-038.jpg",
+  "levels": [
+    {
+      "id": "TSQ-038",
+      "title": "TSQ-038 (8×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "etched": [
+          0,
+          1,
+          5,
+          7,
+          8,
+          10,
+          12,
+          13,
+          14,
+          17,
+          19,
+          21,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          30,
+          33,
+          35,
+          37,
+          39,
+          40,
+          42,
+          44,
+          46,
+          49,
+          50,
+          51,
+          52,
+          53,
+          55,
+          56,
+          57,
+          59,
+          60,
+          62,
+          63
+        ],
+        "walls": [
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 24,
+            "b": 32
+          },
+          {
+            "a": 59,
+            "b": 60
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "wide"
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 0
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 1
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 2
+          },
+          {
+            "type": "calipers",
+            "cell": 23,
+            "aspect": "wide"
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 35,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 39,
+            "symbol": 3
+          },
+          {
+            "type": "calipers",
+            "cell": 40,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 48,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 55,
+            "aspect": "wide"
+          },
+          {
+            "type": "replicas",
+            "cell": 56,
+            "symbol": 2
+          },
+          {
+            "type": "calipers",
+            "cell": 57,
+            "aspect": "wide"
+          },
+          {
+            "type": "replicas",
+            "cell": 59,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 60,
+            "symbol": 2
+          },
+          {
+            "type": "calipers",
+            "cell": 62,
+            "aspect": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 63,
+            "symbol": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Replicas",
+        "Calipers"
+      ]
+    }
+  ]
+}

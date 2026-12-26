@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-005",
+  "source": "dlc-puzzle-screenshots/BLO-005.jpg",
+  "levels": [
+    {
+      "id": "BLO-005",
+      "title": "BLO-005 (8×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 8,
+        "height": 5,
+        "holes": [
+          6
+        ],
+        "clues": [
+          {
+            "type": "balloon",
+            "cell": 0,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 4,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 10,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 14,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 17,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 18,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 19,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 21,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 26,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 27,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 28,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 29,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 30,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 32,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 38,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 39,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

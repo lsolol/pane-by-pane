@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-048",
+  "source": "dlc-puzzle-screenshots/EBX-048.jpg",
+  "levels": [
+    {
+      "id": "EBX-048",
+      "title": "EBX-048 (7×6) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "holes": [
+          20,
+          27,
+          34,
+          38,
+          39,
+          40,
+          41
+        ],
+        "etched": [
+          4,
+          5,
+          6,
+          8,
+          9,
+          12,
+          13,
+          15,
+          16,
+          17,
+          25,
+          29,
+          30,
+          35,
+          36,
+          37
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "range",
+            "max": 4
+          },
+          {
+            "type": "sizeSeparation"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Pristine Non-Boxy",
+        "Maximum (4)",
+        "Size Separation"
+      ]
+    }
+  ]
+}

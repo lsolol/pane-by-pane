@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-041",
+  "source": "dlc-puzzle-screenshots/AFF-041.jpg",
+  "levels": [
+    {
+      "id": "AFF-041",
+      "title": "AFF-041 (13×13) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 13,
+        "height": 13,
+        "etched": [
+          14,
+          15,
+          16,
+          22,
+          23,
+          24,
+          27,
+          28,
+          29,
+          35,
+          36,
+          37,
+          40,
+          41,
+          42,
+          48,
+          49,
+          50,
+          70,
+          71,
+          72,
+          83,
+          84,
+          85,
+          96,
+          97,
+          98,
+          118,
+          119,
+          120,
+          126,
+          127,
+          128,
+          131,
+          132,
+          133,
+          139,
+          140,
+          141,
+          144,
+          145,
+          146,
+          152,
+          153,
+          154
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 0,
+            "material": "etched",
+            "shape": "0,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 20,
+            "material": "etched",
+            "shape": "1,0;0,1;1,1;2,1;1,2"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 23,
+            "material": "etched",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 28,
+            "material": "etched",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 40,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 45,
+            "material": "etched",
+            "shape": "0,0;2,0;0,1;1,1;2,1"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 48,
+            "material": "etched",
+            "value": 4
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 59,
+            "material": "etched",
+            "shape": "0,0;1,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 63,
+            "material": "etched",
+            "shape": "0,0;0,1;0,2"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 70,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 77,
+            "material": "etched",
+            "shape": "0,0;1,0;2,0;1,1"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 80,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 97,
+            "material": "etched",
+            "value": 5
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 107,
+            "material": "etched",
+            "shape": "1,0;1,1;0,2;1,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 113,
+            "material": "etched",
+            "shape": "1,0;2,0;0,1;1,1"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 126,
+            "material": "etched",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 131,
+            "material": "etched",
+            "value": 5
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 148,
+            "material": "etched",
+            "shape": "0,0;0,1;0,2;1,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 151,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

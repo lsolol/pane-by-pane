@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-045",
+  "source": "dlc-puzzle-screenshots/ANC-045.jpg",
+  "levels": [
+    {
+      "id": "ANC-045",
+      "title": "ANC-045 (7×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          9,
+          11,
+          24
+        ],
+        "walls": [
+          {
+            "a": 14,
+            "b": 21
+          },
+          {
+            "a": 21,
+            "b": 28
+          },
+          {
+            "a": 28,
+            "b": 35
+          },
+          {
+            "a": 35,
+            "b": 42
+          },
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 33,
+            "b": 34
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 40,
+            "b": 47
+          },
+          {
+            "a": 46,
+            "b": 47
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 14,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 21,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 28,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 35,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 42,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 47,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

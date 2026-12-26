@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-035",
+  "source": "dlc-puzzle-screenshots/ANC-035.jpg",
+  "levels": [
+    {
+      "id": "ANC-035",
+      "title": "ANC-035 (9×8) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          3,
+          7,
+          8,
+          9,
+          14,
+          17,
+          20,
+          26,
+          33,
+          36,
+          44,
+          45,
+          52,
+          53,
+          62,
+          63,
+          67,
+          70,
+          71
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1;1,1",
+              "1,0;2,0;0,1;1,1"
+            ]
+          },
+          {
+            "type": "anchor",
+            "cell": 37,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 38,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 39,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 40,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 41,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 42,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 46,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 47,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 48,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 49,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 50,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 51,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-027",
+  "source": "dlc-puzzle-screenshots/GRD-027.jpg",
+  "levels": [
+    {
+      "id": "GRD-027",
+      "title": "GRD-027 (9×9) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "holes": [
+          0,
+          8,
+          72,
+          80
+        ],
+        "etched": [
+          4,
+          11,
+          13,
+          15,
+          19,
+          20,
+          24,
+          25,
+          31,
+          36,
+          37,
+          38,
+          40,
+          42,
+          43,
+          44,
+          49,
+          55,
+          56,
+          60,
+          61,
+          65,
+          67,
+          69,
+          76
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 3,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 5,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 10,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 16,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 27,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 30,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 32,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 35,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 45,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 48,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 50,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 53,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 64,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 70,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 75,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 77,
+            "value": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Size Separation",
+        "Area"
+      ]
+    }
+  ]
+}

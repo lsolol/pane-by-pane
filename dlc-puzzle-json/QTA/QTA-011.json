@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-011",
+  "source": "dlc-puzzle-screenshots/QTA-011.jpg",
+  "levels": [
+    {
+      "id": "QTA-011",
+      "title": "QTA-011 (7×5) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 7,
+        "height": 5,
+        "holes": [
+          6,
+          7,
+          13,
+          14,
+          20,
+          21,
+          27,
+          28
+        ],
+        "etched": [
+          3,
+          4,
+          5,
+          8,
+          11,
+          15,
+          16,
+          22,
+          25,
+          31,
+          32,
+          33
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1;0,2",
+              "0,0;0,1;0,2;0,3"
+            ]
+          },
+          {
+            "type": "etchedRange",
+            "min": 1,
+            "max": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Etched Range (1-2)"
+      ]
+    }
+  ]
+}

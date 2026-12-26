@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-028",
+  "source": "dlc-puzzle-screenshots/TSQ-028.jpg",
+  "levels": [
+    {
+      "id": "TSQ-028",
+      "title": "TSQ-028 (7×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "walls": [
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 3,
+            "b": 10
+          },
+          {
+            "a": 4,
+            "b": 11
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 29,
+            "b": 30
+          },
+          {
+            "a": 22,
+            "b": 29
+          },
+          {
+            "a": 23,
+            "b": 30
+          },
+          {
+            "a": 31,
+            "b": 32
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 31,
+            "b": 38
+          },
+          {
+            "a": 32,
+            "b": 39
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 47,
+            "b": 48
+          },
+          {
+            "a": 40,
+            "b": 47
+          },
+          {
+            "a": 41,
+            "b": 48
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 31,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 42,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 46,
+            "symbol": 2
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 6,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Minimum (3)",
+        "Replicas"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    }
+  ]
+}

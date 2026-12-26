@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-052",
+  "source": "dlc-puzzle-screenshots/REP-052.jpg",
+  "levels": [
+    {
+      "id": "REP-052",
+      "title": "REP-052 (8×11) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 11,
+        "holes": [
+          31,
+          80,
+          81
+        ],
+        "walls": [
+          {
+            "a": 22,
+            "b": 30
+          },
+          {
+            "a": 24,
+            "b": 32
+          },
+          {
+            "a": 73,
+            "b": 74
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 30,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 33,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 53,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 54,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 55,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 58,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 66,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 68,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 69,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 85,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 86,
+            "symbol": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Mingle",
+        "Replicas"
+      ]
+    }
+  ]
+}

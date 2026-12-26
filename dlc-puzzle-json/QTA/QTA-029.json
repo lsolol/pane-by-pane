@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-029",
+  "source": "dlc-puzzle-screenshots/QTA-029.jpg",
+  "levels": [
+    {
+      "id": "QTA-029",
+      "title": "QTA-029 (9×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          8,
+          9,
+          13,
+          17,
+          18,
+          20,
+          24,
+          26,
+          37,
+          40,
+          43,
+          54,
+          56,
+          60,
+          62,
+          63,
+          67,
+          71,
+          72,
+          73,
+          74,
+          78,
+          79,
+          80
+        ],
+        "etched": [
+          3,
+          5,
+          11,
+          15,
+          19,
+          21,
+          23,
+          25,
+          27,
+          29,
+          31,
+          33,
+          35,
+          39,
+          41,
+          45,
+          47,
+          49,
+          51,
+          53,
+          55,
+          57,
+          59,
+          61,
+          65,
+          69,
+          75,
+          77
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "min": 3
+          },
+          {
+            "type": "pristineRange",
+            "min": 3
+          },
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "balance",
+            "cell": 3,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 4,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 19,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 27,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 39,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 50,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 52,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 55,
+            "lean": "etched"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Minimum Etched (3)",
+        "Pristine Minimum (3)",
+        "Solitude",
+        "Balance"
+      ]
+    }
+  ]
+}

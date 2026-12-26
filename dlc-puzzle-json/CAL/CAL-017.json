@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-017",
+  "source": "dlc-puzzle-screenshots/CAL-017.jpg",
+  "levels": [
+    {
+      "id": "CAL-017",
+      "title": "CAL-017 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "clues": [
+          {
+            "type": "fenceShape",
+            "cell": 9,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 10,
+            "sides": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 11,
+            "sides": 3
+          },
+          {
+            "type": "calipers",
+            "cell": 12,
+            "aspect": "tall"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 15,
+            "sides": 1
+          },
+          {
+            "type": "calipers",
+            "cell": 16,
+            "aspect": "wide"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 17,
+            "sides": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 18,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 19,
+            "sides": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 20,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 21,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 22,
+            "sides": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 23,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 24,
+            "sides": 1
+          },
+          {
+            "type": "calipers",
+            "cell": 25,
+            "aspect": "tall"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 26,
+            "sides": 1
+          },
+          {
+            "type": "calipers",
+            "cell": 29,
+            "aspect": "wide"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 30,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 31,
+            "sides": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 32,
+            "sides": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Fence Shape",
+        "Calipers"
+      ]
+    }
+  ]
+}

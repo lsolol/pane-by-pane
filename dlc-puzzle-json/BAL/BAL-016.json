@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-016",
+  "source": "dlc-puzzle-screenshots/BAL-016.jpg",
+  "levels": [
+    {
+      "id": "BAL-016",
+      "title": "BAL-016 (9×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 7,
+        "etched": [
+          10,
+          12,
+          14,
+          16,
+          30,
+          34,
+          48,
+          52
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 20,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 22,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 24,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 27,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 38,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 40,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 42,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 55,
+            "lean": "equal"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 2,
+            "symbols": [
+              {
+                "cell": 28,
+                "symbol": 0
+              },
+              {
+                "cell": 32,
+                "symbol": 0
+              },
+              {
+                "cell": 35,
+                "symbol": 0
+              },
+              {
+                "cell": 46,
+                "symbol": 1
+              },
+              {
+                "cell": 50,
+                "symbol": 1
+              },
+              {
+                "cell": 53,
+                "symbol": 1
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Windows"
+      ]
+    }
+  ]
+}

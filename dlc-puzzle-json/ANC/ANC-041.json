@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-041",
+  "source": "dlc-puzzle-screenshots/ANC-041.jpg",
+  "levels": [
+    {
+      "id": "ANC-041",
+      "title": "ANC-041 (5×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 6,
+        "holes": [
+          0,
+          4,
+          25,
+          29
+        ],
+        "walls": [
+          {
+            "a": 7,
+            "b": 12
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 12,
+            "b": 13
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3,
+            "max": 4
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "anchor",
+            "cell": 7,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 11,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 13,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 17,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Range (3-4)",
+        "Mismatch"
+      ]
+    }
+  ]
+}

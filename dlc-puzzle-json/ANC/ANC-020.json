@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-020",
+  "source": "dlc-puzzle-screenshots/ANC-020.jpg",
+  "levels": [
+    {
+      "id": "ANC-020",
+      "title": "ANC-020 (10×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 10,
+        "height": 7,
+        "holes": [
+          0,
+          10,
+          50,
+          60
+        ],
+        "walls": [
+          {
+            "a": 20,
+            "b": 30
+          },
+          {
+            "a": 30,
+            "b": 40
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 20,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 30,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 40,
+            "side": "right"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 5,
+            "symbols": [
+              {
+                "cell": 3,
+                "symbol": 0
+              },
+              {
+                "cell": 4,
+                "symbol": 1
+              },
+              {
+                "cell": 6,
+                "symbol": 2
+              },
+              {
+                "cell": 8,
+                "symbol": 3
+              },
+              {
+                "cell": 9,
+                "symbol": 4
+              },
+              {
+                "cell": 12,
+                "symbol": 0
+              },
+              {
+                "cell": 13,
+                "symbol": 4
+              },
+              {
+                "cell": 14,
+                "symbol": 2
+              },
+              {
+                "cell": 16,
+                "symbol": 1
+              },
+              {
+                "cell": 18,
+                "symbol": 2
+              },
+              {
+                "cell": 19,
+                "symbol": 0
+              },
+              {
+                "cell": 21,
+                "symbol": 4
+              },
+              {
+                "cell": 23,
+                "symbol": 2
+              },
+              {
+                "cell": 24,
+                "symbol": 1
+              },
+              {
+                "cell": 26,
+                "symbol": 3
+              },
+              {
+                "cell": 29,
+                "symbol": 1
+              },
+              {
+                "cell": 31,
+                "symbol": 3
+              },
+              {
+                "cell": 33,
+                "symbol": 4
+              },
+              {
+                "cell": 34,
+                "symbol": 3
+              },
+              {
+                "cell": 36,
+                "symbol": 0
+              },
+              {
+                "cell": 39,
+                "symbol": 3
+              },
+              {
+                "cell": 41,
+                "symbol": 1
+              },
+              {
+                "cell": 43,
+                "symbol": 1
+              },
+              {
+                "cell": 44,
+                "symbol": 0
+              },
+              {
+                "cell": 46,
+                "symbol": 2
+              },
+              {
+                "cell": 49,
+                "symbol": 4
+              },
+              {
+                "cell": 51,
+                "symbol": 2
+              },
+              {
+                "cell": 53,
+                "symbol": 0
+              },
+              {
+                "cell": 54,
+                "symbol": 4
+              },
+              {
+                "cell": 56,
+                "symbol": 3
+              },
+              {
+                "cell": 59,
+                "symbol": 2
+              },
+              {
+                "cell": 63,
+                "symbol": 4
+              },
+              {
+                "cell": 64,
+                "symbol": 3
+              },
+              {
+                "cell": 66,
+                "symbol": 1
+              },
+              {
+                "cell": 69,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Windows",
+        "Anchor"
+      ]
+    }
+  ]
+}

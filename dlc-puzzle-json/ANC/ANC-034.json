@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-034",
+  "source": "dlc-puzzle-screenshots/ANC-034.jpg",
+  "levels": [
+    {
+      "id": "ANC-034",
+      "title": "ANC-034 (5×4) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "walls": [
+          {
+            "a": 6,
+            "b": 11
+          }
+        ],
+        "clues": [
+          {
+            "type": "fenceShape",
+            "cell": 1,
+            "sides": 7
+          },
+          {
+            "type": "anchor",
+            "cell": 2,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 6,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 8,
+            "side": "right"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 9,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 10,
+            "sides": 5
+          },
+          {
+            "type": "anchor",
+            "cell": 11,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 13,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 17,
+            "side": "right"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 18,
+            "sides": 3
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

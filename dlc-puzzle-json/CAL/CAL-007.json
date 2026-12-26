@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-007",
+  "source": "dlc-puzzle-screenshots/CAL-007.jpg",
+  "levels": [
+    {
+      "id": "CAL-007",
+      "title": "CAL-007 (6×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 4,
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 23,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers"
+      ]
+    }
+  ]
+}

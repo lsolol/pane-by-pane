@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-014",
+  "source": "dlc-puzzle-screenshots/AFF-014.jpg",
+  "levels": [
+    {
+      "id": "AFF-014",
+      "title": "AFF-014 (4×6) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 6,
+        "holes": [
+          4
+        ],
+        "etched": [
+          1,
+          3,
+          13,
+          17,
+          23
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 0,
+            "material": "etched",
+            "shape": "0,0;2,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 2,
+            "material": "etched",
+            "shape": "0,0"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

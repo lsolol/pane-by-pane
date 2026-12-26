@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-017",
+  "source": "dlc-puzzle-screenshots/SUB-017.jpg",
+  "levels": [
+    {
+      "id": "SUB-017",
+      "title": "SUB-017 (10×10) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 10,
+        "height": 10,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          37,
+          38,
+          39,
+          40,
+          41,
+          48,
+          49,
+          50,
+          51,
+          58,
+          59,
+          60,
+          69,
+          70,
+          79
+        ],
+        "etched": [
+          4,
+          5,
+          14,
+          15,
+          24,
+          25,
+          26,
+          42,
+          43,
+          44,
+          45,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          63,
+          66,
+          67,
+          68,
+          71,
+          72,
+          76,
+          77,
+          80,
+          82,
+          83,
+          84,
+          89,
+          90,
+          92,
+          94,
+          96,
+          98,
+          99
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 3,
+            "symbols": [
+              {
+                "cell": 14,
+                "symbol": 0
+              },
+              {
+                "cell": 15,
+                "symbol": 0
+              },
+              {
+                "cell": 42,
+                "symbol": 1
+              },
+              {
+                "cell": 54,
+                "symbol": 1
+              },
+              {
+                "cell": 66,
+                "symbol": 2
+              },
+              {
+                "cell": 74,
+                "symbol": 0
+              },
+              {
+                "cell": 86,
+                "symbol": 0
+              },
+              {
+                "cell": 90,
+                "symbol": 2
+              },
+              {
+                "cell": 92,
+                "symbol": 1
+              },
+              {
+                "cell": 93,
+                "symbol": 1
+              },
+              {
+                "cell": 97,
+                "symbol": 2
+              },
+              {
+                "cell": 98,
+                "symbol": 2
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Rose Windows"
+      ]
+    }
+  ]
+}

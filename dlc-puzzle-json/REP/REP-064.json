@@ -1,0 +1,439 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-064",
+  "source": "dlc-puzzle-screenshots/REP-064.jpg",
+  "levels": [
+    {
+      "id": "REP-064",
+      "title": "REP-064 (11×9) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 11,
+        "height": 9,
+        "holes": [
+          12,
+          14,
+          16,
+          18,
+          20,
+          34,
+          36,
+          38,
+          40,
+          42,
+          56,
+          58,
+          60,
+          62,
+          64,
+          78,
+          80,
+          82,
+          84,
+          86
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "fenceShape",
+            "cell": 1,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 3,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 2
+          },
+          {
+            "type": "fenceShape",
+            "cell": 5,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 7,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 0
+          },
+          {
+            "type": "fenceShape",
+            "cell": 9,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 11,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 13,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 15,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 17,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 19,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 21,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 2
+          },
+          {
+            "type": "fenceShape",
+            "cell": 23,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 25,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 27,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 29,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 30,
+            "symbol": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 31,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 6
+          },
+          {
+            "type": "fenceShape",
+            "cell": 33,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 35,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 37,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 39,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 41,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 43,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 44,
+            "symbol": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 45,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 46,
+            "symbol": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 47,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 48,
+            "symbol": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 49,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 50,
+            "symbol": 2
+          },
+          {
+            "type": "fenceShape",
+            "cell": 51,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 52,
+            "symbol": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 53,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 54,
+            "symbol": 8
+          },
+          {
+            "type": "fenceShape",
+            "cell": 55,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 57,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 59,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 61,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 63,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 65,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 66,
+            "symbol": 6
+          },
+          {
+            "type": "fenceShape",
+            "cell": 67,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 68,
+            "symbol": 9
+          },
+          {
+            "type": "fenceShape",
+            "cell": 69,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 70,
+            "symbol": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 71,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 72,
+            "symbol": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 73,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 74,
+            "symbol": 11
+          },
+          {
+            "type": "fenceShape",
+            "cell": 75,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 76,
+            "symbol": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 77,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 79,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 81,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 83,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 85,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 87,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 88,
+            "symbol": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 89,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 90,
+            "symbol": 12
+          },
+          {
+            "type": "fenceShape",
+            "cell": 91,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 92,
+            "symbol": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 93,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 94,
+            "symbol": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 95,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 96,
+            "symbol": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 97,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 98,
+            "symbol": 13
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas",
+        "Fence Shape"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-022",
+  "source": "dlc-puzzle-screenshots/REP-022.jpg",
+  "levels": [
+    {
+      "id": "REP-022",
+      "title": "REP-022 (7×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 8,
+        "holes": [
+          0,
+          6,
+          28,
+          34,
+          35,
+          36,
+          40,
+          41,
+          42,
+          43,
+          44,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          53,
+          54,
+          55
+        ],
+        "clues": [
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 33,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Size Separation",
+        "Replicas"
+      ]
+    }
+  ]
+}

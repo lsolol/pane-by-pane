@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-053",
+  "source": "dlc-puzzle-screenshots/CAL-053.jpg",
+  "levels": [
+    {
+      "id": "CAL-053",
+      "title": "CAL-053 (9×9) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          17,
+          18,
+          26,
+          27,
+          35,
+          45,
+          53,
+          54,
+          62,
+          63,
+          71,
+          72,
+          73,
+          74,
+          75,
+          77,
+          78,
+          79,
+          80
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "nonBoxy"
+          },
+          {
+            "type": "calipers",
+            "cell": 11,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 19,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 22,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 25,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 30,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 32,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 48,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 50,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 55,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 58,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 61,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 65,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 69,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Non-Boxy",
+        "Calipers"
+      ]
+    }
+  ]
+}

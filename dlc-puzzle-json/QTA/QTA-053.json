@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-053",
+  "source": "dlc-puzzle-screenshots/QTA-053.jpg",
+  "levels": [
+    {
+      "id": "QTA-053",
+      "title": "QTA-053 (9×9) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19,
+          21,
+          23,
+          25,
+          27,
+          29,
+          31,
+          33,
+          35,
+          37,
+          39,
+          41,
+          43,
+          45,
+          47,
+          49,
+          51,
+          53,
+          55,
+          57,
+          59,
+          61,
+          63,
+          65,
+          67,
+          69,
+          71,
+          73,
+          75,
+          77,
+          79
+        ],
+        "walls": [
+          {
+            "a": 22,
+            "b": 31
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 39,
+            "b": 40
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 41,
+            "b": 42
+          },
+          {
+            "a": 49,
+            "b": 58
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "balance",
+            "cell": 0,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 2,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 4,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 6,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 8,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 10,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 22,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 24,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 28,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 30,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 34,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 38,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 40,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 42,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 48,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 50,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 54,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 56,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 58,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 60,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 62,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 72,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 74,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 76,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 78,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 80,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)",
+        "Balance"
+      ]
+    }
+  ]
+}

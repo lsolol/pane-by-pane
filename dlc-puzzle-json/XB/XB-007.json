@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-007",
+  "source": "dlc-puzzle-screenshots/XB-007.jpg",
+  "levels": [
+    {
+      "id": "XB-007",
+      "title": "XB-007 (5×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "walls": [
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 5,
+            "b": 10
+          },
+          {
+            "a": 6,
+            "b": 11
+          },
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 8,
+            "b": 13
+          },
+          {
+            "a": 9,
+            "b": 14
+          }
+        ],
+        "clues": [
+          {
+            "type": "polyomino",
+            "cell": 2,
+            "shape": "0,0;1,1;2,1;1,2;2,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 15,
+            "shape": "0,0;1,1;2,1"
+          },
+          {
+            "type": "polyomino",
+            "cell": 17,
+            "shape": "0,0;1,0;2,1;2,2;3,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 19,
+            "shape": "0,0;2,0;1,1;2,1"
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 2,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Polyomino"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 2
+        }
+      ]
+    }
+  ]
+}

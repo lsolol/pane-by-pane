@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-037",
+  "source": "dlc-puzzle-screenshots/TSQ-037.jpg",
+  "levels": [
+    {
+      "id": "TSQ-037",
+      "title": "TSQ-037 (8×8) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "etched": [
+          13,
+          14,
+          19,
+          20,
+          21,
+          25,
+          26,
+          27,
+          28,
+          29,
+          33,
+          34,
+          41,
+          42,
+          49,
+          50,
+          51,
+          52,
+          59,
+          60,
+          61
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 8,
+            "material": "etched",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 18,
+            "material": "etched",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 35,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 46,
+            "material": "etched",
+            "value": 6
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 58,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 63,
+            "material": "etched",
+            "value": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Sectioned (2)",
+        "Area Affinity"
+      ]
+    }
+  ]
+}

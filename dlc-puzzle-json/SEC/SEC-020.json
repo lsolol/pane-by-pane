@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-020",
+  "source": "dlc-puzzle-screenshots/SEC-020.jpg",
+  "levels": [
+    {
+      "id": "SEC-020",
+      "title": "SEC-020 (5×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "etched": [
+          4,
+          7,
+          10,
+          12,
+          13,
+          14,
+          15,
+          18,
+          19,
+          21,
+          22,
+          24
+        ],
+        "walls": [
+          {
+            "a": 6,
+            "b": 7
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 16,
+            "b": 21
+          },
+          {
+            "a": 17,
+            "b": 22
+          },
+          {
+            "a": 18,
+            "b": 23
+          },
+          {
+            "a": 18,
+            "b": 19
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "boxy"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Boxy"
+      ]
+    }
+  ]
+}

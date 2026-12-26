@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-022",
+  "source": "dlc-puzzle-screenshots/SUB-022.jpg",
+  "levels": [
+    {
+      "id": "SUB-022",
+      "title": "SUB-022 (7×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 5,
+        "holes": [
+          3
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          9,
+          11,
+          13,
+          21,
+          27,
+          28,
+          29,
+          32,
+          33,
+          34
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 0,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 2,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 4,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 6,
+            "value": 6
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Sectioned (2)",
+        "Size Separation",
+        "Area"
+      ]
+    }
+  ]
+}

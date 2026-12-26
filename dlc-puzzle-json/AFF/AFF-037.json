@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-037",
+  "source": "dlc-puzzle-screenshots/AFF-037.jpg",
+  "levels": [
+    {
+      "id": "AFF-037",
+      "title": "AFF-037 (8×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          10,
+          19,
+          22,
+          29,
+          34,
+          41,
+          44,
+          53
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          15,
+          16,
+          23,
+          24,
+          31,
+          32,
+          39,
+          40,
+          47,
+          48,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "min": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 9,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 13,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 15,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 18,
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 20,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 27,
+            "material": "pristine",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 36,
+            "material": "etched",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 43,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 45,
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 48,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 50,
+            "material": "pristine",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 54,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 1,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 4,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 6,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 7,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 7,
+            "count": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Minimum (1)",
+        "Watchtower",
+        "Area Affinity",
+        "Area Number"
+      ]
+    }
+  ]
+}

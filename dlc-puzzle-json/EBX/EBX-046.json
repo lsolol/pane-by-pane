@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-046",
+  "source": "dlc-puzzle-screenshots/EBX-046.jpg",
+  "levels": [
+    {
+      "id": "EBX-046",
+      "title": "EBX-046 (9×5) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 5,
+        "holes": [
+          0,
+          9,
+          35,
+          44
+        ],
+        "etched": [
+          5,
+          6,
+          7,
+          8,
+          13,
+          14,
+          15,
+          17,
+          21,
+          22,
+          23,
+          27,
+          29,
+          30,
+          31,
+          36,
+          37,
+          38,
+          39
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 2,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 4,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 6,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 8,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 22,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 36,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 38,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 40,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 42,
+            "value": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Pristine Non-Boxy",
+        "Solitude"
+      ]
+    }
+  ]
+}

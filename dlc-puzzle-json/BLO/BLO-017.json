@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-017",
+  "source": "dlc-puzzle-screenshots/BLO-017.jpg",
+  "levels": [
+    {
+      "id": "BLO-017",
+      "title": "BLO-017 (10×10) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 10,
+        "height": 10,
+        "holes": [
+          26,
+          32,
+          67,
+          73,
+          90
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "boxy"
+          },
+          {
+            "type": "balloon",
+            "cell": 4,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 11,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 15,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 18,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 37,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 41,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 49,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 50,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 58,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 62,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 76,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 81,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 84,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 88,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 95,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Boxy"
+      ]
+    }
+  ]
+}

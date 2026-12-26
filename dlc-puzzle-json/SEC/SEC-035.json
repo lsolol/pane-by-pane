@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-035",
+  "source": "dlc-puzzle-screenshots/SEC-035.jpg",
+  "levels": [
+    {
+      "id": "SEC-035",
+      "title": "SEC-035 (6×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 7,
+        "holes": [
+          0,
+          5
+        ],
+        "etched": [
+          1,
+          6,
+          7,
+          9,
+          11,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19,
+          22,
+          24,
+          27,
+          28,
+          29,
+          31,
+          33,
+          34,
+          37,
+          39
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "rose",
+            "symbolCount": 4,
+            "symbols": [
+              {
+                "cell": 1,
+                "symbol": 0
+              },
+              {
+                "cell": 2,
+                "symbol": 1
+              },
+              {
+                "cell": 3,
+                "symbol": 2
+              },
+              {
+                "cell": 4,
+                "symbol": 3
+              },
+              {
+                "cell": 6,
+                "symbol": 3
+              },
+              {
+                "cell": 7,
+                "symbol": 0
+              },
+              {
+                "cell": 8,
+                "symbol": 3
+              },
+              {
+                "cell": 9,
+                "symbol": 3
+              },
+              {
+                "cell": 10,
+                "symbol": 1
+              },
+              {
+                "cell": 11,
+                "symbol": 0
+              },
+              {
+                "cell": 12,
+                "symbol": 2
+              },
+              {
+                "cell": 13,
+                "symbol": 1
+              },
+              {
+                "cell": 14,
+                "symbol": 2
+              },
+              {
+                "cell": 15,
+                "symbol": 0
+              },
+              {
+                "cell": 16,
+                "symbol": 2
+              },
+              {
+                "cell": 17,
+                "symbol": 2
+              },
+              {
+                "cell": 18,
+                "symbol": 1
+              },
+              {
+                "cell": 19,
+                "symbol": 3
+              },
+              {
+                "cell": 20,
+                "symbol": 1
+              },
+              {
+                "cell": 21,
+                "symbol": 2
+              },
+              {
+                "cell": 22,
+                "symbol": 1
+              },
+              {
+                "cell": 23,
+                "symbol": 3
+              },
+              {
+                "cell": 24,
+                "symbol": 0
+              },
+              {
+                "cell": 25,
+                "symbol": 0
+              },
+              {
+                "cell": 26,
+                "symbol": 3
+              },
+              {
+                "cell": 27,
+                "symbol": 1
+              },
+              {
+                "cell": 28,
+                "symbol": 0
+              },
+              {
+                "cell": 29,
+                "symbol": 0
+              },
+              {
+                "cell": 30,
+                "symbol": 2
+              },
+              {
+                "cell": 31,
+                "symbol": 0
+              },
+              {
+                "cell": 32,
+                "symbol": 2
+              },
+              {
+                "cell": 33,
+                "symbol": 3
+              },
+              {
+                "cell": 34,
+                "symbol": 1
+              },
+              {
+                "cell": 35,
+                "symbol": 2
+              },
+              {
+                "cell": 36,
+                "symbol": 3
+              },
+              {
+                "cell": 37,
+                "symbol": 1
+              },
+              {
+                "cell": 38,
+                "symbol": 0
+              },
+              {
+                "cell": 39,
+                "symbol": 2
+              },
+              {
+                "cell": 40,
+                "symbol": 3
+              },
+              {
+                "cell": 41,
+                "symbol": 1
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Rose Windows"
+      ]
+    }
+  ]
+}

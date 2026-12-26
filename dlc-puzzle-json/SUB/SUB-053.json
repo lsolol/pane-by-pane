@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-053",
+  "source": "dlc-puzzle-screenshots/SUB-053.jpg",
+  "levels": [
+    {
+      "id": "SUB-053",
+      "title": "SUB-053 (9×9) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          1,
+          2,
+          3,
+          10,
+          11,
+          12,
+          14,
+          15,
+          16,
+          19,
+          20,
+          21,
+          23,
+          24,
+          25,
+          32,
+          33,
+          34,
+          36,
+          37,
+          38,
+          45,
+          46,
+          47,
+          49,
+          50,
+          51,
+          54,
+          55,
+          56,
+          58,
+          59,
+          60,
+          67,
+          68,
+          69
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 1,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 14,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 16,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 19,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 34,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 46,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 54,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 59,
+            "value": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Sectioned (2)",
+        "Area"
+      ]
+    }
+  ]
+}

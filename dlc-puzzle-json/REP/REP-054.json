@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-054",
+  "source": "dlc-puzzle-screenshots/REP-054.jpg",
+  "levels": [
+    {
+      "id": "REP-054",
+      "title": "REP-054 (8×7) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          6,
+          7,
+          8,
+          15,
+          16,
+          18,
+          23,
+          26,
+          32,
+          39,
+          40,
+          41,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          54,
+          55
+        ],
+        "clues": [
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 1
+          },
+          {
+            "type": "areaNumber",
+            "cell": 19,
+            "value": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 28,
+            "value": 1
+          },
+          {
+            "type": "areaNumber",
+            "cell": 31,
+            "value": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 33,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 44,
+            "value": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Mismatch",
+        "Replicas",
+        "Area"
+      ]
+    }
+  ]
+}

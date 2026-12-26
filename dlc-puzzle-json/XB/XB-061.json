@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-061",
+  "source": "dlc-puzzle-screenshots/XB-061.jpg",
+  "levels": [
+    {
+      "id": "XB-061",
+      "title": "XB-061 (7×7) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          12,
+          13,
+          20,
+          21,
+          27,
+          28,
+          35,
+          36,
+          42,
+          43,
+          44,
+          45,
+          46
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 0,
+            "b": 7
+          },
+          {
+            "a": 1,
+            "b": 8
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 23,
+            "b": 24
+          },
+          {
+            "a": 16,
+            "b": 23
+          },
+          {
+            "a": 17,
+            "b": 24
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 31,
+            "b": 32
+          },
+          {
+            "a": 24,
+            "b": 31
+          },
+          {
+            "a": 25,
+            "b": 32
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 47,
+            "b": 48
+          },
+          {
+            "a": 40,
+            "b": 47
+          },
+          {
+            "a": 41,
+            "b": 48
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 11,
+            "b": 18
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 29,
+            "b": 30
+          },
+          {
+            "a": 30,
+            "b": 37
+          },
+          {
+            "a": 32,
+            "b": 33
+          }
+        ],
+        "cornerBridges": [
+          {
+            "a": 11,
+            "b": 19
+          },
+          {
+            "a": 29,
+            "b": 37
+          }
+        ],
+        "clues": [
+          {
+            "type": "difference",
+            "edge": {
+              "a": 1,
+              "b": 8
+            },
+            "value": 3
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 7,
+              "b": 8
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 15,
+              "b": 16
+            },
+            "larger": "a"
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 16,
+              "b": 17
+            },
+            "value": 1
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 16,
+              "b": 23
+            },
+            "larger": "a"
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 11,
+              "b": 18
+            },
+            "value": 4
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 18,
+              "b": 19
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 25,
+              "b": 32
+            },
+            "larger": "a"
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 31,
+              "b": 32
+            },
+            "value": 2
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 32,
+              "b": 33
+            },
+            "larger": "a"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 40,
+              "b": 41
+            },
+            "larger": "b"
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 40,
+              "b": 47
+            },
+            "value": 3
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 6,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [],
+      "cornerBridges": [
+        {
+          "a": 11,
+          "b": 19
+        },
+        {
+          "a": 29,
+          "b": 37
+        }
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    }
+  ]
+}

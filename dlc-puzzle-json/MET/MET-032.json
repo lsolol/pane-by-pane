@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-032",
+  "source": "dlc-puzzle-screenshots/MET-032.jpg",
+  "levels": [
+    {
+      "id": "MET-032",
+      "title": "MET-032 (13×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 13,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          11,
+          12,
+          28,
+          30,
+          31,
+          32,
+          33,
+          36,
+          40,
+          43,
+          44,
+          45,
+          46,
+          62,
+          63,
+          64,
+          69,
+          70,
+          71,
+          72,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90
+        ],
+        "etched": [
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          26,
+          27,
+          29,
+          39,
+          41,
+          42,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          65,
+          66,
+          67,
+          68,
+          80,
+          81
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mismatch",
+        "Precision (4)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-015",
+  "source": "dlc-puzzle-screenshots/TSQ-015.jpg",
+  "levels": [
+    {
+      "id": "TSQ-015",
+      "title": "TSQ-015 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "etched": [
+          2,
+          6,
+          10,
+          14
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "balloon",
+            "cell": 5,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 10,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 12,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Balloon"
+      ]
+    }
+  ]
+}

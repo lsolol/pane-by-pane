@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-027",
+  "source": "dlc-puzzle-screenshots/SEC-027.jpg",
+  "levels": [
+    {
+      "id": "SEC-027",
+      "title": "SEC-027 (8×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 7,
+        "etched": [
+          13,
+          21,
+          26,
+          27
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 7
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (7)"
+      ]
+    }
+  ]
+}

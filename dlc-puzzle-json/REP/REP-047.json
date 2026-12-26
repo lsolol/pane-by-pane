@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-047",
+  "source": "dlc-puzzle-screenshots/REP-047.jpg",
+  "levels": [
+    {
+      "id": "REP-047",
+      "title": "REP-047 (6×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "boxy"
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Boxy",
+        "Replicas"
+      ]
+    }
+  ]
+}

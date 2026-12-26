@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-033",
+  "source": "dlc-puzzle-screenshots/CAL-033.jpg",
+  "levels": [
+    {
+      "id": "CAL-033",
+      "title": "CAL-033 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "boxy"
+          },
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 14,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 20,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 28,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 34,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 42,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 44,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 46,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 48,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Boxy",
+        "Calipers"
+      ]
+    }
+  ]
+}

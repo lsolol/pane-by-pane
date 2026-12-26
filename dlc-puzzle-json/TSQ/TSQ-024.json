@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-024",
+  "source": "dlc-puzzle-screenshots/TSQ-024.jpg",
+  "levels": [
+    {
+      "id": "TSQ-024",
+      "title": "TSQ-024 (8×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "etched": [
+          16,
+          17,
+          18,
+          24,
+          25,
+          26,
+          32,
+          33,
+          34,
+          40,
+          41,
+          42
+        ],
+        "walls": [
+          {
+            "a": 9,
+            "b": 17
+          },
+          {
+            "a": 11,
+            "b": 12
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 4,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 14,
+            "material": "etched",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 21,
+            "material": "etched",
+            "value": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Area Affinity"
+      ]
+    }
+  ]
+}

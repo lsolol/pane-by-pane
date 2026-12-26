@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-025",
+  "source": "dlc-puzzle-screenshots/EBX-025.jpg",
+  "levels": [
+    {
+      "id": "EBX-025",
+      "title": "EBX-025 (6×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 4,
+        "etched": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          8,
+          12,
+          13,
+          14,
+          18,
+          19,
+          20
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 1,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 2,
+            "count": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Pristine Non-Boxy",
+        "Precision (4)",
+        "Watchtower"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-037",
+  "source": "dlc-puzzle-screenshots/SUB-037.jpg",
+  "levels": [
+    {
+      "id": "SUB-037",
+      "title": "SUB-037 (8×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 7,
+        "etched": [
+          0,
+          2,
+          3,
+          6,
+          7,
+          8,
+          11,
+          18,
+          19,
+          20,
+          21,
+          26,
+          27,
+          29,
+          30,
+          33,
+          34,
+          36,
+          37,
+          38,
+          42,
+          44,
+          47,
+          48,
+          49,
+          52,
+          55
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "mismatch"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Sectioned (2)",
+        "Mismatch"
+      ]
+    }
+  ]
+}

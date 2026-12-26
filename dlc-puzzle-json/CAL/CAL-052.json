@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-052",
+  "source": "dlc-puzzle-screenshots/CAL-052.jpg",
+  "levels": [
+    {
+      "id": "CAL-052",
+      "title": "CAL-052 (11×10) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 11,
+        "height": 10,
+        "holes": [
+          0,
+          1,
+          4,
+          5,
+          8,
+          9,
+          10,
+          11,
+          16,
+          21,
+          22,
+          27,
+          32,
+          38,
+          55,
+          56,
+          57,
+          58,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          105,
+          106,
+          107,
+          108,
+          109
+        ],
+        "walls": [
+          {
+            "a": 48,
+            "b": 49
+          },
+          {
+            "a": 49,
+            "b": 50
+          },
+          {
+            "a": 48,
+            "b": 59
+          },
+          {
+            "a": 50,
+            "b": 61
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 33,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 43,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 60,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 80,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Mismatch",
+        "Calipers"
+      ]
+    }
+  ]
+}

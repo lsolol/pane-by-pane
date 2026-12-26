@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-005",
+  "source": "dlc-puzzle-screenshots/ANC-005.jpg",
+  "levels": [
+    {
+      "id": "ANC-005",
+      "title": "ANC-005 (3×6) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 3,
+        "height": 6,
+        "walls": [
+          {
+            "a": 4,
+            "b": 5
+          },
+          {
+            "a": 5,
+            "b": 8
+          },
+          {
+            "a": 9,
+            "b": 12
+          },
+          {
+            "a": 12,
+            "b": 13
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 5,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 12,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Anchor"
+      ]
+    }
+  ]
+}

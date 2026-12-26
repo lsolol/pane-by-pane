@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-032",
+  "source": "dlc-puzzle-screenshots/QTA-032.jpg",
+  "levels": [
+    {
+      "id": "QTA-032",
+      "title": "QTA-032 (11×11) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 11,
+        "height": 11,
+        "holes": [
+          60
+        ],
+        "etched": [
+          3,
+          5,
+          7,
+          28,
+          38,
+          40,
+          46,
+          58,
+          67,
+          74,
+          76,
+          82,
+          94,
+          96,
+          104
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "max": 1
+          },
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 40,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 46,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 58,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 67,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 74,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 76,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 82,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 94,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 96,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 104,
+            "symbol": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum Etched (1)",
+        "Precision (4)",
+        "Mingle",
+        "Replicas"
+      ]
+    }
+  ]
+}

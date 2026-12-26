@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-007",
+  "source": "dlc-puzzle-screenshots/EBX-007.jpg",
+  "levels": [
+    {
+      "id": "EBX-007",
+      "title": "EBX-007 (4×3) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 3,
+        "holes": [
+          3,
+          8
+        ],
+        "etched": [
+          0,
+          1,
+          4,
+          5,
+          9
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;1,0;0,1;1,1;0,2"
+            ]
+          },
+          {
+            "type": "etchedBoxy"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Etched Boxy"
+      ]
+    }
+  ]
+}

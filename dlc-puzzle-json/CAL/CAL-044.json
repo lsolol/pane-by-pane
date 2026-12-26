@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-044",
+  "source": "dlc-puzzle-screenshots/CAL-044.jpg",
+  "levels": [
+    {
+      "id": "CAL-044",
+      "title": "CAL-044 (8×5) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 5,
+        "walls": [
+          {
+            "a": 6,
+            "b": 7
+          },
+          {
+            "a": 32,
+            "b": 33
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 2
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "tall"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 8,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 11,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 14,
+            "value": 3
+          },
+          {
+            "type": "calipers",
+            "cell": 18,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "wide"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 25,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 28,
+            "value": 9
+          },
+          {
+            "type": "areaNumber",
+            "cell": 31,
+            "value": 4
+          },
+          {
+            "type": "calipers",
+            "cell": 32,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 35,
+            "aspect": "tall"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Minimum (2)",
+        "Calipers"
+      ]
+    }
+  ]
+}

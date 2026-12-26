@@ -1,0 +1,922 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-044",
+  "source": "dlc-puzzle-screenshots/ANC-044.jpg",
+  "levels": [
+    {
+      "id": "ANC-044",
+      "title": "ANC-044 (12×12) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 12,
+        "height": 12,
+        "walls": [
+          {
+            "a": 41,
+            "b": 53
+          },
+          {
+            "a": 42,
+            "b": 54
+          },
+          {
+            "a": 63,
+            "b": 64
+          },
+          {
+            "a": 65,
+            "b": 66
+          },
+          {
+            "a": 67,
+            "b": 68
+          },
+          {
+            "a": 75,
+            "b": 76
+          },
+          {
+            "a": 77,
+            "b": 78
+          },
+          {
+            "a": 79,
+            "b": 80
+          },
+          {
+            "a": 89,
+            "b": 101
+          },
+          {
+            "a": 90,
+            "b": 102
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 13,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 14,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 17,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 20,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 21,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 23,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 25,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 26,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 34,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 41,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 42,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 53,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 54,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 63,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 64,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 67,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 68,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 75,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 76,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 79,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 80,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 89,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 90,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 101,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 102,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 118,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 138,
+            "side": "left"
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 7,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 10,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 10,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 10,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 10,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 10,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 10,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 10,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 10,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 10,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 10,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 10,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 11,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 11,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 11,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 11,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 11,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 11,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 11,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 11,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 11,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 11,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 11,
+            "count": 2
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

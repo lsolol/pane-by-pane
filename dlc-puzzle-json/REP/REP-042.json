@@ -1,0 +1,339 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-042",
+  "source": "dlc-puzzle-screenshots/REP-042.jpg",
+  "levels": [
+    {
+      "id": "REP-042",
+      "title": "REP-042 (14×14) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 14,
+        "height": 14,
+        "holes": [
+          0,
+          1,
+          2,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          25,
+          26,
+          27,
+          28,
+          29,
+          40,
+          41,
+          42,
+          43,
+          54,
+          55,
+          56,
+          59,
+          60,
+          65,
+          66,
+          69,
+          70,
+          73,
+          74,
+          79,
+          80,
+          83,
+          112,
+          125,
+          126,
+          139,
+          140,
+          141,
+          146,
+          147,
+          152,
+          153,
+          154,
+          155,
+          160,
+          161,
+          166,
+          167,
+          168,
+          169,
+          170,
+          179,
+          180,
+          181,
+          182,
+          183,
+          184,
+          193,
+          194,
+          195
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 8,
+            "max": 8
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 34,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 128,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 129,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 136,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 137,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 142,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 150,
+            "symbol": 0
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 12,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 13,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 12,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 11,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 11,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 11,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 11,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 13,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 13,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 13,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 13,
+            "count": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (8)",
+        "Watchtower",
+        "Replicas"
+      ]
+    }
+  ]
+}

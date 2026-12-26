@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-057",
+  "source": "dlc-puzzle-screenshots/REP-057.jpg",
+  "levels": [
+    {
+      "id": "REP-057",
+      "title": "REP-057 (8×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "clues": [
+          {
+            "type": "nonBoxy"
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 40,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 42,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 43,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 46,
+            "symbol": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Non-Boxy",
+        "Replicas"
+      ]
+    }
+  ]
+}

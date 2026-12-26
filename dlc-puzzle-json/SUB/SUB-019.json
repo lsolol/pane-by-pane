@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-019",
+  "source": "dlc-puzzle-screenshots/SUB-019.jpg",
+  "levels": [
+    {
+      "id": "SUB-019",
+      "title": "SUB-019 (8×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 8,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          21
+        ],
+        "etched": [
+          3,
+          9,
+          10,
+          11,
+          13,
+          14,
+          15,
+          18,
+          19,
+          23,
+          31,
+          32,
+          35,
+          36,
+          39,
+          40,
+          41,
+          43,
+          44,
+          47,
+          48,
+          55
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "match"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Sectioned (2)",
+        "Match"
+      ]
+    }
+  ]
+}

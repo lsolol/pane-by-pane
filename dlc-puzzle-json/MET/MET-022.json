@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-022",
+  "source": "dlc-puzzle-screenshots/MET-022.jpg",
+  "levels": [
+    {
+      "id": "MET-022",
+      "title": "MET-022 (4×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 4,
+        "height": 6,
+        "etched": [
+          3,
+          4,
+          8,
+          10,
+          11,
+          12,
+          13,
+          17,
+          18,
+          19,
+          20,
+          22
+        ],
+        "walls": [
+          {
+            "a": 4,
+            "b": 8
+          },
+          {
+            "a": 7,
+            "b": 11
+          },
+          {
+            "a": 13,
+            "b": 17
+          },
+          {
+            "a": 17,
+            "b": 18
+          },
+          {
+            "a": 21,
+            "b": 22
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mismatch",
+        "Precision (3)"
+      ]
+    }
+  ]
+}

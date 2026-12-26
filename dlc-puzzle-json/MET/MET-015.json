@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-015",
+  "source": "dlc-puzzle-screenshots/MET-015.jpg",
+  "levels": [
+    {
+      "id": "MET-015",
+      "title": "MET-015 (7×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          7,
+          34,
+          41,
+          48
+        ],
+        "etched": [
+          4,
+          8,
+          11,
+          13,
+          14,
+          20,
+          25,
+          29,
+          30,
+          33,
+          42,
+          43,
+          45,
+          46
+        ],
+        "walls": [
+          {
+            "a": 33,
+            "b": 40
+          },
+          {
+            "a": 39,
+            "b": 40
+          },
+          {
+            "a": 39,
+            "b": 46
+          },
+          {
+            "a": 45,
+            "b": 46
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "match"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Match"
+      ]
+    }
+  ]
+}

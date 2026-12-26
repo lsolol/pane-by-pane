@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-038",
+  "source": "dlc-puzzle-screenshots/MET-038.jpg",
+  "levels": [
+    {
+      "id": "MET-038",
+      "title": "MET-038 (5×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          4
+        ],
+        "etched": [
+          0,
+          2,
+          3,
+          12,
+          16,
+          23
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          },
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 5,
+            "b": 10
+          },
+          {
+            "a": 2,
+            "b": 7
+          },
+          {
+            "a": 11,
+            "b": 16
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 0,
+              "b": 1
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 2,
+              "b": 7
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 11,
+              "b": 16
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous"
+      ]
+    }
+  ]
+}

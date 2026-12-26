@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-066",
+  "source": "dlc-puzzle-screenshots/REP-066.jpg",
+  "levels": [
+    {
+      "id": "REP-066",
+      "title": "REP-066 (9×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "boxy"
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 30,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 35,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 39,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 41,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 42,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 50,
+            "symbol": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 51,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 62,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 67,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 73,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 78,
+            "symbol": 7
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Boxy",
+        "Replicas"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-041",
+  "source": "dlc-puzzle-screenshots/XB-041.jpg",
+  "levels": [
+    {
+      "id": "XB-041",
+      "title": "XB-041 (8×6)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "walls": [
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 17,
+            "b": 18
+          },
+          {
+            "a": 9,
+            "b": 17
+          },
+          {
+            "a": 10,
+            "b": 18
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 11,
+            "b": 19
+          },
+          {
+            "a": 12,
+            "b": 20
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 26,
+            "b": 34
+          },
+          {
+            "a": 27,
+            "b": 35
+          },
+          {
+            "a": 28,
+            "b": 29
+          },
+          {
+            "a": 36,
+            "b": 37
+          },
+          {
+            "a": 28,
+            "b": 36
+          },
+          {
+            "a": 29,
+            "b": 37
+          }
+        ],
+        "clues": [
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 11,
+                "symbol": 0
+              },
+              {
+                "cell": 12,
+                "symbol": 0
+              }
+            ]
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 4,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Loopy",
+        "Watchtower",
+        "Rose Window"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 4
+        }
+      ]
+    }
+  ]
+}

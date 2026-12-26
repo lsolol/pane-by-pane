@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-030",
+  "source": "dlc-puzzle-screenshots/GRD-030.jpg",
+  "levels": [
+    {
+      "id": "GRD-030",
+      "title": "GRD-030 (8×8) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          5,
+          6,
+          7,
+          14,
+          15,
+          23,
+          40,
+          48,
+          49,
+          56,
+          57,
+          58
+        ],
+        "etched": [
+          8,
+          9,
+          10,
+          11,
+          16,
+          17,
+          18,
+          19,
+          20,
+          25,
+          26,
+          27,
+          28,
+          29,
+          34,
+          35,
+          36,
+          37,
+          38,
+          43,
+          44,
+          45,
+          46,
+          47,
+          52,
+          53,
+          54,
+          55
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 9
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "max": 2
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 0,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 1,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 4,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 13,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 22,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 31,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 32,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 41,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 50,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 60,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 61,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 63,
+            "value": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum Etched (2)",
+        "Bricky",
+        "Area"
+      ]
+    }
+  ]
+}

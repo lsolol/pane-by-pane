@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-033",
+  "source": "dlc-puzzle-screenshots/AFF-033.jpg",
+  "levels": [
+    {
+      "id": "AFF-033",
+      "title": "AFF-033 (7×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "etched": [
+          0,
+          6,
+          9,
+          11,
+          13,
+          18,
+          19,
+          21,
+          22,
+          23,
+          24,
+          26,
+          28,
+          29,
+          30,
+          31,
+          33,
+          35,
+          36,
+          37,
+          38,
+          40,
+          42,
+          44,
+          45,
+          48
+        ],
+        "clues": [
+          {
+            "type": "boxy"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 0,
+            "material": "pristine",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 6,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 11,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 18,
+            "material": "pristine",
+            "shape": "2,0;2,1;0,2;1,2;2,2"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 19,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 29,
+            "material": "pristine",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 37,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 41,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 46,
+            "material": "etched",
+            "value": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Boxy",
+        "Area Affinity",
+        "Polyomino Affinity"
+      ]
+    }
+  ]
+}

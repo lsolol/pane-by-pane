@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "name": "Lunar Lights FIN-003",
+  "source": "dlc-puzzle-screenshots/FIN-003.jpg",
+  "levels": [
+    {
+      "id": "FIN-003",
+      "title": "FIN-003 (12×12) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 12,
+        "height": 12,
+        "etched": [
+          3,
+          7,
+          15,
+          19,
+          27,
+          32,
+          36,
+          37,
+          38,
+          39,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          56,
+          57,
+          58,
+          59,
+          64,
+          65,
+          66,
+          67,
+          76,
+          77,
+          78,
+          79,
+          88,
+          89,
+          90,
+          91,
+          96,
+          97,
+          98,
+          99,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          116,
+          117,
+          118,
+          119,
+          124,
+          125,
+          126,
+          127,
+          136,
+          137,
+          138,
+          139
+        ],
+        "walls": [
+          {
+            "a": 14,
+            "b": 26
+          },
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 39,
+            "b": 40
+          },
+          {
+            "a": 17,
+            "b": 18
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 22,
+            "b": 34
+          },
+          {
+            "a": 36,
+            "b": 48
+          },
+          {
+            "a": 37,
+            "b": 49
+          },
+          {
+            "a": 38,
+            "b": 50
+          },
+          {
+            "a": 39,
+            "b": 51
+          },
+          {
+            "a": 45,
+            "b": 57
+          },
+          {
+            "a": 76,
+            "b": 77
+          },
+          {
+            "a": 84,
+            "b": 96
+          },
+          {
+            "a": 104,
+            "b": 116
+          },
+          {
+            "a": 106,
+            "b": 118
+          },
+          {
+            "a": 112,
+            "b": 113
+          },
+          {
+            "a": 117,
+            "b": 129
+          },
+          {
+            "a": 118,
+            "b": 130
+          },
+          {
+            "a": 119,
+            "b": 131
+          },
+          {
+            "a": 122,
+            "b": 123
+          }
+        ],
+        "clues": [
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 28,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 29,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 32,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 46,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 50,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 70,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 83,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 89,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 91,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 94,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 107,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 116,
+            "aspect": "tall"
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 3,
+              "b": 4
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 7,
+              "b": 8
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 19,
+              "b": 20
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 22,
+              "b": 34
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 27,
+              "b": 28
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 36,
+              "b": 48
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 45,
+              "b": 57
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 84,
+              "b": 96
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 106,
+              "b": 118
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 112,
+              "b": 113
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Pristine Non-Boxy",
+        "Meticulous",
+        "Calipers"
+      ]
+    }
+  ]
+}

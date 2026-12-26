@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-018",
+  "source": "dlc-puzzle-screenshots/CAL-018.jpg",
+  "levels": [
+    {
+      "id": "CAL-018",
+      "title": "CAL-018 (7×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 4,
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "equal"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 2,
+            "sides": 7
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "tall"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 9,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 12,
+            "sides": 7
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "wide"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 16,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 18,
+            "sides": 1
+          },
+          {
+            "type": "calipers",
+            "cell": 27,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers",
+        "Fence Shape"
+      ]
+    }
+  ]
+}

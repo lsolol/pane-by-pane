@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-038",
+  "source": "dlc-puzzle-screenshots/SEC-038.jpg",
+  "levels": [
+    {
+      "id": "SEC-038",
+      "title": "SEC-038 (9×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          14,
+          16,
+          17,
+          18,
+          26,
+          34,
+          35,
+          36,
+          44,
+          45,
+          46,
+          54,
+          55,
+          56,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          78,
+          79,
+          80
+        ],
+        "etched": [
+          11,
+          13,
+          19,
+          21,
+          23,
+          27,
+          30,
+          31,
+          33,
+          37,
+          38,
+          39,
+          41,
+          47,
+          49,
+          58,
+          60,
+          67,
+          68,
+          77
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 4
+          },
+          {
+            "type": "loopy"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (4)",
+        "Loopy"
+      ]
+    }
+  ]
+}

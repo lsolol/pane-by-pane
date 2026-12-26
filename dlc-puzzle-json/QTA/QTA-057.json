@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-057",
+  "source": "dlc-puzzle-screenshots/QTA-057.jpg",
+  "levels": [
+    {
+      "id": "QTA-057",
+      "title": "QTA-057 (8×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "etched": [
+          0,
+          9,
+          14,
+          18,
+          27,
+          36,
+          45,
+          49,
+          54,
+          63
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 0,
+            "value": 5
+          },
+          {
+            "type": "compass",
+            "cell": 9,
+            "up": 5,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 14,
+            "up": -1,
+            "down": 5,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "areaNumber",
+            "cell": 18,
+            "value": 5
+          },
+          {
+            "type": "compass",
+            "cell": 27,
+            "up": 5,
+            "down": -1,
+            "left": -1,
+            "right": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 36,
+            "value": 5
+          },
+          {
+            "type": "compass",
+            "cell": 45,
+            "up": -1,
+            "down": 5,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 49,
+            "up": -1,
+            "down": 5,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "areaNumber",
+            "cell": 54,
+            "value": 5
+          },
+          {
+            "type": "compass",
+            "cell": 63,
+            "up": -1,
+            "down": -1,
+            "left": 5,
+            "right": -1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)",
+        "Area",
+        "Compass"
+      ]
+    }
+  ]
+}

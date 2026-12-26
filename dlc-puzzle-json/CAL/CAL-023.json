@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-023",
+  "source": "dlc-puzzle-screenshots/CAL-023.jpg",
+  "levels": [
+    {
+      "id": "CAL-023",
+      "title": "CAL-023 (3×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 3,
+        "height": 6,
+        "clues": [
+          {
+            "type": "range",
+            "min": 2,
+            "max": 3
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 5,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 11,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 16,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 17,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Range (2-3)",
+        "Mingle",
+        "Calipers"
+      ]
+    }
+  ]
+}

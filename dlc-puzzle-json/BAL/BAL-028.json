@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-028",
+  "source": "dlc-puzzle-screenshots/BAL-028.jpg",
+  "levels": [
+    {
+      "id": "BAL-028",
+      "title": "BAL-028 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "etched": [
+          1,
+          2,
+          3,
+          7,
+          10,
+          13,
+          14,
+          16,
+          17,
+          19,
+          23,
+          25,
+          26,
+          27,
+          29,
+          34
+        ],
+        "walls": [
+          {
+            "a": 14,
+            "b": 20
+          },
+          {
+            "a": 15,
+            "b": 21
+          }
+        ],
+        "clues": [
+          {
+            "type": "areaNumber",
+            "cell": 3,
+            "value": 3
+          },
+          {
+            "type": "balance",
+            "cell": 4,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 9,
+            "lean": "equal"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 10,
+            "value": 3
+          },
+          {
+            "type": "balance",
+            "cell": 25,
+            "lean": "equal"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 26,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 31,
+            "value": 5
+          },
+          {
+            "type": "balance",
+            "cell": 32,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

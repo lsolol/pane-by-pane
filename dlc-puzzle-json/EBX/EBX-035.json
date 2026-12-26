@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-035",
+  "source": "dlc-puzzle-screenshots/EBX-035.jpg",
+  "levels": [
+    {
+      "id": "EBX-035",
+      "title": "EBX-035 (3×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 3,
+        "height": 4,
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 5
+          }
+        ],
+        "clues": [
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 3,
+            "value": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Pristine Non-Boxy",
+        "Size Separation"
+      ]
+    }
+  ]
+}

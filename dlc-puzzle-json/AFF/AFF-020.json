@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-020",
+  "source": "dlc-puzzle-screenshots/AFF-020.jpg",
+  "levels": [
+    {
+      "id": "AFF-020",
+      "title": "AFF-020 (5×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          0,
+          24
+        ],
+        "etched": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          19,
+          21,
+          23
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 1,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 2,
+            "value": 3
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 3,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 5,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 7,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 9,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 10,
+            "value": 3
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 11,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 12,
+            "value": 6
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 13,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 14,
+            "value": 4
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 15,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 17,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 19,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 21,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 22,
+            "value": 6
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 23,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-006",
+  "source": "dlc-puzzle-screenshots/QTA-006.jpg",
+  "levels": [
+    {
+      "id": "QTA-006",
+      "title": "QTA-006 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "etched": [
+          1,
+          2,
+          5,
+          9,
+          10,
+          14
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 0,
+              "b": 1
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)"
+      ]
+    }
+  ]
+}

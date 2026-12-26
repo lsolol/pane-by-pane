@@ -1,0 +1,369 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-013",
+  "source": "dlc-puzzle-screenshots/ANC-013.jpg",
+  "levels": [
+    {
+      "id": "ANC-013",
+      "title": "ANC-013 (9×11) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 9,
+        "height": 11,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          17,
+          28,
+          30,
+          34,
+          41,
+          45,
+          47,
+          48,
+          50,
+          51,
+          53,
+          54,
+          62,
+          63,
+          68,
+          71,
+          72,
+          73,
+          76,
+          79,
+          80,
+          81,
+          82,
+          88,
+          89,
+          90,
+          91,
+          94,
+          97,
+          98
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1;0,2;1,2"
+            ]
+          },
+          {
+            "type": "anchor",
+            "cell": 4,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 10,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 11,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 12,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 13,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 14,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 15,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 16,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 18,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 19,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 20,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 21,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 22,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 23,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 24,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 25,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 26,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 27,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 29,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 31,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 32,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 33,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 35,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 36,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 37,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 38,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 39,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 40,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 42,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 43,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 44,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 46,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 49,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 52,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 55,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 56,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 57,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 58,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 59,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 60,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 61,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 64,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 65,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 66,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 67,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 69,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 70,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 74,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 75,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 77,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 78,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 83,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 84,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 86,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 87,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 92,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 93,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 95,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 96,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 85,
+            "side": "down"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Anchor"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-027",
+  "source": "dlc-puzzle-screenshots/EBX-027.jpg",
+  "levels": [
+    {
+      "id": "EBX-027",
+      "title": "EBX-027 (10×5) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 10,
+        "height": 5,
+        "holes": [
+          3,
+          4,
+          8,
+          9,
+          13,
+          14,
+          18,
+          19
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          5,
+          12,
+          15,
+          22,
+          23,
+          24,
+          26,
+          27,
+          30,
+          31,
+          36,
+          37,
+          40,
+          47
+        ],
+        "walls": [
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 44,
+            "b": 45
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Pristine Non-Boxy",
+        "Replicas"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-031",
+  "source": "dlc-puzzle-screenshots/TSQ-031.jpg",
+  "levels": [
+    {
+      "id": "TSQ-031",
+      "title": "TSQ-031 (7×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          2,
+          4,
+          6,
+          14,
+          16,
+          18,
+          20,
+          28,
+          30,
+          32,
+          34,
+          42,
+          44,
+          46,
+          48
+        ],
+        "etched": [
+          1,
+          3,
+          9,
+          12,
+          17,
+          19,
+          22,
+          24,
+          27,
+          29,
+          33,
+          38,
+          39,
+          45
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "sectioned",
+            "count": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)",
+        "Sectioned (3)"
+      ]
+    }
+  ]
+}

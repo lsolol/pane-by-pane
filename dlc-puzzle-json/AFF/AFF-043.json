@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-043",
+  "source": "dlc-puzzle-screenshots/AFF-043.jpg",
+  "levels": [
+    {
+      "id": "AFF-043",
+      "title": "AFF-043 (5×3) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 5,
+        "height": 3,
+        "holes": [
+          0,
+          4,
+          11,
+          12,
+          13
+        ],
+        "etched": [
+          1,
+          2,
+          3,
+          10,
+          14
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 10,
+            "material": "etched",
+            "shape": "2,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 14,
+            "material": "etched",
+            "shape": "2,0;0,2"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

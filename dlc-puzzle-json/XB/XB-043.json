@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-043",
+  "source": "dlc-puzzle-screenshots/XB-043.jpg",
+  "levels": [
+    {
+      "id": "XB-043",
+      "title": "XB-043 (5×5)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 7,
+            "b": 12
+          },
+          {
+            "a": 8,
+            "b": 13
+          },
+          {
+            "a": 17,
+            "b": 18
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 17,
+            "b": 22
+          },
+          {
+            "a": 18,
+            "b": 23
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "compass",
+            "cell": 9,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 11,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 5
+          },
+          {
+            "type": "compass",
+            "cell": 19,
+            "up": -1,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 21,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 1
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 4,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Compass"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    }
+  ]
+}

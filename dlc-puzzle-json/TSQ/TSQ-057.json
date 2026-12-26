@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-057",
+  "source": "dlc-puzzle-screenshots/TSQ-057.jpg",
+  "levels": [
+    {
+      "id": "TSQ-057",
+      "title": "TSQ-057 (9×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          11,
+          13,
+          14,
+          20,
+          23,
+          25,
+          26,
+          27,
+          28,
+          29,
+          32,
+          35,
+          37,
+          38,
+          39,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          51,
+          55,
+          57,
+          58,
+          60,
+          67,
+          69,
+          71,
+          72,
+          73,
+          74
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          },
+          {
+            "a": 8,
+            "b": 17
+          },
+          {
+            "a": 63,
+            "b": 72
+          },
+          {
+            "a": 79,
+            "b": 80
+          }
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "anchor",
+            "cell": 1,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 2,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 10,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 16,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 17,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 26,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 54,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 63,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 64,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 70,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 78,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 79,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Anchor",
+        "Balloon"
+      ]
+    }
+  ]
+}

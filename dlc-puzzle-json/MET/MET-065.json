@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-065",
+  "source": "dlc-puzzle-screenshots/MET-065.jpg",
+  "levels": [
+    {
+      "id": "MET-065",
+      "title": "MET-065 (5×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 5,
+        "height": 8,
+        "holes": [
+          0,
+          39
+        ],
+        "etched": [
+          2,
+          3,
+          4,
+          7,
+          8,
+          9,
+          12,
+          13,
+          14,
+          17,
+          18,
+          19,
+          22,
+          23,
+          24,
+          27,
+          28,
+          29,
+          32,
+          33,
+          34,
+          37,
+          38
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "replicas",
+            "cell": 11,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 23,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Replicas"
+      ]
+    }
+  ]
+}

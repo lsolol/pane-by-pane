@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-012",
+  "source": "dlc-puzzle-screenshots/TSQ-012.jpg",
+  "levels": [
+    {
+      "id": "TSQ-012",
+      "title": "TSQ-012 (9×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 7,
+        "holes": [
+          29,
+          30,
+          31,
+          32,
+          33
+        ],
+        "etched": [
+          3,
+          9,
+          35,
+          41,
+          46,
+          48,
+          58
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 3,
+            "b": 12
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 41,
+            "b": 50
+          },
+          {
+            "a": 45,
+            "b": 46
+          },
+          {
+            "a": 46,
+            "b": 47
+          },
+          {
+            "a": 45,
+            "b": 54
+          },
+          {
+            "a": 46,
+            "b": 55
+          },
+          {
+            "a": 47,
+            "b": 56
+          },
+          {
+            "a": 48,
+            "b": 57
+          },
+          {
+            "a": 49,
+            "b": 58
+          },
+          {
+            "a": 50,
+            "b": 59
+          },
+          {
+            "a": 51,
+            "b": 60
+          },
+          {
+            "a": 52,
+            "b": 61
+          },
+          {
+            "a": 53,
+            "b": 62
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 1
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "anchor",
+            "cell": 3,
+            "side": "down"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 4,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 37,
+            "value": 8
+          },
+          {
+            "type": "anchor",
+            "cell": 41,
+            "side": "down"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 42,
+            "value": 8
+          },
+          {
+            "type": "anchor",
+            "cell": 46,
+            "side": "down"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (1)",
+        "Size Separation",
+        "Anchor",
+        "Area"
+      ]
+    }
+  ]
+}

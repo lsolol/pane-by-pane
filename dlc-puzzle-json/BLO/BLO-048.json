@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-048",
+  "source": "dlc-puzzle-screenshots/BLO-048.jpg",
+  "levels": [
+    {
+      "id": "BLO-048",
+      "title": "BLO-048 (10×9) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 10,
+        "height": 9,
+        "holes": [
+          0,
+          6,
+          7,
+          8,
+          9,
+          10,
+          20,
+          24,
+          33,
+          37,
+          53,
+          55,
+          59,
+          60,
+          62,
+          66,
+          70,
+          80,
+          89
+        ],
+        "walls": [
+          {
+            "a": 47,
+            "b": 48
+          },
+          {
+            "a": 73,
+            "b": 83
+          },
+          {
+            "a": 74,
+            "b": 84
+          },
+          {
+            "a": 75,
+            "b": 85
+          }
+        ],
+        "clues": [
+          {
+            "type": "nonBoxy"
+          },
+          {
+            "type": "balloon",
+            "cell": 12,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 15,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 16,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 19,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 32,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 40,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 46,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 61,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 67,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 69,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 74,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 83,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Non-Boxy"
+      ]
+    }
+  ]
+}

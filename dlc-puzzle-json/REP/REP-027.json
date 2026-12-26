@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-027",
+  "source": "dlc-puzzle-screenshots/REP-027.jpg",
+  "levels": [
+    {
+      "id": "REP-027",
+      "title": "REP-027 (5×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          20,
+          24
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          },
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 17,
+            "b": 18
+          },
+          {
+            "a": 18,
+            "b": 19
+          }
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 1,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 5
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 0,
+              "b": 1
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 1,
+              "b": 2
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 17,
+              "b": 18
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 18,
+              "b": 19
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas"
+      ]
+    }
+  ]
+}

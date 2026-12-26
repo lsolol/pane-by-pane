@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-054",
+  "source": "dlc-puzzle-screenshots/QTA-054.jpg",
+  "levels": [
+    {
+      "id": "QTA-054",
+      "title": "QTA-054 (7×7) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          24
+        ],
+        "etched": [
+          0,
+          6,
+          10,
+          16,
+          18,
+          22,
+          26,
+          30,
+          32,
+          38,
+          42,
+          48
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 1
+          },
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 2,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 26,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 35,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 39,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 41,
+            "sides": 14
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (1)",
+        "Precision (4)",
+        "Bricky",
+        "Palisade"
+      ]
+    }
+  ]
+}

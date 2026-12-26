@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-067",
+  "source": "dlc-puzzle-screenshots/REP-067.jpg",
+  "levels": [
+    {
+      "id": "REP-067",
+      "title": "REP-067 (9×11) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 11,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          16,
+          17,
+          18,
+          19,
+          20,
+          26,
+          27,
+          28,
+          36,
+          37,
+          44,
+          45,
+          46,
+          53,
+          54,
+          61,
+          62,
+          70,
+          71,
+          72,
+          78,
+          79,
+          80,
+          81,
+          82,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          94,
+          95,
+          96,
+          97,
+          98
+        ],
+        "clues": [
+          {
+            "type": "match"
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 56,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 57,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 58,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 59,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 60,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 93,
+            "symbol": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Match",
+        "Replicas"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-035",
+  "source": "dlc-puzzle-screenshots/BLO-035.jpg",
+  "levels": [
+    {
+      "id": "BLO-035",
+      "title": "BLO-035 (7×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          6,
+          13,
+          20,
+          24,
+          28,
+          35,
+          42,
+          46,
+          47,
+          48
+        ],
+        "walls": [
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 18,
+            "b": 25
+          },
+          {
+            "a": 23,
+            "b": 30
+          },
+          {
+            "a": 31,
+            "b": 32
+          }
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1",
+              "0,0;0,1;0,2"
+            ]
+          },
+          {
+            "type": "balloon",
+            "cell": 5,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 14,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 16,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 18,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 19,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 29,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 34,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 39,
+            "side": "right"
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 16,
+              "b": 17
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 18,
+              "b": 25
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 23,
+              "b": 30
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 31,
+              "b": 32
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank"
+      ]
+    }
+  ]
+}

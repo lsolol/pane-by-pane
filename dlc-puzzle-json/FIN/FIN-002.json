@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "name": "Lunar Lights FIN-002",
+  "source": "dlc-puzzle-screenshots/FIN-002.jpg",
+  "levels": [
+    {
+      "id": "FIN-002",
+      "title": "FIN-002 (8×12) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 12,
+        "etched": [
+          0,
+          1,
+          6,
+          7,
+          8,
+          9,
+          14,
+          15,
+          16,
+          17,
+          22,
+          23,
+          24,
+          25,
+          30,
+          31,
+          34,
+          35,
+          36,
+          37,
+          42,
+          43,
+          44,
+          45,
+          48,
+          49,
+          54,
+          55,
+          56,
+          57,
+          62,
+          63,
+          66,
+          67,
+          68,
+          69,
+          74,
+          75,
+          76,
+          77,
+          82,
+          83,
+          84,
+          85,
+          88,
+          89,
+          94,
+          95
+        ],
+        "walls": [
+          {
+            "a": 40,
+            "b": 48
+          },
+          {
+            "a": 41,
+            "b": 49
+          },
+          {
+            "a": 42,
+            "b": 50
+          },
+          {
+            "a": 43,
+            "b": 51
+          },
+          {
+            "a": 44,
+            "b": 52
+          },
+          {
+            "a": 45,
+            "b": 53
+          },
+          {
+            "a": 46,
+            "b": 54
+          },
+          {
+            "a": 47,
+            "b": 55
+          }
+        ],
+        "cornerBridges": [
+          {
+            "a": 9,
+            "b": 18
+          },
+          {
+            "a": 10,
+            "b": 17
+          },
+          {
+            "a": 3,
+            "b": 12
+          },
+          {
+            "a": 4,
+            "b": 11
+          },
+          {
+            "a": 4,
+            "b": 13
+          },
+          {
+            "a": 5,
+            "b": 12
+          },
+          {
+            "a": 74,
+            "b": 83
+          },
+          {
+            "a": 75,
+            "b": 82
+          },
+          {
+            "a": 77,
+            "b": 86
+          },
+          {
+            "a": 78,
+            "b": 85
+          }
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 3,
+            "lean": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 1
+          },
+          {
+            "type": "balance",
+            "cell": 14,
+            "lean": "etched"
+          },
+          {
+            "type": "replicas",
+            "cell": 31,
+            "symbol": 2
+          },
+          {
+            "type": "balance",
+            "cell": 33,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 37,
+            "lean": "pristine"
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 3
+          },
+          {
+            "type": "balance",
+            "cell": 52,
+            "lean": "pristine"
+          },
+          {
+            "type": "replicas",
+            "cell": 59,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 61,
+            "symbol": 3
+          },
+          {
+            "type": "balance",
+            "cell": 73,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 83,
+            "lean": "pristine"
+          },
+          {
+            "type": "replicas",
+            "cell": 88,
+            "symbol": 1
+          },
+          {
+            "type": "balance",
+            "cell": 93,
+            "lean": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 95,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Balance",
+        "Replicas"
+      ],
+      "cornerBridges": [
+        {
+          "a": 9,
+          "b": 18
+        },
+        {
+          "a": 10,
+          "b": 17
+        },
+        {
+          "a": 3,
+          "b": 12
+        },
+        {
+          "a": 4,
+          "b": 11
+        },
+        {
+          "a": 4,
+          "b": 13
+        },
+        {
+          "a": 5,
+          "b": 12
+        },
+        {
+          "a": 74,
+          "b": 83
+        },
+        {
+          "a": 75,
+          "b": 82
+        },
+        {
+          "a": 77,
+          "b": 86
+        },
+        {
+          "a": 78,
+          "b": 85
+        }
+      ]
+    }
+  ]
+}

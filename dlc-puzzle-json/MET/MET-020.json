@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-020",
+  "source": "dlc-puzzle-screenshots/MET-020.jpg",
+  "levels": [
+    {
+      "id": "MET-020",
+      "title": "MET-020 (4×4) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "etched": [
+          8,
+          10
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 1,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 2,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 3,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 4,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 5,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 6,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 7,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 8,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 9,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 10,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 12,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 13,
+            "sides": 7
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mingle",
+        "Palisade"
+      ]
+    }
+  ]
+}

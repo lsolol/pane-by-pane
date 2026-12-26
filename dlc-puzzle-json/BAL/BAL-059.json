@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-059",
+  "source": "dlc-puzzle-screenshots/BAL-059.jpg",
+  "levels": [
+    {
+      "id": "BAL-059",
+      "title": "BAL-059 (5×5) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "etched": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          9,
+          10,
+          15,
+          18,
+          19,
+          20,
+          21
+        ],
+        "walls": [
+          {
+            "a": 6,
+            "b": 7
+          },
+          {
+            "a": 6,
+            "b": 11
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 8,
+            "b": 13
+          },
+          {
+            "a": 11,
+            "b": 16
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 13,
+            "b": 18
+          }
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 0,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 4,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 17,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 20,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 24,
+            "lean": "etched"
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 6,
+              "b": 7
+            },
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 6,
+              "b": 11
+            },
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 7,
+              "b": 8
+            },
+            "value": 0
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 8,
+              "b": 13
+            },
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 11,
+              "b": 16
+            },
+            "value": 0
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 16,
+              "b": 17
+            },
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 13,
+              "b": 18
+            },
+            "value": 1
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

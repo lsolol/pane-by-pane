@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-030",
+  "source": "dlc-puzzle-screenshots/AFF-030.jpg",
+  "levels": [
+    {
+      "id": "AFF-030",
+      "title": "AFF-030 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          5,
+          6,
+          7,
+          14,
+          15,
+          23,
+          26,
+          47,
+          55,
+          63
+        ],
+        "etched": [
+          2,
+          4,
+          11,
+          13,
+          18,
+          20,
+          22,
+          25,
+          27,
+          29,
+          31,
+          34,
+          36,
+          43,
+          45
+        ],
+        "walls": [
+          {
+            "a": 20,
+            "b": 28
+          },
+          {
+            "a": 36,
+            "b": 44
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 49,
+            "material": "etched",
+            "shape": "2,0;0,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 50,
+            "material": "etched",
+            "shape": "0,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 51,
+            "material": "etched",
+            "shape": "0,0;2,0;0,2;2,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 52,
+            "material": "etched",
+            "shape": "2,0;1,1;0,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 53,
+            "material": "etched",
+            "shape": "0,0;2,0;1,1;0,2;2,2"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Polyomino Affinity"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-010",
+  "source": "dlc-puzzle-screenshots/SUB-010.jpg",
+  "levels": [
+    {
+      "id": "SUB-010",
+      "title": "SUB-010 (5×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 7,
+        "holes": [
+          22,
+          26,
+          27,
+          28,
+          32
+        ],
+        "etched": [
+          0,
+          5,
+          6,
+          8,
+          9,
+          10,
+          12,
+          14,
+          15,
+          17,
+          19,
+          20,
+          21
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "range",
+            "min": 6,
+            "max": 6
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Precision (6)"
+      ]
+    }
+  ]
+}

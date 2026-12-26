@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-028",
+  "source": "dlc-puzzle-screenshots/QTA-028.jpg",
+  "levels": [
+    {
+      "id": "QTA-028",
+      "title": "QTA-028 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "holes": [
+          3
+        ],
+        "etched": [
+          6,
+          12,
+          13,
+          15
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "max": 1
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 6,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 12,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 13,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 15,
+            "value": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum Etched (1)",
+        "Mingle",
+        "Area"
+      ]
+    }
+  ]
+}

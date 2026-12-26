@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-032",
+  "source": "dlc-puzzle-screenshots/ANC-032.jpg",
+  "levels": [
+    {
+      "id": "ANC-032",
+      "title": "ANC-032 (8×9) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 8,
+        "height": 9,
+        "holes": [
+          35
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 9
+          },
+          {
+            "a": 2,
+            "b": 10
+          },
+          {
+            "a": 3,
+            "b": 11
+          },
+          {
+            "a": 4,
+            "b": 12
+          },
+          {
+            "a": 5,
+            "b": 13
+          },
+          {
+            "a": 6,
+            "b": 14
+          },
+          {
+            "a": 57,
+            "b": 65
+          },
+          {
+            "a": 58,
+            "b": 66
+          },
+          {
+            "a": 59,
+            "b": 67
+          },
+          {
+            "a": 60,
+            "b": 68
+          },
+          {
+            "a": 61,
+            "b": 69
+          },
+          {
+            "a": 62,
+            "b": 70
+          },
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 48,
+            "b": 49
+          },
+          {
+            "a": 56,
+            "b": 57
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 30,
+            "b": 31
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 46,
+            "b": 47
+          },
+          {
+            "a": 54,
+            "b": 55
+          },
+          {
+            "a": 62,
+            "b": 63
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "anchor",
+            "cell": 1,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 14,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 26,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 50,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 53,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 56,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 70,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "solitude"
+      ]
+    }
+  ]
+}

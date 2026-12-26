@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-052",
+  "source": "dlc-puzzle-screenshots/ANC-052.jpg",
+  "levels": [
+    {
+      "id": "ANC-052",
+      "title": "ANC-052 (7×7) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 10,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 17,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 29,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 32,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 33,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 40,
+            "side": "up"
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 3,
+              "b": 10
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 8,
+              "b": 9
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 10,
+              "b": 17
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 28,
+              "b": 35
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 31,
+              "b": 38
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 32,
+              "b": 33
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 33,
+              "b": 40
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 39,
+              "b": 40
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

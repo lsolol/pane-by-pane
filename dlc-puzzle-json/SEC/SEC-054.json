@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-054",
+  "source": "dlc-puzzle-screenshots/SEC-054.jpg",
+  "levels": [
+    {
+      "id": "SEC-054",
+      "title": "SEC-054 (9×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 8,
+        "holes": [
+          6,
+          7,
+          8,
+          16,
+          17,
+          26,
+          45,
+          54,
+          55,
+          63,
+          64,
+          65
+        ],
+        "etched": [
+          0,
+          2,
+          3,
+          5,
+          10,
+          11,
+          13,
+          14,
+          15,
+          18,
+          21,
+          22,
+          23,
+          24,
+          25,
+          29,
+          31,
+          32,
+          33,
+          35,
+          37,
+          41,
+          49,
+          52,
+          53,
+          57,
+          58,
+          60,
+          61,
+          69
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "match"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Match"
+      ]
+    }
+  ]
+}

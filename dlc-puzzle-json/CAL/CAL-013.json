@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-013",
+  "source": "dlc-puzzle-screenshots/CAL-013.jpg",
+  "levels": [
+    {
+      "id": "CAL-013",
+      "title": "CAL-013 (10×8) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 10,
+        "height": 8,
+        "holes": [
+          12,
+          17,
+          24,
+          31,
+          36,
+          43,
+          48,
+          55,
+          62,
+          67
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "calipers",
+            "cell": 13,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 32,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 38,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 45,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 57,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 66,
+            "aspect": "wide"
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 21,
+              "b": 22
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 45,
+              "b": 46
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Calipers"
+      ]
+    }
+  ]
+}

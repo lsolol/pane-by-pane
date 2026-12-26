@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-061",
+  "source": "dlc-puzzle-screenshots/SEC-061.jpg",
+  "levels": [
+    {
+      "id": "SEC-061",
+      "title": "SEC-061 (9×8) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 8,
+        "holes": [
+          0,
+          4,
+          8,
+          36,
+          44,
+          45,
+          46,
+          52,
+          53,
+          54,
+          55,
+          56,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          68,
+          69,
+          70,
+          71
+        ],
+        "etched": [
+          1,
+          15,
+          21,
+          29,
+          30,
+          35,
+          41
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "range",
+            "min": 7,
+            "max": 7
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Precision (7)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-052",
+  "source": "dlc-puzzle-screenshots/SUB-052.jpg",
+  "levels": [
+    {
+      "id": "SUB-052",
+      "title": "SUB-052 (8×4) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 4,
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "balance",
+            "cell": 2,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 5,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 10,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 15,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 18,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 31,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Balance"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-015",
+  "source": "dlc-puzzle-screenshots/CAL-015.jpg",
+  "levels": [
+    {
+      "id": "CAL-015",
+      "title": "CAL-015 (6×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 4,
+        "holes": [
+          4,
+          5,
+          11,
+          12,
+          18,
+          19
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (3)",
+        "Calipers"
+      ]
+    }
+  ]
+}

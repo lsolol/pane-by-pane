@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-040",
+  "source": "dlc-puzzle-screenshots/QTA-040.jpg",
+  "levels": [
+    {
+      "id": "QTA-040",
+      "title": "QTA-040 (10×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 10,
+        "height": 6,
+        "holes": [
+          6,
+          7,
+          8,
+          9,
+          14,
+          35,
+          50,
+          51,
+          52,
+          53
+        ],
+        "etched": [
+          1,
+          2,
+          3,
+          11,
+          12,
+          13,
+          17,
+          18,
+          19,
+          27,
+          28,
+          29,
+          34,
+          40,
+          41,
+          44,
+          48,
+          49,
+          58,
+          59
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "mingle"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)",
+        "Precision (5)",
+        "Mingle"
+      ]
+    }
+  ]
+}

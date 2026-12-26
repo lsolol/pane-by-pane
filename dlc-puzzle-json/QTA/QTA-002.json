@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-002",
+  "source": "dlc-puzzle-screenshots/QTA-002.jpg",
+  "levels": [
+    {
+      "id": "QTA-002",
+      "title": "QTA-002 (3×4) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 3,
+        "height": 4,
+        "etched": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          8
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 9,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 11,
+            "value": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)"
+      ]
+    }
+  ]
+}

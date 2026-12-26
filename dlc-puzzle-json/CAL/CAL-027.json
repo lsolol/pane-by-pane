@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-027",
+  "source": "dlc-puzzle-screenshots/CAL-027.jpg",
+  "levels": [
+    {
+      "id": "CAL-027",
+      "title": "CAL-027 (9×8) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 8,
+        "holes": [
+          0
+        ],
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 9,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 27,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 38,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 46,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 52,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 54,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 60,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 61,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 68,
+            "aspect": "equal"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 17,
+                "symbol": 0
+              },
+              {
+                "cell": 29,
+                "symbol": 0
+              },
+              {
+                "cell": 32,
+                "symbol": 0
+              },
+              {
+                "cell": 35,
+                "symbol": 0
+              },
+              {
+                "cell": 37,
+                "symbol": 0
+              },
+              {
+                "cell": 39,
+                "symbol": 0
+              },
+              {
+                "cell": 43,
+                "symbol": 0
+              },
+              {
+                "cell": 47,
+                "symbol": 0
+              },
+              {
+                "cell": 49,
+                "symbol": 0
+              },
+              {
+                "cell": 51,
+                "symbol": 0
+              },
+              {
+                "cell": 56,
+                "symbol": 0
+              },
+              {
+                "cell": 65,
+                "symbol": 0
+              },
+              {
+                "cell": 69,
+                "symbol": 0
+              },
+              {
+                "cell": 71,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers",
+        "Rose Window"
+      ]
+    }
+  ]
+}

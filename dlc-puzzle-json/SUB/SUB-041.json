@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-041",
+  "source": "dlc-puzzle-screenshots/SUB-041.jpg",
+  "levels": [
+    {
+      "id": "SUB-041",
+      "title": "SUB-041 (7×5) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 5,
+        "holes": [
+          6,
+          27,
+          34
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          7,
+          12,
+          13,
+          16,
+          20,
+          23,
+          25,
+          28,
+          29,
+          32,
+          33
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "sizeSeparation"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Sectioned (2)",
+        "Size Separation"
+      ]
+    }
+  ]
+}

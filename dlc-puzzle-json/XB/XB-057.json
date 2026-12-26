@@ -1,0 +1,353 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-057",
+  "source": "dlc-puzzle-screenshots/XB-057.jpg",
+  "levels": [
+    {
+      "id": "XB-057",
+      "title": "XB-057 (11×11) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 11,
+        "height": 11,
+        "walls": [
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 14,
+            "b": 25
+          },
+          {
+            "a": 15,
+            "b": 26
+          },
+          {
+            "a": 29,
+            "b": 30
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 29,
+            "b": 40
+          },
+          {
+            "a": 30,
+            "b": 41
+          },
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 45,
+            "b": 46
+          },
+          {
+            "a": 34,
+            "b": 45
+          },
+          {
+            "a": 35,
+            "b": 46
+          },
+          {
+            "a": 74,
+            "b": 75
+          },
+          {
+            "a": 85,
+            "b": 86
+          },
+          {
+            "a": 74,
+            "b": 85
+          },
+          {
+            "a": 75,
+            "b": 86
+          },
+          {
+            "a": 79,
+            "b": 80
+          },
+          {
+            "a": 90,
+            "b": 91
+          },
+          {
+            "a": 79,
+            "b": 90
+          },
+          {
+            "a": 80,
+            "b": 91
+          },
+          {
+            "a": 94,
+            "b": 95
+          },
+          {
+            "a": 105,
+            "b": 106
+          },
+          {
+            "a": 94,
+            "b": 105
+          },
+          {
+            "a": 95,
+            "b": 106
+          }
+        ],
+        "clues": [
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 3,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 4,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 5,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 6,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 6,
+            "count": 4
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 7,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 7,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 7,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 8,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 8,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 9,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 9,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 10,
+            "count": 2
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 8,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 9,
+            "y": 7,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 8,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 9,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Loopy",
+        "Watchtower"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 8,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 9,
+          "y": 7
+        },
+        {
+          "x": 3,
+          "y": 8
+        },
+        {
+          "x": 7,
+          "y": 9
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-014",
+  "source": "dlc-puzzle-screenshots/CAL-014.jpg",
+  "levels": [
+    {
+      "id": "CAL-014",
+      "title": "CAL-014 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "clues": [
+          {
+            "type": "polyomino",
+            "cell": 0,
+            "shape": "0,0;2,0;3,0;4,0;0,1;1,1;2,1;0,2;2,2;4,2;0,3;2,3;4,3;0,4;2,4;3,4;4,4"
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 25,
+            "aspect": "tall"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Polyomino",
+        "Calipers"
+      ]
+    }
+  ]
+}

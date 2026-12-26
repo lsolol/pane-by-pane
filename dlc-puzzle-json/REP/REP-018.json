@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-018",
+  "source": "dlc-puzzle-screenshots/REP-018.jpg",
+  "levels": [
+    {
+      "id": "REP-018",
+      "title": "REP-018 (8×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 8,
+        "height": 5,
+        "holes": [
+          2,
+          5,
+          10,
+          13,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          26,
+          29,
+          34,
+          37
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 1,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 31,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 33,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 35,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas"
+      ]
+    }
+  ]
+}

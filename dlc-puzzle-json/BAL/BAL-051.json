@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-051",
+  "source": "dlc-puzzle-screenshots/BAL-051.jpg",
+  "levels": [
+    {
+      "id": "BAL-051",
+      "title": "BAL-051 (10×10) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 10,
+        "height": 10,
+        "etched": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          21,
+          28,
+          31,
+          33,
+          34,
+          35,
+          36,
+          38,
+          41,
+          43,
+          46,
+          48,
+          51,
+          53,
+          56,
+          58,
+          61,
+          63,
+          64,
+          65,
+          66,
+          68,
+          71,
+          78,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "balance",
+            "cell": 3,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 8,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 13,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 18,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 29,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 33,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 45,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 47,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 57,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 61,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 64,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 79,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 81,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 88,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 93,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 94,
+            "lean": "etched"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Mingle"
+      ]
+    }
+  ]
+}

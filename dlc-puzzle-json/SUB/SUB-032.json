@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-032",
+  "source": "dlc-puzzle-screenshots/SUB-032.jpg",
+  "levels": [
+    {
+      "id": "SUB-032",
+      "title": "SUB-032 (9×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 6,
+        "etched": [
+          0,
+          3,
+          6,
+          9,
+          10,
+          12,
+          13,
+          15,
+          16,
+          18,
+          21,
+          24,
+          28,
+          31,
+          32,
+          34,
+          35,
+          37,
+          38,
+          40,
+          43,
+          44,
+          46,
+          53
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "range",
+            "min": 6,
+            "max": 6
+          },
+          {
+            "type": "polyomino",
+            "cell": 0,
+            "shape": "0,0;1,0;1,1;2,1;1,2;2,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 13,
+            "shape": "0,0;1,0;1,1;2,1;1,2;2,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 26,
+            "shape": "0,0;1,0;1,1;2,1;1,2;2,2"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Precision (6)",
+        "Polyomino"
+      ]
+    }
+  ]
+}

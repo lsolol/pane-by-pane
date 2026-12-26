@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-055",
+  "source": "dlc-puzzle-screenshots/REP-055.jpg",
+  "levels": [
+    {
+      "id": "REP-055",
+      "title": "REP-055 (4×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 4,
+        "height": 6,
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 1,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 1
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 0,
+                "symbol": 0
+              },
+              {
+                "cell": 5,
+                "symbol": 0
+              },
+              {
+                "cell": 6,
+                "symbol": 0
+              },
+              {
+                "cell": 8,
+                "symbol": 0
+              },
+              {
+                "cell": 11,
+                "symbol": 0
+              },
+              {
+                "cell": 12,
+                "symbol": 0
+              },
+              {
+                "cell": 15,
+                "symbol": 0
+              },
+              {
+                "cell": 17,
+                "symbol": 0
+              },
+              {
+                "cell": 18,
+                "symbol": 0
+              },
+              {
+                "cell": 23,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Windows",
+        "Replicas"
+      ]
+    }
+  ]
+}

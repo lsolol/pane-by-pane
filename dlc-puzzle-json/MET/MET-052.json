@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-052",
+  "source": "dlc-puzzle-screenshots/MET-052.jpg",
+  "levels": [
+    {
+      "id": "MET-052",
+      "title": "MET-052 (7×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "etched": [
+          0,
+          2,
+          4,
+          6,
+          14,
+          16,
+          18,
+          20,
+          28,
+          30,
+          32,
+          34,
+          42,
+          44,
+          46,
+          48
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "areaNumber",
+            "cell": 2,
+            "value": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 1
+          },
+          {
+            "type": "areaNumber",
+            "cell": 7,
+            "value": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 16,
+            "value": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 20,
+            "value": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 33,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 35,
+            "symbol": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 37,
+            "value": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 47,
+            "symbol": 0
+          },
+          {
+            "type": "areaNumber",
+            "cell": 48,
+            "value": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Size Separation",
+        "Replicas",
+        "Area"
+      ]
+    }
+  ]
+}

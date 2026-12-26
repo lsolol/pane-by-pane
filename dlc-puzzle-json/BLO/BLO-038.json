@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-038",
+  "source": "dlc-puzzle-screenshots/BLO-038.jpg",
+  "levels": [
+    {
+      "id": "BLO-038",
+      "title": "BLO-038 (10×10) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 10,
+        "height": 10,
+        "holes": [
+          14,
+          15,
+          24,
+          25,
+          41,
+          42,
+          47,
+          48,
+          51,
+          52,
+          57,
+          58,
+          74,
+          75,
+          84,
+          85
+        ],
+        "clues": [
+          {
+            "type": "balloon",
+            "cell": 3,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 17,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 32,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 36,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 70,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 83,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 86,
+            "side": "down"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 3,
+            "symbols": [
+              {
+                "cell": 5,
+                "symbol": 0
+              },
+              {
+                "cell": 8,
+                "symbol": 1
+              },
+              {
+                "cell": 11,
+                "symbol": 2
+              },
+              {
+                "cell": 16,
+                "symbol": 1
+              },
+              {
+                "cell": 18,
+                "symbol": 2
+              },
+              {
+                "cell": 22,
+                "symbol": 0
+              },
+              {
+                "cell": 27,
+                "symbol": 1
+              },
+              {
+                "cell": 28,
+                "symbol": 0
+              },
+              {
+                "cell": 31,
+                "symbol": 1
+              },
+              {
+                "cell": 44,
+                "symbol": 1
+              },
+              {
+                "cell": 46,
+                "symbol": 2
+              },
+              {
+                "cell": 63,
+                "symbol": 0
+              },
+              {
+                "cell": 66,
+                "symbol": 0
+              },
+              {
+                "cell": 67,
+                "symbol": 2
+              },
+              {
+                "cell": 68,
+                "symbol": 1
+              },
+              {
+                "cell": 72,
+                "symbol": 0
+              },
+              {
+                "cell": 77,
+                "symbol": 0
+              },
+              {
+                "cell": 80,
+                "symbol": 2
+              },
+              {
+                "cell": 81,
+                "symbol": 2
+              },
+              {
+                "cell": 89,
+                "symbol": 1
+              },
+              {
+                "cell": 91,
+                "symbol": 2
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Windows"
+      ]
+    }
+  ]
+}

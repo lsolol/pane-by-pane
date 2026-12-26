@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-016",
+  "source": "dlc-puzzle-screenshots/BLO-016.jpg",
+  "levels": [
+    {
+      "id": "BLO-016",
+      "title": "BLO-016 (5×11) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 11,
+        "holes": [
+          41,
+          42,
+          43,
+          47,
+          50,
+          54
+        ],
+        "walls": [
+          {
+            "a": 40,
+            "b": 45
+          }
+        ],
+        "clues": [
+          {
+            "type": "nonBoxy"
+          },
+          {
+            "type": "balloon",
+            "cell": 7,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 25,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 34,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 36,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 40,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 45,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Non-Boxy"
+      ]
+    }
+  ]
+}

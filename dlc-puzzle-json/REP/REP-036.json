@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-036",
+  "source": "dlc-puzzle-screenshots/REP-036.jpg",
+  "levels": [
+    {
+      "id": "REP-036",
+      "title": "REP-036 (8×7) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 7,
+        "holes": [
+          6,
+          7,
+          15,
+          40,
+          47,
+          55
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "replicas",
+            "cell": 1,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 11,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 23,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 36,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 42,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 54,
+            "symbol": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Mismatch",
+        "Replicas"
+      ]
+    }
+  ]
+}

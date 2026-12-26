@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-044",
+  "source": "dlc-puzzle-screenshots/BLO-044.jpg",
+  "levels": [
+    {
+      "id": "BLO-044",
+      "title": "BLO-044 (9×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          15,
+          16,
+          17,
+          18,
+          19,
+          25,
+          26,
+          27,
+          35,
+          40,
+          45,
+          53,
+          54,
+          55,
+          61,
+          62,
+          63,
+          64,
+          65,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          77,
+          78,
+          79,
+          80
+        ],
+        "clues": [
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "balloon",
+            "cell": 20,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 56,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 60,
+            "side": "left"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 2,
+            "symbols": [
+              {
+                "cell": 22,
+                "symbol": 0
+              },
+              {
+                "cell": 23,
+                "symbol": 1
+              },
+              {
+                "cell": 24,
+                "symbol": 0
+              },
+              {
+                "cell": 30,
+                "symbol": 1
+              },
+              {
+                "cell": 34,
+                "symbol": 1
+              },
+              {
+                "cell": 38,
+                "symbol": 0
+              },
+              {
+                "cell": 42,
+                "symbol": 0
+              },
+              {
+                "cell": 47,
+                "symbol": 1
+              },
+              {
+                "cell": 58,
+                "symbol": 0
+              },
+              {
+                "cell": 66,
+                "symbol": 1
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Loopy",
+        "Rose Windows"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-028",
+  "source": "dlc-puzzle-screenshots/XB-028.jpg",
+  "levels": [
+    {
+      "id": "XB-028",
+      "title": "XB-028 (6×8) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 8,
+        "holes": [
+          0,
+          5,
+          42,
+          47
+        ],
+        "walls": [
+          {
+            "a": 6,
+            "b": 7
+          },
+          {
+            "a": 6,
+            "b": 12
+          },
+          {
+            "a": 7,
+            "b": 13
+          },
+          {
+            "a": 9,
+            "b": 15
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 10,
+            "b": 16
+          },
+          {
+            "a": 11,
+            "b": 17
+          },
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 14,
+            "b": 20
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 21,
+            "b": 27
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 22,
+            "b": 28
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 25,
+            "b": 31
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 26,
+            "b": 32
+          },
+          {
+            "a": 27,
+            "b": 33
+          },
+          {
+            "a": 32,
+            "b": 33
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 5,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)",
+        "Mismatch"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    }
+  ]
+}

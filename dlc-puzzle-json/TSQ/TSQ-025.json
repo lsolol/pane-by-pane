@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-025",
+  "source": "dlc-puzzle-screenshots/TSQ-025.jpg",
+  "levels": [
+    {
+      "id": "TSQ-025",
+      "title": "TSQ-025 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "walls": [
+          {
+            "a": 4,
+            "b": 5
+          },
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 12,
+            "b": 18
+          },
+          {
+            "a": 13,
+            "b": 19
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 16,
+            "b": 22
+          },
+          {
+            "a": 17,
+            "b": 23
+          },
+          {
+            "a": 30,
+            "b": 31
+          }
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 23,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 30,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 35,
+            "symbol": 2
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 6,
+                "symbol": 0
+              },
+              {
+                "cell": 10,
+                "symbol": 0
+              },
+              {
+                "cell": 14,
+                "symbol": 0
+              },
+              {
+                "cell": 21,
+                "symbol": 0
+              },
+              {
+                "cell": 25,
+                "symbol": 0
+              },
+              {
+                "cell": 29,
+                "symbol": 0
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 3,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas",
+        "Rose Window"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 1,
+          "y": 3
+        }
+      ]
+    }
+  ]
+}

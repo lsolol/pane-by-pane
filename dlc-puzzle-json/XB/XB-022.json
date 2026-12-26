@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-022",
+  "source": "dlc-puzzle-screenshots/XB-022.jpg",
+  "levels": [
+    {
+      "id": "XB-022",
+      "title": "XB-022 (7×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          3,
+          4,
+          5,
+          6,
+          7,
+          12,
+          13,
+          24
+        ],
+        "walls": [
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 8,
+            "b": 15
+          },
+          {
+            "a": 9,
+            "b": 16
+          },
+          {
+            "a": 11,
+            "b": 18
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 29,
+            "b": 30
+          },
+          {
+            "a": 29,
+            "b": 36
+          },
+          {
+            "a": 30,
+            "b": 37
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 32,
+            "b": 39
+          },
+          {
+            "a": 33,
+            "b": 40
+          },
+          {
+            "a": 36,
+            "b": 37
+          },
+          {
+            "a": 39,
+            "b": 40
+          }
+        ],
+        "cornerBridges": [
+          {
+            "a": 11,
+            "b": 19
+          }
+        ],
+        "clues": [
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 1,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 2,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 8,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 9,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 10,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 11,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 14,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 15,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 16,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 17,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 18,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 19,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 20,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 21,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 22,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 23,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 25,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 26,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 27,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 28,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 29,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 30,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 31,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 32,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 33,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 34,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 35,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 36,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 37,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 38,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 39,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 40,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 41,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 42,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 43,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 44,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 45,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 46,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 47,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 48,
+            "sides": 7
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 5,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Mingle",
+        "Palisade"
+      ],
+      "cornerBridges": [
+        {
+          "a": 11,
+          "b": 19
+        }
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    }
+  ]
+}

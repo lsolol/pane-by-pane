@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-006",
+  "source": "dlc-puzzle-screenshots/EBX-006.jpg",
+  "levels": [
+    {
+      "id": "EBX-006",
+      "title": "EBX-006 (7×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "holes": [
+          0,
+          3,
+          6,
+          7,
+          13,
+          14,
+          20,
+          21,
+          23,
+          24,
+          25,
+          27,
+          37,
+          38
+        ],
+        "etched": [
+          10,
+          17,
+          22,
+          26,
+          31
+        ],
+        "clues": [
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "sectioned",
+            "count": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Pristine Non-Boxy",
+        "Sectioned (3)"
+      ]
+    }
+  ]
+}

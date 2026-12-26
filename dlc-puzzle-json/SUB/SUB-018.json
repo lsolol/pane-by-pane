@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-018",
+  "source": "dlc-puzzle-screenshots/SUB-018.jpg",
+  "levels": [
+    {
+      "id": "SUB-018",
+      "title": "SUB-018 (5×6) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 5,
+        "height": 6,
+        "holes": [
+          0,
+          1,
+          5
+        ],
+        "etched": [
+          10,
+          12,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          21,
+          24,
+          26,
+          28,
+          29
+        ],
+        "walls": [
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 11,
+            "b": 12
+          }
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1;0,2",
+              "0,0;0,1;0,2;0,3;1,3"
+            ]
+          },
+          {
+            "type": "submatch"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Submatch"
+      ]
+    }
+  ]
+}

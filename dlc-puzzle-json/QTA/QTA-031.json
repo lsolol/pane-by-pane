@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-031",
+  "source": "dlc-puzzle-screenshots/QTA-031.jpg",
+  "levels": [
+    {
+      "id": "QTA-031",
+      "title": "QTA-031 (7×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          5,
+          6,
+          7,
+          41,
+          42,
+          43,
+          48
+        ],
+        "etched": [
+          16,
+          23,
+          30
+        ],
+        "walls": [
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 3,
+            "b": 10
+          },
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 2,
+            "b": 9
+          },
+          {
+            "a": 28,
+            "b": 29
+          },
+          {
+            "a": 22,
+            "b": 29
+          },
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 21,
+            "b": 28
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 20,
+            "b": 27
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 19,
+            "b": 26
+          },
+          {
+            "a": 45,
+            "b": 46
+          },
+          {
+            "a": 39,
+            "b": 46
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 38,
+            "b": 45
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 1
+          },
+          {
+            "type": "rose",
+            "symbolCount": 4,
+            "symbols": [
+              {
+                "cell": 4,
+                "symbol": 0
+              },
+              {
+                "cell": 14,
+                "symbol": 0
+              },
+              {
+                "cell": 16,
+                "symbol": 1
+              },
+              {
+                "cell": 17,
+                "symbol": 1
+              },
+              {
+                "cell": 18,
+                "symbol": 1
+              },
+              {
+                "cell": 23,
+                "symbol": 2
+              },
+              {
+                "cell": 24,
+                "symbol": 2
+              },
+              {
+                "cell": 25,
+                "symbol": 2
+              },
+              {
+                "cell": 30,
+                "symbol": 3
+              },
+              {
+                "cell": 31,
+                "symbol": 3
+              },
+              {
+                "cell": 32,
+                "symbol": 3
+              },
+              {
+                "cell": 44,
+                "symbol": 0
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 6,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (1)",
+        "Rose Window"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 6
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-051",
+  "source": "dlc-puzzle-screenshots/EBX-051.jpg",
+  "levels": [
+    {
+      "id": "EBX-051",
+      "title": "EBX-051 (9×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          1,
+          2,
+          7,
+          11,
+          16,
+          27,
+          30,
+          32,
+          36,
+          40,
+          41,
+          44,
+          49,
+          50,
+          52,
+          54,
+          55,
+          58,
+          59,
+          74,
+          80
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "boxy"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Pristine Non-Boxy",
+        "Sectioned (2)",
+        "Boxy"
+      ]
+    }
+  ]
+}

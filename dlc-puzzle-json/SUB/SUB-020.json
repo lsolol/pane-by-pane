@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-020",
+  "source": "dlc-puzzle-screenshots/SUB-020.jpg",
+  "levels": [
+    {
+      "id": "SUB-020",
+      "title": "SUB-020 (7×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 4,
+        "holes": [
+          0,
+          6
+        ],
+        "etched": [
+          3,
+          4,
+          8,
+          9,
+          11,
+          16,
+          19,
+          20,
+          21,
+          22,
+          24
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "balance",
+            "cell": 10,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 15,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 19,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 21,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 24,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 27,
+            "lean": "pristine"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Balance"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-023",
+  "source": "dlc-puzzle-screenshots/REP-023.jpg",
+  "levels": [
+    {
+      "id": "REP-023",
+      "title": "REP-023 (11×11) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 11,
+        "height": 11,
+        "holes": [
+          4,
+          5,
+          6,
+          15,
+          16,
+          17,
+          23,
+          25,
+          26,
+          27,
+          28,
+          29,
+          31,
+          33,
+          34,
+          35,
+          36,
+          37,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          52,
+          53,
+          54,
+          55,
+          65
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 48,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 50,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 86,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 89,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 102,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 106,
+            "symbol": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Replicas"
+      ]
+    }
+  ]
+}

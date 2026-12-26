@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-039",
+  "source": "dlc-puzzle-screenshots/BLO-039.jpg",
+  "levels": [
+    {
+      "id": "BLO-039",
+      "title": "BLO-039 (9×9) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          16,
+          17,
+          18,
+          19,
+          25,
+          26,
+          54,
+          62,
+          63,
+          71,
+          72,
+          73,
+          74,
+          78,
+          79,
+          80
+        ],
+        "clues": [
+          {
+            "type": "balloon",
+            "cell": 21,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 22,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 30,
+            "side": "up"
+          },
+          {
+            "type": "compass",
+            "cell": 31,
+            "up": 6,
+            "down": -1,
+            "left": 2,
+            "right": 3
+          },
+          {
+            "type": "compass",
+            "cell": 34,
+            "up": 1,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "balloon",
+            "cell": 37,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 38,
+            "side": "down"
+          },
+          {
+            "type": "compass",
+            "cell": 41,
+            "up": 3,
+            "down": 1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "balloon",
+            "cell": 43,
+            "side": "down"
+          },
+          {
+            "type": "compass",
+            "cell": 44,
+            "up": -1,
+            "down": 2,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 46,
+            "up": -1,
+            "down": 2,
+            "left": 2,
+            "right": 4
+          },
+          {
+            "type": "balloon",
+            "cell": 47,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 52,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 55,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 59,
+            "side": "right"
+          },
+          {
+            "type": "compass",
+            "cell": 60,
+            "up": -1,
+            "down": 4,
+            "left": -1,
+            "right": 3
+          },
+          {
+            "type": "balloon",
+            "cell": 68,
+            "side": "right"
+          },
+          {
+            "type": "compass",
+            "cell": 75,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 4
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-041",
+  "source": "dlc-puzzle-screenshots/QTA-041.jpg",
+  "levels": [
+    {
+      "id": "QTA-041",
+      "title": "QTA-041 (9×9) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          9,
+          10,
+          18,
+          19,
+          21,
+          22,
+          25,
+          26,
+          30,
+          31,
+          34,
+          35,
+          45,
+          46,
+          54,
+          55,
+          58,
+          59,
+          61,
+          62,
+          67,
+          68,
+          70,
+          71
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 3
+          },
+          {
+            "type": "boxy"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (3)",
+        "Boxy"
+      ]
+    }
+  ]
+}

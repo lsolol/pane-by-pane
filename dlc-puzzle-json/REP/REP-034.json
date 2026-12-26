@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-034",
+  "source": "dlc-puzzle-screenshots/REP-034.jpg",
+  "levels": [
+    {
+      "id": "REP-034",
+      "title": "REP-034 (13×12) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 13,
+        "height": 12,
+        "holes": [
+          6,
+          65,
+          77,
+          78,
+          90,
+          91,
+          103,
+          104,
+          105,
+          115,
+          116,
+          117,
+          118,
+          128,
+          129,
+          130,
+          131,
+          132,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          150,
+          152,
+          153,
+          154,
+          155
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "2,0;1,1;2,1;0,2;1,2;2,2",
+              "1,0;0,1;1,1;2,1;0,2;1,2;2,2",
+              "1,0;2,0;0,1;1,1;2,1;0,2;1,2"
+            ]
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 41,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 49,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 70,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 71,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 72,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 106,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 107,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 113,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 114,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 147,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 151,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Replicas"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-049",
+  "source": "dlc-puzzle-screenshots/CAL-049.jpg",
+  "levels": [
+    {
+      "id": "CAL-049",
+      "title": "CAL-049 (7×7) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          35,
+          41,
+          42,
+          43,
+          47,
+          48
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 9
+          },
+          {
+            "a": 16,
+            "b": 23
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3,
+            "max": 5
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 9,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 11,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 12,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 16,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 17,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 18,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 19,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 23,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 25,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 31,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 32,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Range (3-5)",
+        "Size Separation",
+        "Calipers"
+      ]
+    }
+  ]
+}

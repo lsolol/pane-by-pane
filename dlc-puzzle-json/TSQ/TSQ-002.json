@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-002",
+  "source": "dlc-puzzle-screenshots/TSQ-002.jpg",
+  "levels": [
+    {
+      "id": "TSQ-002",
+      "title": "TSQ-002 (8×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "walls": [
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 35,
+            "b": 36
+          },
+          {
+            "a": 43,
+            "b": 44
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 32,
+            "b": 40
+          },
+          {
+            "a": 33,
+            "b": 41
+          }
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 44,
+            "symbol": 2
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 5,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 1,
+          "y": 5
+        }
+      ]
+    }
+  ]
+}

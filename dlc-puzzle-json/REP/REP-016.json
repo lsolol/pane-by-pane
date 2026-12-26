@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-016",
+  "source": "dlc-puzzle-screenshots/REP-016.jpg",
+  "levels": [
+    {
+      "id": "REP-016",
+      "title": "REP-016 (5×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "holes": [
+          0,
+          5,
+          10
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Replicas"
+      ]
+    }
+  ]
+}

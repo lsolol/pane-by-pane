@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-025",
+  "source": "dlc-puzzle-screenshots/GRD-025.jpg",
+  "levels": [
+    {
+      "id": "GRD-025",
+      "title": "GRD-025 (8×8) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          8,
+          16,
+          24,
+          39,
+          47,
+          55,
+          60,
+          61,
+          62,
+          63
+        ],
+        "etched": [
+          25,
+          26,
+          27,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          37,
+          38
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "max": 2
+          },
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "compass",
+            "cell": 18,
+            "up": -1,
+            "down": 10,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 45,
+            "up": 11,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum Etched (2)",
+        "Loopy",
+        "Compass"
+      ]
+    }
+  ]
+}

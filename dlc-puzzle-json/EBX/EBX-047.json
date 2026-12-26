@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-047",
+  "source": "dlc-puzzle-screenshots/EBX-047.jpg",
+  "levels": [
+    {
+      "id": "EBX-047",
+      "title": "EBX-047 (6×13) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 13,
+        "holes": [
+          0,
+          5,
+          14,
+          15,
+          20,
+          21,
+          30,
+          35
+        ],
+        "etched": [
+          3,
+          4
+        ],
+        "walls": [
+          {
+            "a": 31,
+            "b": 37
+          },
+          {
+            "a": 32,
+            "b": 38
+          },
+          {
+            "a": 33,
+            "b": 39
+          },
+          {
+            "a": 34,
+            "b": 40
+          },
+          {
+            "a": 58,
+            "b": 64
+          },
+          {
+            "a": 68,
+            "b": 69
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "match"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Pristine Non-Boxy",
+        "Match"
+      ]
+    }
+  ]
+}

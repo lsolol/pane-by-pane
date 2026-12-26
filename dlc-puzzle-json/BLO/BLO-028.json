@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-028",
+  "source": "dlc-puzzle-screenshots/BLO-028.jpg",
+  "levels": [
+    {
+      "id": "BLO-028",
+      "title": "BLO-028 (10×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 10,
+        "height": 6,
+        "holes": [
+          22,
+          23,
+          26,
+          27,
+          32,
+          33,
+          36,
+          37
+        ],
+        "etched": [
+          4,
+          5,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          21,
+          24,
+          25,
+          28,
+          31,
+          34,
+          35,
+          38,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 2
+          },
+          {
+            "type": "balance",
+            "cell": 0,
+            "lean": "equal"
+          },
+          {
+            "type": "balloon",
+            "cell": 2,
+            "side": "right"
+          },
+          {
+            "type": "balance",
+            "cell": 3,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 4,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 9,
+            "lean": "equal"
+          },
+          {
+            "type": "balloon",
+            "cell": 19,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 20,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 29,
+            "side": "up"
+          },
+          {
+            "type": "balance",
+            "cell": 30,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 39,
+            "lean": "etched"
+          },
+          {
+            "type": "balloon",
+            "cell": 49,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 56,
+            "side": "up"
+          },
+          {
+            "type": "balance",
+            "cell": 57,
+            "lean": "etched"
+          },
+          {
+            "type": "balloon",
+            "cell": 58,
+            "side": "up"
+          },
+          {
+            "type": "balance",
+            "cell": 59,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "minimum(2)"
+      ]
+    }
+  ]
+}

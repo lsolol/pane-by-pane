@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-036",
+  "source": "dlc-puzzle-screenshots/QTA-036.jpg",
+  "levels": [
+    {
+      "id": "QTA-036",
+      "title": "QTA-036 (6×5) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 5,
+        "etched": [
+          3,
+          11,
+          14,
+          15,
+          18,
+          26
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "range",
+            "min": 10,
+            "max": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 3,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 11,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 13,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 14,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 15,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 16,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 18,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 26,
+            "sides": 14
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)",
+        "Precision (10)",
+        "Fence Shape"
+      ]
+    }
+  ]
+}

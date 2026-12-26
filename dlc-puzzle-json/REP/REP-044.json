@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-044",
+  "source": "dlc-puzzle-screenshots/REP-044.jpg",
+  "levels": [
+    {
+      "id": "REP-044",
+      "title": "REP-044 (8×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 1,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 11,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 23,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 25,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 30,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 31,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 33,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 34,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 35,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 36,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 37,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 39,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 40,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 41,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 42,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 43,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 44,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 46,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 47,
+            "symbol": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 0,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 3,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 4,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 5,
+            "count": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Watchtower",
+        "Replicas"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-002",
+  "source": "dlc-puzzle-screenshots/XB-002.jpg",
+  "levels": [
+    {
+      "id": "XB-002",
+      "title": "XB-002 (6×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          0,
+          3,
+          4,
+          5,
+          8,
+          11,
+          13,
+          14,
+          17,
+          18,
+          21,
+          22,
+          24,
+          27,
+          30,
+          31,
+          32,
+          35
+        ],
+        "cornerBridges": [
+          {
+            "a": 2,
+            "b": 9
+          },
+          {
+            "a": 12,
+            "b": 19
+          },
+          {
+            "a": 15,
+            "b": 20
+          },
+          {
+            "a": 16,
+            "b": 23
+          },
+          {
+            "a": 26,
+            "b": 33
+          }
+        ],
+        "clues": [
+          {
+            "type": "areaNumber",
+            "cell": 1,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 7,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 28,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 34,
+            "value": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Area"
+      ],
+      "cornerBridges": [
+        {
+          "a": 2,
+          "b": 9
+        },
+        {
+          "a": 12,
+          "b": 19
+        },
+        {
+          "a": 15,
+          "b": 20
+        },
+        {
+          "a": 16,
+          "b": 23
+        },
+        {
+          "a": 26,
+          "b": 33
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-001",
+  "source": "dlc-puzzle-screenshots/TSQ-001.jpg",
+  "levels": [
+    {
+      "id": "TSQ-001",
+      "title": "TSQ-001 (9×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 9,
+        "height": 6,
+        "holes": [
+          4,
+          13,
+          22,
+          31,
+          40,
+          49
+        ],
+        "walls": [
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 28,
+            "b": 29
+          },
+          {
+            "a": 19,
+            "b": 28
+          },
+          {
+            "a": 20,
+            "b": 29
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 33,
+            "b": 34
+          },
+          {
+            "a": 24,
+            "b": 33
+          },
+          {
+            "a": 25,
+            "b": 34
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 23,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 39,
+            "symbol": 2
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 3,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Replicas"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        }
+      ]
+    }
+  ]
+}

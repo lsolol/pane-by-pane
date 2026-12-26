@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-030",
+  "source": "dlc-puzzle-screenshots/XB-030.jpg",
+  "levels": [
+    {
+      "id": "XB-030",
+      "title": "XB-030 (8×8)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          6,
+          7
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 33,
+            "b": 34
+          },
+          {
+            "a": 41,
+            "b": 42
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 46,
+            "b": 47
+          },
+          {
+            "a": 60,
+            "b": 61
+          },
+          {
+            "a": 10,
+            "b": 18
+          },
+          {
+            "a": 11,
+            "b": 19
+          },
+          {
+            "a": 13,
+            "b": 21
+          },
+          {
+            "a": 14,
+            "b": 22
+          },
+          {
+            "a": 15,
+            "b": 23
+          },
+          {
+            "a": 28,
+            "b": 36
+          },
+          {
+            "a": 33,
+            "b": 41
+          },
+          {
+            "a": 34,
+            "b": 42
+          },
+          {
+            "a": 38,
+            "b": 46
+          },
+          {
+            "a": 39,
+            "b": 47
+          },
+          {
+            "a": 9,
+            "b": 10
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 5,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)",
+        "Mingle"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 5
+        }
+      ]
+    }
+  ]
+}

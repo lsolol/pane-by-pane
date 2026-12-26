@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-005",
+  "source": "dlc-puzzle-screenshots/AFF-005.jpg",
+  "levels": [
+    {
+      "id": "AFF-005",
+      "title": "AFF-005 (7×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "holes": [
+          0,
+          1,
+          5,
+          6,
+          28,
+          34,
+          35,
+          41
+        ],
+        "etched": [
+          3,
+          9,
+          10,
+          11,
+          14,
+          15,
+          19,
+          20,
+          21,
+          22,
+          26,
+          27,
+          30,
+          31,
+          32,
+          38
+        ],
+        "walls": [
+          {
+            "a": 3,
+            "b": 10
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 8,
+            "b": 15
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 15,
+            "b": 22
+          },
+          {
+            "a": 12,
+            "b": 19
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 19,
+            "b": 26
+          },
+          {
+            "a": 29,
+            "b": 30
+          },
+          {
+            "a": 30,
+            "b": 37
+          },
+          {
+            "a": 30,
+            "b": 31
+          },
+          {
+            "a": 31,
+            "b": 32
+          },
+          {
+            "a": 32,
+            "b": 39
+          },
+          {
+            "a": 32,
+            "b": 33
+          }
+        ],
+        "clues": [
+          {
+            "type": "areaAffinity",
+            "cell": 10,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 15,
+            "material": "etched",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 19,
+            "material": "etched",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 21,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 27,
+            "material": "pristine",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 29,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 30,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 31,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 32,
+            "material": "etched",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 33,
+            "material": "pristine",
+            "value": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Area Affinity"
+      ]
+    }
+  ]
+}

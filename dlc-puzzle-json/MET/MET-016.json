@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-016",
+  "source": "dlc-puzzle-screenshots/MET-016.jpg",
+  "levels": [
+    {
+      "id": "MET-016",
+      "title": "MET-016 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "holes": [
+          3
+        ],
+        "etched": [
+          0,
+          2,
+          4,
+          6,
+          14,
+          15
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1;0,2"
+            ]
+          },
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mismatch"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Meticulous",
+        "Mismatch"
+      ]
+    }
+  ]
+}

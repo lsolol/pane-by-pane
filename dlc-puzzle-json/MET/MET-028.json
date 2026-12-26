@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-028",
+  "source": "dlc-puzzle-screenshots/MET-028.jpg",
+  "levels": [
+    {
+      "id": "MET-028",
+      "title": "MET-028 (6×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 5,
+        "holes": [
+          0,
+          1,
+          4,
+          5,
+          6,
+          11,
+          15,
+          24,
+          29
+        ],
+        "etched": [
+          8,
+          12,
+          14,
+          16,
+          19,
+          23,
+          26,
+          27
+        ],
+        "walls": [
+          {
+            "a": 3,
+            "b": 9
+          },
+          {
+            "a": 7,
+            "b": 13
+          },
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 16,
+            "b": 22
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 19,
+            "b": 25
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 22,
+            "b": 28
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 8,
+            "b": 14
+          },
+          {
+            "a": 21,
+            "b": 22
+          }
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0",
+              "0,0;0,1"
+            ]
+          },
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mingle"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Meticulous",
+        "Mingle"
+      ]
+    }
+  ]
+}

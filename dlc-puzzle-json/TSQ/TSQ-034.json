@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-034",
+  "source": "dlc-puzzle-screenshots/TSQ-034.jpg",
+  "levels": [
+    {
+      "id": "TSQ-034",
+      "title": "TSQ-034 (9×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 9,
+        "height": 4,
+        "holes": [
+          29,
+          32,
+          35
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          9,
+          11,
+          12,
+          13,
+          14,
+          16,
+          22,
+          24,
+          25,
+          26,
+          27,
+          28,
+          30,
+          34
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 23,
+            "b": 24
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 19,
+            "material": "pristine",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 20,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 22,
+            "material": "pristine",
+            "shape": "1,0;0,1",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 23,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 25,
+            "material": "pristine",
+            "shape": "1,0;0,1",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 26,
+            "material": "etched",
+            "shape": "1,0;0,1",
+            "separate": true
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Polyomino Affinity"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-021",
+  "source": "dlc-puzzle-screenshots/ANC-021.jpg",
+  "levels": [
+    {
+      "id": "ANC-021",
+      "title": "ANC-021 (10×11) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 10,
+        "height": 11,
+        "holes": [
+          34,
+          53,
+          66
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 10
+          },
+          {
+            "a": 1,
+            "b": 11
+          },
+          {
+            "a": 2,
+            "b": 12
+          },
+          {
+            "a": 3,
+            "b": 13
+          },
+          {
+            "a": 4,
+            "b": 14
+          },
+          {
+            "a": 5,
+            "b": 15
+          },
+          {
+            "a": 6,
+            "b": 16
+          },
+          {
+            "a": 7,
+            "b": 17
+          },
+          {
+            "a": 8,
+            "b": 18
+          },
+          {
+            "a": 9,
+            "b": 19
+          },
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 30,
+            "b": 31
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 50,
+            "b": 51
+          },
+          {
+            "a": 60,
+            "b": 61
+          },
+          {
+            "a": 70,
+            "b": 71
+          },
+          {
+            "a": 80,
+            "b": 81
+          },
+          {
+            "a": 10,
+            "b": 20
+          },
+          {
+            "a": 60,
+            "b": 70
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 28,
+            "b": 29
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 48,
+            "b": 49
+          },
+          {
+            "a": 58,
+            "b": 59
+          },
+          {
+            "a": 68,
+            "b": 69
+          },
+          {
+            "a": 78,
+            "b": 79
+          },
+          {
+            "a": 88,
+            "b": 89
+          },
+          {
+            "a": 39,
+            "b": 49
+          },
+          {
+            "a": 79,
+            "b": 89
+          },
+          {
+            "a": 90,
+            "b": 100
+          },
+          {
+            "a": 91,
+            "b": 101
+          },
+          {
+            "a": 92,
+            "b": 102
+          },
+          {
+            "a": 93,
+            "b": 103
+          },
+          {
+            "a": 94,
+            "b": 104
+          },
+          {
+            "a": 95,
+            "b": 105
+          },
+          {
+            "a": 96,
+            "b": 106
+          },
+          {
+            "a": 97,
+            "b": 107
+          },
+          {
+            "a": 98,
+            "b": 108
+          },
+          {
+            "a": 103,
+            "b": 104
+          },
+          {
+            "a": 90,
+            "b": 91
+          },
+          {
+            "a": 98,
+            "b": 99
+          }
+        ],
+        "clues": [
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 0,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 6,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 11,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 13,
+            "value": 3
+          },
+          {
+            "type": "anchor",
+            "cell": 15,
+            "side": "left"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 16,
+            "value": 7
+          },
+          {
+            "type": "anchor",
+            "cell": 21,
+            "side": "right"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 28,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 30,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 38,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 39,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 41,
+            "value": 8
+          },
+          {
+            "type": "anchor",
+            "cell": 48,
+            "side": "down"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 61,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 68,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 70,
+            "value": 3
+          },
+          {
+            "type": "anchor",
+            "cell": 71,
+            "side": "right"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 78,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 79,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 91,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 93,
+            "value": 7
+          },
+          {
+            "type": "anchor",
+            "cell": 94,
+            "side": "left"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 96,
+            "value": 3
+          },
+          {
+            "type": "anchor",
+            "cell": 88,
+            "side": "up"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 103,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 109,
+            "value": 8
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Bricky",
+        "Size Separation",
+        "Area Number",
+        "Anchor"
+      ]
+    }
+  ]
+}

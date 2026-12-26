@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-056",
+  "source": "dlc-puzzle-screenshots/TSQ-056.jpg",
+  "levels": [
+    {
+      "id": "TSQ-056",
+      "title": "TSQ-056 (9×7) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          8,
+          9,
+          10,
+          16,
+          17,
+          18,
+          26,
+          36,
+          44,
+          45,
+          46,
+          52,
+          53,
+          54,
+          55,
+          56,
+          60,
+          61,
+          62
+        ],
+        "etched": [
+          4,
+          5,
+          12,
+          19,
+          20,
+          21,
+          23,
+          27,
+          29,
+          30,
+          31,
+          34,
+          37,
+          41,
+          42,
+          43,
+          47,
+          48,
+          50,
+          57,
+          59
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "range",
+            "max": 3
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 11,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 28,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 34,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 47,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 51,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 58,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mismatch",
+        "Maximum (3)",
+        "Calipers"
+      ]
+    }
+  ]
+}

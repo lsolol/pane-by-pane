@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-036",
+  "source": "dlc-puzzle-screenshots/TSQ-036.jpg",
+  "levels": [
+    {
+      "id": "TSQ-036",
+      "title": "TSQ-036 (9×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 5,
+        "holes": [
+          4,
+          11,
+          15,
+          29,
+          33,
+          40
+        ],
+        "clues": [
+          {
+            "type": "balloon",
+            "cell": 2,
+            "side": "left"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "tall"
+          },
+          {
+            "type": "balloon",
+            "cell": 8,
+            "side": "down"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 13,
+            "aspect": "wide"
+          },
+          {
+            "type": "balloon",
+            "cell": 19,
+            "side": "right"
+          },
+          {
+            "type": "calipers",
+            "cell": 20,
+            "aspect": "tall"
+          },
+          {
+            "type": "balloon",
+            "cell": 21,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 22,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "left"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "tall"
+          },
+          {
+            "type": "balloon",
+            "cell": 25,
+            "side": "down"
+          },
+          {
+            "type": "calipers",
+            "cell": 31,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 34,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 36,
+            "aspect": "wide"
+          },
+          {
+            "type": "balloon",
+            "cell": 38,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 44,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Balloon",
+        "Calipers"
+      ]
+    }
+  ]
+}

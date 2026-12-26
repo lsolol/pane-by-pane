@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-021",
+  "source": "dlc-puzzle-screenshots/QTA-021.jpg",
+  "levels": [
+    {
+      "id": "QTA-021",
+      "title": "QTA-021 (9×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 7,
+        "holes": [
+          0,
+          8,
+          54
+        ],
+        "etched": [
+          13,
+          21,
+          22,
+          31,
+          32
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "max": 1
+          },
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "polyomino",
+            "cell": 13,
+            "shape": "1,0;2,0;0,1;1,1;1,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 21,
+            "shape": "1,0;2,0;0,1;1,1;1,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 22,
+            "shape": "1,0;2,0;0,1;1,1;1,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 31,
+            "shape": "1,0;2,0;0,1;1,1;1,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 32,
+            "shape": "1,0;2,0;0,1;1,1;1,2"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum Etched (1)",
+        "Precision (5)",
+        "Polyomino"
+      ]
+    }
+  ]
+}

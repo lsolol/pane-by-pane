@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-060",
+  "source": "dlc-puzzle-screenshots/REP-060.jpg",
+  "levels": [
+    {
+      "id": "REP-060",
+      "title": "REP-060 (9×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 9,
+        "height": 6,
+        "holes": [
+          0,
+          2,
+          3,
+          4,
+          5,
+          6,
+          9,
+          11,
+          12,
+          13,
+          21,
+          35,
+          42,
+          43,
+          44,
+          45,
+          49,
+          50,
+          51,
+          52,
+          53
+        ],
+        "walls": [
+          {
+            "a": 18,
+            "b": 19
+          }
+        ],
+        "clues": [
+          {
+            "type": "areaNumber",
+            "cell": 1,
+            "value": 14
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Area",
+        "Replicas"
+      ]
+    }
+  ]
+}

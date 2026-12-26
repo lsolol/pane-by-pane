@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-070",
+  "source": "dlc-puzzle-screenshots/REP-070.jpg",
+  "levels": [
+    {
+      "id": "REP-070",
+      "title": "REP-070 (11×11) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 11,
+        "height": 11,
+        "clues": [
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 50,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 58,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 61,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 68,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 70,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 72,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 79,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 90,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 93,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 97,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 100,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 108,
+            "symbol": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Mismatch",
+        "Replicas"
+      ]
+    }
+  ]
+}

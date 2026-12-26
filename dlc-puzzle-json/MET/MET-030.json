@@ -1,0 +1,421 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-030",
+  "source": "dlc-puzzle-screenshots/MET-030.jpg",
+  "levels": [
+    {
+      "id": "MET-030",
+      "title": "MET-030 (12×12)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 12,
+        "height": 12,
+        "holes": [
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          36,
+          38,
+          40,
+          42,
+          44,
+          46,
+          60,
+          62,
+          64,
+          66,
+          68,
+          70,
+          84,
+          86,
+          88,
+          90,
+          92,
+          94,
+          108,
+          110,
+          112,
+          114,
+          116,
+          118,
+          132,
+          134,
+          136,
+          138,
+          140,
+          142
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131
+        ],
+        "walls": [
+          {
+            "a": 19,
+            "b": 31
+          },
+          {
+            "a": 31,
+            "b": 32
+          },
+          {
+            "a": 39,
+            "b": 51
+          },
+          {
+            "a": 43,
+            "b": 55
+          },
+          {
+            "a": 63,
+            "b": 75
+          },
+          {
+            "a": 51,
+            "b": 52
+          },
+          {
+            "a": 89,
+            "b": 101
+          },
+          {
+            "a": 93,
+            "b": 105
+          },
+          {
+            "a": 79,
+            "b": 80
+          },
+          {
+            "a": 81,
+            "b": 82
+          },
+          {
+            "a": 117,
+            "b": 129
+          },
+          {
+            "a": 99,
+            "b": 100
+          },
+          {
+            "a": 101,
+            "b": 102
+          },
+          {
+            "a": 105,
+            "b": 106
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "range",
+            "min": 9,
+            "max": 9
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 11,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 11,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 11,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 11,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 11,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 11,
+            "count": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mingle",
+        "Precision (9)",
+        "Watchtower"
+      ]
+    }
+  ]
+}

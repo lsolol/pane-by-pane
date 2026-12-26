@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-032",
+  "source": "dlc-puzzle-screenshots/TSQ-032.jpg",
+  "levels": [
+    {
+      "id": "TSQ-032",
+      "title": "TSQ-032 (6×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 7,
+        "holes": [
+          0,
+          5,
+          13,
+          22,
+          32,
+          39
+        ],
+        "etched": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          12,
+          17,
+          18,
+          23,
+          24,
+          29,
+          30,
+          35,
+          36,
+          37,
+          40,
+          41
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "balloon",
+            "cell": 8,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 9,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 15,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 20,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 21,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 28,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 35,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 36,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Balloon"
+      ]
+    }
+  ]
+}

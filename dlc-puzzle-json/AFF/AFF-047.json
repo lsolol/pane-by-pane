@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-047",
+  "source": "dlc-puzzle-screenshots/AFF-047.jpg",
+  "levels": [
+    {
+      "id": "AFF-047",
+      "title": "AFF-047 (9×9) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          0,
+          3,
+          5,
+          10,
+          12,
+          13,
+          14,
+          20,
+          23,
+          27,
+          28,
+          29,
+          37,
+          43,
+          51,
+          52,
+          53,
+          57,
+          60,
+          64,
+          66,
+          67,
+          68,
+          72,
+          74,
+          75,
+          77,
+          80
+        ],
+        "clues": [
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "range",
+            "max": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 1,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 7,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 8,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 9,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 11,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 15,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 17,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 19,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 22,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 25,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 36,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 38,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 40,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 42,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 44,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 55,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 58,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 61,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 63,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 65,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 69,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 71,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 73,
+            "material": "pristine",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 79,
+            "material": "etched",
+            "value": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Size Separation",
+        "Maximum (3)"
+      ]
+    }
+  ]
+}

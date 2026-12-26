@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-008",
+  "source": "dlc-puzzle-screenshots/GRD-008.jpg",
+  "levels": [
+    {
+      "id": "GRD-008",
+      "title": "GRD-008 (10×13) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 10,
+        "height": 13,
+        "holes": [
+          0,
+          1,
+          25,
+          26,
+          36,
+          37,
+          69,
+          79,
+          90,
+          91,
+          100,
+          101,
+          110,
+          111,
+          120,
+          121,
+          127,
+          128,
+          129
+        ],
+        "etched": [
+          27,
+          32,
+          34,
+          55,
+          62,
+          88,
+          105,
+          119,
+          122
+        ],
+        "walls": [
+          {
+            "a": 42,
+            "b": 43
+          },
+          {
+            "a": 52,
+            "b": 53
+          },
+          {
+            "a": 42,
+            "b": 52
+          },
+          {
+            "a": 66,
+            "b": 76
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 11
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (11)"
+      ]
+    }
+  ]
+}

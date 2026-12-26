@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-032",
+  "source": "dlc-puzzle-screenshots/EBX-032.jpg",
+  "levels": [
+    {
+      "id": "EBX-032",
+      "title": "EBX-032 (5×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 6,
+        "etched": [
+          5,
+          13,
+          14,
+          18,
+          19,
+          23,
+          24,
+          28,
+          29
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "pristineNonBoxy"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Etched Boxy",
+        "Pristine Non-Boxy"
+      ]
+    }
+  ]
+}

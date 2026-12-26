@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-008",
+  "source": "dlc-puzzle-screenshots/EBX-008.jpg",
+  "levels": [
+    {
+      "id": "EBX-008",
+      "title": "EBX-008 (6×5) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 6,
+        "height": 5,
+        "holes": [
+          2,
+          6,
+          12,
+          15,
+          22
+        ],
+        "etched": [
+          1,
+          4,
+          5,
+          7,
+          8,
+          10,
+          11,
+          13,
+          14,
+          17,
+          19,
+          20,
+          25,
+          26
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Precision (5)"
+      ]
+    }
+  ]
+}

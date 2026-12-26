@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-046",
+  "source": "dlc-puzzle-screenshots/CAL-046.jpg",
+  "levels": [
+    {
+      "id": "CAL-046",
+      "title": "CAL-046 (7×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          2,
+          5,
+          6,
+          7,
+          9,
+          12,
+          13,
+          14,
+          25,
+          30,
+          34,
+          35,
+          36,
+          37,
+          40,
+          41,
+          42,
+          43,
+          44,
+          47,
+          48
+        ],
+        "clues": [
+          {
+            "type": "nonBoxy"
+          },
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 19,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 28,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 33,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 45,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Non-Boxy",
+        "Calipers"
+      ]
+    }
+  ]
+}

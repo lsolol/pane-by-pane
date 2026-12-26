@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-027",
+  "source": "dlc-puzzle-screenshots/QTA-027.jpg",
+  "levels": [
+    {
+      "id": "QTA-027",
+      "title": "QTA-027 (7×4) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 4,
+        "etched": [
+          8,
+          9,
+          10,
+          11,
+          22,
+          23,
+          24,
+          25
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 23,
+            "b": 24
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "fenceShape",
+            "cell": 8,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 9,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 10,
+            "sides": 9
+          },
+          {
+            "type": "fenceShape",
+            "cell": 11,
+            "sides": 9
+          },
+          {
+            "type": "fenceShape",
+            "cell": 22,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 23,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 24,
+            "sides": 9
+          },
+          {
+            "type": "fenceShape",
+            "cell": 25,
+            "sides": 9
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)",
+        "Palisade"
+      ]
+    }
+  ]
+}

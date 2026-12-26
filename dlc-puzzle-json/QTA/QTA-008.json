@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-008",
+  "source": "dlc-puzzle-screenshots/QTA-008.jpg",
+  "levels": [
+    {
+      "id": "QTA-008",
+      "title": "QTA-008 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "etched": [
+          0,
+          3,
+          4,
+          6,
+          12,
+          13,
+          14,
+          15
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "balance",
+            "cell": 1,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 2,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 13,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 14,
+            "lean": "etched"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)",
+        "Balance"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-049",
+  "source": "dlc-puzzle-screenshots/TSQ-049.jpg",
+  "levels": [
+    {
+      "id": "TSQ-049",
+      "title": "TSQ-049 (8×6) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "etched": [
+          1,
+          3,
+          5,
+          8,
+          10,
+          12,
+          14,
+          17,
+          19,
+          21,
+          23,
+          24,
+          26,
+          28,
+          30,
+          33,
+          35,
+          37,
+          39,
+          42,
+          44,
+          46
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1",
+              "0,0;0,1;0,2"
+            ]
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "balance",
+            "cell": 5,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 10,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 14,
+            "lean": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 0
+          },
+          {
+            "type": "balance",
+            "cell": 17,
+            "lean": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 1
+          },
+          {
+            "type": "balance",
+            "cell": 19,
+            "lean": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 2
+          },
+          {
+            "type": "balance",
+            "cell": 26,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 28,
+            "lean": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 33,
+            "symbol": 0
+          },
+          {
+            "type": "balance",
+            "cell": 35,
+            "lean": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 36,
+            "symbol": 3
+          },
+          {
+            "type": "balance",
+            "cell": 37,
+            "lean": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 3
+          },
+          {
+            "type": "balance",
+            "cell": 44,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Bricky",
+        "Balance",
+        "Replicas"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-038",
+  "source": "dlc-puzzle-screenshots/ANC-038.jpg",
+  "levels": [
+    {
+      "id": "ANC-038",
+      "title": "ANC-038 (8×10) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 10,
+        "holes": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          15,
+          29,
+          56,
+          64,
+          65,
+          72,
+          73,
+          75,
+          76,
+          77
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "max": 5
+          },
+          {
+            "type": "anchor",
+            "cell": 9,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 17,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 18,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 20,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 26,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 32,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 34,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 39,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 42,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 52,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 55,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 57,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 60,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 61,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 62,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 63,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 67,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum (5)"
+      ]
+    }
+  ]
+}

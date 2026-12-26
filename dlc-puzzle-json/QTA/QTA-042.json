@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-042",
+  "source": "dlc-puzzle-screenshots/QTA-042.jpg",
+  "levels": [
+    {
+      "id": "QTA-042",
+      "title": "QTA-042 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "etched": [
+          1
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 5,
+            "b": 9
+          }
+        ],
+        "clues": [
+          {
+            "type": "pristineRange",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "sizeSeparation"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Pristine Precision (5)",
+        "Size Separation"
+      ]
+    }
+  ]
+}

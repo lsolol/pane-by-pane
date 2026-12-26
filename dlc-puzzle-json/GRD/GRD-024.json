@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-024",
+  "source": "dlc-puzzle-screenshots/GRD-024.jpg",
+  "levels": [
+    {
+      "id": "GRD-024",
+      "title": "GRD-024 (12×10) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 12,
+        "height": 10,
+        "holes": [
+          0,
+          1,
+          2,
+          9,
+          10,
+          11,
+          12,
+          23,
+          24,
+          35
+        ],
+        "etched": [
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          38,
+          45,
+          52,
+          55,
+          60,
+          63,
+          68,
+          71,
+          74,
+          77,
+          78,
+          81,
+          86,
+          88,
+          91,
+          93,
+          100,
+          103,
+          108,
+          110,
+          113,
+          114,
+          117,
+          119
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 3
+          },
+          {
+            "type": "range",
+            "min": 11,
+            "max": 11
+          },
+          {
+            "type": "fenceShape",
+            "cell": 15,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 16,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 17,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 18,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 19,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 20,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 38,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 45,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 52,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 55,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 60,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 63,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 68,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 71,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 74,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 77,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 78,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 81,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 86,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 88,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 91,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 93,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 100,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 103,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 108,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 110,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 113,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 114,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 117,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 119,
+            "sides": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (3)",
+        "Precision (11)",
+        "Fence Shape"
+      ]
+    }
+  ]
+}

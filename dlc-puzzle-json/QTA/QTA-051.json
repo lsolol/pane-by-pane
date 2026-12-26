@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-051",
+  "source": "dlc-puzzle-screenshots/QTA-051.jpg",
+  "levels": [
+    {
+      "id": "QTA-051",
+      "title": "QTA-051 (9×9) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          3,
+          4,
+          5,
+          10,
+          12,
+          14,
+          16,
+          21,
+          22,
+          23,
+          27,
+          28,
+          29,
+          33,
+          34,
+          35,
+          36,
+          38,
+          40,
+          42,
+          44,
+          45,
+          46,
+          47,
+          51,
+          52,
+          53,
+          57,
+          58,
+          59,
+          64,
+          66,
+          68,
+          70,
+          75,
+          76,
+          77
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 10
+          },
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 6,
+            "b": 7
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 23,
+            "b": 24
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 29,
+            "b": 38
+          },
+          {
+            "a": 42,
+            "b": 51
+          },
+          {
+            "a": 52,
+            "b": 53
+          },
+          {
+            "a": 56,
+            "b": 57
+          },
+          {
+            "a": 68,
+            "b": 69
+          },
+          {
+            "a": 70,
+            "b": 79
+          },
+          {
+            "a": 73,
+            "b": 74
+          },
+          {
+            "a": 76,
+            "b": 77
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "min": 2,
+            "max": 3
+          },
+          {
+            "type": "pristineRange",
+            "min": 1,
+            "max": 4
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 1,
+              "b": 10
+            },
+            "value": 4
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 3,
+              "b": 4
+            },
+            "value": 3
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 6,
+              "b": 7
+            },
+            "value": 0
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 11,
+              "b": 12
+            },
+            "value": 2
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 23,
+              "b": 24
+            },
+            "value": 3
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 27,
+              "b": 28
+            },
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 29,
+              "b": 38
+            },
+            "value": 3
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 42,
+              "b": 51
+            },
+            "value": 2
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 52,
+              "b": 53
+            },
+            "value": 4
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 56,
+              "b": 57
+            },
+            "value": 4
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 68,
+              "b": 69
+            },
+            "value": 0
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 70,
+              "b": 79
+            },
+            "value": 3
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 73,
+              "b": 74
+            },
+            "value": 0
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 76,
+              "b": 77
+            },
+            "value": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Range (2-3)",
+        "Pristine Range (1-4)",
+        "Difference"
+      ]
+    }
+  ]
+}

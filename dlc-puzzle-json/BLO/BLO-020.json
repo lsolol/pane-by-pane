@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-020",
+  "source": "dlc-puzzle-screenshots/BLO-020.jpg",
+  "levels": [
+    {
+      "id": "BLO-020",
+      "title": "BLO-020 (3×3) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 3,
+        "height": 3,
+        "clues": [
+          {
+            "type": "range",
+            "max": 3
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "balloon",
+            "cell": 0,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 1,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 2,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 4,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 7,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 8,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum (3)",
+        "Mismatch"
+      ]
+    }
+  ]
+}

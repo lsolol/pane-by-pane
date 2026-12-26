@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-016",
+  "source": "dlc-puzzle-screenshots/ANC-016.jpg",
+  "levels": [
+    {
+      "id": "ANC-016",
+      "title": "ANC-016 (5×4)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "walls": [
+          {
+            "a": 2,
+            "b": 7
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 8,
+            "b": 13
+          },
+          {
+            "a": 6,
+            "b": 11
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 12,
+            "b": 17
+          },
+          {
+            "a": 10,
+            "b": 15
+          },
+          {
+            "a": 14,
+            "b": 19
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 6,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 8,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 12,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 16,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 18,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Anchor"
+      ]
+    }
+  ]
+}

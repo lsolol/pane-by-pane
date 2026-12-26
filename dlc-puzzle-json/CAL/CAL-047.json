@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-047",
+  "source": "dlc-puzzle-screenshots/CAL-047.jpg",
+  "levels": [
+    {
+      "id": "CAL-047",
+      "title": "CAL-047 (13×13) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 13,
+        "height": 13,
+        "clues": [
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 22,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 28,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 44,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 57,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 66,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 96,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 119,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 126,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 150,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 152,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Loopy",
+        "Bricky",
+        "Calipers"
+      ]
+    }
+  ]
+}

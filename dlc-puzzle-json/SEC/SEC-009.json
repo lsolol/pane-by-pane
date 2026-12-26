@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-009",
+  "source": "dlc-puzzle-screenshots/SEC-009.jpg",
+  "levels": [
+    {
+      "id": "SEC-009",
+      "title": "SEC-009 (7×10) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 10,
+        "etched": [
+          1,
+          2,
+          3,
+          7,
+          9,
+          14,
+          17,
+          18,
+          21,
+          24,
+          25,
+          28,
+          34,
+          36,
+          37,
+          41,
+          43,
+          48,
+          50,
+          55,
+          58,
+          59,
+          61,
+          64,
+          65,
+          67,
+          68,
+          69
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1;0,2;0,3",
+              "0,0;1,0;0,1;1,1;0,2;1,2"
+            ]
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Sectioned (2)"
+      ]
+    }
+  ]
+}

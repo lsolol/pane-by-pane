@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-018",
+  "source": "dlc-puzzle-screenshots/BLO-018.jpg",
+  "levels": [
+    {
+      "id": "BLO-018",
+      "title": "BLO-018 (5×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "walls": [
+          {
+            "a": 8,
+            "b": 13
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 5,
+            "value": 3
+          },
+          {
+            "type": "balloon",
+            "cell": 12,
+            "side": "up"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 16,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 19,
+            "value": 6
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude"
+      ]
+    }
+  ]
+}

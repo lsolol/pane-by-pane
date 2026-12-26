@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-001",
+  "source": "dlc-puzzle-screenshots/MET-001.jpg",
+  "levels": [
+    {
+      "id": "MET-001",
+      "title": "MET-001 (4×4) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "holes": [
+          1,
+          2
+        ],
+        "etched": [
+          0,
+          4,
+          5,
+          8,
+          9,
+          12,
+          13
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1"
+            ]
+          },
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Meticulous",
+        "Replicas"
+      ]
+    }
+  ]
+}

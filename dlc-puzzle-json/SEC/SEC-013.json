@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-013",
+  "source": "dlc-puzzle-screenshots/SEC-013.jpg",
+  "levels": [
+    {
+      "id": "SEC-013",
+      "title": "SEC-013 (6×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 4,
+        "etched": [
+          3,
+          4,
+          9,
+          13,
+          14,
+          15,
+          17,
+          20,
+          21
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "polyomino",
+            "cell": 2,
+            "shape": "0,0;1,0;2,0;1,1"
+          },
+          {
+            "type": "polyomino",
+            "cell": 16,
+            "shape": "0,0;1,0;2,0;1,1"
+          },
+          {
+            "type": "polyomino",
+            "cell": 18,
+            "shape": "0,0;1,0;2,0;1,1"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Polyomino"
+      ]
+    }
+  ]
+}

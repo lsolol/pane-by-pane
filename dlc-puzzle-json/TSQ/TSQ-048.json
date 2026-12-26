@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-048",
+  "source": "dlc-puzzle-screenshots/TSQ-048.jpg",
+  "levels": [
+    {
+      "id": "TSQ-048",
+      "title": "TSQ-048 (7×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 7,
+        "height": 8,
+        "holes": [
+          0,
+          6,
+          7,
+          13
+        ],
+        "walls": [
+          {
+            "a": 30,
+            "b": 31
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 30,
+            "b": 37
+          },
+          {
+            "a": 31,
+            "b": 38
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 39,
+            "b": 40
+          },
+          {
+            "a": 32,
+            "b": 39
+          },
+          {
+            "a": 33,
+            "b": 40
+          },
+          {
+            "a": 46,
+            "b": 47
+          },
+          {
+            "a": 53,
+            "b": 54
+          },
+          {
+            "a": 46,
+            "b": 53
+          },
+          {
+            "a": 47,
+            "b": 54
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "max": 3
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 43,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 0
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 7,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum (3)",
+        "Size Separation",
+        "Replicas"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 7
+        }
+      ]
+    }
+  ]
+}

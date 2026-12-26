@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-004",
+  "source": "dlc-puzzle-screenshots/GRD-004.jpg",
+  "levels": [
+    {
+      "id": "GRD-004",
+      "title": "GRD-004 (9×7) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 7,
+        "etched": [
+          0,
+          1,
+          5,
+          6,
+          11,
+          13,
+          14,
+          15,
+          16,
+          17,
+          19,
+          21,
+          22,
+          23,
+          25,
+          26,
+          27,
+          28,
+          30,
+          34,
+          38,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          49,
+          50,
+          56,
+          57,
+          60,
+          61
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "max": 7
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 0,
+            "value": 4
+          },
+          {
+            "type": "balance",
+            "cell": 1,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 7,
+            "lean": "pristine"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 8,
+            "value": 4
+          },
+          {
+            "type": "balance",
+            "cell": 9,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 17,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 20,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 24,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 28,
+            "lean": "equal"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 29,
+            "value": 3
+          },
+          {
+            "type": "balance",
+            "cell": 30,
+            "lean": "equal"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 31,
+            "value": 4
+          },
+          {
+            "type": "balance",
+            "cell": 32,
+            "lean": "equal"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 33,
+            "value": 3
+          },
+          {
+            "type": "balance",
+            "cell": 34,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 38,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 42,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 45,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 53,
+            "lean": "pristine"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 54,
+            "value": 4
+          },
+          {
+            "type": "balance",
+            "cell": 55,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 61,
+            "lean": "etched"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 62,
+            "value": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum (7)",
+        "Mismatch",
+        "Area Number",
+        "Balance"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-045",
+  "source": "dlc-puzzle-screenshots/CAL-045.jpg",
+  "levels": [
+    {
+      "id": "CAL-045",
+      "title": "CAL-045 (10×10) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 10,
+        "height": 10,
+        "holes": [
+          0,
+          1,
+          8,
+          9,
+          10,
+          11,
+          18,
+          19,
+          20,
+          29,
+          30,
+          39,
+          44,
+          45,
+          54,
+          55,
+          60,
+          69,
+          70,
+          79,
+          80,
+          81,
+          88,
+          89,
+          90,
+          91,
+          98,
+          99
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 48,
+            "aspect": "equal"
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 8,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 9,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 9,
+            "count": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Minimum (5)",
+        "Calipers",
+        "Watchtower"
+      ]
+    }
+  ]
+}

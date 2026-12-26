@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-047",
+  "source": "dlc-puzzle-screenshots/BAL-047.jpg",
+  "levels": [
+    {
+      "id": "BAL-047",
+      "title": "BAL-047 (11×11) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 11,
+        "height": 11,
+        "holes": [
+          60
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          32,
+          33,
+          37,
+          38,
+          39,
+          43,
+          47,
+          48,
+          49,
+          50,
+          51,
+          58,
+          59,
+          61,
+          62,
+          69,
+          70,
+          71,
+          72,
+          73,
+          77,
+          81,
+          82,
+          83,
+          87,
+          88,
+          98,
+          99,
+          100,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          117,
+          118,
+          119,
+          120
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 6,
+            "max": 6
+          },
+          {
+            "type": "balance",
+            "cell": 5,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 15,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 17,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 25,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 29,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 35,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 41,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 45,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 53,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 55,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 65,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 67,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 75,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 79,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 85,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 91,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 95,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 103,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 105,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 115,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (6)"
+      ]
+    }
+  ]
+}

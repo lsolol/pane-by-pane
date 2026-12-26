@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-019",
+  "source": "dlc-puzzle-screenshots/ANC-019.jpg",
+  "levels": [
+    {
+      "id": "ANC-019",
+      "title": "ANC-019 (11×11) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 11,
+        "height": 11,
+        "holes": [
+          0,
+          1,
+          2,
+          8,
+          9,
+          10,
+          11,
+          12,
+          20,
+          21,
+          22,
+          32,
+          36,
+          70,
+          84,
+          88,
+          98,
+          99,
+          100,
+          108,
+          109,
+          110,
+          111,
+          112,
+          118,
+          119,
+          120
+        ],
+        "clues": [
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "anchor",
+            "cell": 23,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 27,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 53,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 57,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 72,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 75,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 104,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 105,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 106,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Loopy",
+        "Solitude",
+        "Anchor"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-004",
+  "source": "dlc-puzzle-screenshots/SUB-004.jpg",
+  "levels": [
+    {
+      "id": "SUB-004",
+      "title": "SUB-004 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "holes": [
+          2,
+          14
+        ],
+        "etched": [
+          3,
+          6,
+          7,
+          11,
+          12,
+          13,
+          15
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Sectioned (2)"
+      ]
+    }
+  ]
+}

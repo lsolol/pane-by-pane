@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-010",
+  "source": "dlc-puzzle-screenshots/REP-010.jpg",
+  "levels": [
+    {
+      "id": "REP-010",
+      "title": "REP-010 (6×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1",
+              "0,0;0,1;0,2"
+            ]
+          },
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Replicas"
+      ]
+    }
+  ]
+}

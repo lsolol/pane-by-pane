@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-059",
+  "source": "dlc-puzzle-screenshots/XB-059.jpg",
+  "levels": [
+    {
+      "id": "XB-059",
+      "title": "XB-059 (6×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          3,
+          4,
+          5,
+          11,
+          17,
+          18,
+          24,
+          25,
+          26,
+          30,
+          31,
+          32
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 14,
+            "b": 20
+          },
+          {
+            "a": 15,
+            "b": 21
+          },
+          {
+            "a": 28,
+            "b": 29
+          },
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 28,
+            "b": 34
+          },
+          {
+            "a": 29,
+            "b": 35
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 8,
+            "max": 8
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 5,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (8)"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    }
+  ]
+}

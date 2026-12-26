@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-029",
+  "source": "dlc-puzzle-screenshots/BLO-029.jpg",
+  "levels": [
+    {
+      "id": "BLO-029",
+      "title": "BLO-029 (7×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 4,
+        "holes": [
+          0,
+          6,
+          9,
+          20,
+          24,
+          27
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5
+          },
+          {
+            "type": "balloon",
+            "cell": 22,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 25,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "minimum(5)"
+      ]
+    }
+  ]
+}

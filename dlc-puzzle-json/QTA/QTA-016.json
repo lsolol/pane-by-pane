@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-016",
+  "source": "dlc-puzzle-screenshots/QTA-016.jpg",
+  "levels": [
+    {
+      "id": "QTA-016",
+      "title": "QTA-016 (11×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 11,
+        "height": 6,
+        "holes": [
+          5,
+          16,
+          27,
+          38,
+          49,
+          60
+        ],
+        "etched": [
+          24,
+          30,
+          34,
+          35,
+          36,
+          40,
+          41,
+          42
+        ],
+        "walls": [
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 35,
+            "b": 36
+          },
+          {
+            "a": 35,
+            "b": 46
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 41,
+            "b": 42
+          },
+          {
+            "a": 41,
+            "b": 52
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 30,
+            "symbol": 0
+          },
+          {
+            "type": "compass",
+            "cell": 35,
+            "up": 4,
+            "down": 1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 41,
+            "up": -1,
+            "down": 0,
+            "left": -1,
+            "right": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)",
+        "Replicas",
+        "Compass"
+      ]
+    }
+  ]
+}

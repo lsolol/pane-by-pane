@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-025",
+  "source": "dlc-puzzle-screenshots/XB-025.jpg",
+  "levels": [
+    {
+      "id": "XB-025",
+      "title": "XB-025 (7×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "walls": [
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 8,
+            "b": 15
+          },
+          {
+            "a": 9,
+            "b": 16
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 18,
+            "b": 25
+          },
+          {
+            "a": 19,
+            "b": 26
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 22,
+            "b": 29
+          },
+          {
+            "a": 23,
+            "b": 30
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 29,
+            "b": 30
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 32,
+            "b": 39
+          },
+          {
+            "a": 33,
+            "b": 40
+          },
+          {
+            "a": 39,
+            "b": 40
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 5,
+            "value": 33
+          },
+          {
+            "type": "areaNumber",
+            "cell": 11,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 31,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 37,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 43,
+            "value": 4
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 5,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Area"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    }
+  ]
+}

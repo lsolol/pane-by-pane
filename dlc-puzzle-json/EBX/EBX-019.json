@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-019",
+  "source": "dlc-puzzle-screenshots/EBX-019.jpg",
+  "levels": [
+    {
+      "id": "EBX-019",
+      "title": "EBX-019 (7×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "etched": [
+          9,
+          10,
+          16,
+          17,
+          18,
+          19,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "balance",
+            "cell": 0,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 1,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 2,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 3,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 4,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 5,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 6,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 7,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 8,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 11,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 12,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 13,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 14,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 15,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 20,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 21,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 22,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 23,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 27,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 34,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 41,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Pristine Non-Boxy",
+        "Sectioned (2)",
+        "Balance"
+      ]
+    }
+  ]
+}

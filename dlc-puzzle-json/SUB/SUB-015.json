@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-015",
+  "source": "dlc-puzzle-screenshots/SUB-015.jpg",
+  "levels": [
+    {
+      "id": "SUB-015",
+      "title": "SUB-015 (6×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          5,
+          11,
+          30,
+          31
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          7,
+          13,
+          15,
+          16,
+          24,
+          25,
+          27,
+          28,
+          29,
+          33,
+          34,
+          35
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "mingle"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Precision (4)",
+        "Sectioned (2)",
+        "Mingle"
+      ]
+    }
+  ]
+}

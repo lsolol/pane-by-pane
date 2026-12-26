@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-055",
+  "source": "dlc-puzzle-screenshots/EBX-055.jpg",
+  "levels": [
+    {
+      "id": "EBX-055",
+      "title": "EBX-055 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          27,
+          28,
+          29,
+          30,
+          33,
+          34,
+          35
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          6,
+          7,
+          8,
+          9,
+          24,
+          25,
+          26,
+          31,
+          32
+        ],
+        "walls": [
+          {
+            "a": 6,
+            "b": 12
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 8,
+            "b": 14
+          },
+          {
+            "a": 14,
+            "b": 15
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 6,
+              "b": 12
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 8,
+              "b": 14
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Pristine Non-Boxy"
+      ]
+    }
+  ]
+}

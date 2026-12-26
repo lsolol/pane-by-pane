@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-038",
+  "source": "dlc-puzzle-screenshots/CAL-038.jpg",
+  "levels": [
+    {
+      "id": "CAL-038",
+      "title": "CAL-038 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "clues": [
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 16,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 37,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Loopy",
+        "Bricky",
+        "Calipers"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-036",
+  "source": "dlc-puzzle-screenshots/BLO-036.jpg",
+  "levels": [
+    {
+      "id": "BLO-036",
+      "title": "BLO-036 (7×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 5,
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 23,
+            "b": 24
+          },
+          {
+            "a": 30,
+            "b": 31
+          },
+          {
+            "a": 3,
+            "b": 10
+          },
+          {
+            "a": 8,
+            "b": 15
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 3,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 8,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 10,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 15,
+            "side": "down"
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 2,
+              "b": 3
+            },
+            "value": 0
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 3,
+              "b": 10
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 8,
+              "b": 15
+            },
+            "larger": "b"
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 23,
+              "b": 24
+            },
+            "value": 3
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 30,
+              "b": 31
+            },
+            "value": 4
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

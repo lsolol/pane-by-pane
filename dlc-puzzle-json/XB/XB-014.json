@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-014",
+  "source": "dlc-puzzle-screenshots/XB-014.jpg",
+  "levels": [
+    {
+      "id": "XB-014",
+      "title": "XB-014 (6×3)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 6,
+        "height": 3,
+        "holes": [
+          17
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 1,
+            "b": 7
+          },
+          {
+            "a": 2,
+            "b": 8
+          },
+          {
+            "a": 8,
+            "b": 9
+          }
+        ],
+        "clues": [
+          {
+            "type": "delta",
+            "edge": {
+              "a": 7,
+              "b": 8
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 8,
+              "b": 9
+            }
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 1,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    }
+  ]
+}

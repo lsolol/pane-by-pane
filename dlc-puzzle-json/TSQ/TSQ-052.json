@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-052",
+  "source": "dlc-puzzle-screenshots/TSQ-052.jpg",
+  "levels": [
+    {
+      "id": "TSQ-052",
+      "title": "TSQ-052 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          7,
+          15,
+          23,
+          27,
+          45,
+          56,
+          57,
+          58
+        ],
+        "etched": [
+          0,
+          2,
+          4,
+          6,
+          9,
+          11,
+          13,
+          16,
+          18,
+          20,
+          22,
+          25,
+          29,
+          31,
+          32,
+          34,
+          36,
+          38,
+          41,
+          43,
+          47,
+          48,
+          50,
+          52,
+          59,
+          61,
+          63
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "match"
+          },
+          {
+            "type": "anchor",
+            "cell": 9,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 18,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 21,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 30,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 39,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 42,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 51,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 54,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 60,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 63,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Match",
+        "Anchor",
+        "Balloon"
+      ]
+    }
+  ]
+}

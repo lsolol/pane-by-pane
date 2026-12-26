@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-021",
+  "source": "dlc-puzzle-screenshots/CAL-021.jpg",
+  "levels": [
+    {
+      "id": "CAL-021",
+      "title": "CAL-021 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "calipers",
+            "cell": 5,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 25,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 28,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 38,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 40,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 50,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 56,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 62,
+            "aspect": "equal"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 6,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)",
+        "Mingle",
+        "Calipers"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 5,
+          "y": 6
+        }
+      ]
+    }
+  ]
+}

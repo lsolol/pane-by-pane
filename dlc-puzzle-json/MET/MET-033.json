@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-033",
+  "source": "dlc-puzzle-screenshots/MET-033.jpg",
+  "levels": [
+    {
+      "id": "MET-033",
+      "title": "MET-033 (5×4) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "etched": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1"
+            ]
+          },
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 11,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Meticulous",
+        "Replicas"
+      ]
+    }
+  ]
+}

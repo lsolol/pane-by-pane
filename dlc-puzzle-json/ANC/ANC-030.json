@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-030",
+  "source": "dlc-puzzle-screenshots/ANC-030.jpg",
+  "levels": [
+    {
+      "id": "ANC-030",
+      "title": "ANC-030 (9×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 9,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          8,
+          9,
+          10,
+          11,
+          18,
+          19,
+          26,
+          27,
+          33,
+          34,
+          35,
+          38,
+          41,
+          42,
+          43,
+          44,
+          50,
+          51,
+          52,
+          53,
+          54,
+          58,
+          59,
+          60,
+          61,
+          62
+        ],
+        "walls": [
+          {
+            "a": 15,
+            "b": 24
+          }
+        ],
+        "clues": [
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "anchor",
+            "cell": 15,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 40,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "loopy"
+      ]
+    }
+  ]
+}

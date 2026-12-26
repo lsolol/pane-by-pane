@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-034",
+  "source": "dlc-puzzle-screenshots/MET-034.jpg",
+  "levels": [
+    {
+      "id": "MET-034",
+      "title": "MET-034 (8×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          6,
+          7,
+          8,
+          15,
+          48,
+          55,
+          56,
+          57,
+          62,
+          63
+        ],
+        "etched": [
+          2,
+          5,
+          9,
+          11,
+          12,
+          14,
+          16,
+          23,
+          25,
+          27,
+          28,
+          30,
+          33,
+          35,
+          36,
+          38,
+          40,
+          47,
+          49,
+          51,
+          52,
+          54,
+          58,
+          61
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 24,
+            "b": 32
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 27,
+            "b": 35
+          },
+          {
+            "a": 28,
+            "b": 36
+          },
+          {
+            "a": 35,
+            "b": 36
+          },
+          {
+            "a": 31,
+            "b": 39
+          },
+          {
+            "a": 58,
+            "b": 59
+          }
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1",
+              "0,0;0,1;0,2"
+            ]
+          },
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 35,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 36,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 46,
+            "symbol": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 58,
+            "symbol": 8
+          },
+          {
+            "type": "replicas",
+            "cell": 59,
+            "symbol": 9
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 27,
+              "b": 28
+            },
+            "value": 0
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 27,
+              "b": 35
+            },
+            "value": 0
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 28,
+              "b": 36
+            },
+            "value": 0
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 35,
+              "b": 36
+            },
+            "value": 0
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 58,
+              "b": 59
+            },
+            "value": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Meticulous",
+        "Replicas",
+        "Difference"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-035",
+  "source": "dlc-puzzle-screenshots/AFF-035.jpg",
+  "levels": [
+    {
+      "id": "AFF-035",
+      "title": "AFF-035 (9×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 5,
+        "etched": [
+          0,
+          1,
+          2,
+          5,
+          7,
+          9,
+          19,
+          21,
+          23,
+          34,
+          42,
+          43,
+          44
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 29,
+            "b": 30
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 23,
+            "b": 24
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 41,
+            "b": 42
+          }
+        ],
+        "clues": [
+          {
+            "type": "areaAffinity",
+            "cell": 2,
+            "material": "pristine",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 5,
+            "material": "pristine",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 8,
+            "material": "pristine",
+            "value": 5
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 19,
+            "material": "pristine",
+            "shape": "0,0;1,0;0,1;2,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 22,
+            "material": "pristine",
+            "shape": "0,0;1,0;0,1;2,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 25,
+            "material": "pristine",
+            "shape": "0,0;1,0;0,1;2,1"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 28,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 32,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 34,
+            "sides": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Area Affinity",
+        "Polyomino Affinity",
+        "Fence Shape"
+      ]
+    }
+  ]
+}

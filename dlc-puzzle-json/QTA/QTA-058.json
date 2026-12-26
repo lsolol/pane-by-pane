@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-058",
+  "source": "dlc-puzzle-screenshots/QTA-058.jpg",
+  "levels": [
+    {
+      "id": "QTA-058",
+      "title": "QTA-058 (8×6) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "etched": [
+          0,
+          3,
+          4,
+          7,
+          9,
+          10,
+          13,
+          14,
+          17,
+          18,
+          21,
+          22,
+          24,
+          27,
+          28,
+          31,
+          32,
+          35,
+          36,
+          39,
+          41,
+          42,
+          45,
+          46
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 0,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 3,
+            "value": 11
+          },
+          {
+            "type": "areaNumber",
+            "cell": 21,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 27,
+            "value": 13
+          },
+          {
+            "type": "areaNumber",
+            "cell": 42,
+            "value": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (4)",
+        "Area"
+      ]
+    }
+  ]
+}

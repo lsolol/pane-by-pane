@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-072",
+  "source": "dlc-puzzle-screenshots/REP-072.jpg",
+  "levels": [
+    {
+      "id": "REP-072",
+      "title": "REP-072 (7×10) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 7,
+        "height": 10,
+        "holes": [
+          4,
+          5,
+          6,
+          28,
+          35,
+          42,
+          48,
+          49,
+          55,
+          56,
+          62,
+          63,
+          66,
+          67,
+          68,
+          69
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 31,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 58,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 59,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 60,
+            "symbol": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Replicas"
+      ]
+    }
+  ]
+}

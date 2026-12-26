@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-012",
+  "source": "dlc-puzzle-screenshots/CAL-012.jpg",
+  "levels": [
+    {
+      "id": "CAL-012",
+      "title": "CAL-012 (8×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "holes": [
+          7,
+          32,
+          40,
+          41
+        ],
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 26,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 28,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 33,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 35,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 37,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 42,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 44,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 46,
+            "aspect": "wide"
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 3,
+              "b": 4
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 14,
+              "b": 22
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 16,
+              "b": 17
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 27,
+              "b": 28
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 43,
+              "b": 44
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers",
+        "Gemini"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-046",
+  "source": "dlc-puzzle-screenshots/MET-046.jpg",
+  "levels": [
+    {
+      "id": "MET-046",
+      "title": "MET-046 (7×11) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 11,
+        "holes": [
+          0,
+          6,
+          63,
+          69,
+          70,
+          71,
+          75,
+          76
+        ],
+        "etched": [
+          3,
+          8,
+          13,
+          18,
+          23,
+          28,
+          33,
+          38,
+          43,
+          48,
+          53,
+          58,
+          68,
+          73
+        ],
+        "walls": [
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 18,
+            "b": 25
+          },
+          {
+            "a": 23,
+            "b": 24
+          },
+          {
+            "a": 25,
+            "b": 32
+          },
+          {
+            "a": 36,
+            "b": 43
+          },
+          {
+            "a": 38,
+            "b": 45
+          },
+          {
+            "a": 47,
+            "b": 48
+          },
+          {
+            "a": 50,
+            "b": 51
+          }
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "1,0;0,1;1,1"
+            ]
+          },
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 9,
+              "b": 10
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 18,
+              "b": 25
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 23,
+              "b": 24
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 25,
+              "b": 32
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 36,
+              "b": 43
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 38,
+              "b": 45
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 47,
+              "b": 48
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 50,
+              "b": 51
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Meticulous"
+      ]
+    }
+  ]
+}

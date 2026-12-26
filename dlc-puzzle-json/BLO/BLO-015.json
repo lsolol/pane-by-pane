@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-015",
+  "source": "dlc-puzzle-screenshots/BLO-015.jpg",
+  "levels": [
+    {
+      "id": "BLO-015",
+      "title": "BLO-015 (5×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 6,
+        "holes": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "balloon",
+            "cell": 16,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 17,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 18,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude"
+      ]
+    }
+  ]
+}

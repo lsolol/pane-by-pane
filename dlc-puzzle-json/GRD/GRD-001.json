@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-001",
+  "source": "dlc-puzzle-screenshots/GRD-001.jpg",
+  "levels": [
+    {
+      "id": "GRD-001",
+      "title": "GRD-001 (14×5) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 14,
+        "height": 5,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          13,
+          14,
+          15,
+          27,
+          28,
+          29,
+          56,
+          57,
+          58,
+          59,
+          61,
+          65,
+          67,
+          68,
+          69
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "max": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 23,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 25,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 44,
+            "symbol": 8
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 9
+          },
+          {
+            "type": "replicas",
+            "cell": 47,
+            "symbol": 10
+          },
+          {
+            "type": "replicas",
+            "cell": 48,
+            "symbol": 11
+          },
+          {
+            "type": "replicas",
+            "cell": 49,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 50,
+            "symbol": 12
+          },
+          {
+            "type": "replicas",
+            "cell": 51,
+            "symbol": 12
+          },
+          {
+            "type": "replicas",
+            "cell": 52,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 53,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 54,
+            "symbol": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum (6)",
+        "Replicas"
+      ]
+    }
+  ]
+}

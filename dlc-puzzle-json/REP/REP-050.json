@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-050",
+  "source": "dlc-puzzle-screenshots/REP-050.jpg",
+  "levels": [
+    {
+      "id": "REP-050",
+      "title": "REP-050 (9×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 6,
+        "holes": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          8,
+          17,
+          18,
+          26,
+          27,
+          36,
+          37,
+          38,
+          39,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          50,
+          51,
+          52,
+          53
+        ],
+        "clues": [
+          {
+            "type": "match"
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 34,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 49,
+            "symbol": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Match",
+        "Replicas"
+      ]
+    }
+  ]
+}

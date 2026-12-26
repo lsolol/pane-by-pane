@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-033",
+  "source": "dlc-puzzle-screenshots/SUB-033.jpg",
+  "levels": [
+    {
+      "id": "SUB-033",
+      "title": "SUB-033 (8×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "holes": [
+          0,
+          7,
+          40,
+          47
+        ],
+        "etched": [
+          1,
+          2,
+          3,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19,
+          21,
+          23,
+          28,
+          29,
+          31,
+          32,
+          34,
+          36,
+          37,
+          42,
+          43
+        ],
+        "walls": [
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 29,
+            "b": 37
+          },
+          {
+            "a": 33,
+            "b": 34
+          },
+          {
+            "a": 44,
+            "b": 45
+          }
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "boxy"
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 11,
+              "b": 12
+            },
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 16,
+              "b": 17
+            },
+            "value": 5
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 21,
+              "b": 22
+            },
+            "value": 2
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 29,
+              "b": 37
+            },
+            "value": 4
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 33,
+              "b": 34
+            },
+            "value": 3
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 44,
+              "b": 45
+            },
+            "value": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Boxy",
+        "Difference"
+      ]
+    }
+  ]
+}

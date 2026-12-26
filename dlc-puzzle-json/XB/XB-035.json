@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-035",
+  "source": "dlc-puzzle-screenshots/XB-035.jpg",
+  "levels": [
+    {
+      "id": "XB-035",
+      "title": "XB-035 (5×4)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "walls": [
+          {
+            "a": 6,
+            "b": 7
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 6,
+            "b": 11
+          },
+          {
+            "a": 7,
+            "b": 12
+          }
+        ],
+        "clues": [
+          {
+            "type": "rose",
+            "symbolCount": 3,
+            "symbols": [
+              {
+                "cell": 1,
+                "symbol": 0
+              },
+              {
+                "cell": 2,
+                "symbol": 0
+              },
+              {
+                "cell": 3,
+                "symbol": 0
+              },
+              {
+                "cell": 8,
+                "symbol": 1
+              },
+              {
+                "cell": 13,
+                "symbol": 1
+              },
+              {
+                "cell": 15,
+                "symbol": 2
+              },
+              {
+                "cell": 16,
+                "symbol": 2
+              },
+              {
+                "cell": 17,
+                "symbol": 2
+              },
+              {
+                "cell": 18,
+                "symbol": 1
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 2,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Window"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-056",
+  "source": "dlc-puzzle-screenshots/CAL-056.jpg",
+  "levels": [
+    {
+      "id": "CAL-056",
+      "title": "CAL-056 (10×10) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 10,
+        "height": 10,
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "boxy"
+          },
+          {
+            "type": "calipers",
+            "cell": 5,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 13,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 16,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 22,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 27,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 31,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 38,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 40,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 59,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 61,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 68,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 72,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 77,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 83,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 86,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 94,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Boxy",
+        "Calipers"
+      ]
+    }
+  ]
+}

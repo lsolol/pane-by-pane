@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-037",
+  "source": "dlc-puzzle-screenshots/ANC-037.jpg",
+  "levels": [
+    {
+      "id": "ANC-037",
+      "title": "ANC-037 (4×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 5,
+        "holes": [
+          0,
+          3
+        ],
+        "walls": [
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 17,
+            "b": 18
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 16,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 17,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 18,
+            "side": "up"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 16,
+              "b": 17
+            },
+            "larger": "a"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 17,
+              "b": 18
+            },
+            "larger": "a"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-055",
+  "source": "dlc-puzzle-screenshots/QTA-055.jpg",
+  "levels": [
+    {
+      "id": "QTA-055",
+      "title": "QTA-055 (8×6) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "holes": [
+          7,
+          18,
+          29,
+          40
+        ],
+        "etched": [
+          2,
+          9,
+          11,
+          13,
+          16,
+          20,
+          22,
+          25,
+          27,
+          31,
+          34,
+          36,
+          38,
+          45
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1",
+              "0,0;0,1;1,1"
+            ]
+          },
+          {
+            "type": "etchedRange",
+            "max": 1
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "polyomino",
+            "cell": 20,
+            "shape": "0,0;0,1;1,1"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Maximum Etched (1)",
+        "Bricky",
+        "Polyomino"
+      ]
+    }
+  ]
+}

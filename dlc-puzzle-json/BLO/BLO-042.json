@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-042",
+  "source": "dlc-puzzle-screenshots/BLO-042.jpg",
+  "levels": [
+    {
+      "id": "BLO-042",
+      "title": "BLO-042 (13×13) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 13,
+        "height": 13,
+        "holes": [
+          0,
+          1,
+          2,
+          10,
+          11,
+          12,
+          13,
+          25,
+          26,
+          38,
+          57,
+          58,
+          59,
+          69,
+          70,
+          71,
+          72,
+          73,
+          82,
+          83,
+          84,
+          85,
+          86,
+          95,
+          96,
+          97,
+          98,
+          99,
+          109,
+          110,
+          111,
+          130,
+          142,
+          143,
+          155,
+          156,
+          157,
+          158,
+          166,
+          167,
+          168
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 8,
+            "max": 8
+          },
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "balloon",
+            "cell": 16,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 18,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 29,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 32,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 33,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 48,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 66,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 76,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 78,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 80,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 88,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 133,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 137,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 139,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 148,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 150,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (8)",
+        "Solitude"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-023",
+  "source": "dlc-puzzle-screenshots/QTA-023.jpg",
+  "levels": [
+    {
+      "id": "QTA-023",
+      "title": "QTA-023 (5×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "etched": [
+          3,
+          7,
+          11,
+          12,
+          16
+        ],
+        "walls": [
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 6,
+            "b": 11
+          },
+          {
+            "a": 6,
+            "b": 7
+          },
+          {
+            "a": 11,
+            "b": 12
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "min": 1
+          },
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Minimum Etched (1)",
+        "Precision (4)"
+      ]
+    }
+  ]
+}

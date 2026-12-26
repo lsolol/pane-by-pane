@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-003",
+  "source": "dlc-puzzle-screenshots/GRD-003.jpg",
+  "levels": [
+    {
+      "id": "GRD-003",
+      "title": "GRD-003 (11×9) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 11,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          11,
+          18,
+          29,
+          41,
+          42,
+          43,
+          44,
+          54,
+          55,
+          56,
+          57,
+          69,
+          80,
+          87,
+          91,
+          92,
+          96,
+          97,
+          98
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 52,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 60,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 67,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 70,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 85,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 88,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 94,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (3)",
+        "Replicas"
+      ]
+    }
+  ]
+}

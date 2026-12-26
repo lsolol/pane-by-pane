@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-032",
+  "source": "dlc-puzzle-screenshots/AFF-032.jpg",
+  "levels": [
+    {
+      "id": "AFF-032",
+      "title": "AFF-032 (12×12) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 12,
+        "height": 12,
+        "etched": [
+          0,
+          1,
+          10,
+          11,
+          12,
+          16,
+          17,
+          18,
+          19,
+          23,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          38,
+          39,
+          44,
+          45,
+          49,
+          50,
+          57,
+          58,
+          61,
+          62,
+          65,
+          66,
+          69,
+          70,
+          73,
+          74,
+          77,
+          78,
+          81,
+          82,
+          85,
+          86,
+          93,
+          94,
+          98,
+          99,
+          104,
+          105,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          120,
+          124,
+          125,
+          126,
+          127,
+          131,
+          132,
+          133,
+          142,
+          143
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "boxy"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 5,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 9,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 15,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 25,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 28,
+            "material": "etched",
+            "shape": "0,0;0,1;0,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 33,
+            "material": "etched",
+            "shape": "0,0;0,1;0,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 42,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 46,
+            "material": "etched",
+            "shape": "0,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 50,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 55,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1;1,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 59,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 63,
+            "material": "etched",
+            "shape": "0,0;1,1",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 69,
+            "material": "etched",
+            "shape": "0,0;1,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 72,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 74,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 83,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 90,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 96,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 98,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 101,
+            "material": "etched",
+            "shape": "0,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 102,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 118,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 121,
+            "material": "etched",
+            "shape": "1,0;0,1",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 125,
+            "material": "etched",
+            "shape": "0,0;1,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 135,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 136,
+            "material": "etched",
+            "shape": "0,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 143,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Boxy",
+        "Polyomino Affinity"
+      ]
+    }
+  ]
+}

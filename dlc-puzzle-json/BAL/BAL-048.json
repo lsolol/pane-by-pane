@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-048",
+  "source": "dlc-puzzle-screenshots/BAL-048.jpg",
+  "levels": [
+    {
+      "id": "BAL-048",
+      "title": "BAL-048 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "etched": [
+          2,
+          4,
+          6,
+          7,
+          8,
+          9,
+          11,
+          13
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "match"
+          },
+          {
+            "type": "balance",
+            "cell": 2,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 13,
+            "lean": "etched"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)",
+        "Match"
+      ]
+    }
+  ]
+}

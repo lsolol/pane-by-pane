@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-045",
+  "source": "dlc-puzzle-screenshots/BLO-045.jpg",
+  "levels": [
+    {
+      "id": "BLO-045",
+      "title": "BLO-045 (11×11) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 11,
+        "height": 11,
+        "holes": [
+          0,
+          6,
+          7,
+          8,
+          9,
+          10,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          28,
+          29,
+          30,
+          31,
+          32,
+          39,
+          40,
+          41,
+          42,
+          43,
+          46,
+          50,
+          51,
+          52,
+          53,
+          54,
+          60,
+          66,
+          67,
+          68,
+          69,
+          70,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          88,
+          89,
+          90,
+          91,
+          92,
+          99,
+          100,
+          101,
+          102,
+          103,
+          106,
+          110,
+          111,
+          112,
+          113,
+          114,
+          120
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1",
+              "1,0;0,1;1,1;0,2;0,3"
+            ]
+          },
+          {
+            "type": "anchor",
+            "cell": 3,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 14,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 25,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 26,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 34,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 37,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 38,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 58,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 63,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 74,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 85,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 86,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 94,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 97,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 98,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 118,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank"
+      ]
+    }
+  ]
+}

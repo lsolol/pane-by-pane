@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-049",
+  "source": "dlc-puzzle-screenshots/SEC-049.jpg",
+  "levels": [
+    {
+      "id": "SEC-049",
+      "title": "SEC-049 (11×11) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 11,
+        "height": 11,
+        "etched": [
+          4,
+          5,
+          6,
+          13,
+          16,
+          18,
+          19,
+          23,
+          31,
+          34,
+          37,
+          39,
+          42,
+          47,
+          54,
+          57,
+          63,
+          65,
+          66,
+          69,
+          73,
+          76,
+          78,
+          81,
+          83,
+          86,
+          89,
+          93,
+          96,
+          101,
+          102,
+          104,
+          105,
+          114,
+          116
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "balance",
+            "cell": 5,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 10,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 14,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 19,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 27,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 45,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 48,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 51,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 55,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 64,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 72,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 82,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 96,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 105,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 112,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 115,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 120,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Balance"
+      ]
+    }
+  ]
+}

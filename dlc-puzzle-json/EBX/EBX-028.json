@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-028",
+  "source": "dlc-puzzle-screenshots/EBX-028.jpg",
+  "levels": [
+    {
+      "id": "EBX-028",
+      "title": "EBX-028 (9×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 5,
+        "holes": [
+          4,
+          13,
+          22,
+          31,
+          40
+        ],
+        "etched": [
+          0,
+          1,
+          7,
+          8,
+          9,
+          10,
+          16,
+          17,
+          19,
+          20,
+          23,
+          26,
+          29,
+          30,
+          32,
+          33,
+          38,
+          39,
+          41,
+          42
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "replicas",
+            "cell": 1,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 37,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 42,
+            "symbol": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Pristine Non-Boxy",
+        "Solitude",
+        "Replicas"
+      ]
+    }
+  ]
+}

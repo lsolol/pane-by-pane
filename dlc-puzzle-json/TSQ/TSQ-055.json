@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-055",
+  "source": "dlc-puzzle-screenshots/TSQ-055.jpg",
+  "levels": [
+    {
+      "id": "TSQ-055",
+      "title": "TSQ-055 (9×10) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 10,
+        "holes": [
+          0,
+          8,
+          36,
+          44,
+          45,
+          53,
+          54,
+          62,
+          63,
+          71,
+          72,
+          73,
+          79,
+          80,
+          81,
+          82,
+          83,
+          87,
+          88,
+          89
+        ],
+        "etched": [
+          3,
+          12,
+          13,
+          14,
+          20,
+          21,
+          22,
+          23,
+          29,
+          32,
+          38,
+          41,
+          42,
+          47,
+          49,
+          55,
+          58,
+          60,
+          64,
+          67,
+          68,
+          69,
+          70,
+          74,
+          78
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 12,
+            "material": "etched",
+            "shape": "0,0;1,0;2,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 14,
+            "material": "pristine",
+            "shape": "1,0;0,1",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 21,
+            "material": "pristine",
+            "shape": "0,0;0,1;1,1;2,2",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 23,
+            "material": "pristine",
+            "shape": "0,0;1,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 28,
+            "material": "etched",
+            "shape": "0,0;1,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 34,
+            "material": "etched",
+            "shape": "1,0;0,1",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 39,
+            "material": "pristine",
+            "shape": "0,0;2,0;0,1;1,1",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 41,
+            "material": "etched",
+            "shape": "1,0;0,1",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 58,
+            "material": "etched",
+            "shape": "1,0;0,1",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 65,
+            "material": "etched",
+            "shape": "0,0;2,0",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 69,
+            "material": "etched",
+            "shape": "0,0;1,0;2,0;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 84,
+            "material": "pristine",
+            "shape": "0,0;1,0;2,0;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 86,
+            "material": "etched",
+            "shape": "0,0;1,0;2,0;1,1"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Polyomino Affinity"
+      ]
+    }
+  ]
+}

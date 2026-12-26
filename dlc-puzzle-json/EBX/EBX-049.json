@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-049",
+  "source": "dlc-puzzle-screenshots/EBX-049.jpg",
+  "levels": [
+    {
+      "id": "EBX-049",
+      "title": "EBX-049 (9×9) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "holes": [
+          10,
+          12,
+          14,
+          16,
+          28,
+          30,
+          32,
+          34,
+          46,
+          48,
+          50,
+          52,
+          64,
+          66,
+          68,
+          70
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          11,
+          13,
+          17,
+          19,
+          20,
+          21,
+          33,
+          35,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          49,
+          54,
+          55,
+          57,
+          67,
+          69,
+          77,
+          78
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "mingle"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Precision (5)",
+        "Mingle"
+      ]
+    }
+  ]
+}

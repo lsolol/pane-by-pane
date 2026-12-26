@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-021",
+  "source": "dlc-puzzle-screenshots/MET-021.jpg",
+  "levels": [
+    {
+      "id": "MET-021",
+      "title": "MET-021 (6×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 5,
+        "etched": [
+          3,
+          13,
+          19,
+          25
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 1,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 25,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Replicas"
+      ]
+    }
+  ]
+}

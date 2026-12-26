@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-041",
+  "source": "dlc-puzzle-screenshots/REP-041.jpg",
+  "levels": [
+    {
+      "id": "REP-041",
+      "title": "REP-041 (7×8) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 8,
+        "holes": [
+          16,
+          18,
+          23,
+          25,
+          30,
+          31,
+          32,
+          39
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 11,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 33,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 42,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 51,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 54,
+            "symbol": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)",
+        "Replicas"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-026",
+  "source": "dlc-puzzle-screenshots/TSQ-026.jpg",
+  "levels": [
+    {
+      "id": "TSQ-026",
+      "title": "TSQ-026 (11×10) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 11,
+        "height": 10,
+        "holes": [
+          0,
+          1,
+          2,
+          8,
+          9,
+          10,
+          11,
+          21,
+          22,
+          32,
+          77,
+          87,
+          88,
+          98,
+          99,
+          100,
+          101,
+          107,
+          108,
+          109
+        ],
+        "etched": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          34,
+          37,
+          38,
+          39,
+          42,
+          45,
+          47,
+          51,
+          53,
+          56,
+          58,
+          62,
+          64,
+          67,
+          70,
+          71,
+          72,
+          75,
+          79,
+          80,
+          81,
+          83,
+          84,
+          85,
+          91,
+          92,
+          93,
+          94,
+          95
+        ],
+        "walls": [
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 35,
+            "b": 36
+          },
+          {
+            "a": 46,
+            "b": 47
+          },
+          {
+            "a": 57,
+            "b": 58
+          },
+          {
+            "a": 68,
+            "b": 69
+          },
+          {
+            "a": 79,
+            "b": 80
+          },
+          {
+            "a": 90,
+            "b": 91
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 29,
+            "b": 30
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 51,
+            "b": 52
+          },
+          {
+            "a": 62,
+            "b": 63
+          },
+          {
+            "a": 73,
+            "b": 74
+          },
+          {
+            "a": 84,
+            "b": 85
+          },
+          {
+            "a": 95,
+            "b": 96
+          },
+          {
+            "a": 23,
+            "b": 34
+          },
+          {
+            "a": 24,
+            "b": 35
+          },
+          {
+            "a": 25,
+            "b": 36
+          },
+          {
+            "a": 26,
+            "b": 37
+          },
+          {
+            "a": 27,
+            "b": 38
+          },
+          {
+            "a": 28,
+            "b": 39
+          },
+          {
+            "a": 29,
+            "b": 40
+          },
+          {
+            "a": 30,
+            "b": 41
+          },
+          {
+            "a": 31,
+            "b": 42
+          },
+          {
+            "a": 67,
+            "b": 78
+          },
+          {
+            "a": 68,
+            "b": 79
+          },
+          {
+            "a": 69,
+            "b": 80
+          },
+          {
+            "a": 70,
+            "b": 81
+          },
+          {
+            "a": 71,
+            "b": 82
+          },
+          {
+            "a": 72,
+            "b": 83
+          },
+          {
+            "a": 73,
+            "b": 84
+          },
+          {
+            "a": 74,
+            "b": 85
+          },
+          {
+            "a": 75,
+            "b": 86
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "type": "balance",
+            "cell": 3,
+            "lean": "etched"
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 1
+          },
+          {
+            "type": "balance",
+            "cell": 28,
+            "lean": "etched"
+          },
+          {
+            "type": "replicas",
+            "cell": 34,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 2
+          },
+          {
+            "type": "balance",
+            "cell": 42,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 56,
+            "lean": "pristine"
+          },
+          {
+            "type": "replicas",
+            "cell": 58,
+            "symbol": 3
+          },
+          {
+            "type": "balance",
+            "cell": 62,
+            "lean": "etched"
+          },
+          {
+            "type": "replicas",
+            "cell": 64,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 70,
+            "symbol": 1
+          },
+          {
+            "type": "balance",
+            "cell": 72,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 93,
+            "lean": "pristine"
+          },
+          {
+            "type": "replicas",
+            "cell": 104,
+            "symbol": 4
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 8,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 7,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 8,
+            "y": 7,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (3)",
+        "Balance",
+        "Replicas"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 8,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 7
+        },
+        {
+          "x": 8,
+          "y": 7
+        }
+      ]
+    }
+  ]
+}

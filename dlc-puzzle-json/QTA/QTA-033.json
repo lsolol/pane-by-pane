@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-033",
+  "source": "dlc-puzzle-screenshots/QTA-033.jpg",
+  "levels": [
+    {
+      "id": "QTA-033",
+      "title": "QTA-033 (5×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          12
+        ],
+        "etched": [
+          6,
+          8,
+          10,
+          14,
+          16,
+          18,
+          22
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 1
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 0,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 8,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 16,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 18,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 24,
+            "value": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (1)",
+        "Bricky",
+        "Area"
+      ]
+    }
+  ]
+}

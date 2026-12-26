@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-015",
+  "source": "dlc-puzzle-screenshots/BAL-015.jpg",
+  "levels": [
+    {
+      "id": "BAL-015",
+      "title": "BAL-015 (8×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          15,
+          16,
+          23,
+          24,
+          31,
+          32,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "clues": [
+          {
+            "type": "boxy"
+          },
+          {
+            "type": "balance",
+            "cell": 12,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 18,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 40,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 47,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Boxy"
+      ]
+    }
+  ]
+}

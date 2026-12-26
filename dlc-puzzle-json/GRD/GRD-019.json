@@ -1,0 +1,397 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-019",
+  "source": "dlc-puzzle-screenshots/GRD-019.jpg",
+  "levels": [
+    {
+      "id": "GRD-019",
+      "title": "GRD-019 (8×8) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "etched": [
+          0,
+          5,
+          7,
+          8,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          21,
+          22,
+          23,
+          24,
+          25,
+          32,
+          33,
+          34,
+          35,
+          36,
+          39,
+          40,
+          41,
+          44,
+          45,
+          46,
+          47,
+          52,
+          53,
+          54,
+          56
+        ],
+        "walls": [
+          {
+            "a": 7,
+            "b": 15
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "min": 1
+          },
+          {
+            "type": "pristineRange",
+            "min": 1
+          },
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 5,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 9,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 11,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 12,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 13,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 14,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 16,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 17,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 18,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 19,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 20,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 22,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 23,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 25,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 26,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 27,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 28,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 29,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 30,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 31,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 32,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 33,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 34,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 35,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 36,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 37,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 38,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 39,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 40,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 41,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 42,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 43,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 44,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 45,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 46,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 47,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 48,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 49,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 50,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 51,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 52,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 53,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 54,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 55,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 56,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 57,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 58,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 59,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 60,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 61,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 62,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 63,
+            "aspect": "tall"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Minimum (1)",
+        "Pristine Minimum (1)",
+        "Submatch",
+        "Calipers"
+      ]
+    }
+  ]
+}

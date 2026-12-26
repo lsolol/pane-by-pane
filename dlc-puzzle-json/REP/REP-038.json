@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-038",
+  "source": "dlc-puzzle-screenshots/REP-038.jpg",
+  "levels": [
+    {
+      "id": "REP-038",
+      "title": "REP-038 (9×7) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          9,
+          53,
+          61,
+          62
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 0
+          },
+          {
+            "type": "fenceShape",
+            "cell": 5,
+            "sides": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 12,
+            "sides": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 0
+          },
+          {
+            "type": "fenceShape",
+            "cell": 16,
+            "sides": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 22,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 24,
+            "sides": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 25,
+            "symbol": 0
+          },
+          {
+            "type": "fenceShape",
+            "cell": 27,
+            "sides": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 35,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 37,
+            "symbol": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 38,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 40,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 41,
+            "symbol": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 46,
+            "sides": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 47,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 49,
+            "symbol": 2
+          },
+          {
+            "type": "fenceShape",
+            "cell": 50,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 54,
+            "sides": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 57,
+            "symbol": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 60,
+            "sides": 7
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas",
+        "Palisade"
+      ]
+    }
+  ]
+}

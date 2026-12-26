@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-023",
+  "source": "dlc-puzzle-screenshots/AFF-023.jpg",
+  "levels": [
+    {
+      "id": "AFF-023",
+      "title": "AFF-023 (6×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 5,
+        "etched": [
+          1,
+          9,
+          12,
+          19,
+          20,
+          22
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 0,
+            "material": "etched",
+            "shape": "0,0;2,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 10,
+            "material": "etched",
+            "shape": "0,0;0,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 21,
+            "material": "etched",
+            "shape": "0,0;1,2"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

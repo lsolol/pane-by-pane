@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-055",
+  "source": "dlc-puzzle-screenshots/MET-055.jpg",
+  "levels": [
+    {
+      "id": "MET-055",
+      "title": "MET-055 (6×8) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 8,
+        "holes": [
+          0,
+          6,
+          8,
+          9,
+          12,
+          14,
+          15,
+          20,
+          21,
+          26,
+          27,
+          42
+        ],
+        "etched": [
+          1,
+          3,
+          5,
+          7,
+          10,
+          17,
+          19,
+          22,
+          24,
+          31,
+          33,
+          35,
+          36,
+          38,
+          40,
+          43,
+          45,
+          47
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "match"
+          },
+          {
+            "type": "boxy"
+          },
+          {
+            "type": "bricky"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Match",
+        "Boxy",
+        "Bricky"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-051",
+  "source": "dlc-puzzle-screenshots/CAL-051.jpg",
+  "levels": [
+    {
+      "id": "CAL-051",
+      "title": "CAL-051 (7×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          42,
+          43,
+          44,
+          46,
+          47,
+          48
+        ],
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "tall"
+          },
+          {
+            "type": "compass",
+            "cell": 10,
+            "up": -1,
+            "down": 1,
+            "left": 1,
+            "right": -1
+          },
+          {
+            "type": "calipers",
+            "cell": 13,
+            "aspect": "tall"
+          },
+          {
+            "type": "compass",
+            "cell": 14,
+            "up": 0,
+            "down": -1,
+            "left": -1,
+            "right": 0
+          },
+          {
+            "type": "compass",
+            "cell": 20,
+            "up": -1,
+            "down": 2,
+            "left": 2,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 21,
+            "up": -1,
+            "down": 4,
+            "left": -1,
+            "right": 4
+          },
+          {
+            "type": "calipers",
+            "cell": 26,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 35,
+            "aspect": "wide"
+          },
+          {
+            "type": "compass",
+            "cell": 40,
+            "up": 3,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "calipers",
+            "cell": 41,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 45,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers",
+        "Compass"
+      ]
+    }
+  ]
+}

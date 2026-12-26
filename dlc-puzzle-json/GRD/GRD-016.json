@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-016",
+  "source": "dlc-puzzle-screenshots/GRD-016.jpg",
+  "levels": [
+    {
+      "id": "GRD-016",
+      "title": "GRD-016 (13×9) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 13,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          9,
+          10,
+          11,
+          12,
+          13,
+          25,
+          26,
+          38
+        ],
+        "etched": [
+          7,
+          15,
+          19,
+          22,
+          29,
+          35,
+          37,
+          41,
+          43,
+          45,
+          47,
+          51,
+          53,
+          57,
+          59,
+          60,
+          69,
+          73,
+          75,
+          79,
+          81,
+          83,
+          85,
+          87,
+          90,
+          91,
+          93,
+          97,
+          107,
+          111,
+          113,
+          115
+        ],
+        "clues": [
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Pristine Non-Boxy",
+        "Precision (5)"
+      ]
+    }
+  ]
+}

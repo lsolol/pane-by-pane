@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-003",
+  "source": "dlc-puzzle-screenshots/SUB-003.jpg",
+  "levels": [
+    {
+      "id": "SUB-003",
+      "title": "SUB-003 (4×5) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 5,
+        "holes": [
+          12,
+          13,
+          15,
+          19
+        ],
+        "etched": [
+          5,
+          8,
+          9,
+          10,
+          14,
+          16,
+          17,
+          18
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Sectioned (2)"
+      ]
+    }
+  ]
+}

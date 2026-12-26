@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-008",
+  "source": "dlc-puzzle-screenshots/MET-008.jpg",
+  "levels": [
+    {
+      "id": "MET-008",
+      "title": "MET-008 (4×4) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "etched": [
+          1,
+          2,
+          5,
+          9,
+          12,
+          13,
+          14,
+          15
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 4,
+            "b": 8
+          },
+          {
+            "a": 5,
+            "b": 9
+          },
+          {
+            "a": 6,
+            "b": 10
+          },
+          {
+            "a": 7,
+            "b": 11
+          }
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1"
+            ]
+          },
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 1,
+              "b": 2
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 5,
+              "b": 9
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 6,
+              "b": 10
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 13,
+              "b": 14
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Meticulous"
+      ]
+    }
+  ]
+}

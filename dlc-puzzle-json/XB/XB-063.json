@@ -1,0 +1,348 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-063",
+  "source": "dlc-puzzle-screenshots/XB-063.jpg",
+  "levels": [
+    {
+      "id": "XB-063",
+      "title": "XB-063 (9×9) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "walls": [
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 12,
+            "b": 21
+          },
+          {
+            "a": 13,
+            "b": 22
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 23,
+            "b": 24
+          },
+          {
+            "a": 14,
+            "b": 23
+          },
+          {
+            "a": 15,
+            "b": 24
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 28,
+            "b": 29
+          },
+          {
+            "a": 19,
+            "b": 28
+          },
+          {
+            "a": 20,
+            "b": 29
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 46,
+            "b": 47
+          },
+          {
+            "a": 37,
+            "b": 46
+          },
+          {
+            "a": 38,
+            "b": 47
+          },
+          {
+            "a": 33,
+            "b": 34
+          },
+          {
+            "a": 42,
+            "b": 43
+          },
+          {
+            "a": 33,
+            "b": 42
+          },
+          {
+            "a": 34,
+            "b": 43
+          },
+          {
+            "a": 51,
+            "b": 52
+          },
+          {
+            "a": 60,
+            "b": 61
+          },
+          {
+            "a": 51,
+            "b": 60
+          },
+          {
+            "a": 52,
+            "b": 61
+          },
+          {
+            "a": 56,
+            "b": 57
+          },
+          {
+            "a": 65,
+            "b": 66
+          },
+          {
+            "a": 56,
+            "b": 65
+          },
+          {
+            "a": 57,
+            "b": 66
+          },
+          {
+            "a": 58,
+            "b": 59
+          },
+          {
+            "a": 67,
+            "b": 68
+          },
+          {
+            "a": 58,
+            "b": 67
+          },
+          {
+            "a": 59,
+            "b": 68
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 28,
+            "b": 37
+          },
+          {
+            "a": 43,
+            "b": 52
+          },
+          {
+            "a": 66,
+            "b": 67
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 3,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 5,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 10,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 16,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 30,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 32,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 36,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 39,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 41,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 44,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 45,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 48,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 50,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 53,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 64,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 70,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 75,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 77,
+            "value": 7
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 6,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 7,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 7,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Minimum (3)",
+        "Size Separation",
+        "Area"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 6
+        },
+        {
+          "x": 3,
+          "y": 7
+        },
+        {
+          "x": 5,
+          "y": 7
+        }
+      ]
+    }
+  ]
+}

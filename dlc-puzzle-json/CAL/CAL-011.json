@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-011",
+  "source": "dlc-puzzle-screenshots/CAL-011.jpg",
+  "levels": [
+    {
+      "id": "CAL-011",
+      "title": "CAL-011 (6×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 5,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          12,
+          18
+        ],
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 22,
+            "aspect": "wide"
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 7,
+              "b": 8
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 21,
+              "b": 22
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers"
+      ]
+    }
+  ]
+}

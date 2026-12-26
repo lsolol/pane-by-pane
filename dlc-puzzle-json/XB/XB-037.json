@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-037",
+  "source": "dlc-puzzle-screenshots/XB-037.jpg",
+  "levels": [
+    {
+      "id": "XB-037",
+      "title": "XB-037 (10×7)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 10,
+        "height": 7,
+        "holes": [
+          0,
+          10,
+          60
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 2,
+            "b": 12
+          },
+          {
+            "a": 3,
+            "b": 13
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 36,
+            "b": 37
+          },
+          {
+            "a": 26,
+            "b": 36
+          },
+          {
+            "a": 27,
+            "b": 37
+          },
+          {
+            "a": 43,
+            "b": 44
+          },
+          {
+            "a": 53,
+            "b": 54
+          },
+          {
+            "a": 43,
+            "b": 53
+          },
+          {
+            "a": 44,
+            "b": 54
+          }
+        ],
+        "clues": [
+          {
+            "type": "rose",
+            "symbolCount": 3,
+            "symbols": [
+              {
+                "cell": 9,
+                "symbol": 0
+              },
+              {
+                "cell": 20,
+                "symbol": 1
+              },
+              {
+                "cell": 21,
+                "symbol": 0
+              },
+              {
+                "cell": 30,
+                "symbol": 1
+              },
+              {
+                "cell": 31,
+                "symbol": 0
+              },
+              {
+                "cell": 40,
+                "symbol": 1
+              },
+              {
+                "cell": 41,
+                "symbol": 2
+              },
+              {
+                "cell": 49,
+                "symbol": 2
+              },
+              {
+                "cell": 50,
+                "symbol": 1
+              },
+              {
+                "cell": 51,
+                "symbol": 2
+              },
+              {
+                "cell": 59,
+                "symbol": 0
+              },
+              {
+                "cell": 69,
+                "symbol": 2
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 5,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Window"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    }
+  ]
+}

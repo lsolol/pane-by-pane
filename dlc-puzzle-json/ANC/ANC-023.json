@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-023",
+  "source": "dlc-puzzle-screenshots/ANC-023.jpg",
+  "levels": [
+    {
+      "id": "ANC-023",
+      "title": "ANC-023 (5×4) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "holes": [
+          5,
+          9,
+          16,
+          19
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 2,
+            "b": 7
+          }
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 0
+          },
+          {
+            "type": "anchor",
+            "cell": 4,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas",
+        "Anchor"
+      ]
+    }
+  ]
+}

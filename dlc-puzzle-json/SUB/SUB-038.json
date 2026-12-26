@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-038",
+  "source": "dlc-puzzle-screenshots/SUB-038.jpg",
+  "levels": [
+    {
+      "id": "SUB-038",
+      "title": "SUB-038 (6×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 4,
+        "holes": [
+          0,
+          5,
+          18,
+          23
+        ],
+        "etched": [
+          1,
+          2,
+          8,
+          9,
+          13,
+          14,
+          15,
+          16,
+          21,
+          22
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 7,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 10,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 12,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 16,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 20,
+            "sides": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Palisade"
+      ]
+    }
+  ]
+}

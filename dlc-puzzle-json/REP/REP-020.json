@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-020",
+  "source": "dlc-puzzle-screenshots/REP-020.jpg",
+  "levels": [
+    {
+      "id": "REP-020",
+      "title": "REP-020 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "clues": [
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 30,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 40,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 43,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Mismatch",
+        "Replicas"
+      ]
+    }
+  ]
+}

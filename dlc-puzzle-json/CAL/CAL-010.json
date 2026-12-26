@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-010",
+  "source": "dlc-puzzle-screenshots/CAL-010.jpg",
+  "levels": [
+    {
+      "id": "CAL-010",
+      "title": "CAL-010 (4×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 5,
+        "etched": [
+          0,
+          1,
+          4,
+          5,
+          8,
+          9,
+          12,
+          13,
+          16,
+          17
+        ],
+        "walls": [
+          {
+            "a": 7,
+            "b": 11
+          }
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 2,
+            "lean": "pristine"
+          },
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 7,
+            "lean": "etched"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Balance",
+        "Calipers"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-033",
+  "source": "dlc-puzzle-screenshots/ANC-033.jpg",
+  "levels": [
+    {
+      "id": "ANC-033",
+      "title": "ANC-033 (7×11) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 7,
+        "height": 11,
+        "holes": [
+          10,
+          16,
+          17,
+          18,
+          24,
+          45,
+          50,
+          54
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1;1,1",
+              "0,0;1,0;2,0;3,0",
+              "0,0;1,0;0,1;1,1"
+            ]
+          },
+          {
+            "type": "anchor",
+            "cell": 8,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 12,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 22,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 26,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 31,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 36,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 40,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 44,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 46,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 49,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 55,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 59,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 72,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 74,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "shape_bank"
+      ]
+    }
+  ]
+}

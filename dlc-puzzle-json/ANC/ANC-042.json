@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-042",
+  "source": "dlc-puzzle-screenshots/ANC-042.jpg",
+  "levels": [
+    {
+      "id": "ANC-042",
+      "title": "ANC-042 (10×10) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 10,
+        "height": 10,
+        "holes": [
+          0,
+          5,
+          6,
+          20,
+          30,
+          40,
+          42,
+          47,
+          50,
+          60,
+          70,
+          71,
+          79,
+          80,
+          81,
+          82,
+          89,
+          90,
+          91,
+          92,
+          93,
+          97,
+          98,
+          99
+        ],
+        "walls": [
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 25,
+            "b": 35
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 53,
+            "b": 54
+          },
+          {
+            "a": 85,
+            "b": 86
+          },
+          {
+            "a": 11,
+            "b": 21
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "anchor",
+            "cell": 11,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 12,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 38,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 39,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 53,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 54,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 85,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 86,
+            "side": "left"
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 11,
+              "b": 12
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 38,
+              "b": 39
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 53,
+              "b": 54
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 85,
+              "b": 86
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)"
+      ]
+    }
+  ]
+}

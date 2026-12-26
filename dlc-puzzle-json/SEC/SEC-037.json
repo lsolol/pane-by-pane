@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-037",
+  "source": "dlc-puzzle-screenshots/SEC-037.jpg",
+  "levels": [
+    {
+      "id": "SEC-037",
+      "title": "SEC-037 (10×10) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 10,
+        "height": 10,
+        "etched": [
+          0,
+          9,
+          11,
+          13,
+          16,
+          18,
+          22,
+          32,
+          33,
+          35,
+          37,
+          51,
+          54,
+          56,
+          57,
+          62,
+          64,
+          68,
+          81,
+          83,
+          84,
+          85,
+          86,
+          90,
+          99
+        ],
+        "walls": [
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 21,
+            "b": 31
+          },
+          {
+            "a": 51,
+            "b": 61
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 5
+          },
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "bricky"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (5)",
+        "Loopy",
+        "Bricky"
+      ]
+    }
+  ]
+}

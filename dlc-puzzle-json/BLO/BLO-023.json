@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-023",
+  "source": "dlc-puzzle-screenshots/BLO-023.jpg",
+  "levels": [
+    {
+      "id": "BLO-023",
+      "title": "BLO-023 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          9,
+          11,
+          15,
+          19,
+          29,
+          33,
+          37,
+          39
+        ],
+        "clues": [
+          {
+            "type": "nonBoxy"
+          },
+          {
+            "type": "balloon",
+            "cell": 3,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 6,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 18,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 36,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 38,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Non-Boxy"
+      ]
+    }
+  ]
+}

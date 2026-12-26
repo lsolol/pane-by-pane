@@ -1,0 +1,292 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-049",
+  "source": "dlc-puzzle-screenshots/QTA-049.jpg",
+  "levels": [
+    {
+      "id": "QTA-049",
+      "title": "QTA-049 (10×15) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 10,
+        "height": 15,
+        "holes": [
+          0,
+          1,
+          8,
+          9,
+          10,
+          19,
+          34,
+          43,
+          44,
+          45,
+          50,
+          51,
+          52,
+          53,
+          54,
+          60,
+          61,
+          62,
+          63,
+          69,
+          70,
+          71,
+          72,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          103,
+          104,
+          105,
+          114,
+          130,
+          139,
+          140,
+          141,
+          148,
+          149
+        ],
+        "etched": [
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          21,
+          22,
+          27,
+          28,
+          31,
+          38,
+          48,
+          57,
+          58,
+          66,
+          67,
+          75,
+          76,
+          86,
+          87,
+          97,
+          98,
+          108,
+          111,
+          118,
+          121,
+          122,
+          127,
+          128,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 12,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 13,
+            "sides": 10
+          },
+          {
+            "type": "areaNumber",
+            "cell": 14,
+            "value": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 15,
+            "sides": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 16,
+            "value": 13
+          },
+          {
+            "type": "fenceShape",
+            "cell": 17,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 21,
+            "sides": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 22,
+            "value": 8
+          },
+          {
+            "type": "fenceShape",
+            "cell": 27,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 28,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 31,
+            "sides": 14
+          },
+          {
+            "type": "areaNumber",
+            "cell": 38,
+            "value": 9
+          },
+          {
+            "type": "fenceShape",
+            "cell": 48,
+            "sides": 14
+          },
+          {
+            "type": "areaNumber",
+            "cell": 57,
+            "value": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 58,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 66,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 67,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 75,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 76,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 86,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 87,
+            "sides": 14
+          },
+          {
+            "type": "areaNumber",
+            "cell": 97,
+            "value": 12
+          },
+          {
+            "type": "fenceShape",
+            "cell": 98,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 108,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 111,
+            "sides": 14
+          },
+          {
+            "type": "areaNumber",
+            "cell": 118,
+            "value": 11
+          },
+          {
+            "type": "fenceShape",
+            "cell": 121,
+            "sides": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 122,
+            "value": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 127,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 128,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 132,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 133,
+            "sides": 14
+          },
+          {
+            "type": "areaNumber",
+            "cell": 134,
+            "value": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 135,
+            "sides": 14
+          },
+          {
+            "type": "areaNumber",
+            "cell": 136,
+            "value": 6
+          },
+          {
+            "type": "fenceShape",
+            "cell": 137,
+            "sides": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (3)",
+        "Palisade",
+        "Area"
+      ]
+    }
+  ]
+}

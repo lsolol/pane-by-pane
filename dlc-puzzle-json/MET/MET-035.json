@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-035",
+  "source": "dlc-puzzle-screenshots/MET-035.jpg",
+  "levels": [
+    {
+      "id": "MET-035",
+      "title": "MET-035 (9×7) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 7,
+        "etched": [
+          0,
+          1,
+          2,
+          4,
+          6,
+          10,
+          11,
+          12,
+          17,
+          27,
+          29,
+          31,
+          33,
+          43,
+          50,
+          52,
+          56,
+          59
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "etchedPrecision",
+            "count": 1
+          },
+          {
+            "type": "range",
+            "max": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mismatch",
+        "Etched Precision (1)",
+        "Maximum (4)"
+      ]
+    }
+  ]
+}

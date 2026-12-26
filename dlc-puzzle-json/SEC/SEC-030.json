@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-030",
+  "source": "dlc-puzzle-screenshots/SEC-030.jpg",
+  "levels": [
+    {
+      "id": "SEC-030",
+      "title": "SEC-030 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "etched": [
+          0,
+          9,
+          12
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 3,
+                "symbol": 0
+              },
+              {
+                "cell": 6,
+                "symbol": 0
+              },
+              {
+                "cell": 15,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Rose Windows"
+      ]
+    }
+  ]
+}

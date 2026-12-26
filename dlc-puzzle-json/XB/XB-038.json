@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-038",
+  "source": "dlc-puzzle-screenshots/XB-038.jpg",
+  "levels": [
+    {
+      "id": "XB-038",
+      "title": "XB-038 (8×8)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          7,
+          23,
+          31,
+          47,
+          55,
+          56,
+          59,
+          62,
+          63
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 1,
+            "b": 9
+          },
+          {
+            "a": 2,
+            "b": 10
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 36,
+            "b": 37
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 17,
+            "b": 25
+          },
+          {
+            "a": 21,
+            "b": 29
+          },
+          {
+            "a": 25,
+            "b": 33
+          },
+          {
+            "a": 27,
+            "b": 35
+          },
+          {
+            "a": 42,
+            "b": 50
+          },
+          {
+            "a": 44,
+            "b": 52
+          },
+          {
+            "a": 53,
+            "b": 61
+          },
+          {
+            "a": 50,
+            "b": 58
+          }
+        ],
+        "clues": [
+          {
+            "type": "rose",
+            "symbolCount": 3,
+            "symbols": [
+              {
+                "cell": 15,
+                "symbol": 0
+              },
+              {
+                "cell": 39,
+                "symbol": 1
+              },
+              {
+                "cell": 57,
+                "symbol": 0
+              },
+              {
+                "cell": 58,
+                "symbol": 2
+              },
+              {
+                "cell": 60,
+                "symbol": 1
+              },
+              {
+                "cell": 61,
+                "symbol": 2
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 1,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Window"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    }
+  ]
+}

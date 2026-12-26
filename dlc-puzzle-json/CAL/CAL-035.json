@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-035",
+  "source": "dlc-puzzle-screenshots/CAL-035.jpg",
+  "levels": [
+    {
+      "id": "CAL-035",
+      "title": "CAL-035 (5×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 6,
+        "holes": [
+          4,
+          9,
+          20,
+          25
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "tall"
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 1
+          },
+          {
+            "type": "calipers",
+            "cell": 14,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "tall"
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 0
+          },
+          {
+            "type": "calipers",
+            "cell": 29,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas",
+        "Calipers"
+      ]
+    }
+  ]
+}

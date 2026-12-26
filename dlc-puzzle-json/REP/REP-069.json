@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-069",
+  "source": "dlc-puzzle-screenshots/REP-069.jpg",
+  "levels": [
+    {
+      "id": "REP-069",
+      "title": "REP-069 (11×9) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 11,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          3,
+          4,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          15,
+          18,
+          21,
+          76,
+          77,
+          81,
+          87,
+          88,
+          89,
+          92,
+          93,
+          97,
+          98
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 34,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 35,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 37,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 40,
+            "symbol": 8
+          },
+          {
+            "type": "replicas",
+            "cell": 41,
+            "symbol": 9
+          },
+          {
+            "type": "replicas",
+            "cell": 54,
+            "symbol": 10
+          },
+          {
+            "type": "replicas",
+            "cell": 57,
+            "symbol": 11
+          },
+          {
+            "type": "replicas",
+            "cell": 66,
+            "symbol": 12
+          },
+          {
+            "type": "replicas",
+            "cell": 71,
+            "symbol": 13
+          },
+          {
+            "type": "replicas",
+            "cell": 74,
+            "symbol": 14
+          },
+          {
+            "type": "replicas",
+            "cell": 78,
+            "symbol": 15
+          },
+          {
+            "type": "replicas",
+            "cell": 80,
+            "symbol": 16
+          },
+          {
+            "type": "replicas",
+            "cell": 83,
+            "symbol": 17
+          },
+          {
+            "type": "replicas",
+            "cell": 96,
+            "symbol": 18
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)",
+        "Replicas"
+      ]
+    }
+  ]
+}

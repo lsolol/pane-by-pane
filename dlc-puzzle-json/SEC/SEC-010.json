@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-010",
+  "source": "dlc-puzzle-screenshots/SEC-010.jpg",
+  "levels": [
+    {
+      "id": "SEC-010",
+      "title": "SEC-010 (6×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 5,
+        "etched": [
+          0,
+          1,
+          5,
+          9,
+          15,
+          19,
+          22,
+          26
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "fenceShape",
+            "cell": 26,
+            "sides": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Palisade"
+      ]
+    }
+  ]
+}

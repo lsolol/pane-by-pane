@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-027",
+  "source": "dlc-puzzle-screenshots/MET-027.jpg",
+  "levels": [
+    {
+      "id": "MET-027",
+      "title": "MET-027 (5×5) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          0,
+          1,
+          23,
+          24
+        ],
+        "etched": [
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          10,
+          11,
+          13,
+          15,
+          16
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Replicas"
+      ]
+    }
+  ]
+}

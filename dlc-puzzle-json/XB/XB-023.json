@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-023",
+  "source": "dlc-puzzle-screenshots/XB-023.jpg",
+  "levels": [
+    {
+      "id": "XB-023",
+      "title": "XB-023 (6×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          0,
+          8,
+          9,
+          13,
+          16,
+          19,
+          22,
+          26,
+          27
+        ],
+        "cornerBridges": [
+          {
+            "a": 7,
+            "b": 14
+          },
+          {
+            "a": 10,
+            "b": 15
+          },
+          {
+            "a": 20,
+            "b": 25
+          },
+          {
+            "a": 21,
+            "b": 28
+          }
+        ],
+        "clues": [
+          {
+            "type": "areaNumber",
+            "cell": 2,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 5,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 6,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 17,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 32,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 35,
+            "value": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Area"
+      ],
+      "cornerBridges": [
+        {
+          "a": 7,
+          "b": 14
+        },
+        {
+          "a": 10,
+          "b": 15
+        },
+        {
+          "a": 20,
+          "b": 25
+        },
+        {
+          "a": 21,
+          "b": 28
+        }
+      ]
+    }
+  ]
+}

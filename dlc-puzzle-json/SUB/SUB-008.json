@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-008",
+  "source": "dlc-puzzle-screenshots/SUB-008.jpg",
+  "levels": [
+    {
+      "id": "SUB-008",
+      "title": "SUB-008 (5×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          6
+        ],
+        "etched": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          12,
+          16,
+          17
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Precision (4)"
+      ]
+    }
+  ]
+}

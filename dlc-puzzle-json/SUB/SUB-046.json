@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-046",
+  "source": "dlc-puzzle-screenshots/SUB-046.jpg",
+  "levels": [
+    {
+      "id": "SUB-046",
+      "title": "SUB-046 (6×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 5,
+        "holes": [
+          0,
+          1,
+          2,
+          27,
+          28,
+          29
+        ],
+        "etched": [
+          3,
+          4,
+          5,
+          8,
+          9,
+          14,
+          15,
+          20,
+          21,
+          24,
+          25,
+          26
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 4,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 9,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 14,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 19,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 24,
+            "value": 6
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Sectioned (2)",
+        "Area"
+      ]
+    }
+  ]
+}

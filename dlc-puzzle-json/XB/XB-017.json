@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-017",
+  "source": "dlc-puzzle-screenshots/XB-017.jpg",
+  "levels": [
+    {
+      "id": "XB-017",
+      "title": "XB-017 (4×7)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 4,
+        "height": 7,
+        "holes": [
+          3,
+          23,
+          24,
+          27
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          },
+          {
+            "a": 4,
+            "b": 5
+          },
+          {
+            "a": 0,
+            "b": 4
+          },
+          {
+            "a": 1,
+            "b": 5
+          },
+          {
+            "a": 2,
+            "b": 6
+          },
+          {
+            "a": 6,
+            "b": 7
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 6,
+            "b": 10
+          },
+          {
+            "a": 7,
+            "b": 11
+          },
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 8,
+            "b": 12
+          },
+          {
+            "a": 9,
+            "b": 13
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 14,
+            "b": 18
+          },
+          {
+            "a": 15,
+            "b": 19
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 16,
+            "b": 20
+          },
+          {
+            "a": 17,
+            "b": 21
+          },
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 21,
+            "b": 25
+          },
+          {
+            "a": 22,
+            "b": 26
+          }
+        ],
+        "clues": [
+          {
+            "type": "difference",
+            "edge": {
+              "a": 25,
+              "b": 26
+            },
+            "value": 0
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 6,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Difference"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 1,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 1,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 6
+        }
+      ]
+    }
+  ]
+}

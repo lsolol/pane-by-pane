@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-004",
+  "source": "dlc-puzzle-screenshots/ANC-004.jpg",
+  "levels": [
+    {
+      "id": "ANC-004",
+      "title": "ANC-004 (4×5) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 5,
+        "holes": [
+          3,
+          7,
+          16
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 4
+          },
+          {
+            "a": 6,
+            "b": 10
+          },
+          {
+            "a": 13,
+            "b": 17
+          },
+          {
+            "a": 14,
+            "b": 18
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 14,
+            "b": 15
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 10,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 11,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 13,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 17,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Anchor"
+      ]
+    }
+  ]
+}

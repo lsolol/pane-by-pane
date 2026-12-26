@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-056",
+  "source": "dlc-puzzle-screenshots/EBX-056.jpg",
+  "levels": [
+    {
+      "id": "EBX-056",
+      "title": "EBX-056 (9×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          10,
+          11,
+          12,
+          15,
+          16,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          30,
+          31,
+          32,
+          33,
+          34,
+          37,
+          38,
+          39,
+          43,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          55,
+          56,
+          57,
+          60,
+          61,
+          64,
+          66,
+          67,
+          68,
+          69,
+          70
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 5,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 20,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 22,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 24,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 27,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 38,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 40,
+            "sides": 0
+          },
+          {
+            "type": "fenceShape",
+            "cell": 42,
+            "sides": 2
+          },
+          {
+            "type": "fenceShape",
+            "cell": 53,
+            "sides": 2
+          },
+          {
+            "type": "fenceShape",
+            "cell": 56,
+            "sides": 2
+          },
+          {
+            "type": "fenceShape",
+            "cell": 58,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 60,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 75,
+            "sides": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Loopy",
+        "Bricky"
+      ]
+    }
+  ]
+}

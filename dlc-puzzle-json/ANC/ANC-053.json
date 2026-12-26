@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-053",
+  "source": "dlc-puzzle-screenshots/ANC-053.jpg",
+  "levels": [
+    {
+      "id": "ANC-053",
+      "title": "ANC-053 (9×9) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          8,
+          9,
+          17,
+          18,
+          26,
+          30,
+          32,
+          48,
+          50,
+          54,
+          62,
+          63,
+          71,
+          72,
+          73,
+          74,
+          78,
+          79,
+          80
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 3,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 5,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 11,
+            "side": "down"
+          },
+          {
+            "type": "compass",
+            "cell": 13,
+            "up": -1,
+            "down": -1,
+            "left": 6,
+            "right": 1
+          },
+          {
+            "type": "anchor",
+            "cell": 15,
+            "side": "down"
+          },
+          {
+            "type": "compass",
+            "cell": 20,
+            "up": -1,
+            "down": 0,
+            "left": -1,
+            "right": 0
+          },
+          {
+            "type": "compass",
+            "cell": 22,
+            "up": -1,
+            "down": 2,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 24,
+            "up": 0,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "anchor",
+            "cell": 29,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 33,
+            "side": "down"
+          },
+          {
+            "type": "compass",
+            "cell": 37,
+            "up": 1,
+            "down": -1,
+            "left": 2,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 39,
+            "up": -1,
+            "down": -1,
+            "left": 1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 40,
+            "up": -1,
+            "down": -1,
+            "left": 4,
+            "right": 3
+          },
+          {
+            "type": "compass",
+            "cell": 41,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 2
+          },
+          {
+            "type": "compass",
+            "cell": 43,
+            "up": 1,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "anchor",
+            "cell": 47,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 51,
+            "side": "up"
+          },
+          {
+            "type": "compass",
+            "cell": 64,
+            "up": 3,
+            "down": -1,
+            "left": -1,
+            "right": 3
+          },
+          {
+            "type": "anchor",
+            "cell": 65,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 69,
+            "side": "up"
+          },
+          {
+            "type": "compass",
+            "cell": 70,
+            "up": 1,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "anchor",
+            "cell": 75,
+            "side": "up"
+          },
+          {
+            "type": "compass",
+            "cell": 76,
+            "up": 2,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "anchor",
+            "cell": 77,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

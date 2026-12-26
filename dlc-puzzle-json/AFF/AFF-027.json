@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-027",
+  "source": "dlc-puzzle-screenshots/AFF-027.jpg",
+  "levels": [
+    {
+      "id": "AFF-027",
+      "title": "AFF-027 (4×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 4,
+        "height": 7,
+        "holes": [
+          27
+        ],
+        "etched": [
+          1,
+          5,
+          6,
+          7,
+          11,
+          13,
+          14,
+          15
+        ],
+        "clues": [
+          {
+            "type": "polyomino",
+            "cell": 4,
+            "shape": "0,0;0,1;0,2;1,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 7,
+            "material": "pristine",
+            "shape": "0,0;0,1;0,2;1,2"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 11,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 13,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 14,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 15,
+            "sides": 3
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 16,
+            "material": "etched",
+            "shape": "0,0;0,1;0,2;1,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 19,
+            "shape": "0,0;0,1;0,2;1,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 20,
+            "shape": "0,0;0,1;0,2;1,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 23,
+            "shape": "0,0;0,1;0,2;1,2"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-068",
+  "source": "dlc-puzzle-screenshots/REP-068.jpg",
+  "levels": [
+    {
+      "id": "REP-068",
+      "title": "REP-068 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "walls": [
+          {
+            "a": 14,
+            "b": 20
+          },
+          {
+            "a": 21,
+            "b": 27
+          },
+          {
+            "a": 28,
+            "b": 29
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 23,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 34,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (3)",
+        "Replicas"
+      ]
+    }
+  ]
+}

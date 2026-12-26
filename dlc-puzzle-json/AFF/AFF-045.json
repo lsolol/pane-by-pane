@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-045",
+  "source": "dlc-puzzle-screenshots/AFF-045.jpg",
+  "levels": [
+    {
+      "id": "AFF-045",
+      "title": "AFF-045 (8×7) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 7,
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          8,
+          9,
+          10,
+          11,
+          16,
+          17,
+          18,
+          19,
+          24,
+          25,
+          26,
+          27,
+          32,
+          33,
+          34,
+          35,
+          40,
+          41,
+          42,
+          43,
+          48,
+          49,
+          50,
+          51
+        ],
+        "clues": [
+          {
+            "type": "areaAffinity",
+            "cell": 17,
+            "material": "pristine",
+            "value": 7
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 19,
+            "material": "pristine",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 21,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 28,
+            "material": "etched",
+            "value": 10
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 31,
+            "material": "etched",
+            "value": 11
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 33,
+            "material": "pristine",
+            "value": 10
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 35,
+            "material": "pristine",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 38,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 1,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 3,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 4,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 5,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 6,
+            "count": 2
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

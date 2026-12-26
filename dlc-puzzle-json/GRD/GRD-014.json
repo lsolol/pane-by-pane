@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-014",
+  "source": "dlc-puzzle-screenshots/GRD-014.jpg",
+  "levels": [
+    {
+      "id": "GRD-014",
+      "title": "GRD-014 (7×9) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 7,
+        "height": 9,
+        "walls": [
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 9,
+            "b": 16
+          },
+          {
+            "a": 10,
+            "b": 17
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 25,
+            "b": 32
+          },
+          {
+            "a": 26,
+            "b": 33
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 45,
+            "b": 46
+          },
+          {
+            "a": 38,
+            "b": 45
+          },
+          {
+            "a": 39,
+            "b": 46
+          },
+          {
+            "a": 43,
+            "b": 44
+          },
+          {
+            "a": 50,
+            "b": 51
+          },
+          {
+            "a": 43,
+            "b": 50
+          },
+          {
+            "a": 44,
+            "b": 51
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 3,
+            "side": "down"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 8,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 12,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 23,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 27,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 40,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 49,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 54,
+            "sides": 5
+          },
+          {
+            "type": "anchor",
+            "cell": 59,
+            "side": "up"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 2,
+            "symbols": [
+              {
+                "cell": 0,
+                "symbol": 0
+              },
+              {
+                "cell": 6,
+                "symbol": 1
+              },
+              {
+                "cell": 14,
+                "symbol": 0
+              },
+              {
+                "cell": 20,
+                "symbol": 1
+              },
+              {
+                "cell": 28,
+                "symbol": 0
+              },
+              {
+                "cell": 34,
+                "symbol": 1
+              },
+              {
+                "cell": 42,
+                "symbol": 0
+              },
+              {
+                "cell": 48,
+                "symbol": 1
+              },
+              {
+                "cell": 56,
+                "symbol": 0
+              },
+              {
+                "cell": 62,
+                "symbol": 1
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 6,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 7,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Window",
+        "Anchor",
+        "Palisade"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 7
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-048",
+  "source": "dlc-puzzle-screenshots/AFF-048.jpg",
+  "levels": [
+    {
+      "id": "AFF-048",
+      "title": "AFF-048 (6×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "etched": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          13,
+          16,
+          19,
+          22,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          34,
+          35
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 12,
+            "b": 18
+          },
+          {
+            "a": 17,
+            "b": 23
+          },
+          {
+            "a": 32,
+            "b": 33
+          }
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 2,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 3,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 12,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 17,
+            "material": "etched",
+            "shape": "0,0;1,0;2,0;1,1"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 18,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 23,
+            "material": "etched",
+            "shape": "0,0;1,0;2,0;1,1"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 32,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 33,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 2,
+              "b": 3
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 12,
+              "b": 18
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 17,
+              "b": 23
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 32,
+              "b": 33
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

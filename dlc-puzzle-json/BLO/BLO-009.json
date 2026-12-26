@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-009",
+  "source": "dlc-puzzle-screenshots/BLO-009.jpg",
+  "levels": [
+    {
+      "id": "BLO-009",
+      "title": "BLO-009 (5×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          0,
+          1,
+          12,
+          23,
+          24
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "balloon",
+            "cell": 7,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 19,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)"
+      ]
+    }
+  ]
+}

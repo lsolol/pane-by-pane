@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-012",
+  "source": "dlc-puzzle-screenshots/SEC-012.jpg",
+  "levels": [
+    {
+      "id": "SEC-012",
+      "title": "SEC-012 (6×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          0,
+          5,
+          8,
+          16,
+          19,
+          27,
+          30,
+          35
+        ],
+        "etched": [
+          4,
+          7,
+          9,
+          12,
+          14,
+          15,
+          17,
+          20,
+          21,
+          31,
+          33,
+          34
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "range",
+            "max": 4
+          },
+          {
+            "type": "mismatch"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Maximum (4)",
+        "Mismatch"
+      ]
+    }
+  ]
+}

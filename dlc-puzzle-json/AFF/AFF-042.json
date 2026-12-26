@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-042",
+  "source": "dlc-puzzle-screenshots/AFF-042.jpg",
+  "levels": [
+    {
+      "id": "AFF-042",
+      "title": "AFF-042 (5×5) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          16
+        ],
+        "etched": [
+          10,
+          12,
+          13,
+          15,
+          17,
+          20
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 0,
+            "material": "etched",
+            "shape": "0,0;2,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 1,
+            "material": "etched",
+            "shape": "0,0;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 2,
+            "material": "etched",
+            "shape": "0,0;1,0"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

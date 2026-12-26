@@ -1,0 +1,647 @@
+{
+  "version": 1,
+  "name": "Lunar Lights FIN-005",
+  "source": "dlc-puzzle-screenshots/FIN-005.jpg",
+  "levels": [
+    {
+      "id": "FIN-005",
+      "title": "FIN-005 (14×14) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 14,
+        "height": 14,
+        "etched": [
+          3,
+          4,
+          8,
+          11,
+          13,
+          17,
+          18,
+          22,
+          25,
+          27,
+          32,
+          36,
+          38,
+          39,
+          40,
+          41,
+          42,
+          47,
+          51,
+          52,
+          55,
+          56,
+          57,
+          58,
+          65,
+          68,
+          69,
+          78,
+          81,
+          82,
+          83,
+          87,
+          88,
+          91,
+          92,
+          95,
+          97,
+          98,
+          99,
+          100,
+          103,
+          104,
+          108,
+          111,
+          112,
+          113,
+          114,
+          118,
+          122,
+          125,
+          129,
+          133,
+          134,
+          137,
+          138,
+          139,
+          144,
+          148,
+          151,
+          152,
+          153,
+          154,
+          156,
+          159,
+          163,
+          164,
+          167,
+          168,
+          170,
+          173,
+          174,
+          177,
+          178,
+          181,
+          182,
+          184,
+          191,
+          192,
+          195
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 15
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 12,
+            "b": 26
+          },
+          {
+            "a": 26,
+            "b": 40
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 40,
+            "b": 54
+          },
+          {
+            "a": 54,
+            "b": 68
+          },
+          {
+            "a": 54,
+            "b": 55
+          },
+          {
+            "a": 155,
+            "b": 169
+          },
+          {
+            "a": 168,
+            "b": 169
+          },
+          {
+            "a": 169,
+            "b": 183
+          },
+          {
+            "a": 179,
+            "b": 180
+          },
+          {
+            "a": 180,
+            "b": 194
+          },
+          {
+            "a": 180,
+            "b": 181
+          },
+          {
+            "a": 30,
+            "b": 44
+          },
+          {
+            "a": 31,
+            "b": 45
+          },
+          {
+            "a": 30,
+            "b": 31
+          },
+          {
+            "a": 44,
+            "b": 45
+          },
+          {
+            "a": 36,
+            "b": 50
+          },
+          {
+            "a": 37,
+            "b": 51
+          },
+          {
+            "a": 36,
+            "b": 37
+          },
+          {
+            "a": 50,
+            "b": 51
+          },
+          {
+            "a": 62,
+            "b": 76
+          },
+          {
+            "a": 63,
+            "b": 77
+          },
+          {
+            "a": 62,
+            "b": 63
+          },
+          {
+            "a": 76,
+            "b": 77
+          },
+          {
+            "a": 66,
+            "b": 80
+          },
+          {
+            "a": 67,
+            "b": 81
+          },
+          {
+            "a": 66,
+            "b": 67
+          },
+          {
+            "a": 80,
+            "b": 81
+          },
+          {
+            "a": 116,
+            "b": 130
+          },
+          {
+            "a": 117,
+            "b": 131
+          },
+          {
+            "a": 116,
+            "b": 117
+          },
+          {
+            "a": 130,
+            "b": 131
+          },
+          {
+            "a": 122,
+            "b": 136
+          },
+          {
+            "a": 123,
+            "b": 137
+          },
+          {
+            "a": 122,
+            "b": 123
+          },
+          {
+            "a": 136,
+            "b": 137
+          },
+          {
+            "a": 142,
+            "b": 156
+          },
+          {
+            "a": 143,
+            "b": 157
+          },
+          {
+            "a": 142,
+            "b": 143
+          },
+          {
+            "a": 156,
+            "b": 157
+          },
+          {
+            "a": 146,
+            "b": 160
+          },
+          {
+            "a": 147,
+            "b": 161
+          },
+          {
+            "a": 146,
+            "b": 147
+          },
+          {
+            "a": 160,
+            "b": 161
+          },
+          {
+            "a": 50,
+            "b": 64
+          },
+          {
+            "a": 78,
+            "b": 92
+          },
+          {
+            "a": 51,
+            "b": 65
+          },
+          {
+            "a": 79,
+            "b": 93
+          },
+          {
+            "a": 63,
+            "b": 64
+          },
+          {
+            "a": 65,
+            "b": 66
+          },
+          {
+            "a": 77,
+            "b": 78
+          },
+          {
+            "a": 79,
+            "b": 80
+          },
+          {
+            "a": 100,
+            "b": 114
+          },
+          {
+            "a": 128,
+            "b": 142
+          },
+          {
+            "a": 101,
+            "b": 115
+          },
+          {
+            "a": 129,
+            "b": 143
+          },
+          {
+            "a": 113,
+            "b": 114
+          },
+          {
+            "a": 115,
+            "b": 116
+          },
+          {
+            "a": 127,
+            "b": 128
+          },
+          {
+            "a": 129,
+            "b": 130
+          },
+          {
+            "a": 104,
+            "b": 118
+          },
+          {
+            "a": 132,
+            "b": 146
+          },
+          {
+            "a": 105,
+            "b": 119
+          },
+          {
+            "a": 133,
+            "b": 147
+          },
+          {
+            "a": 117,
+            "b": 118
+          },
+          {
+            "a": 119,
+            "b": 120
+          },
+          {
+            "a": 131,
+            "b": 132
+          },
+          {
+            "a": 133,
+            "b": 134
+          },
+          {
+            "a": 60,
+            "b": 61
+          },
+          {
+            "a": 74,
+            "b": 75
+          },
+          {
+            "a": 94,
+            "b": 108
+          },
+          {
+            "a": 112,
+            "b": 126
+          },
+          {
+            "a": 138,
+            "b": 152
+          },
+          {
+            "a": 150,
+            "b": 164
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 4
+          },
+          {
+            "type": "calipers",
+            "cell": 5,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "tall"
+          },
+          {
+            "type": "anchor",
+            "cell": 15,
+            "side": "down"
+          },
+          {
+            "type": "calipers",
+            "cell": 19,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 25,
+            "aspect": "tall"
+          },
+          {
+            "type": "anchor",
+            "cell": 26,
+            "side": "left"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 29,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "calipers",
+            "cell": 33,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 34,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 35,
+            "aspect": "tall"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 42,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "calipers",
+            "cell": 53,
+            "aspect": "wide"
+          },
+          {
+            "type": "anchor",
+            "cell": 54,
+            "side": "left"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 58,
+            "material": "pristine",
+            "value": 6
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 59,
+            "material": "pristine",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 72,
+            "material": "etched",
+            "value": 6
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 73,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 96,
+            "material": "etched",
+            "value": 8
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 110,
+            "material": "pristine",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 166,
+            "material": "pristine",
+            "value": 3
+          },
+          {
+            "type": "anchor",
+            "cell": 169,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 170,
+            "side": "left"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 173,
+            "material": "etched",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 175,
+            "material": "pristine",
+            "value": 3
+          },
+          {
+            "type": "anchor",
+            "cell": 180,
+            "side": "up"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 9,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 11,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 9,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 11,
+            "y": 9,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 11,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 11,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (4)",
+        "Calipers",
+        "Anchor",
+        "Area Affinity"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 9,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 5
+        },
+        {
+          "x": 11,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 9
+        },
+        {
+          "x": 11,
+          "y": 9
+        },
+        {
+          "x": 3,
+          "y": 11
+        },
+        {
+          "x": 7,
+          "y": 11
+        }
+      ]
+    }
+  ]
+}

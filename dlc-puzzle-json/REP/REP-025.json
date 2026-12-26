@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-025",
+  "source": "dlc-puzzle-screenshots/REP-025.jpg",
+  "levels": [
+    {
+      "id": "REP-025",
+      "title": "REP-025 (3×3) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 3,
+        "height": 3,
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas"
+      ]
+    }
+  ]
+}

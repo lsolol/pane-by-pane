@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-047",
+  "source": "dlc-puzzle-screenshots/BLO-047.jpg",
+  "levels": [
+    {
+      "id": "BLO-047",
+      "title": "BLO-047 (11×10) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 11,
+        "height": 10,
+        "holes": [
+          0,
+          1,
+          2,
+          5,
+          11,
+          12,
+          20,
+          26,
+          50,
+          52,
+          57,
+          59,
+          83,
+          89,
+          97,
+          98,
+          104,
+          107,
+          108,
+          109
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 9,
+            "max": 9
+          },
+          {
+            "type": "balloon",
+            "cell": 25,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 40,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 67,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 69,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 72,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 84,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 87,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 90,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 101,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (9)"
+      ]
+    }
+  ]
+}

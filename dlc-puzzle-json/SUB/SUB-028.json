@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-028",
+  "source": "dlc-puzzle-screenshots/SUB-028.jpg",
+  "levels": [
+    {
+      "id": "SUB-028",
+      "title": "SUB-028 (8×8) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          15,
+          16,
+          17,
+          18,
+          19,
+          23,
+          31,
+          35,
+          39,
+          40,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          51,
+          52,
+          53,
+          56,
+          57
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 0,
+            "value": 24
+          },
+          {
+            "type": "areaNumber",
+            "cell": 7,
+            "value": 18
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Sectioned (2)",
+        "Area"
+      ]
+    }
+  ]
+}

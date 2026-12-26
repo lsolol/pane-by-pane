@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-033",
+  "source": "dlc-puzzle-screenshots/BAL-033.jpg",
+  "levels": [
+    {
+      "id": "BAL-033",
+      "title": "BAL-033 (5×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 7,
+        "etched": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          24,
+          26,
+          28,
+          30,
+          32,
+          34
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 1,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 3,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 5,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 7,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 9,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 11,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 13,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 15,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 17,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 19,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 21,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 23,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 25,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 27,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 29,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 31,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 33,
+            "lean": "pristine"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 3,
+            "symbols": [
+              {
+                "cell": 0,
+                "symbol": 0
+              },
+              {
+                "cell": 2,
+                "symbol": 1
+              },
+              {
+                "cell": 4,
+                "symbol": 1
+              },
+              {
+                "cell": 6,
+                "symbol": 0
+              },
+              {
+                "cell": 8,
+                "symbol": 0
+              },
+              {
+                "cell": 10,
+                "symbol": 2
+              },
+              {
+                "cell": 12,
+                "symbol": 2
+              },
+              {
+                "cell": 14,
+                "symbol": 2
+              },
+              {
+                "cell": 16,
+                "symbol": 1
+              },
+              {
+                "cell": 18,
+                "symbol": 1
+              },
+              {
+                "cell": 20,
+                "symbol": 2
+              },
+              {
+                "cell": 22,
+                "symbol": 2
+              },
+              {
+                "cell": 24,
+                "symbol": 2
+              },
+              {
+                "cell": 26,
+                "symbol": 0
+              },
+              {
+                "cell": 28,
+                "symbol": 0
+              },
+              {
+                "cell": 30,
+                "symbol": 1
+              },
+              {
+                "cell": 32,
+                "symbol": 1
+              },
+              {
+                "cell": 34,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Windows",
+        "Balance"
+      ]
+    }
+  ]
+}

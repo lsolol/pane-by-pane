@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-050",
+  "source": "dlc-puzzle-screenshots/ANC-050.jpg",
+  "levels": [
+    {
+      "id": "ANC-050",
+      "title": "ANC-050 (9×9) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          7,
+          8,
+          9,
+          17,
+          20,
+          22,
+          24,
+          38,
+          40,
+          42,
+          56,
+          58,
+          60,
+          63,
+          71,
+          72,
+          73,
+          79,
+          80
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "type": "anchor",
+            "cell": 12,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 14,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 21,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 23,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 28,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 34,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 55,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 57,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 59,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 61,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 67,
+            "side": "down"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (3)"
+      ]
+    }
+  ]
+}

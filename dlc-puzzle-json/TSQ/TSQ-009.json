@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-009",
+  "source": "dlc-puzzle-screenshots/TSQ-009.jpg",
+  "levels": [
+    {
+      "id": "TSQ-009",
+      "title": "TSQ-009 (6×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "etched": [
+          0,
+          3,
+          4,
+          7,
+          9,
+          11,
+          13,
+          15,
+          17,
+          18,
+          20,
+          22,
+          24,
+          26,
+          28,
+          31,
+          32,
+          35
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 0,
+            "lean": "pristine"
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 0
+          },
+          {
+            "type": "balance",
+            "cell": 4,
+            "lean": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 1
+          },
+          {
+            "type": "areaNumber",
+            "cell": 7,
+            "value": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 2
+          },
+          {
+            "type": "balance",
+            "cell": 11,
+            "lean": "pristine"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 12,
+            "value": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 14,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 21,
+            "value": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 0
+          },
+          {
+            "type": "areaNumber",
+            "cell": 23,
+            "value": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 1
+          },
+          {
+            "type": "balance",
+            "cell": 26,
+            "lean": "etched"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 28,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 30,
+            "value": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 31,
+            "symbol": 1
+          },
+          {
+            "type": "balance",
+            "cell": 33,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 35,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Balance",
+        "Replicas",
+        "Area"
+      ]
+    }
+  ]
+}

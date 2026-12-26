@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-035",
+  "source": "dlc-puzzle-screenshots/BAL-035.jpg",
+  "levels": [
+    {
+      "id": "BAL-035",
+      "title": "BAL-035 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          7,
+          8,
+          21,
+          28,
+          35,
+          42,
+          55,
+          56,
+          62,
+          63
+        ],
+        "etched": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          17,
+          22,
+          25,
+          30,
+          33,
+          38,
+          41,
+          46,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "balance",
+            "cell": 6,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 9,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 16,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 29,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 48,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 60,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)",
+        "Mingle",
+        "Balance"
+      ]
+    }
+  ]
+}

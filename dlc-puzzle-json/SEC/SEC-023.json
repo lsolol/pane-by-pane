@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-023",
+  "source": "dlc-puzzle-screenshots/SEC-023.jpg",
+  "levels": [
+    {
+      "id": "SEC-023",
+      "title": "SEC-023 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          15,
+          18,
+          19,
+          22,
+          25,
+          26,
+          28,
+          34,
+          35,
+          36,
+          41,
+          42,
+          43,
+          44,
+          45,
+          48
+        ],
+        "etched": [
+          3,
+          7,
+          9,
+          11,
+          13,
+          14,
+          17,
+          23,
+          29,
+          31,
+          33,
+          37,
+          39,
+          47
+        ],
+        "cornerBridges": [
+          {
+            "a": 21,
+            "b": 29
+          },
+          {
+            "a": 27,
+            "b": 33
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (4)"
+      ],
+      "cornerBridges": [
+        {
+          "a": 21,
+          "b": 29
+        },
+        {
+          "a": 27,
+          "b": 33
+        }
+      ]
+    }
+  ]
+}

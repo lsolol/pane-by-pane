@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-025",
+  "source": "dlc-puzzle-screenshots/ANC-025.jpg",
+  "levels": [
+    {
+      "id": "ANC-025",
+      "title": "ANC-025 (8×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "holes": [
+          43,
+          47
+        ],
+        "walls": [
+          {
+            "a": 24,
+            "b": 32
+          },
+          {
+            "a": 25,
+            "b": 33
+          },
+          {
+            "a": 26,
+            "b": 34
+          },
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 35,
+            "b": 36
+          },
+          {
+            "a": 28,
+            "b": 36
+          },
+          {
+            "a": 29,
+            "b": 37
+          },
+          {
+            "a": 30,
+            "b": 38
+          },
+          {
+            "a": 31,
+            "b": 39
+          },
+          {
+            "a": 38,
+            "b": 39
+          }
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 3
+          },
+          {
+            "type": "anchor",
+            "cell": 30,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 32,
+            "side": "right"
+          },
+          {
+            "type": "replicas",
+            "cell": 33,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 37,
+            "symbol": 2
+          },
+          {
+            "type": "anchor",
+            "cell": 38,
+            "side": "left"
+          },
+          {
+            "type": "replicas",
+            "cell": 40,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 46,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

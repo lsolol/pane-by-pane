@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-055",
+  "source": "dlc-puzzle-screenshots/SEC-055.jpg",
+  "levels": [
+    {
+      "id": "SEC-055",
+      "title": "SEC-055 (6×6) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "etched": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          8,
+          12,
+          13,
+          14,
+          18,
+          19,
+          20,
+          24,
+          25,
+          26,
+          30,
+          31,
+          32
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 7,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 10,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 25,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 28,
+            "sides": 14
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (4)",
+        "Palisade"
+      ]
+    }
+  ]
+}

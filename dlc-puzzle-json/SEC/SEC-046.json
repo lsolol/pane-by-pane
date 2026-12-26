@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-046",
+  "source": "dlc-puzzle-screenshots/SEC-046.jpg",
+  "levels": [
+    {
+      "id": "SEC-046",
+      "title": "SEC-046 (7×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 5,
+        "etched": [
+          1,
+          2,
+          4,
+          5,
+          7,
+          10,
+          13,
+          15,
+          16,
+          18,
+          19,
+          21,
+          24,
+          27,
+          29,
+          30,
+          32,
+          33
+        ],
+        "walls": [
+          {
+            "a": 6,
+            "b": 13
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 21,
+            "b": 28
+          },
+          {
+            "a": 24,
+            "b": 25
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 6,
+              "b": 13
+            },
+            "larger": "b"
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 9,
+              "b": 10
+            },
+            "value": 1
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 14,
+              "b": 15
+            },
+            "larger": "b"
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 19,
+              "b": 20
+            },
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 21,
+              "b": 28
+            },
+            "value": 2
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 24,
+              "b": 25
+            },
+            "larger": "b"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)"
+      ]
+    }
+  ]
+}

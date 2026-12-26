@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-058",
+  "source": "dlc-puzzle-screenshots/XB-058.jpg",
+  "levels": [
+    {
+      "id": "XB-058",
+      "title": "XB-058 (8×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "walls": [
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 17,
+            "b": 18
+          },
+          {
+            "a": 9,
+            "b": 17
+          },
+          {
+            "a": 10,
+            "b": 18
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 30,
+            "b": 31
+          },
+          {
+            "a": 22,
+            "b": 30
+          },
+          {
+            "a": 23,
+            "b": 31
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 35,
+            "b": 36
+          },
+          {
+            "a": 27,
+            "b": 35
+          },
+          {
+            "a": 28,
+            "b": 36
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 32,
+            "b": 40
+          },
+          {
+            "a": 33,
+            "b": 41
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 45,
+            "b": 46
+          },
+          {
+            "a": 53,
+            "b": 54
+          },
+          {
+            "a": 45,
+            "b": 53
+          },
+          {
+            "a": 46,
+            "b": 54
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 3,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 15,
+            "value": 26
+          },
+          {
+            "type": "areaNumber",
+            "cell": 19,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 24,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 29,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 34,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 39,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 44,
+            "value": 1
+          },
+          {
+            "type": "areaNumber",
+            "cell": 48,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 60,
+            "value": 11
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 6,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Area"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 7,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ]
+    }
+  ]
+}

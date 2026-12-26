@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-043",
+  "source": "dlc-puzzle-screenshots/CAL-043.jpg",
+  "levels": [
+    {
+      "id": "CAL-043",
+      "title": "CAL-043 (10×7) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 10,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          8,
+          9,
+          10,
+          19,
+          50,
+          59,
+          60,
+          69
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "calipers",
+            "cell": 20,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 23,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 25,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 27,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 29,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 33,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 34,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 43,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 46,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 62,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 67,
+            "aspect": "tall"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Solitude",
+        "Mismatch",
+        "Calipers"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-026",
+  "source": "dlc-puzzle-screenshots/SUB-026.jpg",
+  "levels": [
+    {
+      "id": "SUB-026",
+      "title": "SUB-026 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          6,
+          8,
+          16
+        ],
+        "etched": [
+          1,
+          3,
+          4,
+          5,
+          7,
+          9,
+          12,
+          13,
+          20,
+          21,
+          22,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          32,
+          35
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Precision (3)"
+      ]
+    }
+  ]
+}

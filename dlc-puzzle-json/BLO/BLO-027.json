@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-027",
+  "source": "dlc-puzzle-screenshots/BLO-027.jpg",
+  "levels": [
+    {
+      "id": "BLO-027",
+      "title": "BLO-027 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          6,
+          42,
+          48
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "polyomino",
+            "cell": 3,
+            "shape": "1,0;2,0;0,1;1,1;1,2"
+          },
+          {
+            "type": "balloon",
+            "cell": 17,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 18,
+            "side": "up"
+          },
+          {
+            "type": "polyomino",
+            "cell": 21,
+            "shape": "2,0;1,1;2,1;0,2;1,2"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 25,
+            "side": "right"
+          },
+          {
+            "type": "polyomino",
+            "cell": 27,
+            "shape": "1,0;0,1;1,1;0,2;0,3"
+          },
+          {
+            "type": "balloon",
+            "cell": 31,
+            "side": "down"
+          },
+          {
+            "type": "polyomino",
+            "cell": 45,
+            "shape": "0,0;1,0;1,1;1,2;2,2"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "precision(5)"
+      ]
+    }
+  ]
+}

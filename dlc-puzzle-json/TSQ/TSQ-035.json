@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-035",
+  "source": "dlc-puzzle-screenshots/TSQ-035.jpg",
+  "levels": [
+    {
+      "id": "TSQ-035",
+      "title": "TSQ-035 (4×4) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "etched": [
+          2,
+          3,
+          6,
+          7,
+          8,
+          9,
+          12,
+          13
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 0,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 6,
+            "material": "pristine",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 12,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 15,
+            "material": "etched",
+            "value": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Area Affinity"
+      ]
+    }
+  ]
+}

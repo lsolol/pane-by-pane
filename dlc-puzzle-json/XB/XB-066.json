@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-066",
+  "source": "dlc-puzzle-screenshots/XB-066.jpg",
+  "levels": [
+    {
+      "id": "XB-066",
+      "title": "XB-066 (7×7) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          5,
+          6,
+          35,
+          41,
+          42,
+          43,
+          47,
+          48
+        ],
+        "walls": [
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 9,
+            "b": 16
+          },
+          {
+            "a": 10,
+            "b": 17
+          },
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 12,
+            "b": 19
+          },
+          {
+            "a": 13,
+            "b": 20
+          },
+          {
+            "a": 17,
+            "b": 18
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 17,
+            "b": 24
+          },
+          {
+            "a": 18,
+            "b": 25
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 29,
+            "b": 30
+          },
+          {
+            "a": 22,
+            "b": 29
+          },
+          {
+            "a": 23,
+            "b": 30
+          },
+          {
+            "a": 31,
+            "b": 32
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 31,
+            "b": 38
+          },
+          {
+            "a": 32,
+            "b": 39
+          }
+        ],
+        "clues": [
+          {
+            "type": "rose",
+            "symbolCount": 4,
+            "symbols": [
+              {
+                "cell": 2,
+                "symbol": 0
+              },
+              {
+                "cell": 3,
+                "symbol": 0
+              },
+              {
+                "cell": 4,
+                "symbol": 0
+              },
+              {
+                "cell": 14,
+                "symbol": 1
+              },
+              {
+                "cell": 21,
+                "symbol": 1
+              },
+              {
+                "cell": 28,
+                "symbol": 1
+              },
+              {
+                "cell": 20,
+                "symbol": 2
+              },
+              {
+                "cell": 27,
+                "symbol": 2
+              },
+              {
+                "cell": 34,
+                "symbol": 2
+              },
+              {
+                "cell": 44,
+                "symbol": 3
+              },
+              {
+                "cell": 45,
+                "symbol": 3
+              },
+              {
+                "cell": 46,
+                "symbol": 3
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 5,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Window"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 5
+        }
+      ]
+    }
+  ]
+}

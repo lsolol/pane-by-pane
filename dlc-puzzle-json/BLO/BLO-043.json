@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-043",
+  "source": "dlc-puzzle-screenshots/BLO-043.jpg",
+  "levels": [
+    {
+      "id": "BLO-043",
+      "title": "BLO-043 (8×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          6,
+          7,
+          8,
+          9,
+          14,
+          15,
+          23,
+          31,
+          32,
+          40,
+          48,
+          49,
+          54,
+          55,
+          56,
+          57,
+          60,
+          61,
+          62,
+          63
+        ],
+        "walls": [
+          {
+            "a": 28,
+            "b": 36
+          },
+          {
+            "a": 35,
+            "b": 36
+          }
+        ],
+        "clues": [
+          {
+            "type": "balloon",
+            "cell": 19,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 28,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 34,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 35,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 36,
+            "side": "right"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 30,
+                "symbol": 0
+              },
+              {
+                "cell": 33,
+                "symbol": 0
+              },
+              {
+                "cell": 52,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Windows"
+      ]
+    }
+  ]
+}

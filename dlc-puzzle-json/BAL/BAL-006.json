@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-006",
+  "source": "dlc-puzzle-screenshots/BAL-006.jpg",
+  "levels": [
+    {
+      "id": "BAL-006",
+      "title": "BAL-006 (5×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 6,
+        "etched": [
+          6,
+          7,
+          8,
+          11,
+          16,
+          17,
+          18,
+          21,
+          23,
+          26,
+          27,
+          28
+        ],
+        "walls": [
+          {
+            "a": 4,
+            "b": 9
+          },
+          {
+            "a": 20,
+            "b": 21
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 6,
+            "max": 6
+          },
+          {
+            "type": "balance",
+            "cell": 4,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 12,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 20,
+            "lean": "etched"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (6)"
+      ]
+    }
+  ]
+}

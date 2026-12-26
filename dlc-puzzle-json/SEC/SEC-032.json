@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-032",
+  "source": "dlc-puzzle-screenshots/SEC-032.jpg",
+  "levels": [
+    {
+      "id": "SEC-032",
+      "title": "SEC-032 (5×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "etched": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          24
+        ],
+        "walls": [
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 5,
+            "b": 10
+          },
+          {
+            "a": 6,
+            "b": 11
+          },
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 2,
+            "b": 7
+          },
+          {
+            "a": 3,
+            "b": 8
+          },
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 8,
+            "b": 13
+          },
+          {
+            "a": 9,
+            "b": 14
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 16,
+            "b": 21
+          },
+          {
+            "a": 17,
+            "b": 22
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 23,
+            "b": 24
+          },
+          {
+            "a": 18,
+            "b": 23
+          },
+          {
+            "a": 19,
+            "b": 24
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 4,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Precision (5)"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    }
+  ]
+}

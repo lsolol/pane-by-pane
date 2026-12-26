@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-013",
+  "source": "dlc-puzzle-screenshots/SUB-013.jpg",
+  "levels": [
+    {
+      "id": "SUB-013",
+      "title": "SUB-013 (5×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          0,
+          2,
+          4,
+          11,
+          13,
+          20,
+          22,
+          24
+        ],
+        "etched": [
+          7,
+          10,
+          12,
+          14,
+          15,
+          18,
+          19,
+          23
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "balance",
+            "cell": 5,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 19,
+            "lean": "pristine"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Balance"
+      ]
+    }
+  ]
+}

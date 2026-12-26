@@ -1,0 +1,332 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-026",
+  "source": "dlc-puzzle-screenshots/BLO-026.jpg",
+  "levels": [
+    {
+      "id": "BLO-026",
+      "title": "BLO-026 (9×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "walls": [
+          {
+            "a": 1,
+            "b": 10
+          },
+          {
+            "a": 2,
+            "b": 11
+          },
+          {
+            "a": 4,
+            "b": 13
+          },
+          {
+            "a": 6,
+            "b": 15
+          },
+          {
+            "a": 7,
+            "b": 16
+          },
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 4,
+            "b": 5
+          },
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 36,
+            "b": 37
+          },
+          {
+            "a": 54,
+            "b": 55
+          },
+          {
+            "a": 63,
+            "b": 64
+          },
+          {
+            "a": 18,
+            "b": 27
+          },
+          {
+            "a": 27,
+            "b": 36
+          },
+          {
+            "a": 36,
+            "b": 45
+          },
+          {
+            "a": 45,
+            "b": 54
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 43,
+            "b": 44
+          },
+          {
+            "a": 61,
+            "b": 62
+          },
+          {
+            "a": 70,
+            "b": 71
+          },
+          {
+            "a": 26,
+            "b": 35
+          },
+          {
+            "a": 35,
+            "b": 44
+          },
+          {
+            "a": 44,
+            "b": 53
+          },
+          {
+            "a": 53,
+            "b": 62
+          },
+          {
+            "a": 64,
+            "b": 73
+          },
+          {
+            "a": 65,
+            "b": 74
+          },
+          {
+            "a": 67,
+            "b": 76
+          },
+          {
+            "a": 69,
+            "b": 78
+          },
+          {
+            "a": 70,
+            "b": 79
+          },
+          {
+            "a": 74,
+            "b": 75
+          },
+          {
+            "a": 75,
+            "b": 76
+          },
+          {
+            "a": 76,
+            "b": 77
+          },
+          {
+            "a": 77,
+            "b": 78
+          }
+        ],
+        "clues": [
+          {
+            "type": "areaNumber",
+            "cell": 0,
+            "value": 5
+          },
+          {
+            "type": "anchor",
+            "cell": 3,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 5,
+            "side": "down"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 8,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 10,
+            "value": 5
+          },
+          {
+            "type": "balloon",
+            "cell": 12,
+            "side": "down"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 13,
+            "value": 1
+          },
+          {
+            "type": "balloon",
+            "cell": 14,
+            "side": "left"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 16,
+            "value": 2
+          },
+          {
+            "type": "anchor",
+            "cell": 27,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 28,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 34,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 35,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 45,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 46,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 52,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 53,
+            "side": "up"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 64,
+            "value": 4
+          },
+          {
+            "type": "balloon",
+            "cell": 66,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 68,
+            "side": "right"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 70,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 72,
+            "value": 5
+          },
+          {
+            "type": "anchor",
+            "cell": 75,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 77,
+            "side": "up"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 80,
+            "value": 5
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 6,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [],
+      "crossbridgeVertices": [
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 6
+        }
+      ]
+    }
+  ]
+}

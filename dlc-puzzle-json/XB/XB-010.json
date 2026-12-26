@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-010",
+  "source": "dlc-puzzle-screenshots/XB-010.jpg",
+  "levels": [
+    {
+      "id": "XB-010",
+      "title": "XB-010 (7×7)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          5,
+          6
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 2,
+            "b": 9
+          },
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 4,
+            "b": 11
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 15,
+            "b": 22
+          },
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 19,
+            "b": 26
+          },
+          {
+            "a": 29,
+            "b": 30
+          },
+          {
+            "a": 36,
+            "b": 37
+          },
+          {
+            "a": 29,
+            "b": 36
+          },
+          {
+            "a": 30,
+            "b": 37
+          },
+          {
+            "a": 31,
+            "b": 38
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 39,
+            "b": 40
+          },
+          {
+            "a": 32,
+            "b": 39
+          },
+          {
+            "a": 33,
+            "b": 40
+          },
+          {
+            "a": 44,
+            "b": 45
+          }
+        ],
+        "cornerBridges": [
+          {
+            "a": 2,
+            "b": 8
+          },
+          {
+            "a": 4,
+            "b": 12
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 2,
+              "b": 3
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 9,
+              "b": 10
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 15,
+              "b": 22
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 21,
+              "b": 22
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 19,
+              "b": 26
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 31,
+              "b": 38
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 44,
+              "b": 45
+            }
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 5,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (3)"
+      ],
+      "cornerBridges": [
+        {
+          "a": 2,
+          "b": 8
+        },
+        {
+          "a": 4,
+          "b": 12
+        }
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 5
+        }
+      ]
+    }
+  ]
+}

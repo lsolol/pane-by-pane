@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-041",
+  "source": "dlc-puzzle-screenshots/BLO-041.jpg",
+  "levels": [
+    {
+      "id": "BLO-041",
+      "title": "BLO-041 (9×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 8,
+        "holes": [
+          0,
+          4,
+          8,
+          31,
+          36,
+          44,
+          45,
+          46,
+          52,
+          53,
+          54,
+          55,
+          56,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          68,
+          69,
+          70,
+          71
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "balloon",
+            "cell": 10,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 12,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 14,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 16,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 29,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 33,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 40,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 48,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 50,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)",
+        "Mingle"
+      ]
+    }
+  ]
+}

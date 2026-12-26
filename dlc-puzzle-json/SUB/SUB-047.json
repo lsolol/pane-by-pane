@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-047",
+  "source": "dlc-puzzle-screenshots/SUB-047.jpg",
+  "levels": [
+    {
+      "id": "SUB-047",
+      "title": "SUB-047 (11×11) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 11,
+        "height": 11,
+        "etched": [
+          0,
+          1,
+          4,
+          5,
+          6,
+          9,
+          10,
+          11,
+          14,
+          16,
+          17,
+          18,
+          21,
+          22,
+          25,
+          26,
+          27,
+          28,
+          29,
+          32,
+          37,
+          38,
+          39,
+          45,
+          46,
+          49,
+          52,
+          53,
+          55,
+          57,
+          58,
+          60,
+          62,
+          64,
+          65,
+          66,
+          67,
+          69,
+          70,
+          71,
+          72,
+          73,
+          75,
+          77,
+          78,
+          79,
+          80,
+          82,
+          84,
+          85,
+          86,
+          87,
+          89,
+          90,
+          93,
+          96,
+          97,
+          104,
+          113,
+          114,
+          115,
+          116,
+          117
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 2,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 5,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 7,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 15,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 21,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 23,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 36,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 40,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 42,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 56,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 59,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 61,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 63,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 68,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 73,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 76,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 82,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 85,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 89,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 91,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 98,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 106,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 111,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 115,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 119,
+            "value": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Size Separation",
+        "Area"
+      ]
+    }
+  ]
+}

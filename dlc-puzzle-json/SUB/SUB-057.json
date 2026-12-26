@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-057",
+  "source": "dlc-puzzle-screenshots/SUB-057.jpg",
+  "levels": [
+    {
+      "id": "SUB-057",
+      "title": "SUB-057 (14×14) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 14,
+        "height": 14,
+        "holes": [
+          82,
+          96,
+          99,
+          113
+        ],
+        "etched": [
+          67,
+          77,
+          81,
+          90,
+          91,
+          94,
+          105
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "range",
+            "min": 8,
+            "max": 9
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 47,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 50,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 73,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 80,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 115,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 122,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 145,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 148,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 169,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 180,
+            "symbol": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Range (8-9)",
+        "Replicas"
+      ]
+    }
+  ]
+}

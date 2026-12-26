@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-040",
+  "source": "dlc-puzzle-screenshots/TSQ-040.jpg",
+  "levels": [
+    {
+      "id": "TSQ-040",
+      "title": "TSQ-040 (6×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 7,
+        "etched": [
+          0,
+          1,
+          4,
+          5,
+          8,
+          10,
+          11,
+          14,
+          18,
+          20,
+          21,
+          24,
+          26,
+          27,
+          30,
+          33,
+          34,
+          36,
+          39,
+          40,
+          41
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "nonBoxy"
+          },
+          {
+            "type": "submatch"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Sectioned (2)",
+        "Non-Boxy",
+        "Submatch"
+      ]
+    }
+  ]
+}

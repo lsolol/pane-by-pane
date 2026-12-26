@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-009",
+  "source": "dlc-puzzle-screenshots/CAL-009.jpg",
+  "levels": [
+    {
+      "id": "CAL-009",
+      "title": "CAL-009 (4×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 6,
+        "walls": [
+          {
+            "a": 4,
+            "b": 8
+          },
+          {
+            "a": 21,
+            "b": 22
+          }
+        ],
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 22,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 23,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers"
+      ]
+    }
+  ]
+}

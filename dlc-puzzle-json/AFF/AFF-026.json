@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-026",
+  "source": "dlc-puzzle-screenshots/AFF-026.jpg",
+  "levels": [
+    {
+      "id": "AFF-026",
+      "title": "AFF-026 (11×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 11,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          2,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          87
+        ],
+        "etched": [
+          15,
+          25,
+          26,
+          35,
+          36,
+          37,
+          39,
+          40,
+          41,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          73
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 10,
+            "material": "etched",
+            "shape": "1,0;0,1;1,1;1,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 37,
+            "material": "etched",
+            "shape": "1,0;2,0;0,1;1,1;1,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 53,
+            "material": "etched",
+            "shape": "0,0;1,0;2,0;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 67,
+            "material": "etched",
+            "shape": "1,0;0,1;1,1;0,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 70,
+            "material": "etched",
+            "shape": "2,0;0,1;1,1;2,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 84,
+            "material": "etched",
+            "shape": "0,0;1,0;0,1;1,1;0,2"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

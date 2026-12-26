@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-002",
+  "source": "dlc-puzzle-screenshots/BAL-002.jpg",
+  "levels": [
+    {
+      "id": "BAL-002",
+      "title": "BAL-002 (4×5) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 5,
+        "holes": [
+          14,
+          15
+        ],
+        "etched": [
+          1,
+          2,
+          5,
+          6,
+          13,
+          17,
+          18,
+          19
+        ],
+        "walls": [
+          {
+            "a": 16,
+            "b": 17
+          }
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 16,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 19,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

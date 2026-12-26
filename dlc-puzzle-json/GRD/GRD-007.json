@@ -1,0 +1,331 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-007",
+  "source": "dlc-puzzle-screenshots/GRD-007.jpg",
+  "levels": [
+    {
+      "id": "GRD-007",
+      "title": "GRD-007 (12×8) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 12,
+        "height": 8,
+        "etched": [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          12,
+          14,
+          16,
+          18,
+          20,
+          22,
+          25,
+          27,
+          29,
+          31,
+          33,
+          35,
+          36,
+          38,
+          40,
+          42,
+          44,
+          46,
+          49,
+          51,
+          53,
+          55,
+          57,
+          59,
+          60,
+          62,
+          64,
+          66,
+          68,
+          70,
+          73,
+          75,
+          77,
+          79,
+          81,
+          83,
+          84,
+          86,
+          88,
+          90,
+          92,
+          94
+        ],
+        "walls": [
+          {
+            "a": 36,
+            "b": 48
+          },
+          {
+            "a": 37,
+            "b": 49
+          },
+          {
+            "a": 38,
+            "b": 50
+          },
+          {
+            "a": 39,
+            "b": 51
+          },
+          {
+            "a": 40,
+            "b": 52
+          },
+          {
+            "a": 41,
+            "b": 53
+          },
+          {
+            "a": 42,
+            "b": 54
+          },
+          {
+            "a": 43,
+            "b": 55
+          },
+          {
+            "a": 44,
+            "b": 56
+          },
+          {
+            "a": 45,
+            "b": 57
+          },
+          {
+            "a": 46,
+            "b": 58
+          },
+          {
+            "a": 47,
+            "b": 59
+          },
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 31,
+            "b": 32
+          },
+          {
+            "a": 39,
+            "b": 40
+          },
+          {
+            "a": 43,
+            "b": 44
+          },
+          {
+            "a": 53,
+            "b": 54
+          },
+          {
+            "a": 65,
+            "b": 66
+          },
+          {
+            "a": 77,
+            "b": 78
+          },
+          {
+            "a": 89,
+            "b": 90
+          }
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1"
+            ]
+          },
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 30,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 34,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 63,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 67,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 70,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 73,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 76,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 80,
+            "symbol": 0
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 1,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 3,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 6,
+            "y": 1,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 1,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 11,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 3,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 6,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 6,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 6,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 6,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 10,
+            "y": 7,
+            "count": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Meticulous",
+        "Watchtower",
+        "Replicas"
+      ]
+    }
+  ]
+}

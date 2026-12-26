@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-004",
+  "source": "dlc-puzzle-screenshots/TSQ-004.jpg",
+  "levels": [
+    {
+      "id": "TSQ-004",
+      "title": "TSQ-004 (7×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          6,
+          8,
+          12,
+          16,
+          18,
+          24,
+          30,
+          32,
+          36,
+          40,
+          42,
+          48
+        ],
+        "etched": [
+          1,
+          5,
+          7,
+          9,
+          13,
+          15,
+          17,
+          23,
+          25,
+          31,
+          33,
+          35,
+          39,
+          41,
+          43,
+          47
+        ],
+        "cornerBridges": [
+          {
+            "a": 1,
+            "b": 7
+          },
+          {
+            "a": 5,
+            "b": 13
+          },
+          {
+            "a": 9,
+            "b": 15
+          },
+          {
+            "a": 17,
+            "b": 25
+          },
+          {
+            "a": 23,
+            "b": 31
+          },
+          {
+            "a": 33,
+            "b": 39
+          },
+          {
+            "a": 35,
+            "b": 43
+          },
+          {
+            "a": 41,
+            "b": 47
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "balance",
+            "cell": 3,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 14,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 20,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 35,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 41,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 44,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 46,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Balance"
+      ],
+      "cornerBridges": [
+        {
+          "a": 1,
+          "b": 7
+        },
+        {
+          "a": 5,
+          "b": 13
+        },
+        {
+          "a": 9,
+          "b": 15
+        },
+        {
+          "a": 17,
+          "b": 25
+        },
+        {
+          "a": 23,
+          "b": 31
+        },
+        {
+          "a": 33,
+          "b": 39
+        },
+        {
+          "a": 35,
+          "b": 43
+        },
+        {
+          "a": 41,
+          "b": 47
+        }
+      ]
+    }
+  ]
+}

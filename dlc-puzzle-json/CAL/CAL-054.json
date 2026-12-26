@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-054",
+  "source": "dlc-puzzle-screenshots/CAL-054.jpg",
+  "levels": [
+    {
+      "id": "CAL-054",
+      "title": "CAL-054 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "walls": [
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 14,
+            "b": 15
+          }
+        ],
+        "clues": [
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "calipers",
+            "cell": 9,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 14,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 33,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 35,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 49,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 51,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 54,
+            "aspect": "tall"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Loopy",
+        "Calipers"
+      ]
+    }
+  ]
+}

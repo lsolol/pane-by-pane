@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-015",
+  "source": "dlc-puzzle-screenshots/GRD-015.jpg",
+  "levels": [
+    {
+      "id": "GRD-015",
+      "title": "GRD-015 (9×9) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          6,
+          15,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          29,
+          33,
+          38,
+          42,
+          47,
+          51,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          65,
+          74
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 3
+          },
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "balloon",
+            "cell": 3,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 15,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 19,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 20,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 21,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 24,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 26,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 34,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 40,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 42,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 43,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 55,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 56,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 59,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 61,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 63,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 67,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 79,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (3)",
+        "Pristine Non-Boxy",
+        "Balloon",
+        "Anchor"
+      ]
+    }
+  ]
+}

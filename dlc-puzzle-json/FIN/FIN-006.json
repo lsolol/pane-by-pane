@@ -1,0 +1,673 @@
+{
+  "version": 1,
+  "name": "Lunar Lights FIN-006",
+  "source": "dlc-puzzle-screenshots/FIN-006.jpg",
+  "levels": [
+    {
+      "id": "FIN-006",
+      "title": "FIN-006 (15×15) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 15,
+        "height": 15,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          56,
+          57,
+          58,
+          59,
+          165,
+          166,
+          167,
+          168,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181,
+          182,
+          183,
+          191,
+          192,
+          193,
+          194,
+          195,
+          196,
+          197,
+          198,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          221,
+          222,
+          223,
+          224
+        ],
+        "etched": [
+          7,
+          24,
+          35,
+          36,
+          38,
+          39,
+          50,
+          54,
+          61,
+          73,
+          76,
+          88,
+          92,
+          102,
+          105,
+          119,
+          122,
+          132,
+          136,
+          137,
+          148,
+          151,
+          156,
+          163,
+          170,
+          174,
+          185,
+          186,
+          188,
+          189,
+          204,
+          217
+        ],
+        "walls": [
+          {
+            "a": 20,
+            "b": 35
+          },
+          {
+            "a": 21,
+            "b": 36
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 35,
+            "b": 36
+          },
+          {
+            "a": 23,
+            "b": 38
+          },
+          {
+            "a": 24,
+            "b": 39
+          },
+          {
+            "a": 23,
+            "b": 24
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 76,
+            "b": 91
+          },
+          {
+            "a": 77,
+            "b": 92
+          },
+          {
+            "a": 76,
+            "b": 77
+          },
+          {
+            "a": 91,
+            "b": 92
+          },
+          {
+            "a": 121,
+            "b": 136
+          },
+          {
+            "a": 122,
+            "b": 137
+          },
+          {
+            "a": 121,
+            "b": 122
+          },
+          {
+            "a": 136,
+            "b": 137
+          },
+          {
+            "a": 80,
+            "b": 95
+          },
+          {
+            "a": 81,
+            "b": 96
+          },
+          {
+            "a": 80,
+            "b": 81
+          },
+          {
+            "a": 95,
+            "b": 96
+          },
+          {
+            "a": 83,
+            "b": 98
+          },
+          {
+            "a": 84,
+            "b": 99
+          },
+          {
+            "a": 83,
+            "b": 84
+          },
+          {
+            "a": 98,
+            "b": 99
+          },
+          {
+            "a": 125,
+            "b": 140
+          },
+          {
+            "a": 126,
+            "b": 141
+          },
+          {
+            "a": 125,
+            "b": 126
+          },
+          {
+            "a": 140,
+            "b": 141
+          },
+          {
+            "a": 128,
+            "b": 143
+          },
+          {
+            "a": 129,
+            "b": 144
+          },
+          {
+            "a": 128,
+            "b": 129
+          },
+          {
+            "a": 143,
+            "b": 144
+          },
+          {
+            "a": 87,
+            "b": 102
+          },
+          {
+            "a": 88,
+            "b": 103
+          },
+          {
+            "a": 87,
+            "b": 88
+          },
+          {
+            "a": 102,
+            "b": 103
+          },
+          {
+            "a": 132,
+            "b": 147
+          },
+          {
+            "a": 133,
+            "b": 148
+          },
+          {
+            "a": 132,
+            "b": 133
+          },
+          {
+            "a": 147,
+            "b": 148
+          },
+          {
+            "a": 185,
+            "b": 200
+          },
+          {
+            "a": 186,
+            "b": 201
+          },
+          {
+            "a": 185,
+            "b": 186
+          },
+          {
+            "a": 200,
+            "b": 201
+          },
+          {
+            "a": 188,
+            "b": 203
+          },
+          {
+            "a": 189,
+            "b": 204
+          },
+          {
+            "a": 188,
+            "b": 189
+          },
+          {
+            "a": 203,
+            "b": 204
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 22,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 23,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 35,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 40,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 52,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 55,
+            "aspect": "equal"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 61,
+            "material": "pristine",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 62,
+            "material": "pristine",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 63,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 71,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 77,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "anchor",
+            "cell": 81,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 83,
+            "side": "up"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 89,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 90,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "anchor",
+            "cell": 95,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 99,
+            "side": "right"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 101,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 106,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 108,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 118,
+            "material": "pristine",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 123,
+            "material": "pristine",
+            "value": 5
+          },
+          {
+            "type": "anchor",
+            "cell": 125,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 129,
+            "side": "left"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 132,
+            "material": "pristine",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 138,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "anchor",
+            "cell": 141,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 143,
+            "side": "up"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 146,
+            "material": "etched",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 149,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 150,
+            "material": "pristine",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 162,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 164,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "calipers",
+            "cell": 169,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 170,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 175,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 190,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 201,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 219,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 220,
+            "aspect": "tall"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 9,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 6,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 9,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 6,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 9,
+            "y": 6,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 9,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 9,
+            "y": 9,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 13,
+            "y": 6,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 13,
+            "y": 9,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 13,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 9,
+            "y": 13,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Calipers",
+        "Area Affinity",
+        "Anchor"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 9,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 9
+        },
+        {
+          "x": 6,
+          "y": 6
+        },
+        {
+          "x": 9,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 9
+        },
+        {
+          "x": 9,
+          "y": 9
+        },
+        {
+          "x": 13,
+          "y": 6
+        },
+        {
+          "x": 13,
+          "y": 9
+        },
+        {
+          "x": 6,
+          "y": 13
+        },
+        {
+          "x": 9,
+          "y": 13
+        }
+      ]
+    }
+  ]
+}

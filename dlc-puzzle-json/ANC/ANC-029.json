@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-029",
+  "source": "dlc-puzzle-screenshots/ANC-029.jpg",
+  "levels": [
+    {
+      "id": "ANC-029",
+      "title": "ANC-029 (8×9) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          6,
+          7,
+          8,
+          15,
+          56,
+          63,
+          64,
+          65,
+          70,
+          71
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 10
+          },
+          {
+            "a": 3,
+            "b": 11
+          },
+          {
+            "a": 4,
+            "b": 12
+          },
+          {
+            "a": 5,
+            "b": 13
+          },
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 48,
+            "b": 49
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 30,
+            "b": 31
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 46,
+            "b": 47
+          },
+          {
+            "a": 54,
+            "b": 55
+          },
+          {
+            "a": 10,
+            "b": 18
+          },
+          {
+            "a": 17,
+            "b": 18
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 36,
+            "b": 37
+          },
+          {
+            "a": 37,
+            "b": 45
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 42,
+            "b": 50
+          },
+          {
+            "a": 49,
+            "b": 50
+          },
+          {
+            "a": 50,
+            "b": 51
+          },
+          {
+            "a": 58,
+            "b": 66
+          },
+          {
+            "a": 59,
+            "b": 67
+          },
+          {
+            "a": 60,
+            "b": 68
+          },
+          {
+            "a": 61,
+            "b": 69
+          },
+          {
+            "a": 67,
+            "b": 68
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 18,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 21,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 34,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 37,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 42,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 45,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 50,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 53,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 59,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 60,
+            "side": "down"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 2,
+                "symbol": 0
+              },
+              {
+                "cell": 5,
+                "symbol": 0
+              },
+              {
+                "cell": 9,
+                "symbol": 0
+              },
+              {
+                "cell": 14,
+                "symbol": 0
+              },
+              {
+                "cell": 32,
+                "symbol": 0
+              },
+              {
+                "cell": 39,
+                "symbol": 0
+              },
+              {
+                "cell": 57,
+                "symbol": 0
+              },
+              {
+                "cell": 62,
+                "symbol": 0
+              },
+              {
+                "cell": 66,
+                "symbol": 0
+              },
+              {
+                "cell": 69,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "rose_windows"
+      ]
+    }
+  ]
+}

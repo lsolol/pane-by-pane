@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-044",
+  "source": "dlc-puzzle-screenshots/TSQ-044.jpg",
+  "levels": [
+    {
+      "id": "TSQ-044",
+      "title": "TSQ-044 (9×7) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 7,
+        "holes": [
+          45,
+          49,
+          53,
+          54,
+          55,
+          56,
+          60,
+          61,
+          62
+        ],
+        "etched": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          18,
+          20,
+          22,
+          24,
+          26,
+          36,
+          38,
+          40,
+          42,
+          44
+        ],
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "equal"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 9,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 12,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 14,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 17,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "calipers",
+            "cell": 18,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 20,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 22,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 26,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 36,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 38,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 40,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 42,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 44,
+            "aspect": "tall"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 47,
+            "material": "etched",
+            "value": 1
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 51,
+            "material": "etched",
+            "value": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers",
+        "Area Affinity"
+      ]
+    }
+  ]
+}

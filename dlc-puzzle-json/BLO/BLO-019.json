@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-019",
+  "source": "dlc-puzzle-screenshots/BLO-019.jpg",
+  "levels": [
+    {
+      "id": "BLO-019",
+      "title": "BLO-019 (9×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          17,
+          18,
+          20,
+          30,
+          32,
+          36,
+          38,
+          45,
+          46,
+          53,
+          54,
+          55,
+          56,
+          58,
+          60,
+          61,
+          62
+        ],
+        "walls": [
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 33,
+            "b": 42
+          }
+        ],
+        "clues": [
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "balloon",
+            "cell": 16,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 22,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 34,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 35,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 37,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 49,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Mismatch"
+      ]
+    }
+  ]
+}

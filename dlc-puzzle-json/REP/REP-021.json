@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-021",
+  "source": "dlc-puzzle-screenshots/REP-021.jpg",
+  "levels": [
+    {
+      "id": "REP-021",
+      "title": "REP-021 (8×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "walls": [
+          {
+            "a": 3,
+            "b": 11
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 12,
+            "b": 20
+          },
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 19,
+            "b": 27
+          },
+          {
+            "a": 20,
+            "b": 28
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 28,
+            "b": 29
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 32,
+            "b": 40
+          },
+          {
+            "a": 40,
+            "b": 41
+          }
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 11,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 25,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 31,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 40,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 42,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 44,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas"
+      ]
+    }
+  ]
+}

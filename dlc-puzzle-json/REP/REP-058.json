@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-058",
+  "source": "dlc-puzzle-screenshots/REP-058.jpg",
+  "levels": [
+    {
+      "id": "REP-058",
+      "title": "REP-058 (6×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 7,
+        "holes": [
+          0,
+          5,
+          36,
+          41
+        ],
+        "clues": [
+          {
+            "type": "polyomino",
+            "cell": 1,
+            "shape": "0,0;0,1;0,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 4,
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 2
+          },
+          {
+            "type": "polyomino",
+            "cell": 20,
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyomino",
+            "cell": 21,
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 4
+          },
+          {
+            "type": "polyomino",
+            "cell": 30,
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "replicas",
+            "cell": 31,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 34,
+            "symbol": 4
+          },
+          {
+            "type": "polyomino",
+            "cell": 35,
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 39,
+            "symbol": 6
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Polyomino",
+        "Replicas"
+      ]
+    }
+  ]
+}

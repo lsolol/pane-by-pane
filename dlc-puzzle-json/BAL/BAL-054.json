@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-054",
+  "source": "dlc-puzzle-screenshots/BAL-054.jpg",
+  "levels": [
+    {
+      "id": "BAL-054",
+      "title": "BAL-054 (7×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "holes": [
+          5,
+          6
+        ],
+        "etched": [
+          2,
+          3,
+          7,
+          8,
+          11,
+          12,
+          13,
+          15,
+          16,
+          19,
+          21,
+          22,
+          23,
+          24,
+          25,
+          27,
+          29,
+          30,
+          31,
+          32,
+          34,
+          37,
+          38,
+          39
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1;0,2;0,3",
+              "0,0;1,0;0,1;1,1",
+              "0,0;0,1;0,2"
+            ]
+          },
+          {
+            "type": "balance",
+            "cell": 0,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 8,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 16,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 25,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 33,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 35,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 41,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank"
+      ]
+    }
+  ]
+}

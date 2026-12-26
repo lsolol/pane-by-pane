@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-047",
+  "source": "dlc-puzzle-screenshots/ANC-047.jpg",
+  "levels": [
+    {
+      "id": "ANC-047",
+      "title": "ANC-047 (12×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 12,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          11,
+          94,
+          95,
+          105,
+          106,
+          107
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 12,
+            "b": 24
+          },
+          {
+            "a": 13,
+            "b": 25
+          },
+          {
+            "a": 14,
+            "b": 26
+          },
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 6,
+            "b": 18
+          },
+          {
+            "a": 7,
+            "b": 19
+          },
+          {
+            "a": 8,
+            "b": 20
+          },
+          {
+            "a": 9,
+            "b": 21
+          },
+          {
+            "a": 10,
+            "b": 22
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 35,
+            "b": 47
+          },
+          {
+            "a": 69,
+            "b": 81
+          },
+          {
+            "a": 70,
+            "b": 82
+          },
+          {
+            "a": 71,
+            "b": 83
+          },
+          {
+            "a": 80,
+            "b": 81
+          },
+          {
+            "a": 92,
+            "b": 93
+          },
+          {
+            "a": 84,
+            "b": 96
+          },
+          {
+            "a": 85,
+            "b": 97
+          },
+          {
+            "a": 97,
+            "b": 98
+          },
+          {
+            "a": 89,
+            "b": 101
+          },
+          {
+            "a": 90,
+            "b": 102
+          },
+          {
+            "a": 91,
+            "b": 103
+          },
+          {
+            "a": 92,
+            "b": 104
+          },
+          {
+            "a": 100,
+            "b": 101
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "anchor",
+            "cell": 2,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 6,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 30,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 35,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 37,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 44,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 45,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 48,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 73,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 76,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 77,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 79,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 83,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 97,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 101,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude"
+      ]
+    }
+  ]
+}

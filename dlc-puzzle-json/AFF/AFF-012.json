@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-012",
+  "source": "dlc-puzzle-screenshots/AFF-012.jpg",
+  "levels": [
+    {
+      "id": "AFF-012",
+      "title": "AFF-012 (9×9) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          7,
+          8,
+          9,
+          17,
+          26,
+          54,
+          63,
+          71,
+          72,
+          73,
+          78,
+          79,
+          80
+        ],
+        "etched": [
+          13,
+          14,
+          28,
+          37,
+          43,
+          52,
+          66,
+          67
+        ],
+        "walls": [
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 13,
+            "b": 22
+          },
+          {
+            "a": 14,
+            "b": 23
+          },
+          {
+            "a": 28,
+            "b": 29
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 28,
+            "b": 37
+          },
+          {
+            "a": 29,
+            "b": 38
+          },
+          {
+            "a": 42,
+            "b": 43
+          },
+          {
+            "a": 51,
+            "b": 52
+          },
+          {
+            "a": 42,
+            "b": 51
+          },
+          {
+            "a": 43,
+            "b": 52
+          },
+          {
+            "a": 57,
+            "b": 58
+          },
+          {
+            "a": 66,
+            "b": 67
+          },
+          {
+            "a": 57,
+            "b": 66
+          },
+          {
+            "a": 58,
+            "b": 67
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 6,
+            "max": 6
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 13,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 14,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "polyomino",
+            "cell": 27,
+            "shape": "0,0;0,1;1,1;2,1;2,2;2,3"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 28,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 37,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "polyomino",
+            "cell": 40,
+            "shape": "1,0;2,0;0,1;1,1;2,1;2,2"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 43,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 52,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 66,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 67,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 7,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (6)"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 7,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 7
+        }
+      ]
+    }
+  ]
+}

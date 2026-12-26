@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-036",
+  "source": "dlc-puzzle-screenshots/ANC-036.jpg",
+  "levels": [
+    {
+      "id": "ANC-036",
+      "title": "ANC-036 (9×5) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 5,
+        "holes": [
+          17,
+          26,
+          35,
+          44
+        ],
+        "walls": [
+          {
+            "a": 36,
+            "b": 37
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 41,
+            "b": 42
+          },
+          {
+            "a": 42,
+            "b": 43
+          }
+        ],
+        "clues": [
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "anchor",
+            "cell": 36,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 37,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 38,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 39,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 40,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 41,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 42,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 43,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Mingle"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-027",
+  "source": "dlc-puzzle-screenshots/TSQ-027.jpg",
+  "levels": [
+    {
+      "id": "TSQ-027",
+      "title": "TSQ-027 (8×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 8,
+        "height": 5,
+        "holes": [
+          0,
+          7,
+          8,
+          15,
+          24,
+          31,
+          32,
+          33,
+          35,
+          36,
+          38,
+          39
+        ],
+        "etched": [
+          1,
+          2,
+          3,
+          4,
+          13,
+          18,
+          19,
+          20,
+          21,
+          23,
+          25,
+          26,
+          29,
+          34
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 2,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 5,
+            "lean": "etched"
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 0
+          },
+          {
+            "type": "balance",
+            "cell": 16,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 23,
+            "lean": "equal"
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 1
+          },
+          {
+            "type": "balance",
+            "cell": 34,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 37,
+            "lean": "etched"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Balance",
+        "Replicas"
+      ]
+    }
+  ]
+}

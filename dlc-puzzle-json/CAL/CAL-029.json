@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-029",
+  "source": "dlc-puzzle-screenshots/CAL-029.jpg",
+  "levels": [
+    {
+      "id": "CAL-029",
+      "title": "CAL-029 (8×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          7,
+          15,
+          23,
+          32,
+          40,
+          48,
+          49,
+          56,
+          57,
+          64,
+          65,
+          68,
+          69,
+          70,
+          71
+        ],
+        "walls": [
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 13,
+            "b": 21
+          },
+          {
+            "a": 17,
+            "b": 25
+          },
+          {
+            "a": 21,
+            "b": 29
+          },
+          {
+            "a": 26,
+            "b": 34
+          },
+          {
+            "a": 27,
+            "b": 35
+          },
+          {
+            "a": 28,
+            "b": 36
+          },
+          {
+            "a": 29,
+            "b": 37
+          },
+          {
+            "a": 30,
+            "b": 38
+          },
+          {
+            "a": 34,
+            "b": 42
+          },
+          {
+            "a": 35,
+            "b": 43
+          },
+          {
+            "a": 36,
+            "b": 44
+          },
+          {
+            "a": 37,
+            "b": 45
+          },
+          {
+            "a": 46,
+            "b": 54
+          }
+        ],
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 36,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 39,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 66,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-005",
+  "source": "dlc-puzzle-screenshots/CAL-005.jpg",
+  "levels": [
+    {
+      "id": "CAL-005",
+      "title": "CAL-005 (8×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 8,
+        "height": 7,
+        "holes": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          24,
+          27,
+          28,
+          30,
+          31,
+          32,
+          33,
+          38,
+          39,
+          40,
+          41,
+          46,
+          47,
+          48,
+          49,
+          50,
+          52,
+          53,
+          54,
+          55
+        ],
+        "walls": [
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 18,
+            "b": 26
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 29,
+            "b": 37
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 26,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Calipers"
+      ]
+    }
+  ]
+}

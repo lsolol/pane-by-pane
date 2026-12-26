@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-031",
+  "source": "dlc-puzzle-screenshots/CAL-031.jpg",
+  "levels": [
+    {
+      "id": "CAL-031",
+      "title": "CAL-031 (5×5) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 7,
+            "b": 12
+          },
+          {
+            "a": 8,
+            "b": 13
+          }
+        ],
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 14,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 19,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 20,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "tall"
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 0,
+              "b": 1
+            }
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 2,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 2
+        }
+      ]
+    }
+  ]
+}

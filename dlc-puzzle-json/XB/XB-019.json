@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-019",
+  "source": "dlc-puzzle-screenshots/XB-019.jpg",
+  "levels": [
+    {
+      "id": "XB-019",
+      "title": "XB-019 (6×9) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 9,
+        "holes": [
+          3,
+          4,
+          5,
+          11,
+          17,
+          23,
+          30,
+          36,
+          42,
+          48,
+          49,
+          50
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          },
+          {
+            "a": 6,
+            "b": 12
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 7,
+            "b": 13
+          },
+          {
+            "a": 8,
+            "b": 14
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 16,
+            "b": 22
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 26,
+            "b": 32
+          },
+          {
+            "a": 27,
+            "b": 33
+          },
+          {
+            "a": 31,
+            "b": 37
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 39,
+            "b": 40
+          },
+          {
+            "a": 39,
+            "b": 45
+          },
+          {
+            "a": 40,
+            "b": 46
+          },
+          {
+            "a": 43,
+            "b": 44
+          },
+          {
+            "a": 45,
+            "b": 46
+          },
+          {
+            "a": 47,
+            "b": 53
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 6,
+            "max": 6
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 7,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (6)"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 4,
+          "y": 7
+        }
+      ]
+    }
+  ]
+}

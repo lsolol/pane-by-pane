@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-026",
+  "source": "dlc-puzzle-screenshots/CAL-026.jpg",
+  "levels": [
+    {
+      "id": "CAL-026",
+      "title": "CAL-026 (4×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 5,
+        "holes": [
+          0,
+          1,
+          4,
+          15,
+          18,
+          19
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 9,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 12,
+            "aspect": "tall"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Calipers"
+      ]
+    }
+  ]
+}

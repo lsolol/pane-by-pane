@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-039",
+  "source": "dlc-puzzle-screenshots/SEC-039.jpg",
+  "levels": [
+    {
+      "id": "SEC-039",
+      "title": "SEC-039 (8×5) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 5,
+        "holes": [
+          6,
+          7
+        ],
+        "etched": [
+          0,
+          3,
+          4,
+          5,
+          12,
+          14,
+          15,
+          17,
+          19,
+          22,
+          23,
+          25,
+          26,
+          28,
+          29,
+          32,
+          34,
+          35,
+          39
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "nonBoxy"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Non-Boxy"
+      ]
+    }
+  ]
+}

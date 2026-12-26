@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-046",
+  "source": "dlc-puzzle-screenshots/BLO-046.jpg",
+  "levels": [
+    {
+      "id": "BLO-046",
+      "title": "BLO-046 (11×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 11,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          9,
+          10,
+          11,
+          12,
+          14,
+          18,
+          20,
+          21,
+          38,
+          58,
+          62,
+          66,
+          76,
+          77,
+          87
+        ],
+        "walls": [
+          {
+            "a": 35,
+            "b": 36
+          },
+          {
+            "a": 44,
+            "b": 55
+          },
+          {
+            "a": 70,
+            "b": 81
+          },
+          {
+            "a": 71,
+            "b": 82
+          },
+          {
+            "a": 72,
+            "b": 83
+          }
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1",
+              "0,0;0,1;0,2"
+            ]
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "balloon",
+            "cell": 16,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 40,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 45,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 71,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 80,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Bricky"
+      ]
+    }
+  ]
+}

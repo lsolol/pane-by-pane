@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-013",
+  "source": "dlc-puzzle-screenshots/QTA-013.jpg",
+  "levels": [
+    {
+      "id": "QTA-013",
+      "title": "QTA-013 (7×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 4,
+        "holes": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          11,
+          13,
+          14,
+          21,
+          22,
+          23
+        ],
+        "etched": [
+          9,
+          10,
+          16,
+          17,
+          18,
+          24,
+          25
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "max": 3
+          },
+          {
+            "type": "pristineRange",
+            "min": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum Etched (3)",
+        "Pristine Minimum (3)"
+      ]
+    }
+  ]
+}

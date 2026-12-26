@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-026",
+  "source": "dlc-puzzle-screenshots/MET-026.jpg",
+  "levels": [
+    {
+      "id": "MET-026",
+      "title": "MET-026 (9×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 6,
+        "etched": [
+          1,
+          2,
+          3,
+          9,
+          17,
+          21,
+          22,
+          23,
+          25,
+          27,
+          31,
+          33,
+          36,
+          38,
+          40,
+          42,
+          46,
+          47,
+          53
+        ],
+        "walls": [
+          {
+            "a": 12,
+            "b": 21
+          },
+          {
+            "a": 13,
+            "b": 22
+          },
+          {
+            "a": 14,
+            "b": 23
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 30,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 44,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 49,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 51,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 53,
+            "symbol": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Replicas"
+      ]
+    }
+  ]
+}

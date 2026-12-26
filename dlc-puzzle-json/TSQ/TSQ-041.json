@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-041",
+  "source": "dlc-puzzle-screenshots/TSQ-041.jpg",
+  "levels": [
+    {
+      "id": "TSQ-041",
+      "title": "TSQ-041 (9×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          14,
+          18,
+          22,
+          24,
+          25,
+          28,
+          29,
+          31,
+          33,
+          36,
+          40,
+          41,
+          42,
+          44,
+          45,
+          48,
+          53,
+          57,
+          58,
+          59,
+          60,
+          62,
+          66,
+          69,
+          70,
+          72,
+          73,
+          76
+        ],
+        "walls": [
+          {
+            "a": 35,
+            "b": 44
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 27,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 32,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 44,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 63,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 70,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 76,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Calipers"
+      ]
+    }
+  ]
+}

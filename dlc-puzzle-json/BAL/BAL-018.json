@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-018",
+  "source": "dlc-puzzle-screenshots/BAL-018.jpg",
+  "levels": [
+    {
+      "id": "BAL-018",
+      "title": "BAL-018 (9×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          10,
+          12,
+          14,
+          16,
+          28,
+          30,
+          32,
+          34,
+          46,
+          48,
+          50,
+          52,
+          64,
+          66,
+          68,
+          70
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 1,
+            "lean": "equal"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 10,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 12,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 30,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 34,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 46,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 50,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 66,
+            "sides": 5
+          },
+          {
+            "type": "fenceShape",
+            "cell": 68,
+            "sides": 3
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 24,
+                "symbol": 0
+              },
+              {
+                "cell": 48,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Windows"
+      ]
+    }
+  ]
+}

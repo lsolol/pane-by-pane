@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-018",
+  "source": "dlc-puzzle-screenshots/ANC-018.jpg",
+  "levels": [
+    {
+      "id": "ANC-018",
+      "title": "ANC-018 (11×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 11,
+        "height": 8,
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          },
+          {
+            "a": 86,
+            "b": 87
+          }
+        ],
+        "clues": [
+          {
+            "type": "polyomino",
+            "cell": 0,
+            "shape": "0,0;0,1;0,2;0,3;0,4"
+          },
+          {
+            "type": "anchor",
+            "cell": 1,
+            "side": "left"
+          },
+          {
+            "type": "polyomino",
+            "cell": 4,
+            "shape": "0,0;1,0;2,0;1,1;1,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 7,
+            "shape": "1,0;0,1;1,1;0,2;0,3"
+          },
+          {
+            "type": "anchor",
+            "cell": 9,
+            "side": "right"
+          },
+          {
+            "type": "polyomino",
+            "cell": 10,
+            "shape": "0,0;2,0;0,1;1,1;2,1"
+          },
+          {
+            "type": "polyomino",
+            "cell": 23,
+            "shape": "0,0;1,0;0,1;1,1;0,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 37,
+            "shape": "1,0;0,1;1,1;1,2;1,3"
+          },
+          {
+            "type": "anchor",
+            "cell": 41,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 46,
+            "side": "right"
+          },
+          {
+            "type": "polyomino",
+            "cell": 52,
+            "shape": "2,0;1,1;2,1;0,2;1,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 77,
+            "shape": "0,0;1,0;1,1;1,2;2,2"
+          },
+          {
+            "type": "anchor",
+            "cell": 78,
+            "side": "left"
+          },
+          {
+            "type": "polyomino",
+            "cell": 85,
+            "shape": "0,0;1,0;0,1;1,1;0,2"
+          },
+          {
+            "type": "anchor",
+            "cell": 86,
+            "side": "right"
+          },
+          {
+            "type": "polyomino",
+            "cell": 87,
+            "shape": "0,0;0,1;0,2;0,3;1,3"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Polyomino",
+        "Anchor"
+      ]
+    }
+  ]
+}

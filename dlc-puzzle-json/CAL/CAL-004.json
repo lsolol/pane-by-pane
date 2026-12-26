@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-004",
+  "source": "dlc-puzzle-screenshots/CAL-004.jpg",
+  "levels": [
+    {
+      "id": "CAL-004",
+      "title": "CAL-004 (3×4) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 3,
+        "height": 4,
+        "holes": [
+          9,
+          11
+        ],
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

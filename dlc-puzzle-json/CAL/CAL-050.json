@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-050",
+  "source": "dlc-puzzle-screenshots/CAL-050.jpg",
+  "levels": [
+    {
+      "id": "CAL-050",
+      "title": "CAL-050 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          0,
+          40,
+          46,
+          48,
+          52
+        ],
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 5,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 13,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 17,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 19,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 31,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 37,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 49,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 53,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 54,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 55,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 56,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 63,
+            "aspect": "tall"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers"
+      ]
+    }
+  ]
+}

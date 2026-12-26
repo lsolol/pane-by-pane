@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-057",
+  "source": "dlc-puzzle-screenshots/CAL-057.jpg",
+  "levels": [
+    {
+      "id": "CAL-057",
+      "title": "CAL-057 (10×10) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 10,
+        "height": 10,
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "wide"
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 1
+          },
+          {
+            "type": "calipers",
+            "cell": 9,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "tall"
+          },
+          {
+            "type": "replicas",
+            "cell": 11,
+            "symbol": 0
+          },
+          {
+            "type": "calipers",
+            "cell": 12,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 18,
+            "aspect": "tall"
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 0
+          },
+          {
+            "type": "calipers",
+            "cell": 26,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 31,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 43,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 61,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 69,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 72,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 78,
+            "aspect": "wide"
+          },
+          {
+            "type": "replicas",
+            "cell": 80,
+            "symbol": 0
+          },
+          {
+            "type": "calipers",
+            "cell": 81,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 85,
+            "aspect": "wide"
+          },
+          {
+            "type": "replicas",
+            "cell": 88,
+            "symbol": 1
+          },
+          {
+            "type": "calipers",
+            "cell": 89,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 90,
+            "aspect": "tall"
+          },
+          {
+            "type": "replicas",
+            "cell": 91,
+            "symbol": 1
+          },
+          {
+            "type": "calipers",
+            "cell": 93,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 98,
+            "aspect": "tall"
+          },
+          {
+            "type": "replicas",
+            "cell": 99,
+            "symbol": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas",
+        "Calipers"
+      ]
+    }
+  ]
+}

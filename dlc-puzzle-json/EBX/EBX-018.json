@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-018",
+  "source": "dlc-puzzle-screenshots/EBX-018.jpg",
+  "levels": [
+    {
+      "id": "EBX-018",
+      "title": "EBX-018 (7×9) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 9,
+        "holes": [
+          23,
+          39,
+          55
+        ],
+        "etched": [
+          1,
+          2,
+          4,
+          6,
+          8,
+          10,
+          11,
+          12,
+          15,
+          16,
+          17,
+          19,
+          20,
+          22,
+          25,
+          28,
+          29,
+          30,
+          31,
+          33,
+          35,
+          38,
+          40,
+          41,
+          42,
+          44,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          56,
+          57,
+          60,
+          61,
+          62
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;1,0;0,1;1,1;0,2",
+              "2,0;1,1;2,1;0,2;1,2"
+            ]
+          },
+          {
+            "type": "etchedBoxy"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Etched Boxy"
+      ]
+    }
+  ]
+}

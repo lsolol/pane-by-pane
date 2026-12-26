@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-059",
+  "source": "dlc-puzzle-screenshots/SEC-059.jpg",
+  "levels": [
+    {
+      "id": "SEC-059",
+      "title": "SEC-059 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          8,
+          9,
+          10,
+          11,
+          16,
+          17,
+          18,
+          19,
+          24,
+          25,
+          26,
+          27
+        ],
+        "etched": [
+          4,
+          6,
+          13,
+          15,
+          20,
+          22,
+          29,
+          31,
+          32,
+          34,
+          36,
+          38,
+          41,
+          43,
+          45,
+          47,
+          48,
+          50,
+          52,
+          54,
+          57,
+          59,
+          61,
+          63
+        ],
+        "walls": [
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 28,
+            "b": 29
+          },
+          {
+            "a": 20,
+            "b": 28
+          },
+          {
+            "a": 21,
+            "b": 29
+          },
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 42,
+            "b": 43
+          },
+          {
+            "a": 34,
+            "b": 42
+          },
+          {
+            "a": 35,
+            "b": 43
+          },
+          {
+            "a": 38,
+            "b": 39
+          },
+          {
+            "a": 46,
+            "b": 47
+          },
+          {
+            "a": 38,
+            "b": 46
+          },
+          {
+            "a": 39,
+            "b": 47
+          },
+          {
+            "a": 52,
+            "b": 53
+          },
+          {
+            "a": 60,
+            "b": 61
+          },
+          {
+            "a": 52,
+            "b": 60
+          },
+          {
+            "a": 53,
+            "b": 61
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 4
+          },
+          {
+            "type": "balance",
+            "cell": 12,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 15,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 32,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 36,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 39,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 56,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 60,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 63,
+            "lean": "etched"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 7,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (4)",
+        "Balance"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 5,
+          "y": 3
+        },
+        {
+          "x": 3,
+          "y": 5
+        },
+        {
+          "x": 7,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 7
+        }
+      ]
+    }
+  ]
+}

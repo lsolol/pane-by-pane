@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-062",
+  "source": "dlc-puzzle-screenshots/MET-062.jpg",
+  "levels": [
+    {
+      "id": "MET-062",
+      "title": "MET-062 (11×10) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 11,
+        "height": 10,
+        "holes": [
+          0,
+          1,
+          9,
+          10,
+          11,
+          21,
+          88,
+          98,
+          99,
+          100,
+          108,
+          109
+        ],
+        "etched": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          12,
+          13,
+          16,
+          19,
+          20,
+          22,
+          23,
+          25,
+          26,
+          27,
+          28,
+          31,
+          32,
+          33,
+          43,
+          44,
+          45,
+          46,
+          48,
+          49,
+          50,
+          51,
+          54,
+          55,
+          57,
+          58,
+          59,
+          61,
+          63,
+          64,
+          65,
+          66,
+          76,
+          77,
+          78,
+          81,
+          82,
+          84,
+          86,
+          87,
+          89,
+          90,
+          93,
+          95,
+          96,
+          97,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 23,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 25,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 31,
+            "symbol": 8
+          },
+          {
+            "type": "replicas",
+            "cell": 48,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 50,
+            "symbol": 9
+          },
+          {
+            "type": "replicas",
+            "cell": 52,
+            "symbol": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 54,
+            "symbol": 10
+          },
+          {
+            "type": "replicas",
+            "cell": 55,
+            "symbol": 11
+          },
+          {
+            "type": "replicas",
+            "cell": 62,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 64,
+            "symbol": 8
+          },
+          {
+            "type": "replicas",
+            "cell": 68,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 70,
+            "symbol": 9
+          },
+          {
+            "type": "replicas",
+            "cell": 78,
+            "symbol": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 80,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 84,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 94,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 104,
+            "symbol": 10
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Loopy",
+        "Replicas"
+      ]
+    }
+  ]
+}

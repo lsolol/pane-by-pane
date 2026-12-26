@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-049",
+  "source": "dlc-puzzle-screenshots/REP-049.jpg",
+  "levels": [
+    {
+      "id": "REP-049",
+      "title": "REP-049 (6×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "walls": [
+          {
+            "a": 1,
+            "b": 7
+          },
+          {
+            "a": 4,
+            "b": 10
+          },
+          {
+            "a": 7,
+            "b": 13
+          },
+          {
+            "a": 10,
+            "b": 16
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 25,
+            "b": 31
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 28,
+            "b": 34
+          },
+          {
+            "a": 32,
+            "b": 33
+          }
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 25,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 31,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 34,
+            "symbol": 3
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 1,
+              "b": 7
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 4,
+              "b": 10
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 7,
+              "b": 13
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 10,
+              "b": 16
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 14,
+              "b": 15
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 25,
+              "b": 31
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 26,
+              "b": 27
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 28,
+              "b": 34
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 32,
+              "b": 33
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas"
+      ]
+    }
+  ]
+}

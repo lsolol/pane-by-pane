@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-055",
+  "source": "dlc-puzzle-screenshots/CAL-055.jpg",
+  "levels": [
+    {
+      "id": "CAL-055",
+      "title": "CAL-055 (9×9) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "boxy"
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 5,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 16,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 27,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 35,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 40,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 45,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 53,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 64,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 70,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 75,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 77,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Boxy",
+        "Bricky",
+        "Calipers"
+      ]
+    }
+  ]
+}

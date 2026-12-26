@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-006",
+  "source": "dlc-puzzle-screenshots/REP-006.jpg",
+  "levels": [
+    {
+      "id": "REP-006",
+      "title": "REP-006 (4×5) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 5,
+        "holes": [
+          1,
+          2,
+          3,
+          7,
+          11,
+          15
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1"
+            ]
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Replicas"
+      ]
+    }
+  ]
+}

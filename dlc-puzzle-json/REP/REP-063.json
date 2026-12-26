@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-063",
+  "source": "dlc-puzzle-screenshots/REP-063.jpg",
+  "levels": [
+    {
+      "id": "REP-063",
+      "title": "REP-063 (6×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          0,
+          1,
+          34,
+          35
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 7
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 8
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 9
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 10
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas"
+      ]
+    }
+  ]
+}

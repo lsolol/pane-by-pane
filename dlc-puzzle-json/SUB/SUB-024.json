@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-024",
+  "source": "dlc-puzzle-screenshots/SUB-024.jpg",
+  "levels": [
+    {
+      "id": "SUB-024",
+      "title": "SUB-024 (9×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "holes": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          8,
+          9,
+          17,
+          18,
+          26,
+          40,
+          54,
+          62,
+          63,
+          71,
+          72,
+          73,
+          74,
+          78,
+          79,
+          80
+        ],
+        "etched": [
+          4,
+          5,
+          10,
+          11,
+          13,
+          14,
+          19,
+          27,
+          28,
+          41,
+          44,
+          46,
+          47,
+          50,
+          51,
+          52,
+          53,
+          55,
+          56,
+          58,
+          59,
+          60,
+          61,
+          64,
+          67,
+          68,
+          75,
+          76,
+          77
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 4,
+            "value": 12
+          },
+          {
+            "type": "areaNumber",
+            "cell": 36,
+            "value": 9
+          },
+          {
+            "type": "areaNumber",
+            "cell": 44,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 76,
+            "value": 6
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Sectioned (3)",
+        "Area"
+      ]
+    }
+  ]
+}

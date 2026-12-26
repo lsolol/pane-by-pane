@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-034",
+  "source": "dlc-puzzle-screenshots/SUB-034.jpg",
+  "levels": [
+    {
+      "id": "SUB-034",
+      "title": "SUB-034 (6×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "etched": [
+          0,
+          1,
+          4,
+          5,
+          6,
+          7,
+          10,
+          11,
+          14,
+          15,
+          20,
+          21,
+          24,
+          25,
+          28,
+          29,
+          30,
+          31,
+          34,
+          35
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 6
+          },
+          {
+            "a": 2,
+            "b": 8
+          },
+          {
+            "a": 6,
+            "b": 12
+          },
+          {
+            "a": 10,
+            "b": 16
+          },
+          {
+            "a": 11,
+            "b": 17
+          },
+          {
+            "a": 14,
+            "b": 20
+          },
+          {
+            "a": 16,
+            "b": 22
+          },
+          {
+            "a": 17,
+            "b": 23
+          },
+          {
+            "a": 19,
+            "b": 25
+          },
+          {
+            "a": 21,
+            "b": 27
+          },
+          {
+            "a": 23,
+            "b": 29
+          },
+          {
+            "a": 24,
+            "b": 30
+          },
+          {
+            "a": 25,
+            "b": 31
+          },
+          {
+            "a": 26,
+            "b": 32
+          }
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 0,
+              "b": 6
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 2,
+              "b": 8
+            },
+            "larger": "a"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 6,
+              "b": 12
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 10,
+              "b": 16
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 11,
+              "b": 17
+            },
+            "larger": "a"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 14,
+              "b": 20
+            },
+            "larger": "a"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 16,
+              "b": 22
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 17,
+              "b": 23
+            },
+            "larger": "a"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 19,
+              "b": 25
+            },
+            "larger": "a"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 21,
+              "b": 27
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 23,
+              "b": 29
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 24,
+              "b": 30
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 25,
+              "b": 31
+            },
+            "larger": "a"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 26,
+              "b": 32
+            },
+            "larger": "b"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Inequality"
+      ]
+    }
+  ]
+}

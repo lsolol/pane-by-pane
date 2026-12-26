@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-005",
+  "source": "dlc-puzzle-screenshots/GRD-005.jpg",
+  "levels": [
+    {
+      "id": "GRD-005",
+      "title": "GRD-005 (8×9) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 8,
+        "height": 9,
+        "holes": [
+          39,
+          61,
+          64,
+          65
+        ],
+        "etched": [
+          2,
+          3,
+          9,
+          10,
+          12,
+          18,
+          23,
+          33,
+          37,
+          44,
+          55,
+          56
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mismatch"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)",
+        "Meticulous",
+        "Mismatch"
+      ]
+    }
+  ]
+}

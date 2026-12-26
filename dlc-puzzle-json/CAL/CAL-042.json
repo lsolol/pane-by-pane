@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-042",
+  "source": "dlc-puzzle-screenshots/CAL-042.jpg",
+  "levels": [
+    {
+      "id": "CAL-042",
+      "title": "CAL-042 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          12,
+          13,
+          14,
+          20,
+          35,
+          41,
+          42,
+          43,
+          47,
+          48
+        ],
+        "walls": [
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 16,
+            "b": 23
+          },
+          {
+            "a": 17,
+            "b": 24
+          },
+          {
+            "a": 18,
+            "b": 25
+          }
+        ],
+        "clues": [
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "calipers",
+            "cell": 16,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 18,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 27,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 30,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 31,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 32,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 37,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 38,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 39,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Mingle",
+        "Calipers"
+      ]
+    }
+  ]
+}

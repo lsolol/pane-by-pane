@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-045",
+  "source": "dlc-puzzle-screenshots/SEC-045.jpg",
+  "levels": [
+    {
+      "id": "SEC-045",
+      "title": "SEC-045 (9×8) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 8,
+        "holes": [
+          12,
+          19,
+          23,
+          34,
+          37,
+          48,
+          52,
+          59
+        ],
+        "etched": [
+          0,
+          3,
+          5,
+          8,
+          9,
+          10,
+          14,
+          15,
+          17,
+          20,
+          22,
+          25,
+          26,
+          29,
+          31,
+          33,
+          38,
+          40,
+          42,
+          45,
+          46,
+          49,
+          51,
+          54,
+          56,
+          57,
+          61,
+          62,
+          63,
+          66,
+          68,
+          71
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 1,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 22,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 27,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 44,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 49,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 70,
+            "value": 6
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (4)",
+        "Area"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-013",
+  "source": "dlc-puzzle-screenshots/EBX-013.jpg",
+  "levels": [
+    {
+      "id": "EBX-013",
+      "title": "EBX-013 (6×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 5,
+        "etched": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          12,
+          13,
+          14,
+          15,
+          16,
+          18,
+          19,
+          20,
+          21,
+          24,
+          26
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 0,
+              "b": 1
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 4,
+              "b": 5
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 14,
+              "b": 15
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Precision (3)"
+      ]
+    }
+  ]
+}

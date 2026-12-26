@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-045",
+  "source": "dlc-puzzle-screenshots/TSQ-045.jpg",
+  "levels": [
+    {
+      "id": "TSQ-045",
+      "title": "TSQ-045 (7×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          6,
+          7,
+          13,
+          14,
+          20,
+          28,
+          34,
+          35,
+          41,
+          42,
+          48
+        ],
+        "etched": [
+          21,
+          27
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "max": 1
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 17,
+            "aspect": "tall"
+          },
+          {
+            "type": "anchor",
+            "cell": 21,
+            "side": "right"
+          },
+          {
+            "type": "calipers",
+            "cell": 22,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 23,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 26,
+            "aspect": "equal"
+          },
+          {
+            "type": "anchor",
+            "cell": 27,
+            "side": "left"
+          },
+          {
+            "type": "calipers",
+            "cell": 29,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 39,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum Etched (1)",
+        "Calipers",
+        "Anchor"
+      ]
+    }
+  ]
+}

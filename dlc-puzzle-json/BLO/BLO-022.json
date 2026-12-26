@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-022",
+  "source": "dlc-puzzle-screenshots/BLO-022.jpg",
+  "levels": [
+    {
+      "id": "BLO-022",
+      "title": "BLO-022 (5×5) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          0,
+          4,
+          12,
+          20,
+          24
+        ],
+        "clues": [
+          {
+            "type": "polyomino",
+            "cell": 6,
+            "shape": "0,0;1,0;0,1;1,1"
+          },
+          {
+            "type": "balloon",
+            "cell": 7,
+            "side": "left"
+          },
+          {
+            "type": "polyomino",
+            "cell": 8,
+            "shape": "0,0;1,0;0,1;1,1"
+          },
+          {
+            "type": "polyomino",
+            "cell": 16,
+            "shape": "1,0;2,0;0,1;1,1"
+          },
+          {
+            "type": "polyomino",
+            "cell": 18,
+            "shape": "1,0;2,0;0,1;1,1"
+          },
+          {
+            "type": "balloon",
+            "cell": 22,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

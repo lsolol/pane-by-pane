@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-028",
+  "source": "dlc-puzzle-screenshots/ANC-028.jpg",
+  "levels": [
+    {
+      "id": "ANC-028",
+      "title": "ANC-028 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          28,
+          29,
+          30,
+          31,
+          34,
+          35
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 7
+          },
+          {
+            "a": 6,
+            "b": 7
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 10,
+            "b": 11
+          }
+        ],
+        "clues": [
+          {
+            "type": "compass",
+            "cell": 1,
+            "up": -1,
+            "down": -1,
+            "left": 4,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 4,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 1
+          },
+          {
+            "type": "anchor",
+            "cell": 7,
+            "side": "down"
+          },
+          {
+            "type": "compass",
+            "cell": 8,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 1
+          },
+          {
+            "type": "anchor",
+            "cell": 10,
+            "side": "down"
+          },
+          {
+            "type": "compass",
+            "cell": 13,
+            "up": -1,
+            "down": 1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 15,
+            "up": 1,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 24,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 5
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

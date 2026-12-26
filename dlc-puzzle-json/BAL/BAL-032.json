@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-032",
+  "source": "dlc-puzzle-screenshots/BAL-032.jpg",
+  "levels": [
+    {
+      "id": "BAL-032",
+      "title": "BAL-032 (6×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "etched": [
+          0,
+          2,
+          4,
+          7,
+          9,
+          11,
+          12,
+          14,
+          16,
+          19,
+          21,
+          23,
+          24,
+          26,
+          28,
+          31,
+          33,
+          35
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "balance",
+            "cell": 10,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 12,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 17,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 20,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 33,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)",
+        "Balance"
+      ]
+    }
+  ]
+}

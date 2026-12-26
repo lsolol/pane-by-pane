@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-053",
+  "source": "dlc-puzzle-screenshots/AFF-053.jpg",
+  "levels": [
+    {
+      "id": "AFF-053",
+      "title": "AFF-053 (5×5) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "etched": [
+          4,
+          9,
+          14,
+          19,
+          24
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 1,
+            "material": "pristine",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 1
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 5,
+            "material": "pristine",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 7,
+            "material": "pristine",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 3
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 11,
+            "material": "pristine",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 4
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 13,
+            "material": "etched",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 15,
+            "material": "pristine",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 17,
+            "material": "pristine",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 1
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 21,
+            "material": "pristine",
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas",
+        "Polyomino Affinity"
+      ]
+    }
+  ]
+}

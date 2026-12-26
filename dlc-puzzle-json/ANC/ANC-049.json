@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-049",
+  "source": "dlc-puzzle-screenshots/ANC-049.jpg",
+  "levels": [
+    {
+      "id": "ANC-049",
+      "title": "ANC-049 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          2,
+          6,
+          11,
+          16,
+          20,
+          28,
+          32,
+          37,
+          42,
+          46
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 7
+          },
+          {
+            "a": 18,
+            "b": 25
+          },
+          {
+            "a": 23,
+            "b": 30
+          },
+          {
+            "a": 41,
+            "b": 48
+          }
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1",
+              "0,0;0,1;1,1"
+            ]
+          },
+          {
+            "type": "anchor",
+            "cell": 4,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 10,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 15,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 19,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 24,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 29,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 33,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 38,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 44,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-032",
+  "source": "dlc-puzzle-screenshots/REP-032.jpg",
+  "levels": [
+    {
+      "id": "REP-032",
+      "title": "REP-032 (6×4) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 4,
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 14,
+            "b": 15
+          }
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "areaNumber",
+            "cell": 1,
+            "value": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 1
+          },
+          {
+            "type": "areaNumber",
+            "cell": 3,
+            "value": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 5,
+            "value": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 13,
+            "value": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 15,
+            "value": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 17,
+            "value": 6
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 2,
+              "b": 3
+            },
+            "larger": "a"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 14,
+              "b": 15
+            },
+            "larger": "a"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas",
+        "Area",
+        "Inequality"
+      ]
+    }
+  ]
+}

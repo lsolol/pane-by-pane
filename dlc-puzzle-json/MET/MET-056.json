@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-056",
+  "source": "dlc-puzzle-screenshots/MET-056.jpg",
+  "levels": [
+    {
+      "id": "MET-056",
+      "title": "MET-056 (6×4) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 6,
+        "height": 4,
+        "holes": [
+          19
+        ],
+        "etched": [
+          3,
+          13,
+          14,
+          18,
+          20
+        ],
+        "walls": [
+          {
+            "a": 11,
+            "b": 17
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "range",
+            "max": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mismatch",
+        "Maximum (3)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-020",
+  "source": "dlc-puzzle-screenshots/BAL-020.jpg",
+  "levels": [
+    {
+      "id": "BAL-020",
+      "title": "BAL-020 (8×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 8,
+        "height": 7,
+        "holes": [
+          0,
+          7,
+          40,
+          47,
+          48,
+          49,
+          54,
+          55
+        ],
+        "etched": [
+          2,
+          3,
+          6,
+          10,
+          11,
+          14,
+          16,
+          17,
+          20,
+          21,
+          24,
+          25,
+          28,
+          29,
+          34,
+          35,
+          38,
+          42,
+          43,
+          46,
+          50,
+          51
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1"
+            ]
+          },
+          {
+            "type": "balance",
+            "cell": 5,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 9,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 20,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 22,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 29,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 36,
+            "lean": "pristine"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank"
+      ]
+    }
+  ]
+}

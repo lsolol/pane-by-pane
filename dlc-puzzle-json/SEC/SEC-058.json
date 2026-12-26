@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-058",
+  "source": "dlc-puzzle-screenshots/SEC-058.jpg",
+  "levels": [
+    {
+      "id": "SEC-058",
+      "title": "SEC-058 (8×6) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "holes": [
+          0,
+          8,
+          16,
+          31,
+          39,
+          47
+        ],
+        "etched": [
+          2,
+          3,
+          5,
+          6,
+          9,
+          12,
+          14,
+          15,
+          19,
+          21,
+          25,
+          26,
+          28,
+          30,
+          32,
+          35,
+          37,
+          40,
+          41
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 1,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 9,
+            "value": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 34,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 45,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 46,
+            "value": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Bricky",
+        "Area"
+      ]
+    }
+  ]
+}

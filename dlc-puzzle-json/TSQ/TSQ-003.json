@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-003",
+  "source": "dlc-puzzle-screenshots/TSQ-003.jpg",
+  "levels": [
+    {
+      "id": "TSQ-003",
+      "title": "TSQ-003 (9×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 5,
+        "walls": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 1,
+            "b": 10
+          },
+          {
+            "a": 2,
+            "b": 11
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 15,
+            "b": 24
+          },
+          {
+            "a": 16,
+            "b": 25
+          },
+          {
+            "a": 30,
+            "b": 31
+          },
+          {
+            "a": 39,
+            "b": 40
+          },
+          {
+            "a": 30,
+            "b": 39
+          },
+          {
+            "a": 31,
+            "b": 40
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 41,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 44,
+            "symbol": 0
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 4,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (3)",
+        "Replicas"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 2
+        },
+        {
+          "x": 4,
+          "y": 4
+        }
+      ]
+    }
+  ]
+}

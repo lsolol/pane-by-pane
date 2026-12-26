@@ -1,0 +1,317 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-056",
+  "source": "dlc-puzzle-screenshots/XB-056.jpg",
+  "levels": [
+    {
+      "id": "XB-056",
+      "title": "XB-056 (8×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          8,
+          16,
+          24,
+          39,
+          47,
+          55,
+          56,
+          57,
+          58,
+          59,
+          63
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 2,
+            "b": 10
+          },
+          {
+            "a": 3,
+            "b": 11
+          },
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 12,
+            "b": 20
+          },
+          {
+            "a": 13,
+            "b": 21
+          },
+          {
+            "a": 17,
+            "b": 18
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 17,
+            "b": 25
+          },
+          {
+            "a": 18,
+            "b": 26
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 30,
+            "b": 31
+          },
+          {
+            "a": 22,
+            "b": 30
+          },
+          {
+            "a": 23,
+            "b": 31
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 35,
+            "b": 36
+          },
+          {
+            "a": 27,
+            "b": 35
+          },
+          {
+            "a": 28,
+            "b": 36
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 32,
+            "b": 40
+          },
+          {
+            "a": 33,
+            "b": 41
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 45,
+            "b": 46
+          },
+          {
+            "a": 37,
+            "b": 45
+          },
+          {
+            "a": 38,
+            "b": 46
+          },
+          {
+            "a": 42,
+            "b": 43
+          },
+          {
+            "a": 50,
+            "b": 51
+          },
+          {
+            "a": 42,
+            "b": 50
+          },
+          {
+            "a": 43,
+            "b": 51
+          },
+          {
+            "a": 52,
+            "b": 53
+          },
+          {
+            "a": 60,
+            "b": 61
+          },
+          {
+            "a": 52,
+            "b": 60
+          },
+          {
+            "a": 53,
+            "b": 61
+          }
+        ],
+        "clues": [
+          {
+            "type": "areaNumber",
+            "cell": 1,
+            "value": 10
+          },
+          {
+            "type": "areaNumber",
+            "cell": 9,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 14,
+            "value": 12
+          },
+          {
+            "type": "areaNumber",
+            "cell": 15,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 48,
+            "value": 8
+          },
+          {
+            "type": "areaNumber",
+            "cell": 49,
+            "value": 12
+          },
+          {
+            "type": "areaNumber",
+            "cell": 54,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 62,
+            "value": 6
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 6,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 7,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Area"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 1
+        },
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 3
+        },
+        {
+          "x": 7,
+          "y": 3
+        },
+        {
+          "x": 4,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 6,
+          "y": 5
+        },
+        {
+          "x": 3,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 7
+        }
+      ]
+    }
+  ]
+}

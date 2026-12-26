@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-016",
+  "source": "dlc-puzzle-screenshots/TSQ-016.jpg",
+  "levels": [
+    {
+      "id": "TSQ-016",
+      "title": "TSQ-016 (7×3) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 3,
+        "holes": [
+          14
+        ],
+        "etched": [
+          1,
+          2,
+          9,
+          10,
+          11,
+          12,
+          18
+        ],
+        "clues": [
+          {
+            "type": "pristineRange",
+            "min": 1
+          },
+          {
+            "type": "etchedRange",
+            "min": 1
+          },
+          {
+            "type": "submatch"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Pristine Minimum (1)",
+        "Minimum Etched (1)",
+        "Submatch"
+      ]
+    }
+  ]
+}

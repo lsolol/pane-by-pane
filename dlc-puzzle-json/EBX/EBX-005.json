@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-005",
+  "source": "dlc-puzzle-screenshots/EBX-005.jpg",
+  "levels": [
+    {
+      "id": "EBX-005",
+      "title": "EBX-005 (5×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          4,
+          9,
+          10,
+          11,
+          15,
+          19,
+          23,
+          24,
+          25,
+          30,
+          32,
+          33,
+          34
+        ],
+        "etched": [
+          3,
+          5,
+          12,
+          16,
+          17,
+          29,
+          31
+        ],
+        "clues": [
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "sectioned",
+            "count": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Pristine Non-Boxy",
+        "Sectioned (3)"
+      ]
+    }
+  ]
+}

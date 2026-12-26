@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-012",
+  "source": "dlc-puzzle-screenshots/ANC-012.jpg",
+  "levels": [
+    {
+      "id": "ANC-012",
+      "title": "ANC-012 (8×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 7,
+        "holes": [
+          0,
+          5,
+          7,
+          8,
+          20,
+          26,
+          28,
+          31,
+          39,
+          40,
+          46,
+          47,
+          48,
+          53,
+          54,
+          55
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 9
+          },
+          {
+            "a": 30,
+            "b": 38
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "max": 4
+          },
+          {
+            "type": "anchor",
+            "cell": 3,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 6,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 12,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 17,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 22,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 25,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 30,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 34,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 42,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 44,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 51,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum (4)",
+        "Anchor"
+      ]
+    }
+  ]
+}

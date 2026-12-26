@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-062",
+  "source": "dlc-puzzle-screenshots/XB-062.jpg",
+  "levels": [
+    {
+      "id": "XB-062",
+      "title": "XB-062 (6×5) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 5,
+        "walls": [
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 3,
+            "b": 9
+          },
+          {
+            "a": 4,
+            "b": 10
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 19,
+            "b": 25
+          },
+          {
+            "a": 20,
+            "b": 26
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 4,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Mingle"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 4
+        }
+      ]
+    }
+  ]
+}

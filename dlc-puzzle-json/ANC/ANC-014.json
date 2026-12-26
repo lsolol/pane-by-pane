@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-014",
+  "source": "dlc-puzzle-screenshots/ANC-014.jpg",
+  "levels": [
+    {
+      "id": "ANC-014",
+      "title": "ANC-014 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          7,
+          8,
+          13,
+          14,
+          20,
+          35,
+          41,
+          42,
+          43,
+          44,
+          47,
+          48
+        ],
+        "walls": [
+          {
+            "a": 3,
+            "b": 10
+          },
+          {
+            "a": 4,
+            "b": 11
+          },
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 28,
+            "b": 29
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 33,
+            "b": 34
+          },
+          {
+            "a": 38,
+            "b": 45
+          },
+          {
+            "a": 39,
+            "b": 46
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "anchor",
+            "cell": 4,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 10,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 16,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 19,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 28,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 31,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 34,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 37,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 46,
+            "side": "down"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Anchor"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-007",
+  "source": "dlc-puzzle-screenshots/BLO-007.jpg",
+  "levels": [
+    {
+      "id": "BLO-007",
+      "title": "BLO-007 (7×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          6,
+          13,
+          14,
+          20,
+          21,
+          27,
+          28,
+          34,
+          35,
+          42,
+          44,
+          45,
+          46,
+          47,
+          48
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "balloon",
+            "cell": 17,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 31,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 32,
+            "side": "down"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude"
+      ]
+    }
+  ]
+}

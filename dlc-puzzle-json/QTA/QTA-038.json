@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-038",
+  "source": "dlc-puzzle-screenshots/QTA-038.jpg",
+  "levels": [
+    {
+      "id": "QTA-038",
+      "title": "QTA-038 (4×4) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "holes": [
+          15
+        ],
+        "etched": [
+          5,
+          6,
+          9,
+          13
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "compass",
+            "cell": 5,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 1
+          },
+          {
+            "type": "compass",
+            "cell": 6,
+            "up": 1,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 9,
+            "up": -1,
+            "down": 1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 13,
+            "up": -1,
+            "down": -1,
+            "left": -1,
+            "right": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)",
+        "Compass"
+      ]
+    }
+  ]
+}

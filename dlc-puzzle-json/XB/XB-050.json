@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-050",
+  "source": "dlc-puzzle-screenshots/XB-050.jpg",
+  "levels": [
+    {
+      "id": "XB-050",
+      "title": "XB-050 (6×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          0,
+          1,
+          2,
+          12,
+          18,
+          28,
+          30,
+          31,
+          32,
+          33,
+          34
+        ],
+        "walls": [
+          {
+            "a": 10,
+            "b": 11
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 10,
+            "b": 16
+          },
+          {
+            "a": 11,
+            "b": 17
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 13,
+            "b": 19
+          },
+          {
+            "a": 14,
+            "b": 20
+          },
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 21,
+            "b": 27
+          }
+        ],
+        "cornerBridges": [
+          {
+            "a": 22,
+            "b": 27
+          }
+        ],
+        "clues": [
+          {
+            "type": "match"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 3,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Match"
+      ],
+      "cornerBridges": [
+        {
+          "a": 22,
+          "b": 27
+        }
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-022",
+  "source": "dlc-puzzle-screenshots/GRD-022.jpg",
+  "levels": [
+    {
+      "id": "GRD-022",
+      "title": "GRD-022 (9×9) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0",
+              "0,0;0,1",
+              "0,0;0,1;0,2",
+              "0,0;0,1;0,2;0,3"
+            ]
+          },
+          {
+            "type": "bricky"
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 25,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 40,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 52,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 55,
+            "symbol": 6
+          },
+          {
+            "type": "replicas",
+            "cell": 60,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 62,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 65,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 70,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 75,
+            "symbol": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Bricky",
+        "Size Separation",
+        "Replicas"
+      ]
+    }
+  ]
+}

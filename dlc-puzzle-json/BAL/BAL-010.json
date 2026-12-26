@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-010",
+  "source": "dlc-puzzle-screenshots/BAL-010.jpg",
+  "levels": [
+    {
+      "id": "BAL-010",
+      "title": "BAL-010 (9×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 7,
+        "holes": [
+          4,
+          49,
+          58
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          9,
+          10,
+          11,
+          12,
+          13,
+          18,
+          19,
+          20,
+          21,
+          22,
+          27,
+          28,
+          29,
+          30,
+          36,
+          37,
+          38,
+          39,
+          45,
+          46,
+          47,
+          48,
+          54,
+          55,
+          56,
+          57
+        ],
+        "walls": [
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 36,
+            "b": 45
+          },
+          {
+            "a": 46,
+            "b": 47
+          },
+          {
+            "a": 47,
+            "b": 48
+          },
+          {
+            "a": 46,
+            "b": 55
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "balance",
+            "cell": 43,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 51,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 52,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 61,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-023",
+  "source": "dlc-puzzle-screenshots/BAL-023.jpg",
+  "levels": [
+    {
+      "id": "BAL-023",
+      "title": "BAL-023 (7×8) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 8,
+        "etched": [
+          0,
+          2,
+          3,
+          4,
+          6,
+          7,
+          9,
+          10,
+          11,
+          13,
+          21,
+          23,
+          24,
+          25,
+          27,
+          28,
+          30,
+          31,
+          32,
+          34,
+          42,
+          44,
+          45,
+          46,
+          48,
+          49,
+          51,
+          52,
+          53,
+          55
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "balance",
+            "cell": 2,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 3,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 4,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 7,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 13,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 23,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 24,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 25,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 28,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 34,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 44,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 45,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 46,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 49,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 55,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)"
+      ]
+    }
+  ]
+}

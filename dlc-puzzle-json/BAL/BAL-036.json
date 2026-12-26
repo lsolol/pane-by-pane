@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-036",
+  "source": "dlc-puzzle-screenshots/BAL-036.jpg",
+  "levels": [
+    {
+      "id": "BAL-036",
+      "title": "BAL-036 (9×9) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          1,
+          2,
+          3,
+          10,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          19,
+          26,
+          28,
+          30,
+          31,
+          32,
+          34,
+          35,
+          37,
+          39,
+          41,
+          43,
+          45,
+          46,
+          48,
+          49,
+          50,
+          52,
+          54,
+          61,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          70,
+          77,
+          78,
+          79
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 6
+          },
+          {
+            "type": "balance",
+            "cell": 2,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 10,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 16,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 28,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 32,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 35,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 43,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 45,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 48,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 53,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 55,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 60,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 63,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 70,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 74,
+            "lean": "etched"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Range (5-6)",
+        "Balance"
+      ]
+    }
+  ]
+}

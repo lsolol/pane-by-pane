@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-031",
+  "source": "dlc-puzzle-screenshots/AFF-031.jpg",
+  "levels": [
+    {
+      "id": "AFF-031",
+      "title": "AFF-031 (6×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "etched": [
+          7,
+          8,
+          10,
+          12,
+          13,
+          15,
+          17,
+          20,
+          22,
+          24,
+          25,
+          27,
+          29,
+          30,
+          31,
+          33,
+          35
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 6,
+            "max": 6
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 8,
+            "material": "etched",
+            "shape": "0,0;2,0",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 10,
+            "material": "pristine",
+            "shape": "0,0;2,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 19,
+            "material": "pristine",
+            "shape": "0,0;2,0",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 23,
+            "material": "etched",
+            "shape": "0,0;2,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 33,
+            "material": "pristine",
+            "shape": "0,0;2,0"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (6)",
+        "Polyomino Affinity"
+      ]
+    }
+  ]
+}

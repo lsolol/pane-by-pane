@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-059",
+  "source": "dlc-puzzle-screenshots/MET-059.jpg",
+  "levels": [
+    {
+      "id": "MET-059",
+      "title": "MET-059 (10×6) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 10,
+        "height": 6,
+        "holes": [
+          41,
+          46
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          10,
+          11,
+          12,
+          13,
+          14,
+          20,
+          21,
+          22,
+          23,
+          24,
+          30,
+          31,
+          32,
+          33,
+          34,
+          40,
+          42,
+          43,
+          44,
+          50,
+          51,
+          52,
+          53,
+          54
+        ],
+        "walls": [
+          {
+            "a": 4,
+            "b": 5
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 44,
+            "b": 45
+          },
+          {
+            "a": 54,
+            "b": 55
+          },
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 51,
+            "b": 52
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 56,
+            "b": 57
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "range",
+            "max": 4
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 4,
+              "b": 5
+            },
+            "value": 0
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 14,
+              "b": 15
+            },
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 24,
+              "b": 25
+            },
+            "value": 3
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 34,
+              "b": 35
+            },
+            "value": 3
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 44,
+              "b": 45
+            },
+            "value": 2
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 54,
+              "b": 55
+            },
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 21,
+              "b": 22
+            },
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 51,
+              "b": 52
+            },
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 26,
+              "b": 27
+            },
+            "value": 1
+          },
+          {
+            "type": "difference",
+            "edge": {
+              "a": 56,
+              "b": 57
+            },
+            "value": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mismatch",
+        "Maximum (4)",
+        "Difference"
+      ]
+    }
+  ]
+}

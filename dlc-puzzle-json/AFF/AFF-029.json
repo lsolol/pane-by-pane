@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-029",
+  "source": "dlc-puzzle-screenshots/AFF-029.jpg",
+  "levels": [
+    {
+      "id": "AFF-029",
+      "title": "AFF-029 (5×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 7,
+        "holes": [
+          0,
+          4,
+          30,
+          34
+        ],
+        "etched": [
+          2,
+          5,
+          7,
+          9,
+          12,
+          15,
+          16,
+          17,
+          18,
+          19,
+          22,
+          25,
+          27,
+          29,
+          32
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 3
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 11,
+            "material": "pristine",
+            "shape": "1,0;0,1",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 13,
+            "material": "pristine",
+            "shape": "0,0;0,1;0,3"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 22,
+            "material": "pristine",
+            "shape": "0,0;0,1;1,1"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (3)",
+        "Polyomino Affinity"
+      ]
+    }
+  ]
+}

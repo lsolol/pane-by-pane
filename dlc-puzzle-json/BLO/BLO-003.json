@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-003",
+  "source": "dlc-puzzle-screenshots/BLO-003.jpg",
+  "levels": [
+    {
+      "id": "BLO-003",
+      "title": "BLO-003 (5×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          0,
+          12
+        ],
+        "clues": [
+          {
+            "type": "balloon",
+            "cell": 4,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 8,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 16,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 20,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "right"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 1,
+                "symbol": 0
+              },
+              {
+                "cell": 5,
+                "symbol": 0
+              },
+              {
+                "cell": 19,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Windows"
+      ]
+    }
+  ]
+}

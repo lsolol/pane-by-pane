@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-001",
+  "source": "dlc-puzzle-screenshots/BLO-001.jpg",
+  "levels": [
+    {
+      "id": "BLO-001",
+      "title": "BLO-001 (2×3) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 2,
+        "height": 3,
+        "walls": [
+          {
+            "a": 4,
+            "b": 5
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 0,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 2,
+            "side": "down"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

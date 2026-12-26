@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-019",
+  "source": "dlc-puzzle-screenshots/BAL-019.jpg",
+  "levels": [
+    {
+      "id": "BAL-019",
+      "title": "BAL-019 (7×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "etched": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          27,
+          28,
+          29,
+          34,
+          35,
+          36,
+          37,
+          38,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48
+        ],
+        "clues": [
+          {
+            "type": "polyomino",
+            "cell": 0,
+            "shape": "0,0;0,1;0,2;0,3;0,4"
+          },
+          {
+            "type": "polyomino",
+            "cell": 6,
+            "shape": "0,0;0,1;0,2;0,3;0,4"
+          },
+          {
+            "type": "balance",
+            "cell": 8,
+            "lean": "etched"
+          },
+          {
+            "type": "polyomino",
+            "cell": 12,
+            "shape": "0,0;0,1;0,2;0,3;0,4"
+          },
+          {
+            "type": "polyomino",
+            "cell": 16,
+            "shape": "0,0;0,1;0,2;0,3;0,4"
+          },
+          {
+            "type": "balance",
+            "cell": 18,
+            "lean": "etched"
+          },
+          {
+            "type": "polyomino",
+            "cell": 24,
+            "shape": "0,0;0,1;0,2;0,3;0,4"
+          },
+          {
+            "type": "balance",
+            "cell": 30,
+            "lean": "pristine"
+          },
+          {
+            "type": "polyomino",
+            "cell": 32,
+            "shape": "0,0;0,1;0,2;0,3;0,4"
+          },
+          {
+            "type": "polyomino",
+            "cell": 36,
+            "shape": "0,0;0,1;0,2;0,3;0,4"
+          },
+          {
+            "type": "balance",
+            "cell": 40,
+            "lean": "pristine"
+          },
+          {
+            "type": "polyomino",
+            "cell": 42,
+            "shape": "0,0;0,1;0,2;0,3;0,4"
+          },
+          {
+            "type": "polyomino",
+            "cell": 48,
+            "shape": "0,0;0,1;0,2;0,3;0,4"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

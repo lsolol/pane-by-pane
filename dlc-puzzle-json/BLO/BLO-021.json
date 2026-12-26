@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-021",
+  "source": "dlc-puzzle-screenshots/BLO-021.jpg",
+  "levels": [
+    {
+      "id": "BLO-021",
+      "title": "BLO-021 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          5,
+          6,
+          8,
+          9,
+          10,
+          13,
+          23,
+          24,
+          25,
+          35,
+          38,
+          39,
+          40,
+          42,
+          43
+        ],
+        "clues": [
+          {
+            "type": "areaNumber",
+            "cell": 1,
+            "value": 6
+          },
+          {
+            "type": "balloon",
+            "cell": 2,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 16,
+            "side": "left"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 17,
+            "value": 6
+          },
+          {
+            "type": "balloon",
+            "cell": 19,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 21,
+            "side": "up"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 26,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 29,
+            "value": 5
+          },
+          {
+            "type": "balloon",
+            "cell": 32,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 34,
+            "side": "down"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 41,
+            "value": 4
+          },
+          {
+            "type": "balloon",
+            "cell": 44,
+            "side": "right"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 45,
+            "value": 4
+          },
+          {
+            "type": "balloon",
+            "cell": 47,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

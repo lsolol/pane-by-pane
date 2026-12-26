@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-029",
+  "source": "dlc-puzzle-screenshots/MET-029.jpg",
+  "levels": [
+    {
+      "id": "MET-029",
+      "title": "MET-029 (6×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 4,
+        "etched": [
+          2,
+          3,
+          6,
+          7,
+          10,
+          11,
+          14,
+          15,
+          18,
+          19,
+          22,
+          23
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;0,1"
+            ]
+          },
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 11,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Meticulous",
+        "Replicas"
+      ]
+    }
+  ]
+}

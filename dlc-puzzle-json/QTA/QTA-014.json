@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-014",
+  "source": "dlc-puzzle-screenshots/QTA-014.jpg",
+  "levels": [
+    {
+      "id": "QTA-014",
+      "title": "QTA-014 (5×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "etched": [
+          6,
+          7,
+          8,
+          11,
+          12,
+          13,
+          16,
+          17,
+          18
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 3
+          },
+          {
+            "type": "balance",
+            "cell": 0,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 4,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 7,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (3)",
+        "Balance"
+      ]
+    }
+  ]
+}

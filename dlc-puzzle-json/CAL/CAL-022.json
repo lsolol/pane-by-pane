@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-022",
+  "source": "dlc-puzzle-screenshots/CAL-022.jpg",
+  "levels": [
+    {
+      "id": "CAL-022",
+      "title": "CAL-022 (10×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 10,
+        "height": 8,
+        "holes": [
+          0,
+          3,
+          8,
+          9,
+          10,
+          15,
+          19,
+          20,
+          23,
+          27,
+          29,
+          44,
+          50,
+          51,
+          59,
+          60,
+          61,
+          62,
+          69,
+          70,
+          71,
+          72,
+          73,
+          78,
+          79
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 5,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 11,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 12,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 13,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 14,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 16,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 17,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 18,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 22,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 25,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 26,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 28,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 30,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 31,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 32,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 33,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 34,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 35,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 36,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 37,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 38,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 39,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 40,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 41,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 42,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 43,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 45,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 46,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 47,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 48,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 49,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 52,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 53,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 54,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 55,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 56,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 57,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 58,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 63,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 64,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 65,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 66,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 67,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 68,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 74,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 75,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 76,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 77,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)",
+        "Calipers"
+      ]
+    }
+  ]
+}

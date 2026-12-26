@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-034",
+  "source": "dlc-puzzle-screenshots/XB-034.jpg",
+  "levels": [
+    {
+      "id": "XB-034",
+      "title": "XB-034 (6×6)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "walls": [
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 7,
+            "b": 13
+          },
+          {
+            "a": 8,
+            "b": 14
+          },
+          {
+            "a": 21,
+            "b": 27
+          },
+          {
+            "a": 22,
+            "b": 28
+          },
+          {
+            "a": 27,
+            "b": 28
+          }
+        ],
+        "clues": [
+          {
+            "type": "fenceShape",
+            "cell": 22,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 23,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 26,
+            "sides": 3
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 15,
+                "symbol": 0
+              },
+              {
+                "cell": 20,
+                "symbol": 0
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 2,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Window",
+        "Fence Shape"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 2
+        }
+      ]
+    }
+  ]
+}

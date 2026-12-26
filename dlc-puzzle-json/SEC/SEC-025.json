@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-025",
+  "source": "dlc-puzzle-screenshots/SEC-025.jpg",
+  "levels": [
+    {
+      "id": "SEC-025",
+      "title": "SEC-025 (4×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 4,
+        "height": 5,
+        "etched": [
+          9,
+          11
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (4)"
+      ]
+    }
+  ]
+}

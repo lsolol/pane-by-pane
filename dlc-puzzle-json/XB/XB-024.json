@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-024",
+  "source": "dlc-puzzle-screenshots/XB-024.jpg",
+  "levels": [
+    {
+      "id": "XB-024",
+      "title": "XB-024 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "walls": [
+          {
+            "a": 4,
+            "b": 5
+          },
+          {
+            "a": 4,
+            "b": 8
+          },
+          {
+            "a": 5,
+            "b": 9
+          },
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 9,
+            "b": 13
+          },
+          {
+            "a": 10,
+            "b": 14
+          },
+          {
+            "a": 13,
+            "b": 14
+          }
+        ],
+        "clues": [
+          {
+            "type": "areaNumber",
+            "cell": 0,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 3,
+            "value": 7
+          },
+          {
+            "type": "areaNumber",
+            "cell": 15,
+            "value": 5
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 3,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Area"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 1,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-050",
+  "source": "dlc-puzzle-screenshots/QTA-050.jpg",
+  "levels": [
+    {
+      "id": "QTA-050",
+      "title": "QTA-050 (7×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 8,
+        "holes": [
+          0,
+          7,
+          12,
+          14,
+          53,
+          54,
+          55
+        ],
+        "etched": [
+          9,
+          10,
+          16,
+          17,
+          25,
+          26,
+          28,
+          29,
+          32,
+          33,
+          35,
+          36,
+          43,
+          44,
+          50,
+          51
+        ],
+        "walls": [
+          {
+            "a": 6,
+            "b": 13
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 9,
+            "b": 16
+          },
+          {
+            "a": 10,
+            "b": 17
+          },
+          {
+            "a": 16,
+            "b": 17
+          },
+          {
+            "a": 18,
+            "b": 25
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 25,
+            "b": 32
+          },
+          {
+            "a": 26,
+            "b": 33
+          },
+          {
+            "a": 28,
+            "b": 29
+          },
+          {
+            "a": 28,
+            "b": 35
+          },
+          {
+            "a": 29,
+            "b": 36
+          },
+          {
+            "a": 32,
+            "b": 33
+          },
+          {
+            "a": 35,
+            "b": 36
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 38,
+            "b": 45
+          },
+          {
+            "a": 42,
+            "b": 49
+          },
+          {
+            "a": 43,
+            "b": 44
+          },
+          {
+            "a": 43,
+            "b": 50
+          },
+          {
+            "a": 44,
+            "b": 51
+          },
+          {
+            "a": 50,
+            "b": 51
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedRange",
+            "min": 2
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 6,
+              "b": 13
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 18,
+              "b": 25
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 37,
+              "b": 38
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 42,
+              "b": 49
+            }
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 7,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Minimum (2)"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 2
+        },
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 1,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 7
+        }
+      ]
+    }
+  ]
+}

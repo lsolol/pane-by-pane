@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-040",
+  "source": "dlc-puzzle-screenshots/REP-040.jpg",
+  "levels": [
+    {
+      "id": "REP-040",
+      "title": "REP-040 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          0,
+          1,
+          4,
+          5,
+          30,
+          35
+        ],
+        "walls": [
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 14,
+            "b": 20
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 21,
+            "b": 22
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 14,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 20,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 4
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 12,
+              "b": 13
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 13,
+              "b": 14
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 14,
+              "b": 20
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 20,
+              "b": 21
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 21,
+              "b": 22
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (3)",
+        "Replicas"
+      ]
+    }
+  ]
+}

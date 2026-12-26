@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-021",
+  "source": "dlc-puzzle-screenshots/SEC-021.jpg",
+  "levels": [
+    {
+      "id": "SEC-021",
+      "title": "SEC-021 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          5,
+          6,
+          7,
+          13,
+          35,
+          41,
+          42,
+          43,
+          47,
+          48
+        ],
+        "etched": [
+          10,
+          11,
+          12,
+          16,
+          17,
+          18,
+          19,
+          20,
+          23,
+          24,
+          25,
+          26,
+          27,
+          30,
+          31,
+          32,
+          33,
+          34,
+          38,
+          39,
+          40
+        ],
+        "walls": [
+          {
+            "a": 3,
+            "b": 10
+          },
+          {
+            "a": 38,
+            "b": 45
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "balance",
+            "cell": 18,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 19,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 25,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 32,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 33,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Balance"
+      ]
+    }
+  ]
+}

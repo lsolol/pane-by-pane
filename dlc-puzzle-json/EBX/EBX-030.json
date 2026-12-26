@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-030",
+  "source": "dlc-puzzle-screenshots/EBX-030.jpg",
+  "levels": [
+    {
+      "id": "EBX-030",
+      "title": "EBX-030 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          12,
+          23,
+          28,
+          29,
+          33,
+          34,
+          35
+        ],
+        "etched": [
+          8,
+          14,
+          15,
+          16,
+          17,
+          20,
+          24,
+          30
+        ],
+        "walls": [
+          {
+            "a": 9,
+            "b": 15
+          },
+          {
+            "a": 10,
+            "b": 16
+          }
+        ],
+        "clues": [
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "sectioned",
+            "count": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Pristine Non-Boxy",
+        "Etched Boxy",
+        "Sectioned (3)"
+      ]
+    }
+  ]
+}

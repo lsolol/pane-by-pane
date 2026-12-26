@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-045",
+  "source": "dlc-puzzle-screenshots/XB-045.jpg",
+  "levels": [
+    {
+      "id": "XB-045",
+      "title": "XB-045 (6×6)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          0,
+          4,
+          5,
+          6,
+          7,
+          10,
+          11,
+          13,
+          26,
+          30,
+          34,
+          35
+        ],
+        "walls": [
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 14,
+            "b": 20
+          },
+          {
+            "a": 15,
+            "b": 21
+          }
+        ],
+        "clues": [
+          {
+            "type": "match"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 3,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Match"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 3,
+          "y": 3
+        }
+      ]
+    }
+  ]
+}

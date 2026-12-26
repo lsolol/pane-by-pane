@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-006",
+  "source": "dlc-puzzle-screenshots/BLO-006.jpg",
+  "levels": [
+    {
+      "id": "BLO-006",
+      "title": "BLO-006 (5×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 6,
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          },
+          {
+            "a": 1,
+            "b": 6
+          },
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 6,
+            "b": 11
+          }
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 1,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 2,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 7,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 12,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 16,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 25,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 27,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 29,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

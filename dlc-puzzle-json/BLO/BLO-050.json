@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-050",
+  "source": "dlc-puzzle-screenshots/BLO-050.jpg",
+  "levels": [
+    {
+      "id": "BLO-050",
+      "title": "BLO-050 (6×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "clues": [
+          {
+            "type": "areaNumber",
+            "cell": 10,
+            "value": 7
+          },
+          {
+            "type": "balloon",
+            "cell": 11,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 18,
+            "side": "up"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 20,
+            "value": 2
+          },
+          {
+            "type": "balloon",
+            "cell": 22,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "down"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 30,
+            "value": 2
+          },
+          {
+            "type": "balloon",
+            "cell": 32,
+            "side": "left"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 34,
+            "value": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 1,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 2,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 3,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 5,
+            "count": 2
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

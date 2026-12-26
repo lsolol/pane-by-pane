@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-043",
+  "source": "dlc-puzzle-screenshots/REP-043.jpg",
+  "levels": [
+    {
+      "id": "REP-043",
+      "title": "REP-043 (8×6) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "holes": [
+          32,
+          33,
+          38,
+          39,
+          40,
+          41,
+          46,
+          47
+        ],
+        "walls": [
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 29,
+            "b": 30
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "max": 3
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 25,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 30,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 42,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 6
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 3,
+              "b": 4
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 25,
+              "b": 26
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 29,
+              "b": 30
+            },
+            "larger": "b"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum (3)",
+        "Mingle",
+        "Replicas"
+      ]
+    }
+  ]
+}

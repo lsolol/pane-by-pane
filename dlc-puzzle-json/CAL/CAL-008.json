@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-008",
+  "source": "dlc-puzzle-screenshots/CAL-008.jpg",
+  "levels": [
+    {
+      "id": "CAL-008",
+      "title": "CAL-008 (6×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 5,
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 1,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 9,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 12,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 27,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 29,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers"
+      ]
+    }
+  ]
+}

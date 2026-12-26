@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-007",
+  "source": "dlc-puzzle-screenshots/SEC-007.jpg",
+  "levels": [
+    {
+      "id": "SEC-007",
+      "title": "SEC-007 (5×4) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          9,
+          10,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "balance",
+            "cell": 0,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 2,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 5,
+            "lean": "pristine"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Balance"
+      ]
+    }
+  ]
+}

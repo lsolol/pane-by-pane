@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-038",
+  "source": "dlc-puzzle-screenshots/EBX-038.jpg",
+  "levels": [
+    {
+      "id": "EBX-038",
+      "title": "EBX-038 (5×4) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          9,
+          10,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 0,
+            "value": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Sectioned (2)",
+        "Mismatch"
+      ]
+    }
+  ]
+}

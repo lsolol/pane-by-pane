@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-013",
+  "source": "dlc-puzzle-screenshots/BLO-013.jpg",
+  "levels": [
+    {
+      "id": "BLO-013",
+      "title": "BLO-013 (7×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "holes": [
+          0,
+          6,
+          16,
+          35,
+          41
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 10,
+            "sides": 7
+          },
+          {
+            "type": "balloon",
+            "cell": 12,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 26,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 39,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude"
+      ]
+    }
+  ]
+}

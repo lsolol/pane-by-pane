@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-020",
+  "source": "dlc-puzzle-screenshots/TSQ-020.jpg",
+  "levels": [
+    {
+      "id": "TSQ-020",
+      "title": "TSQ-020 (5×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          9,
+          25,
+          29,
+          30,
+          31,
+          33,
+          34
+        ],
+        "etched": [
+          17,
+          20,
+          21,
+          23,
+          24,
+          26,
+          27,
+          28,
+          32
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 6,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 8,
+            "material": "pristine",
+            "shape": "0,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 26,
+            "material": "etched",
+            "shape": "0,0;0,1;1,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 28,
+            "material": "pristine",
+            "shape": "0,0;0,1;1,1"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Polyomino Affinity"
+      ]
+    }
+  ]
+}

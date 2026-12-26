@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-029",
+  "source": "dlc-puzzle-screenshots/XB-029.jpg",
+  "levels": [
+    {
+      "id": "XB-029",
+      "title": "XB-029 (5×5)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          0,
+          4,
+          19,
+          20,
+          24
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 6,
+            "b": 7
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 17,
+            "b": 18
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 1,
+            "b": 6
+          },
+          {
+            "a": 2,
+            "b": 7
+          },
+          {
+            "a": 11,
+            "b": 16
+          },
+          {
+            "a": 13,
+            "b": 18
+          },
+          {
+            "a": 17,
+            "b": 22
+          },
+          {
+            "a": 18,
+            "b": 23
+          },
+          {
+            "a": 15,
+            "b": 16
+          }
+        ],
+        "cornerBridges": [
+          {
+            "a": 1,
+            "b": 5
+          },
+          {
+            "a": 14,
+            "b": 18
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "max": 3
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 4,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum (3)",
+        "Mismatch"
+      ],
+      "cornerBridges": [
+        {
+          "a": 1,
+          "b": 5
+        },
+        {
+          "a": 14,
+          "b": 18
+        }
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    }
+  ]
+}

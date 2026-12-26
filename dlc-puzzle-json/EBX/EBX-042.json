@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-042",
+  "source": "dlc-puzzle-screenshots/EBX-042.jpg",
+  "levels": [
+    {
+      "id": "EBX-042",
+      "title": "EBX-042 (9×5) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 5,
+        "etched": [
+          0,
+          1,
+          4,
+          5,
+          8,
+          9,
+          10,
+          13,
+          14,
+          17,
+          20,
+          21,
+          24,
+          25,
+          29,
+          30,
+          33,
+          34,
+          36,
+          37,
+          40,
+          41,
+          44
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 36,
+            "b": 37
+          },
+          {
+            "a": 26,
+            "b": 35
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "pristineBoxy"
+          },
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "mismatch"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Pristine Boxy",
+        "Sectioned (2)",
+        "Mismatch"
+      ]
+    }
+  ]
+}

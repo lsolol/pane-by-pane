@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-001",
+  "source": "dlc-puzzle-screenshots/QTA-001.jpg",
+  "levels": [
+    {
+      "id": "QTA-001",
+      "title": "QTA-001 (5×5) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          5,
+          6,
+          8,
+          13,
+          15,
+          16,
+          18,
+          20,
+          21
+        ],
+        "etched": [
+          1,
+          2,
+          3,
+          7,
+          10,
+          17,
+          22,
+          23
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)"
+      ]
+    }
+  ]
+}

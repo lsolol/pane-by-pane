@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-040",
+  "source": "dlc-puzzle-screenshots/CAL-040.jpg",
+  "levels": [
+    {
+      "id": "CAL-040",
+      "title": "CAL-040 (4×5) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 4,
+        "height": 5,
+        "holes": [
+          2,
+          3,
+          6,
+          7,
+          18,
+          19
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "calipers",
+            "cell": 8,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 11,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Calipers"
+      ]
+    }
+  ]
+}

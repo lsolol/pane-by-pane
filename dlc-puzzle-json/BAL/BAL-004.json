@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-004",
+  "source": "dlc-puzzle-screenshots/BAL-004.jpg",
+  "levels": [
+    {
+      "id": "BAL-004",
+      "title": "BAL-004 (3×3) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 3,
+        "height": 3,
+        "etched": [
+          4,
+          5,
+          7,
+          8
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 0,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 1,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 2,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

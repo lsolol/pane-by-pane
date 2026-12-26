@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-060",
+  "source": "dlc-puzzle-screenshots/MET-060.jpg",
+  "levels": [
+    {
+      "id": "MET-060",
+      "title": "MET-060 (6×7) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 6,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          5,
+          6,
+          35,
+          36,
+          40,
+          41
+        ],
+        "etched": [
+          3,
+          11,
+          12,
+          13,
+          14,
+          18,
+          19,
+          20,
+          21,
+          24,
+          25,
+          26,
+          27,
+          31,
+          39
+        ],
+        "walls": [
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 3,
+            "b": 9
+          },
+          {
+            "a": 4,
+            "b": 10
+          },
+          {
+            "a": 7,
+            "b": 13
+          },
+          {
+            "a": 12,
+            "b": 13
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 20,
+            "b": 21
+          },
+          {
+            "a": 14,
+            "b": 20
+          },
+          {
+            "a": 15,
+            "b": 21
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 24,
+            "b": 25
+          },
+          {
+            "a": 18,
+            "b": 24
+          },
+          {
+            "a": 19,
+            "b": 25
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 33,
+            "b": 34
+          },
+          {
+            "a": 27,
+            "b": 33
+          },
+          {
+            "a": 28,
+            "b": 34
+          },
+          {
+            "a": 31,
+            "b": 32
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 31,
+            "b": 37
+          },
+          {
+            "a": 32,
+            "b": 38
+          }
+        ],
+        "cornerBridges": [
+          {
+            "a": 7,
+            "b": 12
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "range",
+            "max": 3
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 5,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 6,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mismatch",
+        "Maximum (3)"
+      ],
+      "cornerBridges": [
+        {
+          "a": 7,
+          "b": 12
+        }
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 4,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 3
+        },
+        {
+          "x": 1,
+          "y": 4
+        },
+        {
+          "x": 4,
+          "y": 5
+        },
+        {
+          "x": 2,
+          "y": 6
+        }
+      ]
+    }
+  ]
+}

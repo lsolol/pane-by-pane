@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-011",
+  "source": "dlc-puzzle-screenshots/BLO-011.jpg",
+  "levels": [
+    {
+      "id": "BLO-011",
+      "title": "BLO-011 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          35
+        ],
+        "clues": [
+          {
+            "type": "anchor",
+            "cell": 7,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 8,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 9,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 11,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 15,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 17,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 18,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 21,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 22,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 24,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 25,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 27,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 28,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 30,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 34,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

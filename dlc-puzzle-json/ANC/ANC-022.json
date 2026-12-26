@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-022",
+  "source": "dlc-puzzle-screenshots/ANC-022.jpg",
+  "levels": [
+    {
+      "id": "ANC-022",
+      "title": "ANC-022 (5×7) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 7,
+        "clues": [
+          {
+            "type": "areaNumber",
+            "cell": 2,
+            "value": 4
+          },
+          {
+            "type": "anchor",
+            "cell": 4,
+            "side": "down"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 9,
+            "value": 6
+          },
+          {
+            "type": "areaNumber",
+            "cell": 13,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 21,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 25,
+            "value": 7
+          },
+          {
+            "type": "anchor",
+            "cell": 30,
+            "side": "up"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 32,
+            "value": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Area Number",
+        "Anchor"
+      ]
+    }
+  ]
+}

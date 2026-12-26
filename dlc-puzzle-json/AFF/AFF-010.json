@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-010",
+  "source": "dlc-puzzle-screenshots/AFF-010.jpg",
+  "levels": [
+    {
+      "id": "AFF-010",
+      "title": "AFF-010 (6×7) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 6,
+        "height": 7,
+        "holes": [
+          31,
+          33,
+          35,
+          36,
+          37,
+          39
+        ],
+        "etched": [
+          30,
+          32,
+          34,
+          38,
+          40,
+          41
+        ],
+        "clues": [
+          {
+            "type": "areaAffinity",
+            "cell": 15,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 18,
+            "material": "etched",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 27,
+            "material": "etched",
+            "value": 1
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

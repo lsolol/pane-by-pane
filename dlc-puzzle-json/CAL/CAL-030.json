@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-030",
+  "source": "dlc-puzzle-screenshots/CAL-030.jpg",
+  "levels": [
+    {
+      "id": "CAL-030",
+      "title": "CAL-030 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "walls": [
+          {
+            "a": 0,
+            "b": 1
+          },
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 4,
+            "b": 5
+          },
+          {
+            "a": 3,
+            "b": 9
+          },
+          {
+            "a": 7,
+            "b": 8
+          },
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 6,
+            "b": 12
+          },
+          {
+            "a": 7,
+            "b": 13
+          },
+          {
+            "a": 8,
+            "b": 14
+          },
+          {
+            "a": 9,
+            "b": 15
+          },
+          {
+            "a": 10,
+            "b": 16
+          },
+          {
+            "a": 11,
+            "b": 17
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 18,
+            "b": 24
+          },
+          {
+            "a": 19,
+            "b": 25
+          },
+          {
+            "a": 20,
+            "b": 26
+          },
+          {
+            "a": 21,
+            "b": 27
+          },
+          {
+            "a": 22,
+            "b": 28
+          },
+          {
+            "a": 23,
+            "b": 29
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 28,
+            "b": 34
+          },
+          {
+            "a": 30,
+            "b": 31
+          },
+          {
+            "a": 31,
+            "b": 32
+          },
+          {
+            "a": 33,
+            "b": 34
+          }
+        ],
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 2,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 4,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 9,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 11,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 12,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 14,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 16,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 19,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 23,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 24,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 26,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 28,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 31,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 33,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 35,
+            "aspect": "equal"
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 1,
+              "b": 2
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 3,
+              "b": 4
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 6,
+              "b": 12
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 8,
+              "b": 14
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 10,
+              "b": 16
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 11,
+              "b": 17
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 19,
+              "b": 20
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 21,
+              "b": 22
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 22,
+              "b": 23
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 18,
+              "b": 24
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 19,
+              "b": 25
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 21,
+              "b": 27
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 22,
+              "b": 28
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 25,
+              "b": 26
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 26,
+              "b": 27
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 28,
+              "b": 34
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 30,
+              "b": 31
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 31,
+              "b": 32
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 33,
+              "b": 34
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Calipers"
+      ]
+    }
+  ]
+}

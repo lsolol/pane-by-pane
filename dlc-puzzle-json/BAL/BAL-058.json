@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-058",
+  "source": "dlc-puzzle-screenshots/BAL-058.jpg",
+  "levels": [
+    {
+      "id": "BAL-058",
+      "title": "BAL-058 (7×5) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 5,
+        "holes": [
+          0,
+          3,
+          6,
+          28,
+          31,
+          34
+        ],
+        "etched": [
+          1,
+          4,
+          5,
+          8,
+          14,
+          15,
+          16,
+          17,
+          18,
+          20,
+          21,
+          23,
+          24,
+          26,
+          27,
+          29,
+          30,
+          33
+        ],
+        "clues": [
+          {
+            "type": "loopy"
+          },
+          {
+            "type": "balance",
+            "cell": 15,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 19,
+            "lean": "etched"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Loopy"
+      ]
+    }
+  ]
+}

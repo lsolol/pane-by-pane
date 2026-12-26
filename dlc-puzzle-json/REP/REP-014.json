@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-014",
+  "source": "dlc-puzzle-screenshots/REP-014.jpg",
+  "levels": [
+    {
+      "id": "REP-014",
+      "title": "REP-014 (7×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "holes": [
+          0,
+          1,
+          35
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "max": 4
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "replicas",
+            "cell": 3,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 5,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 11,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 16,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 23,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 36,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 41,
+            "symbol": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Maximum (4)",
+        "Mingle",
+        "Replicas"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-031",
+  "source": "dlc-puzzle-screenshots/SEC-031.jpg",
+  "levels": [
+    {
+      "id": "SEC-031",
+      "title": "SEC-031 (11×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 11,
+        "height": 8,
+        "holes": [
+          4,
+          5,
+          65,
+          77,
+          78
+        ],
+        "etched": [
+          23,
+          30,
+          48,
+          51
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 9
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (9)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-042",
+  "source": "dlc-puzzle-screenshots/XB-042.jpg",
+  "levels": [
+    {
+      "id": "XB-042",
+      "title": "XB-042 (7×8)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 7,
+        "height": 8,
+        "walls": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 1,
+            "b": 8
+          },
+          {
+            "a": 2,
+            "b": 9
+          },
+          {
+            "a": 23,
+            "b": 24
+          },
+          {
+            "a": 30,
+            "b": 31
+          },
+          {
+            "a": 23,
+            "b": 30
+          },
+          {
+            "a": 24,
+            "b": 31
+          },
+          {
+            "a": 36,
+            "b": 37
+          },
+          {
+            "a": 43,
+            "b": 44
+          },
+          {
+            "a": 36,
+            "b": 43
+          },
+          {
+            "a": 37,
+            "b": 44
+          }
+        ],
+        "clues": [
+          {
+            "type": "compass",
+            "cell": 45,
+            "up": 7,
+            "down": 0,
+            "left": 5,
+            "right": 3
+          },
+          {
+            "type": "compass",
+            "cell": 49,
+            "up": 6,
+            "down": -1,
+            "left": -1,
+            "right": 5
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 0,
+                "symbol": 0
+              },
+              {
+                "cell": 25,
+                "symbol": 0
+              },
+              {
+                "cell": 55,
+                "symbol": 0
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 6,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Window",
+        "Compass"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 4
+        },
+        {
+          "x": 2,
+          "y": 6
+        }
+      ]
+    }
+  ]
+}

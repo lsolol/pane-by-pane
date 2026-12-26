@@ -1,0 +1,496 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-050",
+  "source": "dlc-puzzle-screenshots/TSQ-050.jpg",
+  "levels": [
+    {
+      "id": "TSQ-050",
+      "title": "TSQ-050 (10×10) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 10,
+        "height": 10,
+        "holes": [
+          0,
+          1,
+          10,
+          11,
+          88,
+          89,
+          98,
+          99
+        ],
+        "etched": [
+          2,
+          3,
+          6,
+          7,
+          12,
+          13,
+          16,
+          17,
+          20,
+          21,
+          24,
+          25,
+          28,
+          29,
+          30,
+          31,
+          34,
+          35,
+          38,
+          39,
+          42,
+          43,
+          46,
+          47,
+          52,
+          53,
+          56,
+          57,
+          60,
+          61,
+          64,
+          65,
+          68,
+          69,
+          70,
+          71,
+          74,
+          75,
+          78,
+          79,
+          82,
+          83,
+          86,
+          87,
+          92,
+          93,
+          96,
+          97
+        ],
+        "walls": [
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 23,
+            "b": 24
+          },
+          {
+            "a": 13,
+            "b": 23
+          },
+          {
+            "a": 14,
+            "b": 24
+          },
+          {
+            "a": 15,
+            "b": 16
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 15,
+            "b": 25
+          },
+          {
+            "a": 16,
+            "b": 26
+          },
+          {
+            "a": 31,
+            "b": 32
+          },
+          {
+            "a": 41,
+            "b": 42
+          },
+          {
+            "a": 31,
+            "b": 41
+          },
+          {
+            "a": 32,
+            "b": 42
+          },
+          {
+            "a": 51,
+            "b": 52
+          },
+          {
+            "a": 61,
+            "b": 62
+          },
+          {
+            "a": 51,
+            "b": 61
+          },
+          {
+            "a": 52,
+            "b": 62
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 47,
+            "b": 48
+          },
+          {
+            "a": 37,
+            "b": 47
+          },
+          {
+            "a": 38,
+            "b": 48
+          },
+          {
+            "a": 57,
+            "b": 58
+          },
+          {
+            "a": 67,
+            "b": 68
+          },
+          {
+            "a": 57,
+            "b": 67
+          },
+          {
+            "a": 58,
+            "b": 68
+          },
+          {
+            "a": 73,
+            "b": 74
+          },
+          {
+            "a": 83,
+            "b": 84
+          },
+          {
+            "a": 73,
+            "b": 83
+          },
+          {
+            "a": 74,
+            "b": 84
+          },
+          {
+            "a": 75,
+            "b": 76
+          },
+          {
+            "a": 85,
+            "b": 86
+          },
+          {
+            "a": 75,
+            "b": 85
+          },
+          {
+            "a": 76,
+            "b": 86
+          }
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 13,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 14,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 15,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 16,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 31,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 38,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 41,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 42,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 48,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 51,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 58,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 61,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 68,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 73,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 75,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 76,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 83,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 84,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 85,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 86,
+            "lean": "equal"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 2,
+            "symbols": [
+              {
+                "cell": 2,
+                "symbol": 0
+              },
+              {
+                "cell": 7,
+                "symbol": 0
+              },
+              {
+                "cell": 17,
+                "symbol": 0
+              },
+              {
+                "cell": 23,
+                "symbol": 1
+              },
+              {
+                "cell": 24,
+                "symbol": 1
+              },
+              {
+                "cell": 25,
+                "symbol": 1
+              },
+              {
+                "cell": 26,
+                "symbol": 1
+              },
+              {
+                "cell": 32,
+                "symbol": 1
+              },
+              {
+                "cell": 34,
+                "symbol": 0
+              },
+              {
+                "cell": 37,
+                "symbol": 1
+              },
+              {
+                "cell": 47,
+                "symbol": 1
+              },
+              {
+                "cell": 52,
+                "symbol": 1
+              },
+              {
+                "cell": 53,
+                "symbol": 0
+              },
+              {
+                "cell": 55,
+                "symbol": 0
+              },
+              {
+                "cell": 57,
+                "symbol": 1
+              },
+              {
+                "cell": 62,
+                "symbol": 1
+              },
+              {
+                "cell": 65,
+                "symbol": 0
+              },
+              {
+                "cell": 67,
+                "symbol": 1
+              },
+              {
+                "cell": 70,
+                "symbol": 0
+              },
+              {
+                "cell": 72,
+                "symbol": 0
+              },
+              {
+                "cell": 74,
+                "symbol": 1
+              },
+              {
+                "cell": 77,
+                "symbol": 0
+              },
+              {
+                "cell": 78,
+                "symbol": 0
+              },
+              {
+                "cell": 91,
+                "symbol": 0
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 6,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 8,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 8,
+            "y": 6,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 8,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 8,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Window",
+        "Balance"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 4,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 2
+        },
+        {
+          "x": 2,
+          "y": 4
+        },
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 8,
+          "y": 4
+        },
+        {
+          "x": 8,
+          "y": 6
+        },
+        {
+          "x": 4,
+          "y": 8
+        },
+        {
+          "x": 6,
+          "y": 8
+        }
+      ]
+    }
+  ]
+}

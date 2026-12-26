@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-011",
+  "source": "dlc-puzzle-screenshots/SEC-011.jpg",
+  "levels": [
+    {
+      "id": "SEC-011",
+      "title": "SEC-011 (7×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          10
+        ],
+        "etched": [
+          0,
+          3,
+          7,
+          11,
+          12,
+          17,
+          22,
+          26,
+          31,
+          38,
+          40,
+          41,
+          43,
+          47,
+          48
+        ],
+        "walls": [
+          {
+            "a": 38,
+            "b": 45
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 2,
+            "value": 24
+          },
+          {
+            "type": "areaNumber",
+            "cell": 3,
+            "value": 24
+          },
+          {
+            "type": "areaNumber",
+            "cell": 4,
+            "value": 24
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Area"
+      ]
+    }
+  ]
+}

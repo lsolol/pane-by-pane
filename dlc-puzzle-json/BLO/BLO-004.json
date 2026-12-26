@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-004",
+  "source": "dlc-puzzle-screenshots/BLO-004.jpg",
+  "levels": [
+    {
+      "id": "BLO-004",
+      "title": "BLO-004 (5×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "holes": [
+          0,
+          1,
+          12,
+          23,
+          24
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "balloon",
+            "cell": 6,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 7,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)"
+      ]
+    }
+  ]
+}

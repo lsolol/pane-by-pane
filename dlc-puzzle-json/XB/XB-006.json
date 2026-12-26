@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-006",
+  "source": "dlc-puzzle-screenshots/XB-006.jpg",
+  "levels": [
+    {
+      "id": "XB-006",
+      "title": "XB-006 (4×4) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "holes": [
+          0,
+          2,
+          3,
+          4,
+          7,
+          12
+        ],
+        "walls": [
+          {
+            "a": 9,
+            "b": 10
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 9,
+            "b": 13
+          },
+          {
+            "a": 10,
+            "b": 14
+          }
+        ],
+        "clues": [
+          {
+            "type": "polyomino",
+            "cell": 5,
+            "shape": "1,0;0,1;1,1;0,2;2,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 15,
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 3,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Polyomino"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-036",
+  "source": "dlc-puzzle-screenshots/SUB-036.jpg",
+  "levels": [
+    {
+      "id": "SUB-036",
+      "title": "SUB-036 (8×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 7,
+        "etched": [
+          0,
+          6,
+          8,
+          9,
+          10,
+          11,
+          17,
+          19,
+          20,
+          21,
+          25,
+          26,
+          29,
+          31,
+          34,
+          39,
+          40,
+          42,
+          44,
+          46,
+          47,
+          48,
+          49,
+          50,
+          54
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 6,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 8,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 9,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 12,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 17,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 22,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 26,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 29,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 30,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 33,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 36,
+            "sides": 10
+          },
+          {
+            "type": "fenceShape",
+            "cell": 39,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 42,
+            "sides": 4
+          },
+          {
+            "type": "fenceShape",
+            "cell": 44,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 48,
+            "sides": 14
+          },
+          {
+            "type": "fenceShape",
+            "cell": 53,
+            "sides": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Palisade"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-048",
+  "source": "dlc-puzzle-screenshots/XB-048.jpg",
+  "levels": [
+    {
+      "id": "XB-048",
+      "title": "XB-048 (7×9)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 7,
+        "height": 9,
+        "holes": [
+          6,
+          32,
+          62
+        ],
+        "walls": [
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 18,
+            "b": 19
+          },
+          {
+            "a": 11,
+            "b": 18
+          },
+          {
+            "a": 12,
+            "b": 19
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 29,
+            "b": 30
+          },
+          {
+            "a": 36,
+            "b": 37
+          },
+          {
+            "a": 43,
+            "b": 44
+          },
+          {
+            "a": 22,
+            "b": 29
+          },
+          {
+            "a": 23,
+            "b": 30
+          },
+          {
+            "a": 29,
+            "b": 36
+          },
+          {
+            "a": 30,
+            "b": 37
+          },
+          {
+            "a": 36,
+            "b": 43
+          },
+          {
+            "a": 37,
+            "b": 44
+          },
+          {
+            "a": 26,
+            "b": 27
+          },
+          {
+            "a": 33,
+            "b": 34
+          },
+          {
+            "a": 26,
+            "b": 33
+          },
+          {
+            "a": 27,
+            "b": 34
+          },
+          {
+            "a": 46,
+            "b": 47
+          },
+          {
+            "a": 53,
+            "b": 54
+          },
+          {
+            "a": 46,
+            "b": 53
+          },
+          {
+            "a": 47,
+            "b": 54
+          }
+        ],
+        "clues": [
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 4,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 5,
+            "count": 2
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 6,
+            "count": 2
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 4,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 7,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Watchtower"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 6,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 7
+        }
+      ]
+    }
+  ]
+}

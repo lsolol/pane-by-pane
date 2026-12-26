@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-046",
+  "source": "dlc-puzzle-screenshots/ANC-046.jpg",
+  "levels": [
+    {
+      "id": "ANC-046",
+      "title": "ANC-046 (9×8) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 9,
+        "height": 8,
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "anchor",
+            "cell": 28,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 29,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 45,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 49,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 54,
+            "side": "right"
+          },
+          {
+            "type": "crossbridge",
+            "x": 8,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 4,
+            "y": 3,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 5,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 8,
+          "y": 1
+        },
+        {
+          "x": 4,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 5
+        }
+      ]
+    }
+  ]
+}

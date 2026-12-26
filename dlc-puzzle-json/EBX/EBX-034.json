@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-034",
+  "source": "dlc-puzzle-screenshots/EBX-034.jpg",
+  "levels": [
+    {
+      "id": "EBX-034",
+      "title": "EBX-034 (7×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          6,
+          42,
+          43
+        ],
+        "etched": [
+          0,
+          1,
+          7,
+          8,
+          14,
+          17,
+          18,
+          19,
+          21,
+          23,
+          24,
+          25,
+          26,
+          31,
+          35,
+          36
+        ],
+        "clues": [
+          {
+            "type": "etchedBoxy"
+          },
+          {
+            "type": "pristineNonBoxy"
+          },
+          {
+            "type": "range",
+            "min": 3,
+            "max": 4
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Boxy",
+        "Pristine Non-Boxy",
+        "Range (3-4)"
+      ]
+    }
+  ]
+}

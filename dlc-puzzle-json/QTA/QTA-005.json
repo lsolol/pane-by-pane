@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-005",
+  "source": "dlc-puzzle-screenshots/QTA-005.jpg",
+  "levels": [
+    {
+      "id": "QTA-005",
+      "title": "QTA-005 (4×4) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "etched": [
+          2,
+          4,
+          6,
+          7,
+          8,
+          11,
+          12,
+          13,
+          15
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 3
+          },
+          {
+            "type": "polyomino",
+            "cell": 5,
+            "shape": "0,0;2,0;0,1;2,1;0,2;1,2;2,2"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (3)"
+      ]
+    }
+  ]
+}

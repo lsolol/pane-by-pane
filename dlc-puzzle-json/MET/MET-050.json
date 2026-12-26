@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-050",
+  "source": "dlc-puzzle-screenshots/MET-050.jpg",
+  "levels": [
+    {
+      "id": "MET-050",
+      "title": "MET-050 (5×4) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 5,
+        "height": 4,
+        "holes": [
+          0,
+          19
+        ],
+        "etched": [
+          2,
+          8,
+          9,
+          10,
+          11,
+          13,
+          14,
+          17,
+          18
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 1,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 1,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 1,
+            "count": 4
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 3,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 3,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 3,
+            "count": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mingle",
+        "Watchtower"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-030",
+  "source": "dlc-puzzle-screenshots/REP-030.jpg",
+  "levels": [
+    {
+      "id": "REP-030",
+      "title": "REP-030 (6×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          0,
+          5,
+          11,
+          12,
+          17,
+          18,
+          23,
+          24,
+          30,
+          35
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 6,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 29,
+            "symbol": 0
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 1,
+                "symbol": 0
+              },
+              {
+                "cell": 7,
+                "symbol": 0
+              },
+              {
+                "cell": 20,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Window",
+        "Replicas"
+      ]
+    }
+  ]
+}

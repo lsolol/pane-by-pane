@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-033",
+  "source": "dlc-puzzle-screenshots/TSQ-033.jpg",
+  "levels": [
+    {
+      "id": "TSQ-033",
+      "title": "TSQ-033 (7×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 7,
+        "height": 8,
+        "holes": [
+          6,
+          49
+        ],
+        "etched": [
+          15,
+          16,
+          17,
+          18,
+          19,
+          22,
+          23,
+          24,
+          25,
+          26,
+          29,
+          30,
+          31,
+          32,
+          33,
+          36,
+          37,
+          38,
+          39,
+          40,
+          43,
+          44,
+          45,
+          46,
+          47
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 10,
+            "material": "etched",
+            "value": 8
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 14,
+            "material": "etched",
+            "value": 5
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 28,
+            "material": "etched",
+            "value": 7
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 30,
+            "material": "pristine",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 32,
+            "material": "pristine",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 34,
+            "material": "etched",
+            "value": 7
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 48,
+            "material": "etched",
+            "value": 8
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 52,
+            "material": "etched",
+            "value": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)",
+        "Area Affinity"
+      ]
+    }
+  ]
+}

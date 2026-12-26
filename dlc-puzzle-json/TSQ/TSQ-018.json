@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-018",
+  "source": "dlc-puzzle-screenshots/TSQ-018.jpg",
+  "levels": [
+    {
+      "id": "TSQ-018",
+      "title": "TSQ-018 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "etched": [
+          0,
+          4,
+          5,
+          6,
+          8,
+          9,
+          14,
+          16,
+          17,
+          20,
+          21,
+          22,
+          23,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          39,
+          42,
+          46,
+          47,
+          50,
+          54,
+          55,
+          58,
+          60,
+          63
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 16,
+            "b": 24
+          },
+          {
+            "a": 43,
+            "b": 44
+          },
+          {
+            "a": 44,
+            "b": 52
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 1,
+            "material": "etched",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 2,
+            "material": "pristine",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 13,
+            "material": "pristine",
+            "value": 3
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 14,
+            "material": "etched",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 16,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 24,
+            "material": "etched",
+            "value": 4
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 43,
+            "material": "etched",
+            "value": 6
+          },
+          {
+            "type": "areaAffinity",
+            "cell": 52,
+            "material": "pristine",
+            "value": 2
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 1,
+              "b": 2
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 13,
+              "b": 14
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 16,
+              "b": 24
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 43,
+              "b": 44
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 44,
+              "b": 52
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Area Affinity"
+      ]
+    }
+  ]
+}

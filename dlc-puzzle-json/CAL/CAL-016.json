@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-016",
+  "source": "dlc-puzzle-screenshots/CAL-016.jpg",
+  "levels": [
+    {
+      "id": "CAL-016",
+      "title": "CAL-016 (7×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "holes": [
+          7,
+          13
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "calipers",
+            "cell": 0,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 3,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 6,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 14,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 20,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 30,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 32,
+            "aspect": "wide"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)",
+        "Calipers"
+      ]
+    }
+  ]
+}

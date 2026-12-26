@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-005",
+  "source": "dlc-puzzle-screenshots/TSQ-005.jpg",
+  "levels": [
+    {
+      "id": "TSQ-005",
+      "title": "TSQ-005 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          8,
+          9,
+          10,
+          11,
+          12,
+          51,
+          52,
+          53,
+          54,
+          55,
+          59,
+          60,
+          61,
+          62,
+          63
+        ],
+        "walls": [
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 13,
+            "b": 14
+          },
+          {
+            "a": 5,
+            "b": 13
+          },
+          {
+            "a": 6,
+            "b": 14
+          },
+          {
+            "a": 14,
+            "b": 15
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 14,
+            "b": 22
+          },
+          {
+            "a": 15,
+            "b": 23
+          },
+          {
+            "a": 13,
+            "b": 21
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 48,
+            "b": 49
+          },
+          {
+            "a": 40,
+            "b": 48
+          },
+          {
+            "a": 41,
+            "b": 49
+          },
+          {
+            "a": 49,
+            "b": 50
+          },
+          {
+            "a": 57,
+            "b": 58
+          },
+          {
+            "a": 49,
+            "b": 57
+          },
+          {
+            "a": 50,
+            "b": 58
+          },
+          {
+            "a": 42,
+            "b": 50
+          }
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 25,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 37,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 46,
+            "symbol": 0
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 50,
+              "b": 58
+            }
+          },
+          {
+            "type": "crossbridge",
+            "x": 6,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 7,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 1,
+            "y": 6,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 7,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 6,
+          "y": 1
+        },
+        {
+          "x": 7,
+          "y": 2
+        },
+        {
+          "x": 1,
+          "y": 6
+        },
+        {
+          "x": 2,
+          "y": 7
+        }
+      ]
+    }
+  ]
+}

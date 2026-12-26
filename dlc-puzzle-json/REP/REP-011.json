@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-011",
+  "source": "dlc-puzzle-screenshots/REP-011.jpg",
+  "levels": [
+    {
+      "id": "REP-011",
+      "title": "REP-011 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          0,
+          5,
+          6,
+          7,
+          13,
+          28,
+          42,
+          46,
+          47,
+          48
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "1,0;0,1;1,1"
+            ]
+          },
+          {
+            "type": "replicas",
+            "cell": 1,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 8,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 12,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 35,
+            "symbol": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Replicas"
+      ]
+    }
+  ]
+}

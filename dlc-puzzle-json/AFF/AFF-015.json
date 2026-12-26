@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-015",
+  "source": "dlc-puzzle-screenshots/AFF-015.jpg",
+  "levels": [
+    {
+      "id": "AFF-015",
+      "title": "AFF-015 (5×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 6,
+        "etched": [
+          3,
+          4,
+          8,
+          11,
+          12,
+          13,
+          16,
+          23
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 3,
+            "material": "etched",
+            "shape": "2,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 4,
+            "material": "etched",
+            "shape": "2,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 8,
+            "material": "etched",
+            "shape": "2,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 11,
+            "material": "etched",
+            "shape": "2,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 12,
+            "material": "etched",
+            "shape": "2,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 13,
+            "material": "etched",
+            "shape": "2,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 16,
+            "material": "etched",
+            "shape": "2,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 23,
+            "material": "etched",
+            "shape": "2,0;0,1"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

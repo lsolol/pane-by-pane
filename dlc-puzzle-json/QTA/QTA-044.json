@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "name": "Lunar Lights QTA-044",
+  "source": "dlc-puzzle-screenshots/QTA-044.jpg",
+  "levels": [
+    {
+      "id": "QTA-044",
+      "title": "QTA-044 (9×9) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          14,
+          15,
+          16,
+          18,
+          19,
+          20,
+          21,
+          23,
+          24,
+          25,
+          32,
+          33,
+          34,
+          36,
+          37,
+          38,
+          45,
+          46,
+          47,
+          49,
+          50,
+          51,
+          52,
+          54,
+          55,
+          56,
+          58,
+          59,
+          60,
+          61,
+          63,
+          64,
+          65,
+          67,
+          68,
+          69,
+          70
+        ],
+        "walls": [
+          {
+            "a": 21,
+            "b": 22
+          },
+          {
+            "a": 21,
+            "b": 30
+          },
+          {
+            "a": 34,
+            "b": 35
+          },
+          {
+            "a": 34,
+            "b": 43
+          },
+          {
+            "a": 65,
+            "b": 66
+          },
+          {
+            "a": 65,
+            "b": 74
+          },
+          {
+            "a": 70,
+            "b": 71
+          },
+          {
+            "a": 70,
+            "b": 79
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 2
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "areaNumber",
+            "cell": 24,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 29,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 40,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 53,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 75,
+            "value": 5
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (2)",
+        "Size Separation",
+        "Area"
+      ]
+    }
+  ]
+}

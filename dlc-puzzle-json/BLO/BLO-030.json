@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-030",
+  "source": "dlc-puzzle-screenshots/BLO-030.jpg",
+  "levels": [
+    {
+      "id": "BLO-030",
+      "title": "BLO-030 (11×9) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 11,
+        "height": 9,
+        "holes": [
+          4,
+          5,
+          6,
+          7,
+          9,
+          10,
+          17,
+          18,
+          21,
+          24,
+          42,
+          43,
+          44,
+          49,
+          54,
+          55,
+          56,
+          74,
+          77,
+          80,
+          81,
+          88,
+          89,
+          91,
+          92,
+          93,
+          94
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 6,
+            "max": 6
+          },
+          {
+            "type": "anchor",
+            "cell": 11,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 12,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 28,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 29,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 39,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 40,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 45,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 46,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 72,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 83,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 86,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 87,
+            "side": "left"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "precision(6)"
+      ]
+    }
+  ]
+}

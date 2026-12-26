@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-028",
+  "source": "dlc-puzzle-screenshots/REP-028.jpg",
+  "levels": [
+    {
+      "id": "REP-028",
+      "title": "REP-028 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          6,
+          28,
+          35,
+          41,
+          42,
+          43,
+          44,
+          48
+        ],
+        "walls": [
+          {
+            "a": 2,
+            "b": 3
+          },
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 5,
+            "b": 12
+          },
+          {
+            "a": 14,
+            "b": 21
+          },
+          {
+            "a": 17,
+            "b": 24
+          },
+          {
+            "a": 25,
+            "b": 26
+          },
+          {
+            "a": 31,
+            "b": 38
+          },
+          {
+            "a": 37,
+            "b": 38
+          },
+          {
+            "a": 39,
+            "b": 40
+          },
+          {
+            "a": 46,
+            "b": 47
+          }
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 17,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 25,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 36,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 37,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 38,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 40,
+            "symbol": 4
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 2,
+              "b": 3
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 5,
+              "b": 12
+            },
+            "larger": "a"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 17,
+              "b": 24
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 25,
+              "b": 26
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 37,
+              "b": 38
+            },
+            "larger": "b"
+          },
+          {
+            "type": "inequality",
+            "edge": {
+              "a": 39,
+              "b": 40
+            },
+            "larger": "b"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Inequality",
+        "Replicas"
+      ]
+    }
+  ]
+}

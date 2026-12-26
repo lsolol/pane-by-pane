@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "name": "Lunar Lights EBX-031",
+  "source": "dlc-puzzle-screenshots/EBX-031.jpg",
+  "levels": [
+    {
+      "id": "EBX-031",
+      "title": "EBX-031 (8×7) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 7,
+        "holes": [
+          6,
+          7,
+          40,
+          48,
+          49,
+          55
+        ],
+        "etched": [
+          1,
+          3,
+          12,
+          17,
+          21,
+          22,
+          26,
+          30,
+          34,
+          35,
+          37,
+          44,
+          47,
+          54
+        ],
+        "clues": [
+          {
+            "type": "shapeBank",
+            "shapes": [
+              "0,0;1,0;0,1;1,1;0,2"
+            ]
+          },
+          {
+            "type": "pristineNonBoxy"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Shape Bank",
+        "Pristine Non-Boxy"
+      ]
+    }
+  ]
+}

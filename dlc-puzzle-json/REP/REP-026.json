@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-026",
+  "source": "dlc-puzzle-screenshots/REP-026.jpg",
+  "levels": [
+    {
+      "id": "REP-026",
+      "title": "REP-026 (7×6) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "holes": [
+          35,
+          41
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 2,
+            "symbol": 0
+          },
+          {
+            "type": "polyomino",
+            "cell": 3,
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "replicas",
+            "cell": 4,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 7,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 10,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 13,
+            "symbol": 2
+          },
+          {
+            "type": "polyomino",
+            "cell": 14,
+            "shape": "0,0;0,1;1,1"
+          },
+          {
+            "type": "replicas",
+            "cell": 15,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 19,
+            "symbol": 0
+          },
+          {
+            "type": "polyomino",
+            "cell": 20,
+            "shape": "0,0;1,0;2,0"
+          },
+          {
+            "type": "replicas",
+            "cell": 21,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 24,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 27,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 30,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 36,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 40,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Replicas",
+        "Polyomino"
+      ]
+    }
+  ]
+}

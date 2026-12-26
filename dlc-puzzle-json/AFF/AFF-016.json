@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-016",
+  "source": "dlc-puzzle-screenshots/AFF-016.jpg",
+  "levels": [
+    {
+      "id": "AFF-016",
+      "title": "AFF-016 (5×3) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 5,
+        "height": 3,
+        "etched": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          8
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 2,
+            "material": "pristine",
+            "shape": "1,0;0,1"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 11,
+            "material": "etched",
+            "shape": "1,0;0,1"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

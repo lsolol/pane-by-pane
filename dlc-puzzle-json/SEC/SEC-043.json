@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-043",
+  "source": "dlc-puzzle-screenshots/SEC-043.jpg",
+  "levels": [
+    {
+      "id": "SEC-043",
+      "title": "SEC-043 (7×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 7,
+        "height": 6,
+        "etched": [
+          3,
+          9,
+          11,
+          15,
+          17,
+          21,
+          23,
+          25,
+          27,
+          28,
+          33,
+          41
+        ],
+        "walls": [
+          {
+            "a": 8,
+            "b": 9
+          },
+          {
+            "a": 11,
+            "b": 18
+          },
+          {
+            "a": 28,
+            "b": 29
+          },
+          {
+            "a": 28,
+            "b": 35
+          },
+          {
+            "a": 33,
+            "b": 40
+          }
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 3
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 8,
+              "b": 9
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 11,
+              "b": 18
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 28,
+              "b": 29
+            }
+          },
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 28,
+              "b": 35
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 33,
+              "b": 40
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (3)"
+      ]
+    }
+  ]
+}

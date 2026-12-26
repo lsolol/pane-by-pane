@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-007",
+  "source": "dlc-puzzle-screenshots/SUB-007.jpg",
+  "levels": [
+    {
+      "id": "SUB-007",
+      "title": "SUB-007 (4×5) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 5,
+        "holes": [
+          1,
+          2
+        ],
+        "etched": [
+          0,
+          4,
+          7,
+          8,
+          11,
+          12,
+          15,
+          19
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "range",
+            "min": 3,
+            "max": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Precision (3)"
+      ]
+    }
+  ]
+}

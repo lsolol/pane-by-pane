@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-003",
+  "source": "dlc-puzzle-screenshots/XB-003.jpg",
+  "levels": [
+    {
+      "id": "XB-003",
+      "title": "XB-003 (4×4) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "walls": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 5,
+            "b": 6
+          },
+          {
+            "a": 1,
+            "b": 5
+          },
+          {
+            "a": 2,
+            "b": 6
+          }
+        ],
+        "clues": [
+          {
+            "type": "rose",
+            "symbolCount": 3,
+            "symbols": [
+              {
+                "cell": 0,
+                "symbol": 0
+              },
+              {
+                "cell": 4,
+                "symbol": 0
+              },
+              {
+                "cell": 8,
+                "symbol": 1
+              },
+              {
+                "cell": 12,
+                "symbol": 1
+              },
+              {
+                "cell": 13,
+                "symbol": 2
+              },
+              {
+                "cell": 14,
+                "symbol": 2
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 1,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Window"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 1
+        }
+      ]
+    }
+  ]
+}

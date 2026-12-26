@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-049",
+  "source": "dlc-puzzle-screenshots/MET-049.jpg",
+  "levels": [
+    {
+      "id": "MET-049",
+      "title": "MET-049 (8×6) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 8,
+        "height": 6,
+        "holes": [
+          7,
+          15,
+          23,
+          31
+        ],
+        "etched": [
+          1,
+          10,
+          11,
+          13,
+          16,
+          17,
+          18,
+          19,
+          22,
+          24,
+          25,
+          26,
+          28,
+          32,
+          33,
+          34,
+          36,
+          40,
+          41,
+          42,
+          43,
+          45
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "range",
+            "max": 3
+          },
+          {
+            "type": "polyomino",
+            "cell": 5,
+            "shape": "0,0;0,1;0,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 11,
+            "shape": "0,0;0,1;0,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 14,
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyomino",
+            "cell": 21,
+            "shape": "0,0;0,1;0,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 25,
+            "shape": "0,0;0,1;0,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 32,
+            "shape": "1,0;0,1;1,1"
+          },
+          {
+            "type": "polyomino",
+            "cell": 38,
+            "shape": "0,0;0,1"
+          },
+          {
+            "type": "polyomino",
+            "cell": 41,
+            "shape": "0,0;0,1;0,2"
+          },
+          {
+            "type": "polyomino",
+            "cell": 45,
+            "shape": "0,0;0,1;0,2"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mismatch",
+        "Maximum (3)",
+        "Polyomino"
+      ]
+    }
+  ]
+}

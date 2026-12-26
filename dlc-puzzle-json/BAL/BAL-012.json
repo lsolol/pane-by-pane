@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-012",
+  "source": "dlc-puzzle-screenshots/BAL-012.jpg",
+  "levels": [
+    {
+      "id": "BAL-012",
+      "title": "BAL-012 (7×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 7,
+        "height": 7,
+        "holes": [
+          3,
+          10,
+          17,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          31,
+          38,
+          45
+        ],
+        "etched": [
+          0,
+          1,
+          2,
+          9,
+          11,
+          12,
+          16,
+          18,
+          19,
+          32,
+          33,
+          34,
+          35,
+          40,
+          41,
+          42,
+          43,
+          44
+        ],
+        "clues": [
+          {
+            "type": "mismatch"
+          },
+          {
+            "type": "balance",
+            "cell": 0,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 8,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 16,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 4,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 12,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 20,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 28,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 36,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 44,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 32,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 40,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 48,
+            "lean": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Mismatch"
+      ]
+    }
+  ]
+}

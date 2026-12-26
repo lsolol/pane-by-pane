@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-020",
+  "source": "dlc-puzzle-screenshots/CAL-020.jpg",
+  "levels": [
+    {
+      "id": "CAL-020",
+      "title": "CAL-020 (3×5) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 3,
+        "height": 5,
+        "holes": [
+          4,
+          5
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "calipers",
+            "cell": 7,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 10,
+            "aspect": "equal"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Calipers"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-010",
+  "source": "dlc-puzzle-screenshots/BLO-010.jpg",
+  "levels": [
+    {
+      "id": "BLO-010",
+      "title": "BLO-010 (4×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 5,
+        "holes": [
+          15,
+          18,
+          19
+        ],
+        "clues": [
+          {
+            "type": "balloon",
+            "cell": 5,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 9,
+            "side": "right"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 2,
+            "symbols": [
+              {
+                "cell": 0,
+                "symbol": 0
+              },
+              {
+                "cell": 3,
+                "symbol": 0
+              },
+              {
+                "cell": 6,
+                "symbol": 0
+              },
+              {
+                "cell": 7,
+                "symbol": 1
+              },
+              {
+                "cell": 14,
+                "symbol": 1
+              },
+              {
+                "cell": 16,
+                "symbol": 1
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Windows"
+      ]
+    }
+  ]
+}

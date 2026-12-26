@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "name": "Lunar Lights REP-056",
+  "source": "dlc-puzzle-screenshots/REP-056.jpg",
+  "levels": [
+    {
+      "id": "REP-056",
+      "title": "REP-056 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "walls": [
+          {
+            "a": 3,
+            "b": 4
+          },
+          {
+            "a": 11,
+            "b": 12
+          },
+          {
+            "a": 19,
+            "b": 20
+          },
+          {
+            "a": 27,
+            "b": 28
+          },
+          {
+            "a": 35,
+            "b": 36
+          },
+          {
+            "a": 43,
+            "b": 44
+          },
+          {
+            "a": 51,
+            "b": 52
+          },
+          {
+            "a": 59,
+            "b": 60
+          },
+          {
+            "a": 24,
+            "b": 32
+          },
+          {
+            "a": 25,
+            "b": 33
+          },
+          {
+            "a": 26,
+            "b": 34
+          },
+          {
+            "a": 27,
+            "b": 35
+          },
+          {
+            "a": 28,
+            "b": 36
+          },
+          {
+            "a": 29,
+            "b": 37
+          },
+          {
+            "a": 30,
+            "b": 38
+          },
+          {
+            "a": 31,
+            "b": 39
+          }
+        ],
+        "clues": [
+          {
+            "type": "replicas",
+            "cell": 18,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 42,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 46,
+            "symbol": 0
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 0,
+                "symbol": 0
+              },
+              {
+                "cell": 1,
+                "symbol": 0
+              },
+              {
+                "cell": 4,
+                "symbol": 0
+              },
+              {
+                "cell": 12,
+                "symbol": 0
+              },
+              {
+                "cell": 41,
+                "symbol": 0
+              },
+              {
+                "cell": 45,
+                "symbol": 0
+              },
+              {
+                "cell": 53,
+                "symbol": 0
+              },
+              {
+                "cell": 59,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Windows",
+        "Replicas"
+      ]
+    }
+  ]
+}

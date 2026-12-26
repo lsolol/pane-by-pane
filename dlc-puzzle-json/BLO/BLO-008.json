@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-008",
+  "source": "dlc-puzzle-screenshots/BLO-008.jpg",
+  "levels": [
+    {
+      "id": "BLO-008",
+      "title": "BLO-008 (8×8) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          0,
+          7,
+          15,
+          24,
+          38,
+          39,
+          47,
+          48,
+          55,
+          56,
+          57,
+          61,
+          62,
+          63
+        ],
+        "clues": [
+          {
+            "type": "balloon",
+            "cell": 37,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 51,
+            "side": "down"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 2,
+            "symbols": [
+              {
+                "cell": 8,
+                "symbol": 0
+              },
+              {
+                "cell": 18,
+                "symbol": 1
+              },
+              {
+                "cell": 29,
+                "symbol": 1
+              },
+              {
+                "cell": 54,
+                "symbol": 0
+              }
+            ]
+          },
+          {
+            "type": "crossbridge",
+            "x": 5,
+            "y": 2,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 5,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Windows"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 5,
+          "y": 2
+        },
+        {
+          "x": 3,
+          "y": 5
+        }
+      ]
+    }
+  ]
+}

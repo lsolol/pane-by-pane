@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "name": "Lunar Lights CAL-048",
+  "source": "dlc-puzzle-screenshots/CAL-048.jpg",
+  "levels": [
+    {
+      "id": "CAL-048",
+      "title": "CAL-048 (9×8) · Official 5",
+      "officialDifficulty": 5,
+      "puzzle": {
+        "width": 9,
+        "height": 8,
+        "clues": [
+          {
+            "type": "calipers",
+            "cell": 11,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 15,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 19,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 21,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 23,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 25,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 37,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 43,
+            "aspect": "wide"
+          },
+          {
+            "type": "calipers",
+            "cell": 47,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 51,
+            "aspect": "tall"
+          },
+          {
+            "type": "calipers",
+            "cell": 57,
+            "aspect": "equal"
+          },
+          {
+            "type": "calipers",
+            "cell": 59,
+            "aspect": "wide"
+          },
+          {
+            "type": "rose",
+            "symbolCount": 4,
+            "symbols": [
+              {
+                "cell": 0,
+                "symbol": 0
+              },
+              {
+                "cell": 1,
+                "symbol": 1
+              },
+              {
+                "cell": 2,
+                "symbol": 0
+              },
+              {
+                "cell": 3,
+                "symbol": 2
+              },
+              {
+                "cell": 4,
+                "symbol": 1
+              },
+              {
+                "cell": 5,
+                "symbol": 3
+              },
+              {
+                "cell": 6,
+                "symbol": 0
+              },
+              {
+                "cell": 7,
+                "symbol": 2
+              },
+              {
+                "cell": 8,
+                "symbol": 3
+              },
+              {
+                "cell": 9,
+                "symbol": 1
+              },
+              {
+                "cell": 10,
+                "symbol": 2
+              },
+              {
+                "cell": 12,
+                "symbol": 3
+              },
+              {
+                "cell": 13,
+                "symbol": 0
+              },
+              {
+                "cell": 14,
+                "symbol": 2
+              },
+              {
+                "cell": 16,
+                "symbol": 1
+              },
+              {
+                "cell": 17,
+                "symbol": 1
+              },
+              {
+                "cell": 18,
+                "symbol": 0
+              },
+              {
+                "cell": 20,
+                "symbol": 3
+              },
+              {
+                "cell": 22,
+                "symbol": 3
+              },
+              {
+                "cell": 24,
+                "symbol": 1
+              },
+              {
+                "cell": 26,
+                "symbol": 0
+              },
+              {
+                "cell": 27,
+                "symbol": 3
+              },
+              {
+                "cell": 28,
+                "symbol": 2
+              },
+              {
+                "cell": 29,
+                "symbol": 1
+              },
+              {
+                "cell": 30,
+                "symbol": 0
+              },
+              {
+                "cell": 31,
+                "symbol": 1
+              },
+              {
+                "cell": 32,
+                "symbol": 3
+              },
+              {
+                "cell": 33,
+                "symbol": 0
+              },
+              {
+                "cell": 34,
+                "symbol": 3
+              },
+              {
+                "cell": 35,
+                "symbol": 2
+              },
+              {
+                "cell": 36,
+                "symbol": 1
+              },
+              {
+                "cell": 38,
+                "symbol": 2
+              },
+              {
+                "cell": 39,
+                "symbol": 3
+              },
+              {
+                "cell": 40,
+                "symbol": 2
+              },
+              {
+                "cell": 41,
+                "symbol": 0
+              },
+              {
+                "cell": 42,
+                "symbol": 1
+              },
+              {
+                "cell": 44,
+                "symbol": 0
+              },
+              {
+                "cell": 45,
+                "symbol": 2
+              },
+              {
+                "cell": 46,
+                "symbol": 1
+              },
+              {
+                "cell": 48,
+                "symbol": 1
+              },
+              {
+                "cell": 49,
+                "symbol": 3
+              },
+              {
+                "cell": 50,
+                "symbol": 2
+              },
+              {
+                "cell": 52,
+                "symbol": 1
+              },
+              {
+                "cell": 53,
+                "symbol": 3
+              },
+              {
+                "cell": 54,
+                "symbol": 3
+              },
+              {
+                "cell": 55,
+                "symbol": 0
+              },
+              {
+                "cell": 56,
+                "symbol": 2
+              },
+              {
+                "cell": 58,
+                "symbol": 1
+              },
+              {
+                "cell": 60,
+                "symbol": 2
+              },
+              {
+                "cell": 61,
+                "symbol": 3
+              },
+              {
+                "cell": 62,
+                "symbol": 2
+              },
+              {
+                "cell": 63,
+                "symbol": 0
+              },
+              {
+                "cell": 64,
+                "symbol": 2
+              },
+              {
+                "cell": 65,
+                "symbol": 3
+              },
+              {
+                "cell": 66,
+                "symbol": 0
+              },
+              {
+                "cell": 67,
+                "symbol": 2
+              },
+              {
+                "cell": 68,
+                "symbol": 0
+              },
+              {
+                "cell": 69,
+                "symbol": 3
+              },
+              {
+                "cell": 70,
+                "symbol": 1
+              },
+              {
+                "cell": 71,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Window",
+        "Calipers"
+      ]
+    }
+  ]
+}

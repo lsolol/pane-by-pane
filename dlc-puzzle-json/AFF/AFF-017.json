@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "name": "Lunar Lights AFF-017",
+  "source": "dlc-puzzle-screenshots/AFF-017.jpg",
+  "levels": [
+    {
+      "id": "AFF-017",
+      "title": "AFF-017 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "etched": [
+          3,
+          5,
+          7,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "clues": [
+          {
+            "type": "polyominoAffinity",
+            "cell": 0,
+            "material": "pristine",
+            "shape": "0,0;0,1;0,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 2,
+            "material": "etched",
+            "shape": "0,0;1,1",
+            "separate": true
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 8,
+            "material": "etched",
+            "shape": "0,0;2,0"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 10,
+            "material": "pristine",
+            "shape": "0,0;0,1;0,2"
+          },
+          {
+            "type": "polyominoAffinity",
+            "cell": 15,
+            "material": "pristine",
+            "shape": "0,0"
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

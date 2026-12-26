@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-012",
+  "source": "dlc-puzzle-screenshots/MET-012.jpg",
+  "levels": [
+    {
+      "id": "MET-012",
+      "title": "MET-012 (6×6) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 6,
+        "holes": [
+          0,
+          29,
+          30,
+          31
+        ],
+        "etched": [
+          3,
+          4,
+          6,
+          7,
+          9,
+          10,
+          12,
+          13,
+          15,
+          16,
+          21,
+          22,
+          24,
+          25,
+          27,
+          28
+        ],
+        "walls": [
+          {
+            "a": 26,
+            "b": 32
+          }
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "match"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Match"
+      ]
+    }
+  ]
+}

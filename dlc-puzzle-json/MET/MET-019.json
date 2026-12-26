@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-019",
+  "source": "dlc-puzzle-screenshots/MET-019.jpg",
+  "levels": [
+    {
+      "id": "MET-019",
+      "title": "MET-019 (10×8) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 10,
+        "height": 8,
+        "holes": [
+          2,
+          3,
+          10,
+          12,
+          13,
+          14,
+          16,
+          18,
+          30,
+          32,
+          34,
+          36,
+          38,
+          40,
+          41,
+          50,
+          51,
+          52,
+          54,
+          56,
+          58,
+          60,
+          61,
+          62,
+          63,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          76,
+          78,
+          79
+        ],
+        "etched": [
+          0,
+          1,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          64,
+          65,
+          66,
+          67
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "mingle"
+          },
+          {
+            "type": "range",
+            "min": 9,
+            "max": 9
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 1,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 3,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 9,
+            "y": 5,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 5,
+            "y": 7,
+            "count": 1
+          },
+          {
+            "type": "watchtower",
+            "x": 7,
+            "y": 7,
+            "count": 1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Mingle",
+        "Precision (9)",
+        "Watchtower"
+      ]
+    }
+  ]
+}

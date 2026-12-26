@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SEC-014",
+  "source": "dlc-puzzle-screenshots/SEC-014.jpg",
+  "levels": [
+    {
+      "id": "SEC-014",
+      "title": "SEC-014 (4×5) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 5,
+        "etched": [
+          0,
+          1,
+          4,
+          5,
+          8,
+          9,
+          12,
+          13,
+          16,
+          17
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "areaNumber",
+            "cell": 0,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 7,
+            "value": 5
+          },
+          {
+            "type": "areaNumber",
+            "cell": 9,
+            "value": 3
+          },
+          {
+            "type": "areaNumber",
+            "cell": 15,
+            "value": 4
+          },
+          {
+            "type": "areaNumber",
+            "cell": 16,
+            "value": 3
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Area"
+      ]
+    }
+  ]
+}

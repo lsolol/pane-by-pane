@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-051",
+  "source": "dlc-puzzle-screenshots/ANC-051.jpg",
+  "levels": [
+    {
+      "id": "ANC-051",
+      "title": "ANC-051 (8×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 8,
+        "height": 8,
+        "holes": [
+          27,
+          28,
+          35,
+          36
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 5,
+            "max": 5
+          },
+          {
+            "type": "anchor",
+            "cell": 3,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 9,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 12,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 17,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 20,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 29,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 30,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 33,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 34,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 43,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 46,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 51,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 54,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 60,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (5)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-027",
+  "source": "dlc-puzzle-screenshots/BAL-027.jpg",
+  "levels": [
+    {
+      "id": "BAL-027",
+      "title": "BAL-027 (7×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 7,
+        "height": 4,
+        "etched": [
+          1,
+          6,
+          9,
+          10,
+          12,
+          13,
+          14,
+          17,
+          19,
+          21,
+          22,
+          25,
+          27
+        ],
+        "walls": [
+          {
+            "a": 0,
+            "b": 7
+          },
+          {
+            "a": 1,
+            "b": 8
+          },
+          {
+            "a": 2,
+            "b": 9
+          },
+          {
+            "a": 3,
+            "b": 10
+          },
+          {
+            "a": 4,
+            "b": 11
+          },
+          {
+            "a": 5,
+            "b": 12
+          },
+          {
+            "a": 6,
+            "b": 13
+          },
+          {
+            "a": 7,
+            "b": 14
+          },
+          {
+            "a": 8,
+            "b": 15
+          },
+          {
+            "a": 9,
+            "b": 16
+          },
+          {
+            "a": 10,
+            "b": 17
+          },
+          {
+            "a": 11,
+            "b": 18
+          },
+          {
+            "a": 12,
+            "b": 19
+          },
+          {
+            "a": 13,
+            "b": 20
+          },
+          {
+            "a": 14,
+            "b": 21
+          },
+          {
+            "a": 15,
+            "b": 22
+          },
+          {
+            "a": 16,
+            "b": 23
+          },
+          {
+            "a": 17,
+            "b": 24
+          },
+          {
+            "a": 18,
+            "b": 25
+          },
+          {
+            "a": 19,
+            "b": 26
+          },
+          {
+            "a": 20,
+            "b": 27
+          }
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 1,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 6,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 8,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 11,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 14,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 16,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 19,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 26,
+            "lean": "pristine"
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 1,
+              "b": 8
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 3,
+              "b": 10
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 6,
+              "b": 13
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 12,
+              "b": 19
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 14,
+              "b": 21
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 15,
+              "b": 22
+            }
+          },
+          {
+            "type": "delta",
+            "edge": {
+              "a": 20,
+              "b": 27
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

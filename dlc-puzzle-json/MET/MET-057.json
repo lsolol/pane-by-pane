@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "name": "Lunar Lights MET-057",
+  "source": "dlc-puzzle-screenshots/MET-057.jpg",
+  "levels": [
+    {
+      "id": "MET-057",
+      "title": "MET-057 (6×8) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 6,
+        "height": 8,
+        "etched": [
+          3,
+          5,
+          6,
+          14,
+          18,
+          22,
+          25,
+          27,
+          35,
+          38,
+          42,
+          47
+        ],
+        "clues": [
+          {
+            "type": "meticulous"
+          },
+          {
+            "type": "match"
+          },
+          {
+            "type": "nonBoxy"
+          },
+          {
+            "type": "replicas",
+            "cell": 0,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 40,
+            "symbol": 0
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Meticulous",
+        "Match",
+        "Non-Boxy",
+        "Replicas"
+      ]
+    }
+  ]
+}

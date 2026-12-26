@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-028",
+  "source": "dlc-puzzle-screenshots/GRD-028.jpg",
+  "levels": [
+    {
+      "id": "GRD-028",
+      "title": "GRD-028 (9×9) · Official 7",
+      "officialDifficulty": 7,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          2,
+          6,
+          18,
+          26,
+          40,
+          54,
+          62,
+          74,
+          78
+        ],
+        "clues": [
+          {
+            "type": "sectioned",
+            "count": 2
+          },
+          {
+            "type": "compass",
+            "cell": 2,
+            "up": -1,
+            "down": -1,
+            "left": 2,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 6,
+            "up": -1,
+            "down": -1,
+            "left": 3,
+            "right": 3
+          },
+          {
+            "type": "compass",
+            "cell": 18,
+            "up": 1,
+            "down": 1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 26,
+            "up": 4,
+            "down": -1,
+            "left": 4,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 40,
+            "up": 3,
+            "down": -1,
+            "left": 3,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 54,
+            "up": -1,
+            "down": 3,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 62,
+            "up": 2,
+            "down": -1,
+            "left": 2,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 74,
+            "up": 4,
+            "down": -1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 78,
+            "up": 4,
+            "down": -1,
+            "left": 4,
+            "right": -1
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Sectioned (2)",
+        "Compass"
+      ]
+    }
+  ]
+}

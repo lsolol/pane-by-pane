@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "name": "Lunar Lights ANC-011",
+  "source": "dlc-puzzle-screenshots/ANC-011.jpg",
+  "levels": [
+    {
+      "id": "ANC-011",
+      "title": "ANC-011 (4×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 4,
+        "height": 4,
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 4
+          },
+          {
+            "type": "anchor",
+            "cell": 0,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 1,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 2,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 3,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 4,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 5,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 6,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 7,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 8,
+            "side": "left"
+          },
+          {
+            "type": "anchor",
+            "cell": 9,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 10,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 11,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 12,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 13,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 14,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 15,
+            "side": "right"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Precision (4)",
+        "Anchor"
+      ]
+    }
+  ]
+}

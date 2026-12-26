@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-017",
+  "source": "dlc-puzzle-screenshots/BAL-017.jpg",
+  "levels": [
+    {
+      "id": "BAL-017",
+      "title": "BAL-017 (9×9) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 9,
+        "height": 9,
+        "etched": [
+          10,
+          12,
+          19,
+          28,
+          32,
+          34,
+          39,
+          46,
+          52,
+          55,
+          61,
+          64,
+          66,
+          68,
+          70
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 3,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 5,
+            "lean": "equal"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 12,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 14,
+            "sides": 3
+          },
+          {
+            "type": "balance",
+            "cell": 20,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 22,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 24,
+            "lean": "pristine"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 28,
+            "sides": 1
+          },
+          {
+            "type": "fenceShape",
+            "cell": 34,
+            "sides": 5
+          },
+          {
+            "type": "balance",
+            "cell": 38,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 40,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 42,
+            "lean": "pristine"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 46,
+            "sides": 7
+          },
+          {
+            "type": "fenceShape",
+            "cell": 52,
+            "sides": 5
+          },
+          {
+            "type": "balance",
+            "cell": 56,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 58,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 60,
+            "lean": "pristine"
+          },
+          {
+            "type": "fenceShape",
+            "cell": 66,
+            "sides": 3
+          },
+          {
+            "type": "fenceShape",
+            "cell": 68,
+            "sides": 5
+          },
+          {
+            "type": "rose",
+            "symbolCount": 1,
+            "symbols": [
+              {
+                "cell": 48,
+                "symbol": 0
+              },
+              {
+                "cell": 49,
+                "symbol": 0
+              },
+              {
+                "cell": 50,
+                "symbol": 0
+              }
+            ]
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Rose Windows"
+      ]
+    }
+  ]
+}

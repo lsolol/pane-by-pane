@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "name": "Lunar Lights TSQ-013",
+  "source": "dlc-puzzle-screenshots/TSQ-013.jpg",
+  "levels": [
+    {
+      "id": "TSQ-013",
+      "title": "TSQ-013 (6×7) · Official 3",
+      "officialDifficulty": 3,
+      "puzzle": {
+        "width": 6,
+        "height": 7,
+        "holes": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          36
+        ],
+        "etched": [
+          3,
+          7,
+          8,
+          12,
+          27,
+          32
+        ],
+        "walls": [
+          {
+            "a": 3,
+            "b": 4
+          }
+        ],
+        "clues": [
+          {
+            "type": "etchedPrecision",
+            "count": 1
+          },
+          {
+            "type": "anchor",
+            "cell": 3,
+            "side": "right"
+          },
+          {
+            "type": "anchor",
+            "cell": 8,
+            "side": "down"
+          },
+          {
+            "type": "anchor",
+            "cell": 27,
+            "side": "up"
+          },
+          {
+            "type": "anchor",
+            "cell": 32,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Etched Precision (1)",
+        "Anchor"
+      ]
+    }
+  ]
+}

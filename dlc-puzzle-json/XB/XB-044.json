@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-044",
+  "source": "dlc-puzzle-screenshots/XB-044.jpg",
+  "levels": [
+    {
+      "id": "XB-044",
+      "title": "XB-044 (5×5)",
+      "officialDifficulty": null,
+      "puzzle": {
+        "width": 5,
+        "height": 5,
+        "walls": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 6,
+            "b": 7
+          },
+          {
+            "a": 1,
+            "b": 6
+          },
+          {
+            "a": 2,
+            "b": 7
+          },
+          {
+            "a": 17,
+            "b": 18
+          },
+          {
+            "a": 22,
+            "b": 23
+          },
+          {
+            "a": 17,
+            "b": 22
+          },
+          {
+            "a": 18,
+            "b": 23
+          }
+        ],
+        "clues": [
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "compass",
+            "cell": 9,
+            "up": -1,
+            "down": 5,
+            "left": 2,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 12,
+            "up": 5,
+            "down": 1,
+            "left": -1,
+            "right": -1
+          },
+          {
+            "type": "compass",
+            "cell": 15,
+            "up": 4,
+            "down": -1,
+            "left": -1,
+            "right": 5
+          },
+          {
+            "type": "crossbridge",
+            "x": 2,
+            "y": 1,
+            "pair": "main"
+          },
+          {
+            "type": "crossbridge",
+            "x": 3,
+            "y": 4,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Solitude",
+        "Compass"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 2,
+          "y": 1
+        },
+        {
+          "x": 3,
+          "y": 4
+        }
+      ]
+    }
+  ]
+}

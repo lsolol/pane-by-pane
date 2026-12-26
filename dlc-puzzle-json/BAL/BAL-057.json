@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BAL-057",
+  "source": "dlc-puzzle-screenshots/BAL-057.jpg",
+  "levels": [
+    {
+      "id": "BAL-057",
+      "title": "BAL-057 (5×6) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 5,
+        "height": 6,
+        "etched": [
+          0,
+          1,
+          7,
+          8,
+          9,
+          12,
+          13,
+          14,
+          15,
+          16,
+          20,
+          21,
+          25,
+          26
+        ],
+        "clues": [
+          {
+            "type": "balance",
+            "cell": 4,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 6,
+            "lean": "etched"
+          },
+          {
+            "type": "balance",
+            "cell": 23,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 25,
+            "lean": "pristine"
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 1,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 1,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 1,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 1,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 2,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 3,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 3,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 3,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 3,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 4,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 4,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 4,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 4,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 1,
+            "y": 5,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 2,
+            "y": 5,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 3,
+            "y": 5,
+            "count": 3
+          },
+          {
+            "type": "watchtower",
+            "x": 4,
+            "y": 5,
+            "count": 3
+          }
+        ]
+      },
+      "globalRulesRaw": []
+    }
+  ]
+}

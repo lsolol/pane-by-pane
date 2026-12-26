@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "name": "Lunar Lights XB-009",
+  "source": "dlc-puzzle-screenshots/XB-009.jpg",
+  "levels": [
+    {
+      "id": "XB-009",
+      "title": "XB-009 (5×6) · Official 1",
+      "officialDifficulty": 1,
+      "puzzle": {
+        "width": 5,
+        "height": 6,
+        "holes": [
+          3,
+          4,
+          8,
+          9,
+          11,
+          18,
+          20,
+          21,
+          23,
+          25,
+          26
+        ],
+        "walls": [
+          {
+            "a": 12,
+            "b": 17
+          }
+        ],
+        "cornerBridges": [
+          {
+            "a": 12,
+            "b": 16
+          }
+        ],
+        "clues": [
+          {
+            "type": "gemini",
+            "edge": {
+              "a": 12,
+              "b": 17
+            }
+          }
+        ]
+      },
+      "globalRulesRaw": [],
+      "cornerBridges": [
+        {
+          "a": 12,
+          "b": 16
+        }
+      ]
+    }
+  ]
+}

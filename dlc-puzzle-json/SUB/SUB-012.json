@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "name": "Lunar Lights SUB-012",
+  "source": "dlc-puzzle-screenshots/SUB-012.jpg",
+  "levels": [
+    {
+      "id": "SUB-012",
+      "title": "SUB-012 (3×4) · Official 2",
+      "officialDifficulty": 2,
+      "puzzle": {
+        "width": 3,
+        "height": 4,
+        "etched": [
+          3,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "clues": [
+          {
+            "type": "submatch"
+          },
+          {
+            "type": "balance",
+            "cell": 9,
+            "lean": "pristine"
+          },
+          {
+            "type": "balance",
+            "cell": 10,
+            "lean": "equal"
+          },
+          {
+            "type": "balance",
+            "cell": 11,
+            "lean": "etched"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Submatch",
+        "Balance"
+      ]
+    }
+  ]
+}

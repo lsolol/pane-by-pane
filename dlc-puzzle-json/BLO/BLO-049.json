@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "name": "Lunar Lights BLO-049",
+  "source": "dlc-puzzle-screenshots/BLO-049.jpg",
+  "levels": [
+    {
+      "id": "BLO-049",
+      "title": "BLO-049 (9×7) · Official 4",
+      "officialDifficulty": 4,
+      "puzzle": {
+        "width": 9,
+        "height": 7,
+        "holes": [
+          0,
+          8,
+          13,
+          27,
+          35,
+          36,
+          37,
+          43,
+          44,
+          45,
+          46,
+          47,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          59,
+          60,
+          61,
+          62
+        ],
+        "walls": [
+          {
+            "a": 31,
+            "b": 40
+          }
+        ],
+        "clues": [
+          {
+            "type": "range",
+            "min": 4,
+            "max": 6
+          },
+          {
+            "type": "solitude"
+          },
+          {
+            "type": "sizeSeparation"
+          },
+          {
+            "type": "balloon",
+            "cell": 3,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 5,
+            "side": "left"
+          },
+          {
+            "type": "balloon",
+            "cell": 19,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 21,
+            "side": "right"
+          },
+          {
+            "type": "balloon",
+            "cell": 23,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 25,
+            "side": "up"
+          },
+          {
+            "type": "balloon",
+            "cell": 39,
+            "side": "down"
+          },
+          {
+            "type": "balloon",
+            "cell": 41,
+            "side": "up"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Range (4-6)",
+        "Solitude",
+        "Size Separation"
+      ]
+    }
+  ]
+}

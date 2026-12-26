@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "name": "Lunar Lights GRD-021",
+  "source": "dlc-puzzle-screenshots/GRD-021.jpg",
+  "levels": [
+    {
+      "id": "GRD-021",
+      "title": "GRD-021 (11×6) · Official 6",
+      "officialDifficulty": 6,
+      "puzzle": {
+        "width": 11,
+        "height": 6,
+        "holes": [
+          5,
+          16,
+          27,
+          38,
+          49,
+          60
+        ],
+        "walls": [
+          {
+            "a": 1,
+            "b": 12
+          },
+          {
+            "a": 3,
+            "b": 14
+          },
+          {
+            "a": 13,
+            "b": 24
+          },
+          {
+            "a": 35,
+            "b": 36
+          },
+          {
+            "a": 46,
+            "b": 47
+          },
+          {
+            "a": 35,
+            "b": 46
+          },
+          {
+            "a": 36,
+            "b": 47
+          },
+          {
+            "a": 46,
+            "b": 57
+          },
+          {
+            "a": 7,
+            "b": 18
+          },
+          {
+            "a": 9,
+            "b": 20
+          },
+          {
+            "a": 19,
+            "b": 30
+          },
+          {
+            "a": 40,
+            "b": 41
+          },
+          {
+            "a": 51,
+            "b": 52
+          },
+          {
+            "a": 40,
+            "b": 51
+          },
+          {
+            "a": 41,
+            "b": 52
+          },
+          {
+            "a": 52,
+            "b": 63
+          }
+        ],
+        "clues": [
+          {
+            "type": "nonBoxy"
+          },
+          {
+            "type": "replicas",
+            "cell": 1,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 9,
+            "symbol": 0
+          },
+          {
+            "type": "replicas",
+            "cell": 22,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 26,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 28,
+            "symbol": 2
+          },
+          {
+            "type": "replicas",
+            "cell": 32,
+            "symbol": 1
+          },
+          {
+            "type": "replicas",
+            "cell": 45,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 53,
+            "symbol": 3
+          },
+          {
+            "type": "replicas",
+            "cell": 59,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 61,
+            "symbol": 4
+          },
+          {
+            "type": "crossbridge",
+            "x": 8,
+            "y": 4,
+            "pair": "main"
+          }
+        ]
+      },
+      "globalRulesRaw": [
+        "Non-Boxy",
+        "Replicas"
+      ],
+      "crossbridgeVertices": [
+        {
+          "x": 8,
+          "y": 4
+        }
+      ]
+    }
+  ]
+}
