@@ -469,3 +469,17 @@ test('Sectioned requires the only exit leading to a material change', () => {
   assert.ok(rule.propagate(new State(g), out));
   assert.ok(out.some(d => d.technique === 'sectioned-reach' && d.edge === edgeBetween(g, 1, 2) && d.value === JOIN));
 });
+
+test('NonBoxy allows a 2-cell diagonal region across a crossbridge', () => {
+  const puzzle: Puzzle = {
+    width: 2,
+    height: 2,
+    walls: [{ a: 0, b: 1 }, { a: 2, b: 3 }, { a: 0, b: 2 }, { a: 1, b: 3 }],
+    clues: [{ type: 'nonBoxy' }, { type: 'crossbridge', x: 1, y: 1, pair: 'main' }],
+  };
+  const eng = createEngine(puzzle);
+  const res = solve(eng, { limit: 2 });
+  assert.equal(res.aborted, false);
+  assert.equal(res.solutions.length, 1);
+  assert.ok(verify(eng, res.solutions[0]));
+});

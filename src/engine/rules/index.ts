@@ -93,7 +93,7 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   }
   const boxyRule = boxy ? new BoxyRule(ownerCells, hasShapeRule) : null;
   if (boxyRule) rules.push(boxyRule);
-  if (nonBoxy) rules.push(new NonBoxyRule());
+  if (nonBoxy) rules.push(new NonBoxyRule(!!grid.extraEdges?.length));
   if (ineq.length) rules.push(new InequalityRule(ineq, grid));
   if (hasMingle && !hasMeticulous) rules.push(new MingleRule());
   if (match && !hasMeticulous) {
@@ -117,7 +117,7 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   if (!twoSizes && (rangeRule || sbRule)) {
     let lo = rangeRule ? rangeRule.min : 1;
     let hi = rangeRule ? rangeRule.max : grid.activeCount;
-    if (nonBoxy) lo = Math.max(lo, 3);
+    if (nonBoxy) lo = Math.max(lo, grid.extraEdges?.length ? 2 : 3);
     const sbSizes = sbRule ? sbRule.regionSizes().sizes ?? null : null;
     if (sbSizes) {
       const allowed = sbSizes.filter((s) => s >= lo && s <= hi);

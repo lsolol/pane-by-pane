@@ -513,10 +513,16 @@ export class BoxyRule implements Rule {
  */
 export class NonBoxyRule implements Rule {
   readonly kind = 'nonBoxy';
+  private minArea: number;
+
+  constructor(hasExtraEdges = false) {
+    this.minArea = hasExtraEdges ? 2 : 3;
+  }
 
   init(state: State): boolean {
+    const lo = state.grid.extraEdges?.length ? 2 : this.minArea;
     for (const comp of state.comps.values()) {
-      if (!state.narrow(comp, 3, comp.hi)) return false;
+      if (!state.narrow(comp, lo, comp.hi)) return false;
       if (!this.dropRect(state, comp)) return false;
     }
     return true;
@@ -534,7 +540,7 @@ export class NonBoxyRule implements Rule {
   }
 
   regionSizes(): RegionSizes {
-    return { lo: 3 };
+    return { lo: this.minArea };
   }
 
   propagate(state: State, out: Deduction[], failure?: { cell?: number }): boolean {
@@ -584,6 +590,7 @@ export class NonBoxyRule implements Rule {
    */
   private checkCavity(state: State, out: Deduction[]): boolean {
     const g = state.grid;
+    if (g.extraEdges?.length) return true;
     const disc = new Int32Array(g.cells).fill(-1);
     const low = new Int32Array(g.cells);
     const sub = new Int32Array(g.cells);

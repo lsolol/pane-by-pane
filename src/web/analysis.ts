@@ -241,7 +241,7 @@ export function findViolations(puzzle: Puzzle, ps: PlayerState): Violations {
         break;
       case 'nonBoxy':
         nonBoxy = true;
-        rangeMin = Math.max(rangeMin, 3);
+        rangeMin = Math.max(rangeMin, g.extraEdges?.length ? 2 : 3);
         break;
       case 'rose': {
         const symbolOf = new Int8Array(g.cells).fill(-1);
