@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createEngine, verify } from '../src/engine/engine.ts';
+import { createEngine, initialState, propagate, verify } from '../src/engine/engine.ts';
 import { solve } from '../src/engine/solver.ts';
 import { solveLogically } from '../src/engine/logical.ts';
 import { generate, pairwiseRuleConflict, ruleConflict } from '../src/engine/generator/generate.ts';
 import { parsePresetPack } from '../src/presets.ts';
 import { JOIN, WALL, State, stateFromLabels } from '../src/engine/state.ts';
-import { AnchorRule, SectionedRule, ReplicasRule, SubmatchRule, PolyominoAffinityRule, CrossbridgeRule, buildEtchedMask, materialSections, regionAspect, touchesFrameSide, translationKey } from '../src/engine/rules/dlc.ts';
+import type { Deduction } from '../src/engine/rules/rule.ts';
+import { AreaAffinityRule, BalanceRule, CalipersRule, MeticulousRule, AnchorRule, SectionedRule, ReplicasRule, SubmatchRule, PolyominoAffinityRule, CrossbridgeRule, buildEtchedMask, materialSections, regionAspect, touchesFrameSide, translationKey } from '../src/engine/rules/dlc.ts';
 import { regionKey } from '../src/engine/shape.ts';
 import { DLC_RULE_KINDS, type Puzzle } from '../src/engine/types.ts';
 import { RandomRuleCycle, DLC_GENERATOR_RULES, buildDlcRandomOptions } from '../src/web/randomGenerator.ts';
@@ -482,4 +483,132 @@ test('NonBoxy allows a 2-cell diagonal region across a crossbridge', () => {
   assert.equal(res.aborted, false);
   assert.equal(res.solutions.length, 1);
   assert.ok(verify(eng, res.solutions[0]));
+});
+
+test('Meticulous mismatch rejects a duplicate at capacity and a final singleton extension', () => {
+  const g = makeGrid(5, 1);
+  const state = new State(g);
+  const rule = new MeticulousRule(buildEtchedMask(g, [0, 2]), [], { mismatch: true });
+  assert.ok(state.setEdge(edgeBetween(g, 0, 1), JOIN));
+  assert.ok(state.setEdge(edgeBetween(g, 1, 2), WALL));
+  assert.ok(state.narrow(state.comp(2), 1, 2));
+  const out: Deduction[] = [];
+  assert.ok(rule.propagate(state, out));
+  assert.ok(out.some(d => d.edge === edgeBetween(g, 2, 3) && d.value === WALL));
+  const child = state.clone();
+  assert.ok(child.setEdge(edgeBetween(g, 2, 3), JOIN));
+  assert.equal(rule.propagate(child, []), false);
+  assert.ok(rule.propagate(state, []));
+  // The same component ID in another branch has a different cell array.
+  const sibling = state.clone();
+  assert.ok(sibling.setEdge(edgeBetween(g, 3, 4), JOIN));
+  assert.ok(sibling.setEdge(edgeBetween(g, 2, 3), WALL));
+  assert.ok(rule.propagate(sibling, []));
+});
+
+test('Submatch with Sectioned restricts multiples and pins area from a sealed section', () => {
+  const engine = createEngine({ width: 8, height: 1, etched: [0, 1, 4, 5], clues: [
+    { type: 'sectioned', count: 2 }, { type: 'submatch' },
+  ] });
+  const rule = engine.rules.find(r => r.kind === 'submatch')!;
+  const state = new State(engine.grid);
+  assert.ok(state.narrow(state.comp(0), 3, 7));
+  assert.ok(rule.propagate(state, []));
+  assert.deepEqual([state.comp(0).lo, state.comp(0).hi], [4, 6]);
+  assert.equal(state.comp(0).areaMask! & (1n << 5n), 0n);
+  assert.ok(state.setEdge(edgeBetween(engine.grid, 0, 1), JOIN));
+  assert.ok(rule.propagate(state, []));
+  assert.equal(state.comp(0).hi, 4);
+  const small = new State(engine.grid);
+  assert.ok(small.setEdge(edgeBetween(engine.grid, 0, 1), JOIN));
+  assert.ok(small.narrow(small.comp(0), 2, 2));
+  assert.equal(rule.propagate(small, []), false);
+});
+
+test('Balance rounds equal bounds and forces the majority implied by minimum area', () => {
+  const g = makeGrid(7, 1);
+  const etched = buildEtchedMask(g, [0, 1, 4]);
+  const state = new State(g);
+  assert.ok(state.narrow(state.comp(2), 3, 7));
+  assert.ok(new BalanceRule([{ type: 'balance', cell: 2, lean: 'equal' }], etched).propagate(state, []));
+  assert.deepEqual([state.comp(2).lo, state.comp(2).hi], [4, 6]);
+  const out: Deduction[] = [];
+  assert.ok(new BalanceRule([{ type: 'balance', cell: 2, lean: 'etched' }], etched).propagate(state, out));
+  for (const nb of [1, 3]) assert.ok(out.some(d => d.edge === edgeBetween(g, 2, nb) && d.value === JOIN));
+});
+
+test('Calipers forces the only route to the necessary extreme row or column', () => {
+  for (const aspect of ['wide', 'tall'] as const) {
+    const g = makeGrid(2, 2);
+    const state = new State(g);
+    const next = aspect === 'wide' ? 1 : 2;
+    assert.ok(state.setEdge(edgeBetween(g, 3 - next, 3), WALL));
+    const out: Deduction[] = [];
+    assert.ok(new CalipersRule([{ type: 'calipers', cell: 0, aspect }]).propagate(state, out));
+    assert.ok(out.some(d => d.edge === edgeBetween(g, 0, next) && d.value === JOIN));
+  }
+});
+
+test('Area affinity accounts for non-target area and respects other rules on a path', () => {
+  const engine = createEngine({ width: 4, height: 1, etched: [2, 3], clues: [
+    { type: 'areaAffinity', cell: 0, material: 'etched', value: 2 },
+    { type: 'replicas', cell: 0, symbol: 0 }, { type: 'replicas', cell: 1, symbol: 1 },
+  ] });
+  const rule = engine.rules.find(r => r instanceof AreaAffinityRule)!;
+  const state = new State(engine.grid);
+  assert.equal(rule.propagate(state, []), false);
+  assert.equal(rule.mergeConflict(state, state.comp(0), state.comp(1)), false);
+  assert.ok(state.narrow(state.comp(0), 1, 3));
+  assert.equal(rule.mergeConflict(state, state.comp(0), state.comp(1)), true);
+});
+
+test('DLC witnesses preserve all verified partitions on seeded holed grids with bridges', () => {
+  let seed = 971;
+  const random = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 2 ** 32;
+  let solvable = 0;
+  for (let trial = 0; trial < 48; trial++) {
+    const w = 4 + trial % 2;
+    const offset = Math.floor(random() * (w - 2)) + w * Math.floor(random() * (w - 1));
+    const cells = [0, 1, 2, w, w + 1, w + 2].map(c => c + offset);
+    const holes = Array.from({ length: w * w }, (_, i) => i).filter(i => !cells.includes(i));
+    const etched = cells.filter(() => random() < 0.5);
+    const cell = cells[Math.floor(random() * cells.length)];
+    const cases: Puzzle['clues'][] = [
+      [{ type: 'sectioned', count: 2 }, { type: 'submatch' }],
+      [{ type: 'meticulous' }, { type: 'mismatch' }],
+      [{ type: 'areaAffinity', cell, material: 'etched', value: 2 }],
+      [{ type: 'balance', cell, lean: random() < 0.5 ? 'etched' : 'equal' }],
+      [{ type: 'anchor', cell, side: 'left' }, { type: 'calipers', cell, aspect: 'wide' }],
+      [{ type: 'sectioned', count: 2 }],
+    ];
+    const engine = createEngine({ width: w, height: w, holes, etched, clues: cases[trial % cases.length],
+      cornerBridges: trial % 4 < 2 ? [{ a: cells[0], b: cells[4] }] : [] });
+    const g = engine.grid;
+    // Independently enumerate edge assignments without invoking any propagator.
+    const expected = new Set<string>();
+    for (let mask = 0; mask < 1 << g.edges; mask++) {
+      const candidate = new State(g);
+      let valid = true;
+      for (let e = 0; e < g.edges; e++) {
+        if (!candidate.setEdge(e, mask & (1 << e) ? JOIN : WALL)) { valid = false; break; }
+      }
+      if (valid && verify(engine, candidate.labels())) expected.add(candidate.labels().join());
+    }
+    const result = solve(engine, { limit: 100 });
+    assert.ok(!result.aborted && result.solutions.length < 100);
+    assert.deepEqual(new Set(result.solutions.map(l => l.join())), expected, 'trial ' + trial);
+    if (!expected.size) continue;
+    solvable++;
+    const state = initialState(engine, { propagate: false });
+    assert.ok(state && propagate(engine, state));
+    for (const labels of result.solutions) {
+      for (let e = 0; e < g.edges; e++) if (state.edge[e]) {
+        assert.equal(state.edge[e], labels[g.edgeA[e]] === labels[g.edgeB[e]] ? JOIN : WALL);
+      }
+    }
+    const logical = solveLogically(engine, { deadlineMs: Date.now() + 100 });
+    assert.ok(!logical.broken);
+    if (logical.solved) assert.ok(expected.has(logical.labels!.join()));
+  }
+  assert.ok(solvable >= 20);
 });

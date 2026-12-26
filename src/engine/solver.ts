@@ -1,3 +1,4 @@
+import { vertexCells } from './grid.ts';
 import { createEngine, initialState, propagate, verify, type Engine } from './engine.ts';
 import { JOIN, WALL, type Comp, type State } from './state.ts';
 import { DLC_RULE_KINDS, type Labels, type Puzzle } from './types.ts';
@@ -38,9 +39,17 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
   const dlc = engine.rules.some(r => dlcKinds.has(r.kind));
   const clues = dlc ? new Uint8Array(engine.grid.cells) : undefined;
   if (clues) for (const c of engine.puzzle.clues) {
+    if (c.type === 'crossbridge') {
+      for (const cell of vertexCells(engine.grid, c.x, c.y)) if (cell >= 0) clues[cell]++;
+    }
     if ('cell' in c) clues[c.cell]++;
     if ('symbols' in c) for (const s of c.symbols) clues[s.cell]++;
   }
+
+  const material = clues && engine.puzzle.etched?.length &&
+    engine.puzzle.clues.some(c => ['sectioned', 'submatch', 'etchedBoxy', 'pristineNonBoxy'].includes(c.type)) &&
+    clues.reduce((n, v) => n + Number(v > 0), 0) * 4 <= engine.grid.activeCount
+    ? new Set(engine.puzzle.etched) : undefined;
 
   // Iterative DFS avoids deep call-stack growth on large grids (up to 20x20).
   const stack: State[] = [start];
@@ -64,7 +73,7 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
       }
       continue;
     }
-    const e = chooseEdge(state, clues);
+    const e = chooseEdge(state, clues, material);
     const g = engine.grid;
     const wallFirst = opts.prefer ? opts.prefer[g.edgeA[e]] !== opts.prefer[g.edgeB[e]]
       : dlc && preferWall(state.comp(g.edgeA[e]), state.comp(g.edgeB[e]));
@@ -76,7 +85,7 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
 }
 
 /** Pick the unknown edge on the most constrained open component. */
-export function chooseEdge(state: State, clues?: Uint8Array): number {
+export function chooseEdge(state: State, clues?: Uint8Array, material?: ReadonlySet<number>): number {
   let bestScore = Infinity;
   let bestEdge = -1;
   for (const id of state.compIds) {
@@ -94,6 +103,10 @@ export function chooseEdge(state: State, clues?: Uint8Array): number {
     const tight = (comp.shapes ? 0 : 1) + (comp.lo === comp.hi ? 0 : 1);
     let score = count * 4 + tight - Math.min(comp.cells.length, 3) * 0.1;
     if (clues) {
+      if (material && comp.cells.length > 1) {
+        const firstMaterial = material.has(comp.cells[0]);
+        if (comp.cells.some(cell => material.has(cell) !== firstMaterial)) score -= 0.35;
+      }
       // Resolve forced growth and clue-bearing components before free cells.
       score -= (comp.cells.length < comp.lo ? 5 : 0) + 5 * Math.min(marks, 2)
         + 3 * comp.cells.length / comp.hi;

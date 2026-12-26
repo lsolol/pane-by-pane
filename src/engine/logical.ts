@@ -1,3 +1,4 @@
+import { DLC_RULE_KINDS } from './types.ts';
 import { compassPair, compassPaths } from './compassPaths.ts';
 import { popcount4 } from './rules/foreign.ts';
 import { rosePathSupport } from './roseFlow.ts';
@@ -133,6 +134,20 @@ export const SKILL_WEIGHT: Record<string, number> = {
   'area-budget': 1.25,
   'rose-narrow-exit': 1.35,
   // Lunar Lights DLC skills
+  'anchor-distance': 0.55,
+  'balance-reach': 0.55,
+  'mat-boxy-fill': 0.18,
+  'mat-nonboxy-exit': 0.55,
+  'poly-affinity-place': 0.55,
+  'replicas-place': 0.55,
+  'replicas-shift': 0.55,
+  'sectioned-full': 0.55,
+  'sectioned-reach': 0.55,
+  'sectioned-sealed-full': 0.55,
+  'submatch-diff': 0.55,
+  'submatch-full': 0.55,
+  'submatch-place': 0.55,
+  'meticulous-duplicate': 0.55,
   'replicas-diff': 0.18,
   'replicas-match': 0.45,
   'calipers-bounds': 0.55,
@@ -483,6 +498,20 @@ export const TECHNIQUE_LABELS: Record<string, string> = {
   'forced-exit': '이 구역이 더 커질 수 있는 길이 이 한 곳뿐입니다',
   'reach-exact': '필요한 넓이를 채우려면 닿을 수 있는 칸을 전부 써야 합니다',
   'reach-bridge': '이 변을 막으면 필요한 넓이만큼 도달할 수 없으므로 반드시 이어집니다',
+  'anchor-distance': '남은 면적으로는 테두리까지 최단 경로만 가능합니다.',
+  'balance-reach': '여기를 막으면 균형에 필요한 재질 칸이 부족합니다.',
+  'mat-boxy-fill': '같은 재질의 직사각형 안을 채웁니다.',
+  'mat-nonboxy-exit': '직사각형을 피하려면 유일한 출구로 늘려야 합니다.',
+  'poly-affinity-place': '가능한 모든 재질 도형 배치에서 이 변의 상태가 같습니다.',
+  'replicas-place': '방향을 유지한 모든 복제 배치에서 이 변의 상태가 같습니다.',
+  'replicas-shift': '같은 기호 사이의 모든 가능한 평행 이동에서 이 변의 상태가 같습니다.',
+  'sectioned-full': '합치면 재질 구획 수가 상한을 넘습니다.',
+  'sectioned-reach': '여기를 막으면 필요한 재질 구획을 만들 수 없습니다.',
+  'sectioned-sealed-full': '필요한 구획이 모두 닫혀 더 늘릴 수 없습니다.',
+  'submatch-diff': '닫힌 구획의 모양이 달라 합칠 수 없습니다.',
+  'submatch-full': '닫힌 구획의 모양과 일치하므로 더 늘릴 수 없습니다.',
+  'submatch-place': '본보기와 일치하는 모든 구획 배치에서 이 변의 상태가 같습니다.',
+  'meticulous-duplicate': '합치면 닫힌 구역의 모양과 재질 무늬가 반복됩니다.',
   'replicas-diff': '서로 다른 레플리카 기호는 같은 모양과 방향이 될 수 없습니다',
   'replicas-match': '같은 레플리카 기호는 같은 모양과 방향이어야 합니다',
   'calipers-bounds': '캘리퍼스의 가로·세로 길이 조건을 유지해야 합니다',
@@ -553,8 +582,22 @@ function retryTable(state: State, last: number): boolean {
   return state.unknownCount < last && (state.unknownCount <= 60 || state.unknownCount <= Math.floor(last * 0.7));
 }
 
+const dlcKinds = new Set<string>(DLC_RULE_KINDS);
+const tableClues = new Set(['compass', 'rose', 'solitude', 'gemini', 'polyomino', 'boxy',
+  'bricky', 'watchtower', 'mismatch', 'match', 'range', 'areaNumber']);
+
 function tableDeductions(engine: Engine, state: State, deadline?: number, budget = 900, explain = false): Deduction[] {
   const has = (kind: string) => engine.rules.some(r => r.kind === kind);
+  const hasDlc = engine.rules.some(r => dlcKinds.has(r.kind));
+  if (hasDlc) {
+    if (!engine.puzzle.clues.some(c => tableClues.has(c.type))) return [];
+    const now = Date.now();
+    budget = deadline === undefined ? Math.min(budget, 400)
+      : Math.min(120, Math.max(0, Math.floor((deadline - now) * 0.2)));
+    if (!budget) return [];
+    // Bound every path, including compass/rose and the longer retry sweeps.
+    deadline = now + budget;
+  }
   // On a broad board with several unrestricted twins, independent
   // placement lists consume the budget before the paired comparison.
   if (state.unknownCount > 60 && has('nonBoxy') && has('delta') &&

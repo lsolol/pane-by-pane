@@ -14,6 +14,7 @@ import { FixedWallsRule } from './walls.ts';
 import { FenceShapeRule, CompassRule } from './foreign.ts';
 import {
   AnchorRule,
+  DlcReachRule,
   AreaAffinityRule,
   BalanceRule,
   BalloonRule,
@@ -153,7 +154,7 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   const sectioned = ofType(puzzle.clues, 'sectioned');
   if (sectioned.length) rules.push(new SectionedRule(sectioned, etched));
   const submatch = ofType(puzzle.clues, 'submatch');
-  if (submatch.length) rules.push(new SubmatchRule(etched));
+  if (submatch.length) rules.push(new SubmatchRule(etched, sectioned[0]?.count));
   const areaAff = ofType(puzzle.clues, 'areaAffinity');
   if (areaAff.length) rules.push(new AreaAffinityRule(areaAff, etched));
   const polyAff = ofType(puzzle.clues, 'polyominoAffinity');
@@ -166,13 +167,14 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   if (pristineRange.length) rules.push(new MaterialRangeRule('pristineRange', pristineRange, etched, grid));
   if (hasMeticulous) rules.push(new MeticulousRule(etched, replicas, { mismatch, match, mingle: hasMingle, gemini: ge, delta: de }));
   const cbs = ofType(puzzle.clues, 'crossbridge');
-  if (cbs.length) rules.push(new CrossbridgeRule(cbs));
+  if (cbs.length) rules.push(new CrossbridgeRule(cbs, grid));
   if (ofType(puzzle.clues, 'etchedBoxy').length) rules.push(new EtchedBoxyRule(etched));
   if (ofType(puzzle.clues, 'etchedNonBoxy').length) rules.push(new EtchedNonBoxyRule(etched));
   if (ofType(puzzle.clues, 'pristineBoxy').length) rules.push(new PristineBoxyRule(etched));
   if (ofType(puzzle.clues, 'pristineNonBoxy').length) rules.push(new PristineNonBoxyRule(etched));
 
   const baseRules = rules.slice();
+  for (const rule of baseRules) if (rule instanceof DlcReachRule) rule.setConflictRules(baseRules);
   if (roseRule) roseRule.setConflictRules(baseRules);
   if (solitudeRule) solitudeRule.setConflictRules(baseRules);
   if (brickyRule) brickyRule.setConflictRules(baseRules);
