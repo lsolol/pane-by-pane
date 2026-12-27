@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T15:34:44.379Z",
+  "generatedAt": "2026-12-27T11:41:23.626Z",
   "totalScreenshots": 804,
   "transcribed": 804,
   "missingCount": 0,
@@ -6813,7 +6813,7 @@
       "file": "MET/MET-051.json",
       "size": "13x13",
       "holes": 30,
-      "etched": 56,
+      "etched": 63,
       "walls": 8,
       "clues": 27,
       "rules": [

@@ -154,7 +154,7 @@
             "type": "areaAffinity",
             "cell": 85,
             "material": "pristine",
-            "value": 3
+            "value": 2
           },
           {
             "type": "areaAffinity",

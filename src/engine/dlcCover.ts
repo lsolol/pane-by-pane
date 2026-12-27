@@ -1,0 +1,384 @@
+import { connected, cutoff, sectionRows } from './sectionCover.ts';
+import { verify, type Engine } from './engine.ts';
+import { regionKey } from './shape.ts';
+import { WALL, type State } from './state.ts';
+import { buildEtchedMask, meticulousFreeKey, meticulousTranslationKey, translationKey } from './rules/dlc.ts';
+import type { SolveResult } from './solver.ts';
+
+// These hooks inspect the entire candidate independently of the base component.
+const globalHooks = new Set([
+  'submatch',
+  'sectioned',
+  'etchedPrecision',
+  'replicas',
+  'meticulous',
+  'solitude',
+  'rose',
+  'etchedBoxy',
+  'pristineNonBoxy',
+]);
+
+interface Row {
+  cells: number[];
+  key: string;
+  symbol?: number;
+  translation?: string;
+}
+
+// Every Submatch + Sectioned(2) region is a connected etched set and
+// its image under one lattice isometry. Enumerate only their overlap.
+function paired(state: State, etched: Uint8Array, tick: () => void, emit: (cells: number[]) => void) {
+  const g = state.grid;
+  const dark: number[] = [],
+    light: number[] = [];
+  for (let i = 0; i < g.cells; i++) if (g.active[i]) (etched[i] ? dark : light).push(i);
+  const adj = Array.from({ length: g.cells }, (_, i) => Array.from(g.adj[i]));
+  const image = new Int32Array(g.cells),
+    available = new Uint8Array(g.cells);
+  const seen = new Set<bigint>();
+  const bits = Array.from({ length: g.cells }, (_, i) => 1n << BigInt(i));
+  const mapped = new Int32Array(g.cells);
+  const max = new Int32Array(g.cells);
+  const min = new Int32Array(g.cells);
+  let stamp = 0;
+  for (const swap of [false, true])
+    for (const sx of [-1, 1])
+      for (const sy of [-1, 1]) {
+        const x = (i: number) => sx * (swap ? Math.floor(i / g.w) : i % g.w);
+        const y = (i: number) => sy * (swap ? i % g.w : Math.floor(i / g.w));
+        const shifts = new Set<number>();
+        for (const a of dark)
+          for (const b of light) {
+            const dx = (b % g.w) - x(a),
+              dy = Math.floor(b / g.w) - y(a);
+            const shift = dx + dy * (4 * g.cells);
+            if (shifts.has(shift)) continue;
+            shifts.add(shift);
+            tick();
+            for (const i of dark) {
+              const u = x(i) + dx,
+                v = y(i) + dy,
+                j = v * g.w + u;
+              available[i] = +(u >= 0 && u < g.w && v >= 0 && v < g.h && g.active[j] && !etched[j]);
+              image[i] = j;
+              if (available[i]) {
+                max[i] = Math.min(state.comp(i).hi, state.comp(j).hi);
+                min[i] = Math.max(state.comp(i).lo, state.comp(j).lo);
+              }
+            }
+            connected(dark, adj, available, (set) => {
+              tick();
+              let lo = 0,
+                hi = g.activeCount;
+              stamp++;
+              for (const i of set) {
+                lo = Math.max(lo, min[i]);
+                hi = Math.min(hi, max[i]);
+                if (lo > hi || set.length * 2 > hi) return false;
+                mapped[image[i]] = stamp;
+              }
+              if (set.length * 2 >= lo && set.some((i) => adj[i].some((j) => mapped[j] === stamp))) {
+                let key = 0n;
+                for (const i of set) key |= bits[i] | bits[image[i]];
+                if (!seen.has(key)) {
+                  if (seen.size >= 100000) throw cutoff;
+                  seen.add(key);
+                  emit(set.concat(set.map((i) => image[i])));
+                }
+              }
+              return set.length * 2 < hi;
+            });
+          }
+      }
+}
+
+/** No edges in the caller's state change. Only verified solutions survive
+ * a cutoff, and an incomplete search always reports aborted. */
+export function dlcCover(
+  engine: Engine,
+  state: State,
+  end: number,
+  limit: number,
+  nodeLimit: number
+): SolveResult | undefined {
+  const g = state.grid;
+  if (!g.activeCount || g.activeCount > 200 || g.cells > 400) return;
+  const clues = engine.puzzle.clues;
+  const has = (type: (typeof clues)[number]['type']) => clues.some((c) => c.type === type);
+  // Vertex constraints have stronger propagation in the edge search.
+  if (has('bricky') || has('watchtower') || has('loopy') || has('difference') || has('inequality')) return;
+  const sections = clues.find((c) => c.type === 'sectioned')?.count;
+  const pair = sections === 2 && has('submatch') && !g.extraEdges?.length;
+  const comps = Array.from(state.comps.values());
+  const hi = Math.max(...comps.map((c) => c.hi));
+  const quota = clues.find((c) => c.type === 'etchedPrecision')?.count ?? 0;
+  const numbers = clues.filter((c) => c.type === 'areaNumber');
+  const useQuota = quota > 0 && hi > 8 && (numbers.length > 0 || has('balance') || has('compass'));
+  // A small-region pass can supply witnesses on otherwise unbounded boards.
+  // Only exhaustive catalogs can establish uniqueness or no solution.
+  const cap = 8;
+  const largeSections = sections === 3 && has('areaAffinity') && has('anchor');
+  const bySection =
+    !pair &&
+    hi > cap &&
+    ((sections === 2 && (has('balance') || has('anchor'))) ||
+      (sections === 3 && (has('gemini') || has('submatch') || largeSections)));
+  if (!pair && !largeSections) end = Math.min(end, Date.now() + 1500);
+  if (!pair && !bySection && !useQuota && hi > cap && !has('match') && !has('sizeSeparation')) return;
+  let partial = !pair && hi > cap;
+  const etched = buildEtchedMask(g, engine.puzzle.etched ?? []);
+  const match = has('match'),
+    mismatch = has('mismatch'),
+    mingle = has('mingle');
+  const separate = has('sizeSeparation'),
+    meticulous = has('meticulous');
+  const pairs = clues.filter((c) => c.type === 'gemini' || c.type === 'delta');
+  const symbols = new Map<number, number>();
+  for (const c of clues) if (c.type === 'replicas') symbols.set(c.cell, c.symbol);
+  const hooks = engine.rules.filter(
+    (r) =>
+      r.placementConflict &&
+      !((pair || bySection) && r.kind === 'sectioned') &&
+      !(pair && r.kind === 'submatch')
+  );
+  // Different number clues can share a region. Favor one clue per region
+  // only as a witness search, never as a constraint in a complete search.
+  const requireNumber =
+    !pair && numbers.length > 0 && numbers.reduce((sum, c) => sum + c.value, 0) === g.activeCount;
+  const rows: Row[] = [],
+    inside = new Int32Array(g.cells);
+  let stamp = 0,
+    work = 0;
+  function tick() {
+    if ((++work & 255) === 0 && Date.now() >= end) throw cutoff;
+  }
+  function emit(cells: number[]) {
+    stamp++;
+    for (const i of cells) inside[i] = stamp;
+    const n = cells.length;
+    if (match && g.activeCount % n) return;
+    if (requireNumber && !numbers.some((c) => inside[c.cell] === stamp)) return;
+    let key: string | undefined, symbol: number | undefined;
+    for (const i of cells) {
+      const c = state.comp(i);
+      if (n < c.lo || n > c.hi) return;
+      for (let k = 0; k < g.adj[i].length; k++) {
+        if (state.edge[g.adjEdge[i][k]] === WALL && inside[g.adj[i][k]] === stamp) return;
+      }
+      if (symbols.has(i)) symbol = symbols.get(i);
+      if (i !== cells[0] && c.cells[0] !== i) {
+        if (inside[c.cells[0]] !== stamp) return;
+        continue;
+      }
+      if (c.cells.some((j) => inside[j] !== stamp)) return;
+      if (c.shapes && !c.shapes.has((key ??= regionKey(g.w, cells)))) return;
+      if (c.notShapes.size && c.notShapes.has((key ??= regionKey(g.w, cells)))) return;
+      for (const rule of hooks) {
+        if (i !== cells[0] && globalHooks.has(rule.kind)) continue;
+        if (rule.placementConflict!(state, c, cells, inside, stamp)) return;
+      }
+    }
+    if (rows.length >= 50000) throw cutoff;
+    const row: Row = { cells, symbol, key: '' };
+    if (symbol !== undefined) {
+      row.translation = meticulous
+        ? meticulousTranslationKey(g.w, cells, etched)
+        : translationKey(g.w, cells);
+    }
+    if (match || mismatch || mingle || pairs.length) {
+      row.key = meticulous ? meticulousFreeKey(g.w, cells, etched) : (key ?? regionKey(g.w, cells));
+    }
+    rows.push(row);
+  }
+  const result: SolveResult = { solutions: [], aborted: false, nodes: 0 };
+  try {
+    if (pair) paired(state, etched, tick, emit);
+    else if (bySection)
+      sectionRows(
+        engine,
+        state,
+        etched,
+        sections,
+        has('submatch'),
+        largeSections || (sections === 2 && has('anchor')) ? 18 : cap,
+        tick,
+        emit
+      );
+    else {
+      const available = new Uint8Array(g.cells);
+      const adj: number[][] = Array.from({ length: g.cells }, () => []);
+      const order = comps.map(c => c.id);
+      const darkCount = new Uint16Array(g.cells);
+      const maxBySeed = new Uint16Array(g.cells).fill(Math.min(hi, cap));
+      if (useQuota) {
+        // Each distinct number needs a separate region. Generate numbered
+        // shapes first. A later seed cannot include an earlier seed, so the
+        // remaining area gives an upper bound for every unnumbered shape.
+        const named = new Map(numbers.map(c => [state.compOf[c.cell], c.value]));
+        const sizes = new Set(named.values());
+        const regions = etched.reduce((n, v) => n + v, 0) / quota;
+        const spare = regions - sizes.size;
+        const unnumbered = spare > 0
+          ? g.activeCount - [...sizes].reduce((a, b) => a + b, 0) - quota * (spare - 1)
+          : 0;
+        order.sort((a,b) => Number(named.has(b)) - Number(named.has(a)));
+        partial = false;
+        for (const c of comps) {
+          const bound = Math.min(c.hi, named.get(c.id) ?? unnumbered);
+          const budget = named.has(c.id) ? 14 : 10;
+          if (bound > budget) partial = true;
+          maxBySeed[c.id] = Math.max(0, Math.min(bound, budget));
+          for (const i of c.cells) darkCount[c.id] += etched[i];
+        }
+      }
+      for (const c of comps) {
+        available[c.id] = 1;
+        for (const e of state.openEdges(c)) {
+          const a = state.compOf[g.edgeA[e]],
+            b = state.compOf[g.edgeB[e]];
+          adj[c.id].push(a === c.id ? b : a);
+        }
+      }
+      connected(
+        order,
+        adj,
+        available,
+        (set) => {
+          tick();
+          const cells: number[] = [];
+          let max = maxBySeed[set[0]], dark = 0;
+          for (const id of set) {
+            const c = state.compById[id]!;
+            if (useQuota) {
+              dark += darkCount[id];
+              if (dark > quota) return false;
+            }
+            max = Math.min(max, c.hi);
+            cells.push(...c.cells);
+            if (cells.length > max) return false;
+          }
+          if (!useQuota || dark === quota) emit(cells);
+          return cells.length < max && (!useQuota || cells.length + quota - dark <= max);
+        }
+      );
+    }
+    const byCell: number[][] = Array.from({ length: g.cells }, () => []);
+    rows.forEach((row, i) => {
+      for (const c of row.cells) byCell[c].push(i);
+    });
+    const labels = new Int32Array(g.cells).fill(-1),
+      path: Row[] = [];
+    const active = comps.flatMap((c) => c.cells);
+    function compatible(row: Row) {
+      for (const c of row.cells) if (labels[c] >= 0) return false;
+      if (match && path.length && path[0].key !== row.key) return false;
+      if (mismatch && path.some((p) => p.key === row.key)) return false;
+      if (
+        row.symbol !== undefined &&
+        path.some(
+          (p) => p.symbol !== undefined && (p.symbol === row.symbol) !== (p.translation === row.translation)
+        )
+      )
+        return false;
+      for (const {
+        edge: { a, b },
+        type,
+      } of pairs) {
+        const other =
+          labels[a] >= 0 && row.cells.includes(b)
+            ? path[labels[a]]
+            : labels[b] >= 0 && row.cells.includes(a)
+              ? path[labels[b]]
+              : undefined;
+        if (other && (type === 'gemini') !== (other.key === row.key)) return false;
+      }
+      if (separate || mingle)
+        for (const c of row.cells)
+          for (const j of g.adj[c]) {
+            const other = path[labels[j]];
+            if (
+              other &&
+              ((separate && other.cells.length === row.cells.length) || (mingle && other.key === row.key))
+            )
+              return false;
+          }
+      return true;
+    }
+    active.sort((a, b) => byCell[a].length - byCell[b].length);
+    // Every connected remainder is a union of complete regions. Equal
+    // material pairs must balance. A quota needs whole multiples of q.
+    const visited = new Int32Array(g.cells),
+      queue = new Int32Array(g.cells);
+    let round = 0;
+    function balanced() {
+      round++;
+      for (const seed of active) {
+        if (labels[seed] >= 0 || visited[seed] === round) continue;
+        let end = 1,
+          delta = 0;
+        queue[0] = seed;
+        visited[seed] = round;
+        for (let i = 0; i < end; i++) {
+          const c = queue[i];
+          delta += etched[c] ? 1 : pair ? -1 : 0;
+          for (let j = 0; j < g.adj[c].length; j++) {
+            const v = g.adj[c][j];
+            if (labels[v] >= 0 || visited[v] === round || state.edge[g.adjEdge[c][j]] === WALL) continue;
+            visited[v] = round;
+            queue[end++] = v;
+          }
+        }
+        if (pair ? delta !== 0 : delta === 0 || delta % quota !== 0) return false;
+      }
+      return true;
+    }
+    function search(left: number): boolean {
+      if (++result.nodes > nodeLimit || Date.now() >= end) throw cutoff;
+      if (!left) {
+        if (verify(engine, labels)) {
+          // Preserve State.labels() numbering, independent of pivot order.
+          const ids = new Int32Array(path.length).fill(-1);
+          let next = 0;
+          result.solutions.push(
+            labels.map((id) => {
+              if (id < 0) return -1;
+              if (ids[id] < 0) ids[id] = next++;
+              return ids[id];
+            })
+          );
+        }
+        return result.solutions.length >= limit;
+      }
+      if ((pair || quota > 0) && !balanced()) return false;
+      let best: number[] | undefined;
+      for (const c of active)
+        if (labels[c] < 0) {
+          const list: number[] = [];
+          for (const i of byCell[c]) {
+            tick();
+            if (compatible(rows[i])) list.push(i);
+            if (best && list.length >= best.length) break;
+          }
+          if (!list.length) return false;
+          if (!best || list.length < best.length) best = list;
+          if (best.length === 1) break;
+        }
+      for (const i of best!) {
+        const row = rows[i];
+        for (const c of row.cells) labels[c] = path.length;
+        path.push(row);
+        if (search(left - row.cells.length)) return true;
+        path.pop();
+        for (const c of row.cells) labels[c] = -1;
+      }
+      return false;
+    }
+    search(active.length);
+    if (result.solutions.length < limit && (partial || requireNumber)) result.aborted = true;
+    return result;
+  } catch (e) {
+    if (e !== cutoff) throw e;
+    result.aborted = true;
+    return result;
+  }
+}

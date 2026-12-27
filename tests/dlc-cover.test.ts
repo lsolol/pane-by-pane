@@ -1,0 +1,158 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createEngine, initialState, verify } from '../src/engine/engine.ts';
+import { dlcCover } from '../src/engine/dlcCover.ts';
+import { solve } from '../src/engine/solver.ts';
+import type { Labels, Puzzle } from '../src/engine/types.ts';
+
+function partition(labels: Labels): string {
+  const ids = new Map<number, number>();
+  return labels
+    .map((id) => {
+      if (id < 0) return -1;
+      if (!ids.has(id)) ids.set(id, ids.size);
+      return ids.get(id)!;
+    })
+    .join(',');
+}
+
+// Every connected partition is induced by some subset of the grid edges.
+// Enumerate those subsets independently of the solver's component bounds.
+function exhaustive(puzzle: Puzzle) {
+  const engine = createEngine(puzzle);
+  const g = engine.grid;
+  assert.ok(g.edges <= 17);
+  const seen = new Set<string>(),
+    valid = new Set<string>();
+  for (let mask = 0; mask < 2 ** g.edges; mask++) {
+    const labels = Int32Array.from(g.active, (active, i) => (active ? i : -1));
+    for (let e = 0; e < g.edges; e++)
+      if (mask & (1 << e)) {
+        const a = labels[g.edgeA[e]],
+          b = labels[g.edgeB[e]];
+        if (a === b) continue;
+        for (let j = 0; j < labels.length; j++) if (labels[j] === b) labels[j] = a;
+      }
+    const key = partition(labels);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (verify(engine, labels)) valid.add(key);
+  }
+  const state = initialState(engine, { propagate: false })!;
+  const before = state.edge.slice();
+  const cover = dlcCover(engine, state, Infinity, valid.size + 1, 500000);
+  assert.ok(cover);
+  assert.deepEqual(state.edge, before);
+  assert.equal(cover.solutions.length, new Set(cover.solutions.map(partition)).size);
+  for (const labels of cover.solutions) assert.ok(valid.has(partition(labels)));
+  if (!cover.aborted) assert.deepEqual(new Set(cover.solutions.map(partition)), valid);
+  const result = solve(engine, { limit: valid.size + 1 });
+  assert.equal(result.aborted, false);
+  assert.equal(result.solutions.length, valid.size);
+  assert.deepEqual(new Set(result.solutions.map(partition)), valid);
+  return cover;
+}
+
+test('DLC bounded catalogs preserve shape, size, and replica constraints', () => {
+  for (const clues of [
+    [{ type: 'balance', cell: 1, lean: 'equal' }, { type: 'sizeSeparation' }],
+    [{ type: 'meticulous' }, { type: 'mismatch' }],
+    [
+      { type: 'meticulous' },
+      { type: 'replicas', cell: 0, symbol: 0 },
+      { type: 'replicas', cell: 8, symbol: 0 },
+      { type: 'replicas', cell: 5, symbol: 1 },
+    ],
+    [
+      { type: 'sectioned', count: 2 },
+      { type: 'calipers', cell: 3, aspect: 'wide' },
+    ],
+  ] satisfies Puzzle['clues'][]) {
+    const result = exhaustive({
+      width: 3,
+      height: 3,
+      etched: [0, 1, 3, 5, 8],
+      clues: [...clues, { type: 'range', max: 4 }],
+    });
+    assert.equal(result.aborted, false);
+  }
+});
+
+test('Submatch covers include reflected, rotated, and translated pairs around holes', () => {
+  for (const etched of [
+    [1, 2, 4, 6, 8],
+    [2, 3, 6, 7, 10],
+    [1, 3, 4, 6, 9],
+  ]) {
+    const cover = exhaustive({
+      width: 4,
+      height: 3,
+      holes: [0, 11],
+      etched,
+      clues: [{ type: 'sectioned', count: 2 }, { type: 'submatch' }],
+    });
+    assert.equal(cover.aborted, false);
+  }
+});
+
+test('A restricted catalog cannot establish uniqueness or exclude a shared number', () => {
+  const result = exhaustive({
+    width: 3,
+    height: 3,
+    etched: [0, 1, 2],
+    clues: [
+      { type: 'sizeSeparation' },
+      { type: 'balance', cell: 0, lean: 'etched' },
+      { type: 'areaNumber', cell: 0, value: 3 },
+      { type: 'areaNumber', cell: 1, value: 3 },
+      { type: 'areaNumber', cell: 2, value: 3 },
+    ],
+  });
+  assert.ok(result.aborted);
+});
+
+test('Section catalogs respect divider walls, bridges and matching outlines', () => {
+  const two = exhaustive({
+    width: 3,
+    height: 3,
+    etched: [0, 2, 3, 5, 8],
+    cornerBridges: [{ a: 0, b: 4 }],
+    walls: [{ a: 0, b: 1 }],
+    clues: [
+      { type: 'sectioned', count: 2 },
+      { type: 'balance', cell: 0, lean: 'equal' },
+    ],
+  });
+  assert.ok(two.solutions.length);
+  const three = exhaustive({
+    width: 3,
+    height: 3,
+    etched: [1, 4, 7],
+    clues: [
+      { type: 'sectioned', count: 3 },
+      { type: 'gemini', edge: { a: 0, b: 3 } },
+    ],
+  });
+  assert.ok(three.solutions.length);
+});
+
+test('Cover search respects exhausted budgets and the preferred partition', () => {
+  const puzzle: Puzzle = {
+    width: 4,
+    height: 3,
+    etched: [0, 2, 5, 7, 8, 10],
+    clues: [{ type: 'submatch' }, { type: 'sectioned', count: 2 }],
+  };
+  const engine = createEngine(puzzle);
+  const state = initialState(engine)!;
+  for (const [end, nodes] of [
+    [0, 500000],
+    [Infinity, 0],
+  ]) {
+    const r = dlcCover(engine, state, end, 2, nodes);
+    assert.ok(r?.aborted);
+    assert.equal(r.solutions.length, 0);
+  }
+  const prefer = Int32Array.from({ length: 12 }, (_, i) => i >> 1);
+  assert.deepEqual(solve(engine, { limit: 1, prefer }).solutions[0], prefer);
+});

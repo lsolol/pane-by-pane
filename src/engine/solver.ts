@@ -2,6 +2,8 @@ import { RoseRule } from './rules/rose.ts';
 import type { Deduction } from './rules/rule.ts';
 import { completeRegions } from './rules/regionOptions.ts';
 import { selectiveRoot } from './rootDeductions.ts';
+import { dlcCover } from './dlcCover.ts';
+import { anchorPaths } from './anchorPaths.ts';
 import { buildEtchedMask } from './rules/dlc.ts';
 import { createEngine, initialState, propagate, verify, type Engine } from './engine.ts';
 import { JOIN, WALL, type Comp, type State } from './state.ts';
@@ -60,7 +62,66 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
   const broad = dlc && engine.puzzle.clues.some(c =>
     ['compass', 'crossbridge', 'sectioned', 'submatch', 'match'].includes(c.type)) &&
     engine.grid.activeCount >= 30;
+  // Paired outlines already constrain both sides of their marker.
+  const compass = broad && engine.rules.some(r => r.kind === 'compass') &&
+    !engine.puzzle.clues.some(c => c.type === 'gemini' || c.type === 'delta');
+  const sparseAnchors = dlc && !opts.prefer && engine.rules.some(r => r.kind === 'anchor') &&
+    engine.rules.some(r => r.kind === 'solitude');
   const recorded = new Set<string>();
+  // These are only witnesses. Never infer a border from a failed route
+  // or from an incomplete list of regions. Search the unchanged root.
+  function remember(labels: Labels) {
+    const grid = engine.grid;
+    const edges = grid.edgeA.map((a, e) => labels[a] === labels[grid.edgeB[e]] ? JOIN : WALL);
+    const key = edges.join('');
+    if (!recorded.has(key)) {
+      recorded.add(key);
+      res.solutions.push(labels);
+    }
+  }
+  if (dlc && !opts.prefer && nodeLimit >= 50_000 && start.unknownCount >= 12) {
+    const now = Date.now();
+    const remaining = (deadlineMs ?? Infinity) - now;
+    if (remaining >= 500) {
+      // A join-first sweep can saturate a quota well before the normal
+      // branching order. Its cutoff never excludes either edge value.
+      const quota = engine.puzzle.clues.find(c => c.type === 'etchedPrecision');
+      const tightCompass = compass && engine.rules.some(r => r.kind === 'submatch');
+      if (tightCompass || (quota && quota.count <= 2 && (compass || engine.rules.some(r => r.kind === 'anchor')))) {
+        const stop = now + Math.min(1350, remaining * 0.3);
+        const pending = [start.clone()];
+        while (pending.length && Date.now() < stop && res.nodes < 2000) {
+          const current = pending.pop()!;
+          res.nodes++;
+          if (current.isComplete()) {
+            record(current);
+            if (res.solutions.length >= limit) return res;
+            continue;
+          }
+          const edge = sweepEdge(current, tightCompass ? clues : undefined);
+          // Both siblings must own their changes before either propagates.
+          const wall = current.clone(), join = current.clone();
+          if (wall.setEdge(edge, WALL) && propagate(engine, wall, { small: true })) pending.push(wall);
+          if (join.setEdge(edge, JOIN) && propagate(engine, join, { small: true })) pending.push(join);
+        }
+        if (!pending.length) return res;
+      }
+      const end = now + Math.min(3800, remaining * 0.78);
+      const cover = res.solutions.length ? undefined : dlcCover(engine, start, end, limit, nodeLimit - res.nodes);
+      if (cover) {
+        cover.nodes += res.nodes;
+        if (!cover.aborted) return cover;
+        if (cover.nodes > nodeLimit) return cover;
+        res.nodes = cover.nodes;
+        for (const labels of cover.solutions) remember(labels);
+      } else if (nodeLimit >= 200_000 && engine.grid.activeCount >= 30) {
+        const path = anchorPaths(engine, start, now + Math.min(900, remaining / 4));
+        res.nodes += path.nodes;
+        if (path.labels) remember(path.labels);
+        if (res.solutions.length >= limit) return res;
+      }
+    }
+  }
   // initialState already ran full propagation.
   if (clues && nodeLimit >= 200 && start.unknownCount > 0) {
     const now = Date.now();
@@ -124,15 +185,16 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
       if (res.solutions.length >= limit) break;
       continue;
     }
-    let edge = chooseEdge(state, clues, material);
+    let edge = chooseEdge(state, clues, material, sparseAnchors);
     const wallFirst = (e: number) => opts.prefer ? opts.prefer[g.edgeA[e]] !== opts.prefer[g.edgeB[e]]
-      : dlc && (failures![e] + (preferWall(state.comp(g.edgeA[e]), state.comp(g.edgeB[e])) ? 1 : -1) > 0);
-    if (clues && !broad) {
+      : dlc && (Number(preferWall(state.comp(g.edgeA[e]), state.comp(g.edgeB[e]),
+          sparseAnchors || compass ? 2 : 4)) - failures![e] > 0);
+    if (clues && (compass ? task.depth <= 2 : !broad && (!sparseAnchors || task.depth <= 1))) {
       const ranked = rankedEdges(state, clues, edge);
       edge = ranked[0];
       const end = Math.min(deadlineMs ?? Infinity, Date.now() + (task.depth ? 12 : 40));
       let best: { children: State[]; min: number; sum: number } | undefined;
-      if (task.depth <= 2 && state.unknownCount >= 16) {
+      if (nodeLimit >= 200 && task.depth <= 2 && state.unknownCount >= 16) {
         probes: for (const e of ranked.slice(0, 4)) {
           const children: State[] = [];
           for (const v of wallFirst(e) ? [WALL, JOIN] as const : [JOIN, WALL] as const) {
@@ -189,6 +251,29 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
       { kind: 'edge', state: state.clone(), depth, edge, value: first });
   }
   return res;
+}
+
+function sweepEdge(state: State, clues?: Uint8Array): number {
+  const g = state.grid;
+  if (!clues) {
+    const last = state.edge.lastIndexOf(0);
+    let edge = last;
+    while (edge > 0 && g.edgeA[edge - 1] === g.edgeA[last]) edge--;
+    while (state.edge[edge]) edge++;
+    return edge;
+  }
+  // When directional quotas are mixed with matching sections, resolve
+  // the two components with the fewest combined exits first.
+  const costs = new Float64Array(g.cells);
+  for (const c of state.comps.values()) {
+    costs[c.id] = state.openEdges(c).length - 0.05 * c.cells.reduce((n, i) => n + clues[i], 0);
+  }
+  let best = Infinity, edge = -1;
+  for (let i = 0; i < g.edges; i++) if (!state.edge[i]) {
+    const value = costs[state.compOf[g.edgeA[i]]] + costs[state.compOf[g.edgeB[i]]];
+    if (value < best) { best = value; edge = i; }
+  }
+  return edge;
 }
 
 function probeRoot(engine: Engine, root: State, clues: Uint8Array, end: number, enough: (child: State) => boolean): boolean {
@@ -249,7 +334,7 @@ export function rankedEdges(state: State, clues: Uint8Array, seed = -1): number[
 }
 
 /** Pick the unknown edge on the most constrained open component. */
-export function chooseEdge(state: State, clues?: Uint8Array, material?: Uint8Array): number {
+export function chooseEdge(state: State, clues?: Uint8Array, material?: Uint8Array, reverse = false): number {
   let bestScore = Infinity;
   let bestEdge = -1;
   for (const id of state.compIds) {
@@ -259,7 +344,7 @@ export function chooseEdge(state: State, clues?: Uint8Array, material?: Uint8Arr
       if (clues) marks += clues[cell];
       for (const edge of state.grid.adjEdge[cell]) {
         if (state.edge[edge]) continue;
-        if (!count++) first = edge;
+        if (!count++ || reverse) first = edge;
       }
     }
     if (!count) continue;
@@ -275,7 +360,7 @@ export function chooseEdge(state: State, clues?: Uint8Array, material?: Uint8Arr
       score -= (comp.cells.length < comp.lo ? 5 : 0) + 5 * Math.min(marks, 2)
         + 3 * comp.cells.length / comp.hi;
     }
-    if (score < bestScore) {
+    if (score < bestScore || (reverse && score === bestScore)) {
       bestScore = score;
       bestEdge = first;
     }
@@ -284,10 +369,10 @@ export function chooseEdge(state: State, clues?: Uint8Array, material?: Uint8Arr
   return bestEdge;
 }
 
-function preferWall(a: Comp, b: Comp): boolean {
+function preferWall(a: Comp, b: Comp, threshold: number): boolean {
   const size = a.cells.length + b.cells.length;
   return a.cells.length >= a.lo && b.cells.length >= b.lo &&
-    (size >= Math.min(a.hi, b.hi) || size > 4);
+    (size >= Math.min(a.hi, b.hi) || size > threshold);
 }
 
 export function countSolutions(puzzle: Puzzle | Engine, limit = 2): number {

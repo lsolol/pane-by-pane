@@ -33,6 +33,7 @@ import {
   SectionedRule,
   SubmatchRule,
   buildEtchedMask,
+  materialContacts,
 } from './dlc.ts';
 
 export type { Deduction, Rule } from './rule.ts';
@@ -113,7 +114,11 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   const pal = ofType(puzzle.clues, 'palisade');
   if (pal.length) rules.push(new PalisadeRule(pal));
 
-  const twoRegion = !grid.extraEdges?.length && isTwoRegionPuzzle(puzzle.clues, grid);
+  const etched = buildEtchedMask(grid, puzzle.etched);
+  const sectioned = ofType(puzzle.clues, 'sectioned');
+  const k = sectioned[0]?.count ?? 0;
+  const twoRegion = !grid.extraEdges?.length && (isTwoRegionPuzzle(puzzle.clues, grid) ||
+    (k > 1 && materialContacts(grid, etched).length < 3 * (k - 1)));
   let twoSizes = twoRegion;
   if (!twoSizes && (rangeRule || sbRule)) {
     let lo = rangeRule ? rangeRule.min : 1;
@@ -140,9 +145,8 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   if (twoRegion) rules.push(new TwoRegionRule(detectTwoRegionPair(puzzle.clues, grid), puzzle.clues));
 
   // Lunar Lights DLC rules
-  const etched = buildEtchedMask(grid, puzzle.etched);
   const replicas = ofType(puzzle.clues, 'replicas');
-  if (replicas.length && !hasMeticulous) rules.push(new ReplicasRule(replicas));
+  if (replicas.length && !hasMeticulous) rules.push(new ReplicasRule(replicas, null, hasMingle || hasSizeSep));
   const calipers = ofType(puzzle.clues, 'calipers');
   if (calipers.length) {
     const rule = new CalipersRule(calipers);
@@ -156,7 +160,6 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   if (balloon) rules.push(balloon);
   const balances = ofType(puzzle.clues, 'balance');
   if (balances.length) rules.push(new BalanceRule(balances, etched));
-  const sectioned = ofType(puzzle.clues, 'sectioned');
   if (sectioned.length) rules.push(new SectionedRule(sectioned, etched, balances,
     !!ofType(puzzle.clues, 'etchedNonBoxy').length, !!ofType(puzzle.clues, 'pristineNonBoxy').length));
   const submatch = ofType(puzzle.clues, 'submatch');
@@ -167,12 +170,12 @@ export function buildRules(puzzle: Puzzle, grid: Grid): Rule[] {
   const polyAff = ofType(puzzle.clues, 'polyominoAffinity');
   if (polyAff.length) rules.push(new PolyominoAffinityRule(polyAff, etched));
   const etchedPrec = ofType(puzzle.clues, 'etchedPrecision');
-  if (etchedPrec.length) rules.push(new EtchedPrecisionRule(etchedPrec, etched));
+  if (etchedPrec.length) rules.push(new EtchedPrecisionRule(etchedPrec, etched, balances, an));
   const etchedRange = ofType(puzzle.clues, 'etchedRange');
   if (etchedRange.length) rules.push(new MaterialRangeRule('etchedRange', etchedRange, etched, grid));
   const pristineRange = ofType(puzzle.clues, 'pristineRange');
   if (pristineRange.length) rules.push(new MaterialRangeRule('pristineRange', pristineRange, etched, grid));
-  if (hasMeticulous) rules.push(new MeticulousRule(etched, replicas, { mismatch, match, mingle: hasMingle, gemini: ge, delta: de }));
+  if (hasMeticulous) rules.push(new MeticulousRule(etched, replicas, { mismatch, match, mingle: hasMingle, sizeSeparation: hasSizeSep, gemini: ge, delta: de }));
   const cbs = ofType(puzzle.clues, 'crossbridge');
   if (cbs.length) rules.push(new CrossbridgeRule(cbs, grid));
   if (ofType(puzzle.clues, 'etchedBoxy').length) rules.push(new EtchedBoxyRule(etched));

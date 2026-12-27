@@ -7,6 +7,7 @@ import { canonical, orientations, parseKey, regionKey, shapeSize, type Pt, type 
 import { JOIN, UNKNOWN, WALL, type Comp, type State } from '../state.ts';
 import type {
   AnchorClue,
+  AreaNumberClue,
   AreaAffinityClue,
   BalanceClue,
   BalloonClue,
@@ -686,8 +687,11 @@ export class ReplicasRule extends DlcReachRule implements Rule {
   private bySymbol = new Map<number, number[]>();
   private etched: Uint8Array | null;
 
-  constructor(clues: readonly ReplicasClue[], etched: Uint8Array | null = null) {
+  private readonly fuseTouching: boolean;
+
+  constructor(clues: readonly ReplicasClue[], etched: Uint8Array | null = null, fuseTouching = false) {
     super();
+    this.fuseTouching = fuseTouching;
     this.clues = clues;
     this.etched = etched;
     for (const c of clues) {
@@ -707,9 +711,14 @@ export class ReplicasRule extends DlcReachRule implements Rule {
       const a = this.clues[i];
       for (let j = 0; j < i; j++) {
         const b = this.clues[j];
-        if (a.symbol === b.symbol) continue;
         const edge = edgeBetween(state.grid, a.cell, b.cell);
-        if (edge >= 0) out.push({ edge, value: WALL, technique: 'replicas-diff', tier: 1 });
+        if (edge < 0) continue;
+        if (a.symbol !== b.symbol) out.push({ edge, value: WALL, technique: 'replicas-diff', tier: 1 });
+        else if (this.fuseTouching) {
+          // Translated copies have the same area and free shape, including
+          // their material pattern under Meticulous. Neither may be adjacent.
+          out.push({ edge, value: JOIN, technique: 'replicas-fuse', tier: 2 });
+        }
       }
     }
     return true;
@@ -1575,6 +1584,14 @@ function materialPockets(state: State, etched: Uint8Array, out: Deduction[], tec
   return true;
 }
 
+export function materialContacts(grid: Grid, etched: Uint8Array): number[] {
+  const edges: number[] = [];
+  for (let e = 0; e < grid.edges; e++) {
+    if (etched[grid.edgeA[e]] !== etched[grid.edgeB[e]]) edges.push(e);
+  }
+  return edges;
+}
+
 function sectionBudget(state: State, parts: Comp[], n: number, k: number, etched: Uint8Array, rules: readonly Rule[]) {
   const g = state.grid, ids = new Set(parts.map(c => c.id));
   let available = 0, hi = 1;
@@ -1620,6 +1637,7 @@ export class SectionedRule extends DlcReachRule implements Rule {
   readonly kind = 'sectioned';
   private etched: Uint8Array;
   private count: number;
+  private tightContacts = false;
 
   private balances: readonly BalanceClue[];
   private minE: number;
@@ -1640,6 +1658,22 @@ export class SectionedRule extends DlcReachRule implements Rule {
   }
 
   init(state: State, out: Deduction[]): boolean {
+    this.tightContacts = false;
+    if (this.count > 1) {
+      const g = state.grid;
+      const contacts = materialContacts(g, this.etched);
+      // Contract each monochromatic section. A connected graph on k
+      // vertices requires at least k-1 edges. A single region is impossible
+      // when the entire board has a different number of sections.
+      if (contacts.length <= 2 * (this.count - 1)) {
+        const all = Array.from(g.active.keys()).filter(i => g.active[i]);
+        if (materialSections(g, all, this.etched).length !== this.count) {
+          if (contacts.length < 2 * (this.count - 1)) return false;
+          this.tightContacts = true;
+          for (const edge of contacts) out.push({ edge, value: JOIN, technique: 'sectioned-budget', tier: 3 });
+        }
+      }
+    }
     // Two sections imply both materials. A planar non-rectangle needs a bend.
     if (this.count === 2 && !state.grid.extraEdges?.length && this.minE + this.minP > 2) {
       const e = this.minE, p = this.minP;
@@ -1666,6 +1700,14 @@ export class SectionedRule extends DlcReachRule implements Rule {
 
   propagate(state: State, out: Deduction[]): boolean {
     const g = state.grid;
+    if (this.tightContacts && !this.checkContactTrees(state, out)) return false;
+    if (this.count > 1) for (let edge = 0; edge < g.edges; edge++) {
+      if (state.edge[edge] !== UNKNOWN) continue;
+      const a = g.edgeA[edge], b = g.edgeB[edge];
+      if (this.etched[a] === this.etched[b] && Math.min(state.comp(a).hi, state.comp(b).hi) === this.count) {
+        out.push({ edge, value: WALL, technique: 'sectioned-singles', tier: 2 });
+      }
+    }
     if (this.count > 1 && !materialPockets(state, this.etched, out, 'sectioned-reach',
       (parts, n) => sectionBudget(state, parts, n, this.count, this.etched, this.conflicts))) return false;
 
@@ -1760,6 +1802,31 @@ export class SectionedRule extends DlcReachRule implements Rule {
             out.push({ edge: e, value: WALL, technique: 'sectioned-full', tier: 2 });
           }
         }
+      }
+    }
+    return true;
+  }
+
+  private checkContactTrees(state: State, out: Deduction[]): boolean {
+    // Every material transition is already internal. The two final
+    // section graphs must be trees. A cycle in a partial graph cannot
+    // disappear by identifying vertices without retaining parallel edges.
+    const g = state.grid, contacts = new Uint16Array(g.cells);
+    for (let e = 0; e < g.edges; e++) {
+      if (this.etched[g.edgeA[e]] === this.etched[g.edgeB[e]]) continue;
+      if (state.edge[e] !== JOIN) return state.edge[e] !== WALL;
+      contacts[state.compOf[g.edgeA[e]]]++;
+    }
+    for (const c of state.comps.values()) {
+      if (contacts[c.id] >= this.count || componentSections(g, c.cells, this.etched).length !== contacts[c.id] + 1) return false;
+    }
+    for (let edge = 0; edge < g.edges; edge++) {
+      if (state.edge[edge] !== UNKNOWN) continue;
+      const a = state.comp(g.edgeA[edge]), b = state.comp(g.edgeB[edge]);
+      if (a.id === b.id) continue;
+      const total = contacts[a.id] + contacts[b.id];
+      if (total >= this.count || (total && materialSections(g, a.cells.concat(b.cells), this.etched).length < total + 1)) {
+        out.push({ edge, value: WALL, technique: 'sectioned-cycle', tier: 3 });
       }
     }
     return true;
@@ -2368,24 +2435,74 @@ export class EtchedPrecisionRule extends DlcReachRule implements Rule {
   private count: number;
   private etched: Uint8Array;
 
-  constructor(clues: readonly EtchedPrecisionClue[], etched: Uint8Array) {
+  private readonly balances: readonly BalanceClue[];
+
+  private readonly numbers: readonly AreaNumberClue[];
+  constructor(clues: readonly EtchedPrecisionClue[], etched: Uint8Array, balances: readonly BalanceClue[] = [],
+    numbers: readonly AreaNumberClue[] = []) {
     super();
     this.count = clues[0].count;
     this.etched = etched;
+    this.balances = balances;
+    this.numbers = numbers;
   }
 
   regionSizes(): RegionSizes {
     return this.count >= 1 ? { lo: this.count } : {};
   }
 
-  init(state: State): boolean {
+  init(state: State, out: Deduction[] = []): boolean {
     if (this.count < 1) return true;
+    // With exactly q etched cells, the three moons imply area = 2q,
+    // area < 2q, or area > 2q respectively.
+    const tie = 2 * this.count;
+    for (const c of this.balances) {
+      const lo = c.lean === 'etched' ? this.count : c.lean === 'equal' ? tie : tie + 1;
+      const hi = c.lean === 'pristine' ? state.grid.activeCount : c.lean === 'equal' ? tie : tie - 1;
+      if (!state.narrow(state.comp(c.cell), lo, hi)) return false;
+    }
     let total = 0;
     for (const comp of state.comps.values()) {
       total += countMaterial(comp.cells, this.etched, 'etched');
       if (!state.narrow(comp, Math.max(comp.lo, this.count), comp.hi)) return false;
     }
-    return total > 0 && total % this.count === 0;
+    if (total === 0 || total % this.count) return false;
+    if (!this.numbers.length) return true;
+    const sizes = new Set(this.numbers.map(c => c.value));
+    const spare = total / this.count - sizes.size;
+    if (spare < 0) return false;
+    const remaining = state.grid.activeCount - [...sizes].reduce((sum, n) => sum + n, 0);
+    if (remaining < spare * this.count) return false;
+    // Distinct numbers cannot share. If the spare regions have exactly
+    // the quota's area, each must consist entirely of etched cells.
+    if (spare && sizes.size === this.numbers.length && remaining === spare * this.count) {
+      const g = state.grid, seen = new Set(this.numbers.map(c => c.cell));
+      const islands: number[][] = [];
+      let capacity = 0;
+      for (let c = 0; c < g.cells; c++) {
+        if (seen.has(c) || !g.active[c] || !this.etched[c]) continue;
+        const island = [c];
+        seen.add(c);
+        for (const a of island) for (const b of g.adj[a]) {
+          if (seen.has(b) || !this.etched[b]) continue;
+          seen.add(b);
+          island.push(b);
+        }
+        capacity += Math.floor(island.length / this.count);
+        if (island.length === this.count) islands.push(island);
+      }
+      if (capacity < spare) return false;
+      if (capacity === spare) for (const island of islands) {
+        const members = new Set(island);
+        for (const c of island) for (let j = 0; j < g.adj[c].length; j++) {
+          const b = g.adj[c][j];
+          if (members.has(b) && c > b) continue;
+          out.push({ edge: g.adjEdge[c][j], value: members.has(b) ? JOIN : WALL,
+            technique: 'quota-island', tier: 3 });
+        }
+      }
+    }
+    return true;
   }
 
   mergeConflict(_state: State, A: Comp, B: Comp): boolean {
@@ -2484,6 +2601,7 @@ export function meticulousFreeKey(w: number, cells: readonly number[], etched: U
 }
 
 export interface MeticulousOptions {
+  sizeSeparation?: boolean;
   mismatch?: boolean;
   match?: boolean;
   mingle?: boolean;
@@ -2617,7 +2735,7 @@ export class MeticulousRule extends DlcReachRule implements Rule {
   ) {
     super();
     this.etched = etched;
-    this.replicas = replicas.length ? new ReplicasRule(replicas, etched) : null;
+    this.replicas = replicas.length ? new ReplicasRule(replicas, etched, opts.mingle || opts.sizeSeparation) : null;
     this.mismatch = !!opts.mismatch;
     this.match = !!opts.match;
     this.mingle = !!opts.mingle;
