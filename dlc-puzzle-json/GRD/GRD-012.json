@@ -22,6 +22,8 @@
         ],
         "etched": [
           2,
+          4,
+          6,
           8,
           14,
           16,
@@ -45,6 +47,7 @@
           54,
           56,
           58,
+          60,
           62,
           64,
           66,
@@ -68,13 +71,15 @@
           104,
           106,
           112,
+          114,
+          116,
           118
         ],
         "clues": [
           {
             "type": "balance",
             "cell": 1,
-            "lean": "equal"
+            "lean": "pristine"
           },
           {
             "type": "balance",
@@ -94,7 +99,7 @@
           {
             "type": "balance",
             "cell": 11,
-            "lean": "pristine"
+            "lean": "etched"
           },
           {
             "type": "balance",
@@ -204,7 +209,7 @@
           {
             "type": "balance",
             "cell": 109,
-            "lean": "pristine"
+            "lean": "etched"
           },
           {
             "type": "balance",
@@ -224,7 +229,7 @@
           {
             "type": "balance",
             "cell": 119,
-            "lean": "etched"
+            "lean": "pristine"
           },
           {
             "type": "fenceShape",

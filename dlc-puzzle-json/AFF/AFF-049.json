@@ -41,19 +41,19 @@
             "type": "polyominoAffinity",
             "cell": 8,
             "material": "etched",
-            "shape": "0,0;0,2"
+            "shape": "0,0;0,3"
           },
           {
             "type": "polyominoAffinity",
             "cell": 20,
             "material": "etched",
-            "shape": "0,0;0,1"
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",
             "cell": 32,
             "material": "etched",
-            "shape": "0,0;0,1"
+            "shape": "0,0;0,2"
           },
           {
             "type": "polyominoAffinity",

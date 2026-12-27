@@ -106,11 +106,15 @@ export function dlcCover(
   const clues = engine.puzzle.clues;
   const has = (type: (typeof clues)[number]['type']) => clues.some((c) => c.type === type);
   // Vertex constraints have stronger propagation in the edge search.
-  if (has('bricky') || has('watchtower') || has('loopy') || has('difference') || has('inequality')) return;
+  if (has('bricky') || has('watchtower') || has('loopy') || has('inequality')) return;
   const sections = clues.find((c) => c.type === 'sectioned')?.count;
   const pair = sections === 2 && has('submatch') && !g.extraEdges?.length;
   const comps = Array.from(state.comps.values());
-  const hi = Math.max(...comps.map((c) => c.hi));
+  // Etched and pristine cells partition each region.
+  const darkMax = clues.find(c => c.type === 'etchedRange')?.max;
+  const lightMax = clues.find(c => c.type === 'pristineRange')?.max;
+  const hi = Math.min(Math.max(...comps.map(c => c.hi)),
+    (darkMax ?? Infinity) + (lightMax ?? Infinity));
   const quota = clues.find((c) => c.type === 'etchedPrecision')?.count ?? 0;
   const numbers = clues.filter((c) => c.type === 'areaNumber');
   const useQuota = quota > 0 && hi > 8 && (numbers.length > 0 || has('balance') || has('compass'));
@@ -222,10 +226,23 @@ export function dlcCover(
         const unnumbered = spare > 0
           ? g.activeCount - [...sizes].reduce((a, b) => a + b, 0) - quota * (spare - 1)
           : 0;
+        // If no two pristine cells can join, each needs a direct
+        // connection to one of the quota's etched cells. Count bridge
+        // exits as well as ordinary grid neighbours.
+        let isolated = true, degree = 0;
+        for (let i = 0; i < g.cells; i++) if (g.active[i]) {
+          let light = 0;
+          for (let j = 0; j < g.adj[i].length; j++) {
+            if (!etched[g.adj[i][j]] && state.edge[g.adjEdge[i][j]] !== WALL) light++;
+          }
+          if (!etched[i] && light) isolated = false;
+          if (etched[i]) degree = Math.max(degree, light);
+        }
+        const quotaBound = isolated ? quota * (degree + 1) : g.activeCount;
         order.sort((a,b) => Number(named.has(b)) - Number(named.has(a)));
         partial = false;
         for (const c of comps) {
-          const bound = Math.min(c.hi, named.get(c.id) ?? unnumbered);
+          const bound = Math.min(c.hi, quotaBound, named.get(c.id) ?? unnumbered);
           const budget = named.has(c.id) ? 14 : 10;
           if (bound > budget) partial = true;
           maxBySeed[c.id] = Math.max(0, Math.min(bound, budget));
@@ -262,6 +279,58 @@ export function dlcCover(
           return cells.length < max && (!useQuota || cells.length + quota - dark <= max);
         }
       );
+    }
+    // Every quota row spends one slot. Charge each marked cell a share
+    // of the unused capacity of its row, rounded down. Taking the minimum
+    // over placements gives a lower bound independent of which row wins.
+    // A row cannot spend more than the slack left for the entire board.
+    if (useQuota && has('balance') && rows.length) {
+      const marked = new Uint8Array(g.cells);
+      for (const c of clues) if (c.type === 'balance') marked[c.cell] = 1;
+      const slots = etched.reduce((n, v) => n + v, 0) / quota;
+      const scale = 12;
+      let largest = 0;
+      for (const row of rows) largest = Math.max(largest, row.cells.length);
+      const charge = new Int32Array(g.cells).fill(-1);
+      for (const {cells} of rows) {
+        const marks = cells.reduce((n,i) => n + marked[i], 0);
+        if (!marks) continue;
+        const share = Math.floor(scale * (largest - cells.length) / marks);
+        for (const i of cells) if (marked[i] && (charge[i] < 0 || share < charge[i])) charge[i] = share;
+      }
+      const slack = scale * (slots * largest - g.activeCount) - charge.reduce((n,v) => n + Math.max(0,v),0);
+      let n = 0;
+      for (const row of rows) {
+        const extra = scale * (largest - row.cells.length) -
+          row.cells.reduce((sum,i) => sum + Math.max(0,charge[i]), 0);
+        if (extra <= slack) rows[n++] = row;
+      }
+      rows.length = n;
+    }
+    // In a uniform Meticulous + Mismatch tiling, each distinct key
+    // consumes a fixed amount of each material. If the cheapest k keys
+    // exhaust a material, no more expensive key can appear.
+    const required: string[] = [];
+    const uniform = clues.find(c => c.type === 'range' && c.max && c.max === c.min);
+    if (uniform?.type === 'range' && uniform.max && meticulous && mismatch && rows.length) {
+      const k = g.activeCount / uniform.max;
+      const weights = new Map<string, number>();
+      for (const row of rows) weights.set(row.key, row.cells.reduce((n, i) => n + etched[i], 0));
+      const sorted = [...weights.values()].sort((a, b) => a - b);
+      const total = etched.reduce((n, v) => n + v, 0);
+      if (Number.isInteger(k) && k > 0 && sorted.length >= k) {
+        const low = sorted.slice(0,k).reduce((n, v) => n + v, 0);
+        const high = sorted.slice(-k).reduce((n, v) => n + v, 0);
+        const max = total - low + sorted[k-1], min = total - high + sorted[sorted.length-k];
+        let n = 0;
+        for (const row of rows) {
+          const cost = weights.get(row.key)!;
+          if (cost >= min && cost <= max) rows[n++] = row;
+        }
+        rows.length = n;
+        const keys = new Set(rows.map(row => row.key));
+        if (keys.size === k) required.push(...keys);
+      }
     }
     const byCell: number[][] = Array.from({ length: g.cells }, () => []);
     rows.forEach((row, i) => {
@@ -333,6 +402,51 @@ export function dlcCover(
       }
       return true;
     }
+    // For pure exact cover, keep live column sizes and undo only the
+    // removals made in this branch. Mismatch keys are secondary columns
+    // (at most one, never required). Other constraints use compatible().
+    const indexed = !match && !mingle && !separate && !pairs.length && !symbols.size;
+    const sameKey = new Map<string, number[]>();
+    if (indexed && mismatch) rows.forEach((row, i) => {
+      const bucket = sameKey.get(row.key) ?? [];
+      bucket.push(i);
+      sameKey.set(row.key, bucket);
+    });
+    // When a marked endpoint is covered, remove all placements on the
+    // far side whose area cannot realize the printed difference.
+    const differences = new Map<number, [number, number][]>();
+    if (indexed) for (const clue of clues) if (clue.type === 'difference') {
+      const {a, b} = clue.edge;
+      for (const [from, to] of [[a,b],[b,a]]) {
+        const links = differences.get(from) ?? [];
+        links.push([to,clue.value]);
+        differences.set(from, links);
+      }
+    }
+    const columns = new Map<string, number>();
+    if (indexed) for (const key of required) {
+      columns.set(key, byCell.length);
+      byCell.push(sameKey.get(key)!);
+    }
+    const incidence = rows.map(row => columns.has(row.key) ? [...row.cells, columns.get(row.key)!] : row.cells);
+    const counts = Int32Array.from(byCell, a => a.length);
+    const hidden = new Uint8Array(rows.length);
+    const trail: number[] = [];
+    function hide(list: number[], area?: number, delta?: number) {
+      for (const i of list) {
+        if (hidden[i] || (area !== undefined && Math.abs(rows[i].cells.length - area) === delta)) continue;
+        hidden[i] = 1;
+        trail.push(i);
+        for (const c of incidence[i]) counts[c]--;
+      }
+    }
+    function restore(mark: number) {
+      while (trail.length > mark) {
+        const i = trail.pop()!;
+        hidden[i] = 0;
+        for (const c of incidence[i]) counts[c]++;
+      }
+    }
     function search(left: number): boolean {
       if (++result.nodes > nodeLimit || Date.now() >= end) throw cutoff;
       if (!left) {
@@ -351,6 +465,37 @@ export function dlcCover(
         return result.solutions.length >= limit;
       }
       if ((pair || quota > 0) && !balanced()) return false;
+      if (indexed) {
+        let pivot = -1;
+        for (const c of active) {
+          if (labels[c] >= 0) continue;
+          if (!counts[c]) return false;
+          if (pivot < 0 || counts[c] < counts[pivot]) pivot = c;
+        }
+        for (const [key, col] of columns) {
+          if (path.some(r => r.key === key)) continue;
+          if (!counts[col]) return false;
+          if (counts[col] < counts[pivot]) pivot = col;
+        }
+        for (const i of byCell[pivot]) {
+          if (hidden[i]) continue;
+          const row = rows[i], mark = trail.length;
+          for (const c of row.cells) {
+            labels[c] = path.length;
+            hide(byCell[c]);
+            if (differences.size) for (const [to, delta] of differences.get(c) ?? []) {
+              hide(byCell[to], row.cells.length, delta);
+            }
+          }
+          if (mismatch) hide(sameKey.get(row.key)!);
+          path.push(row);
+          if (search(left - row.cells.length)) return true;
+          path.pop();
+          restore(mark);
+          for (const c of row.cells) labels[c] = -1;
+        }
+        return false;
+      }
       let best: number[] | undefined;
       for (const c of active)
         if (labels[c] < 0) {

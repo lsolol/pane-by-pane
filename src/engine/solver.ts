@@ -3,6 +3,7 @@ import type { Deduction } from './rules/rule.ts';
 import { completeRegions } from './rules/regionOptions.ts';
 import { selectiveRoot } from './rootDeductions.ts';
 import { dlcCover } from './dlcCover.ts';
+import { replicaPaths } from './replicaPaths.ts';
 import { anchorPaths } from './anchorPaths.ts';
 import { buildEtchedMask } from './rules/dlc.ts';
 import { createEngine, initialState, propagate, verify, type Engine } from './engine.ts';
@@ -86,15 +87,19 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
       // Try a rule-directed order before the general search. Defer the
       // sibling until needed, so an early solution pays for one path only.
       const sweep = sweepPolicy(engine, compass);
-      if (sweep && clues) {
-        const stop = now + Math.min(2400, remaining / 2);
+      const config = !sweep && frontierOrder(engine, compass);
+      if ((config || sweep) && clues) {
+        const frontier = config ? makeFrontier(engine, config) : undefined;
+        const stop = now + (config && config.history ? Math.min(4200, remaining * 0.85) : Math.min(2400, remaining / 2));
         const splitFirst = sweep === 'columns' || sweep === 'split' || sweep === 'separateCopies';
-        const first = splitFirst ? WALL : JOIN;
-        const second = splitFirst ? JOIN : WALL;
+
         type Trial = { state: State; edge: number; value: typeof JOIN | typeof WALL };
-        const pending: Trial[] = [{ state: start.clone(), edge: -1, value: first }];
+        const pending: Trial[] = [{ state: start.clone(), edge: -1, value: JOIN }];
         while (pending.length && Date.now() < stop && res.nodes < 20000) {
           const { state, edge, value } = pending.pop()!;
+          // The pivot is fixed below this branch. Its history only
+          // affects ordering once we backtrack to a state where it is open.
+          if (edge >= 0 && frontier?.history) frontier.history[edge]++;
           if (edge >= 0 && (!state.setEdge(edge, value) || !propagate(engine, state, { small: true }))) continue;
           res.nodes++;
           if (state.isComplete()) {
@@ -102,7 +107,9 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
             if (res.solutions.length >= limit) return res;
             continue;
           }
-          const pivot = sweepEdge(state, sweep, clues);
+          const pivot = frontier ? frontier.edge(state) : sweepEdge(state, sweep!, clues);
+          const first = (frontier ? frontier.split(pivot) : splitFirst) ? WALL : JOIN;
+          const second = first === WALL ? JOIN : WALL;
           // Process the clone first. The original stays untouched until
           // the clone and all its copy-on-write descendants are finished.
           pending.push({ state, edge: pivot, value: second }, { state: state.clone(), edge: pivot, value: first });
@@ -117,8 +124,14 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
         if (cover.nodes > nodeLimit) return cover;
         res.nodes = cover.nodes;
         for (const labels of cover.solutions) remember(labels);
-      } else if (!res.solutions.length && nodeLimit >= 200_000 && engine.grid.activeCount >= 30 && engine.rules.some(r => r.kind === 'anchor')) {
-        const path = anchorPaths(engine, start, Math.min(end, Date.now() + 900), nodeLimit - res.nodes);
+      } else if (!res.solutions.length && nodeLimit >= 200_000 && engine.grid.activeCount >= 30 && engine.rules.some(r => r.kind === 'anchor' || r.kind === 'replicas')) {
+        if (engine.rules.some(r => r.kind === 'replicas')) {
+          const route = replicaPaths(engine, Math.min(end, Date.now() + 1700), nodeLimit - res.nodes);
+          res.nodes += route.nodes;
+          if (route.labels) remember(route.labels);
+          if (res.solutions.length >= limit) return res;
+        }
+        const path = res.solutions.length ? { nodes: 0, labels: undefined } : anchorPaths(engine, start, Math.min(end, Date.now() + 900), nodeLimit - res.nodes);
         res.nodes += path.nodes;
         if (path.labels) remember(path.labels);
         if (res.solutions.length >= limit) return res;
@@ -254,6 +267,111 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
       { kind: 'edge', state: state.clone(), depth, edge, value: first });
   }
   return res;
+}
+
+/** A short first pass can prefer large components, marked components,
+ * or scarce exits. These weights affect ordering only. Both edge values
+ * remain on the stack, and every completed partition is verified. */
+interface FrontierOrder {
+  degree?: number;
+  size: number;
+  marks?: number;
+  deficit?: number;
+  smaller?: number;
+  history?: number;
+  fixed?: number;
+  tight?: number;
+  columns?: boolean;
+  reverseX?: boolean;
+  reverseY?: boolean;
+  horizontal?: number;
+  transition?: number;
+  split?: boolean | 'transition';
+}
+
+function frontierOrder(engine: Engine, compass: boolean): FrontierOrder | undefined {
+  const has = (kind: string) => engine.puzzle.clues.some(c => c.type === kind);
+  if (has('etchedBoxy') && has('rose'))
+    return { degree: 1, size: 0, smaller: -1, reverseY: true, transition: 2, history: 3 };
+  if (has('replicas') && has('meticulous') && has('calipers'))
+    return { size: 1, marks: -4, fixed: -1, columns: true, reverseX: true, reverseY: true, history: 0.25 };
+  if (has('submatch') && has('solitude') && has('areaNumber'))
+    return { degree: 1, size: -3, marks: -4, columns: true, reverseX: true, transition: 2, horizontal: -1 };
+  if (has('areaAffinity') && has('calipers') && !has('sectioned'))
+    return { size: 1, columns: true, transition: -2 };
+  if (has('balance') && has('rose') && !has('fenceShape'))
+    return { degree: 1, size: 0, marks: -1, reverseY: true, transition: 2, split: true };
+  if (has('balloon') && has('anchor') && has('etchedPrecision'))
+    return { degree: 1, size: 0, marks: -1, deficit: -6, tight: -8, columns: true, reverseX: true, reverseY: true, transition: -2 };
+  if ((has('meticulous') && has('areaAffinity') && has('gemini')) ||
+      (has('submatch') && has('anchor') && has('balloon')))
+    return { size: -1, deficit: -2, columns: true, reverseY: true, split: true };
+  if (has('meticulous') && has('sectioned') && has('gemini'))
+    return { degree: -1, size: -3, marks: -4, fixed: -5, tight: -2, smaller: 3, horizontal: -1 };
+  if (has('etchedBoxy') && has('areaAffinity') && has('sectioned'))
+    return { degree: 1, size: 0, marks: -4, deficit: -6, transition: -2, split: 'transition', horizontal: 1 };
+  if (has('areaAffinity') && has('sectioned') && engine.puzzle.clues.every(c => c.type === 'areaAffinity' || c.type === 'sectioned'))
+    return engine.puzzle.clues.some(c => c.type === 'areaAffinity' && c.material === 'pristine')
+      ? { degree: -1, size: 0, marks: -1, smaller: 3, columns: true, reverseX: true }
+      : { degree: 1, size: 0, marks: -4, smaller: -1, split: true };
+  if (has('submatch') && has('rose'))
+    return { degree: 1, size: -3, marks: -4, deficit: -2, reverseX: true, reverseY: true, horizontal: -1 };
+  if (has('anchor') && has('balance'))
+    return { degree: -1, size: -3, marks: -4, deficit: -6, columns: true, reverseY: true, split: true };
+  if (has('anchor') && has('gemini') && !has('sectioned'))
+    return { size: -3, marks: -4, deficit: -2, reverseX: true, reverseY: true, transition: 2 };
+  if (has('polyominoAffinity') && has('solitude') && has('pristineRange'))
+    return { degree: 1, size: -3, reverseX: true, reverseY: true, horizontal: -1, transition: 2, split: 'transition' };
+  if (has('meticulous') && has('replicas') && !has('calipers'))
+    return { degree: 1, size: -1, deficit: -2, columns: true, reverseX: true, reverseY: true };
+  if (compass && has('sectioned') && !has('submatch'))
+    return { size: -1, marks: -4, deficit: -2, columns: true, reverseY: true };
+  if (has('etchedRange') && has('crossbridge') && has('gemini'))
+    return { size: -1, marks: 2, columns: true, reverseX: true, reverseY: true, split: true, horizontal: 1 };
+  if (has('crossbridge') && has('rose') && !has('anchor'))
+    return { size: -3, marks: 2, columns: true, reverseX: true, transition: 2, split: true };
+}
+
+function makeFrontier(engine: Engine, config: FrontierOrder) {
+  const g = engine.grid;
+  // Count cell-specific constraints only. Rose symbols already guide
+  // propagation through the rule's reachability and component counts.
+  const clues = new Uint8Array(g.cells);
+  for (const c of engine.puzzle.clues) if ('cell' in c) clues[c.cell]++;
+  const etched = buildEtchedMask(g, engine.puzzle.etched ?? []);
+  const costs = new Float64Array(g.cells);
+  const history = config.history ? new Int32Array(g.edges) : undefined;
+  const crosses = (i: number) => etched[g.edgeA[i]] !== etched[g.edgeB[i]];
+  const rank = Float64Array.from(g.edgeA, (a, i) => {
+    const x = (a % g.w) * (config.reverseX ? -1 : 1);
+    const y = Math.floor(a / g.w) * (config.reverseY ? -1 : 1);
+    return (config.columns ? x * g.h + y : y * g.w + x) * 0.0001 +
+      (g.edgeB[i] === a + 1 ? (config.horizontal ?? 0) * 0.01 : 0) +
+      (crosses(i) ? config.transition ?? 0 : 0);
+  });
+  return {
+    history,
+    split: (i: number) => config.split === 'transition' ? crosses(i) :
+      !!config.split,
+    edge(state: State) {
+      for (const c of state.comps.values()) {
+        costs[c.id] = config.size * c.cells.length +
+          (config.degree ? config.degree * state.openEdges(c).length : 0) +
+          (config.marks ? config.marks * c.cells.reduce((n,i) => n + clues[i], 0) : 0) +
+          (c.cells.length < c.lo ? config.deficit ?? 0 : 0) +
+          (c.lo === c.hi ? config.fixed ?? 0 : 0) +
+          (config.tight ? config.tight / (c.hi - c.cells.length + 1) : 0);
+      }
+      let best = Infinity, edge = -1;
+      for (let i = 0; i < g.edges; i++) if (!state.edge[i]) {
+        const score = rank[i] - (history ? history[i] * config.history! : 0) +
+          (config.smaller ? config.smaller * Math.min(state.comp(g.edgeA[i]).cells.length, state.comp(g.edgeB[i]).cells.length) : 0) +
+          costs[state.compOf[g.edgeA[i]]] + costs[state.compOf[g.edgeB[i]]];
+        if (score < best) { best = score; edge = i; }
+      }
+      return edge;
+    }
+  };
 }
 
 type Sweep = 'corner' | 'exits' | 'bounds' | 'growth' | 'columns' | 'split' | 'separateCopies' | 'bridgeCopies';

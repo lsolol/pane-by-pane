@@ -13,11 +13,16 @@ export function anchorPaths(engine: Engine, state: State, end: number, budget: n
     puzzle: { clues },
   } = engine;
   const anchors = clues.filter((c) => c.type === 'anchor');
-  const separate = clues.some((c) => c.type === 'solitude');
+  // Mismatch forbids two separate translated copies. Each symbol therefore
+  // needs a connected route through all its occurrences.
+  const replicas = clues.filter(c => c.type === 'replicas');
+  const routePairs = replicas.length >= 2 && clues.some(c => c.type === 'mismatch') &&
+    clues.every(c => c.type === 'replicas' || c.type === 'mismatch');
+  const separate = routePairs || clues.some((c) => c.type === 'solitude');
   if (
-    anchors.length < 2 ||
+    (!routePairs && anchors.length < 2) ||
     g.activeCount > 200 ||
-    clues.some((c) => !['anchor', 'solitude', 'crossbridge'].includes(c.type))
+    !routePairs && clues.some((c) => !['anchor', 'solitude', 'crossbridge'].includes(c.type))
   )
     return { nodes: 0 };
   const ids = state.compIds.slice(),
@@ -55,6 +60,21 @@ export function anchorPaths(engine: Engine, state: State, end: number, budget: n
     for (const v of incompatible[id]) if (owners[v] === color) return false;
     return true;
   }
+  if (routePairs) {
+    const terminals = new Map<number, number[]>();
+    for (const {symbol, cell} of replicas) {
+      const group = terminals.get(symbol) ?? [];
+      group.push(state.compOf[cell]);
+      terminals.set(symbol, group);
+    }
+    let color = 0;
+    for (const group of terminals.values()) {
+      if (group.length > 2) return { nodes: 0 };
+      color++;
+      for (const c of group) owners[c] = color;
+      if (group.length === 2) goals.push({ id: group[0], color, targets: [group[1]] });
+    }
+  }
   function finish() {
     const saved = owners.slice();
     if (separate) {
@@ -89,6 +109,65 @@ export function anchorPaths(engine: Engine, state: State, end: number, budget: n
     q = new Int32Array(g.cells),
     at = goals.map((g) => g.id);
   const seen = new Int32Array(g.cells);
+  // Penalize shared bottlenecks, then reroute one terminal at a time.
+  // The temporary overlaps are search costs only, never deductions.
+  if (separate) {
+    const use = new Int32Array(g.cells), price = new Float64Array(g.cells);
+    const cost = new Float64Array(g.cells), parent = new Int32Array(g.cells);
+    const pending = new Uint8Array(g.cells);
+    const routes = goals.map(() => [] as number[]);
+    const fixed = owners.slice();
+    for (let round = 0; round < 800 && !found && work < budget && Date.now() < end; round++) {
+      if (round % 80 === 0) price.fill(0);
+      const penalty = 2 + round % 16;
+      for (const i of rng.shuffle(order)) {
+        if (++work > budget) break;
+        const { id, color, targets } = goals[i];
+        for (const v of routes[i]) use[v]--;
+        routes[i].length = 0;
+        cost.fill(Infinity);
+        cost[id] = 0;
+        pending.fill(0);
+        pending[id] = 1;
+        q[0] = id;
+        let head = 0, tail = 1;
+        while (head < tail) {
+          const u = q[head++ % q.length];
+          pending[u] = 0;
+          for (const v of adj[u]) {
+            if (!allowed(v, color)) continue;
+            const d = cost[u] + 1 + price[v] + use[v] * penalty;
+            if (d >= cost[v]) continue;
+            cost[v] = d;
+            parent[v] = u;
+            if (!pending[v]) {
+              pending[v] = 1;
+              q[tail++ % q.length] = v;
+            }
+          }
+        }
+        let target = -1;
+        for (const v of targets) if (isFinite(cost[v]) && (target < 0 || cost[v] < cost[target])) target = v;
+        if (target < 0) return { nodes: work };
+        for (let v = target; v !== id; v = parent[v]) {
+          routes[i].push(v);
+          use[v]++;
+        }
+      }
+      if (work > budget) break;
+      let clashes = 0;
+      for (const v of ids) if (use[v] > 1) {
+        price[v] += use[v] - 1;
+        clashes++;
+      }
+      if (!clashes) {
+        routes.forEach((route, i) => { for (const v of route) owners[v] = goals[i].color; });
+        finish();
+        owners.set(fixed);
+      }
+      for (const a of adj) rng.shuffle(a);
+    }
+  }
   let stamp = 0,
     nodes = 0,
     attempt = 0;
@@ -129,7 +208,7 @@ export function anchorPaths(engine: Engine, state: State, end: number, budget: n
           }
       }
       const d = dist[at[i]];
-      if (d === 0) continue;
+      if (d === 0 || (routePairs && d === 1)) continue;
       if (d < 0) return;
       const options: number[] = [];
       if (separate) {

@@ -205,3 +205,57 @@ test('Rule-directed sweeps enumerate each valid partition once in either branch 
     assert.deepEqual(new Set(answer.solutions.map(partition)), valid);
   }
 });
+
+test('Uniform mismatch material budgets preserve every tiling', () => {
+  for (const etched of [[0], [0, 1, 3], [0, 2, 4], [0, 1, 2, 3, 4]]) {
+    const cover = exhaustive({
+      width: 3,
+      height: 2,
+      etched,
+      clues: [{ type: 'range', min: 2, max: 2 }, { type: 'meticulous' }, { type: 'mismatch' }],
+    });
+    assert.equal(cover.aborted, false);
+  }
+});
+
+test('Quota capacity bounds preserve partitions across walls and diagonal links', () => {
+  for (const cornerBridges of [[], [{ a: 0, b: 4 }], [{ a: 1, b: 5 }]]) {
+    for (const lean of ['equal', 'etched', 'pristine'] as const) {
+      exhaustive({
+        width: 3, height: 3, etched: [1, 3, 5, 7],
+        walls: [{ a: 0, b: 1 }], cornerBridges,
+        clues: [{ type: 'etchedPrecision', count: 2 }, { type: 'balance', cell: 2, lean }],
+      });
+    }
+  }
+});
+
+test('Material caps and area differences preserve complete covers', () => {
+  for (const value of [0, 1, 2]) {
+    exhaustive({
+      width: 3, height: 3, etched: [1, 3, 5, 7],
+      clues: [
+        { type: 'etchedRange', min: 1, max: 2 },
+        { type: 'pristineRange', min: 1, max: 3 },
+        { type: 'difference', edge: { a: 0, b: 1 }, value },
+      ],
+    });
+  }
+});
+
+test('Routing witnesses satisfy the original rules without mutating the search root', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { replicaPaths } = await import('../src/engine/replicaPaths.ts');
+  const { anchorPaths } = await import('../src/engine/anchorPaths.ts');
+  for (const id of ['REP-020', 'REP-070', 'ANC-015']) {
+    const file = 'dlc-puzzle-json/' + id.split('-')[0] + '/' + id + '.json';
+    const engine = createEngine(JSON.parse(readFileSync(file, 'utf8')).levels[0].puzzle);
+    const root = initialState(engine)!;
+    const before = root.edge.slice();
+    const result = id === 'REP-070'
+      ? replicaPaths(engine, Infinity, 500000)
+      : anchorPaths(engine, root, Infinity, 500000);
+    assert.ok(result.labels && verify(engine, result.labels), id);
+    assert.deepEqual(root.edge, before);
+  }
+});

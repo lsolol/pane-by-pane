@@ -5,10 +5,10 @@
   "levels": [
     {
       "id": "REP-020",
-      "title": "REP-020 (7×7) · Official 3",
+      "title": "REP-020 (8×7) · Official 3",
       "officialDifficulty": 3,
       "puzzle": {
-        "width": 7,
+        "width": 8,
         "height": 7,
         "clues": [
           {
@@ -21,57 +21,57 @@
           },
           {
             "type": "replicas",
-            "cell": 4,
+            "cell": 5,
             "symbol": 1
           },
           {
             "type": "replicas",
-            "cell": 10,
+            "cell": 12,
             "symbol": 0
           },
           {
             "type": "replicas",
-            "cell": 15,
+            "cell": 17,
             "symbol": 2
           },
           {
             "type": "replicas",
-            "cell": 22,
+            "cell": 25,
             "symbol": 3
           },
           {
             "type": "replicas",
-            "cell": 26,
+            "cell": 30,
             "symbol": 2
           },
           {
             "type": "replicas",
-            "cell": 27,
+            "cell": 31,
             "symbol": 4
           },
           {
             "type": "replicas",
-            "cell": 30,
-            "symbol": 5
-          },
-          {
-            "type": "replicas",
-            "cell": 38,
-            "symbol": 4
-          },
-          {
-            "type": "replicas",
-            "cell": 40,
+            "cell": 34,
             "symbol": 5
           },
           {
             "type": "replicas",
             "cell": 43,
+            "symbol": 4
+          },
+          {
+            "type": "replicas",
+            "cell": 46,
+            "symbol": 5
+          },
+          {
+            "type": "replicas",
+            "cell": 49,
             "symbol": 1
           },
           {
             "type": "replicas",
-            "cell": 45,
+            "cell": 52,
             "symbol": 3
           }
         ]
