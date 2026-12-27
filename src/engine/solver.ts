@@ -83,26 +83,29 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
     const now = Date.now();
     const remaining = (deadlineMs ?? Infinity) - now;
     if (remaining >= 500) {
-      // A join-first sweep can saturate a quota well before the normal
-      // branching order. Its cutoff never excludes either edge value.
-      const quota = engine.puzzle.clues.find(c => c.type === 'etchedPrecision');
-      const tightCompass = compass && engine.rules.some(r => r.kind === 'submatch');
-      if (tightCompass || (quota && quota.count <= 2 && (compass || engine.rules.some(r => r.kind === 'anchor')))) {
-        const stop = now + Math.min(1350, remaining * 0.3);
-        const pending = [start.clone()];
-        while (pending.length && Date.now() < stop && res.nodes < 2000) {
-          const current = pending.pop()!;
+      // Try a rule-directed order before the general search. Defer the
+      // sibling until needed, so an early solution pays for one path only.
+      const sweep = sweepPolicy(engine, compass);
+      if (sweep && clues) {
+        const stop = now + Math.min(2400, remaining / 2);
+        const splitFirst = sweep === 'columns' || sweep === 'split' || sweep === 'separateCopies';
+        const first = splitFirst ? WALL : JOIN;
+        const second = splitFirst ? JOIN : WALL;
+        type Trial = { state: State; edge: number; value: typeof JOIN | typeof WALL };
+        const pending: Trial[] = [{ state: start.clone(), edge: -1, value: first }];
+        while (pending.length && Date.now() < stop && res.nodes < 20000) {
+          const { state, edge, value } = pending.pop()!;
+          if (edge >= 0 && (!state.setEdge(edge, value) || !propagate(engine, state, { small: true }))) continue;
           res.nodes++;
-          if (current.isComplete()) {
-            record(current);
+          if (state.isComplete()) {
+            record(state);
             if (res.solutions.length >= limit) return res;
             continue;
           }
-          const edge = sweepEdge(current, tightCompass ? clues : undefined);
-          // Both siblings must own their changes before either propagates.
-          const wall = current.clone(), join = current.clone();
-          if (wall.setEdge(edge, WALL) && propagate(engine, wall, { small: true })) pending.push(wall);
-          if (join.setEdge(edge, JOIN) && propagate(engine, join, { small: true })) pending.push(join);
+          const pivot = sweepEdge(state, sweep, clues);
+          // Process the clone first. The original stays untouched until
+          // the clone and all its copy-on-write descendants are finished.
+          pending.push({ state, edge: pivot, value: second }, { state: state.clone(), edge: pivot, value: first });
         }
         if (!pending.length) return res;
       }
@@ -114,8 +117,8 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
         if (cover.nodes > nodeLimit) return cover;
         res.nodes = cover.nodes;
         for (const labels of cover.solutions) remember(labels);
-      } else if (nodeLimit >= 200_000 && engine.grid.activeCount >= 30) {
-        const path = anchorPaths(engine, start, now + Math.min(900, remaining / 4));
+      } else if (!res.solutions.length && nodeLimit >= 200_000 && engine.grid.activeCount >= 30 && engine.rules.some(r => r.kind === 'anchor')) {
+        const path = anchorPaths(engine, start, Math.min(end, Date.now() + 900), nodeLimit - res.nodes);
         res.nodes += path.nodes;
         if (path.labels) remember(path.labels);
         if (res.solutions.length >= limit) return res;
@@ -253,24 +256,53 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
   return res;
 }
 
-function sweepEdge(state: State, clues?: Uint8Array): number {
+type Sweep = 'corner' | 'exits' | 'bounds' | 'growth' | 'columns' | 'split' | 'separateCopies' | 'bridgeCopies';
+
+function sweepPolicy(engine: Engine, compass: boolean): Sweep | undefined {
+  const clues = engine.puzzle.clues;
+  const has = (kind: string) => clues.some(c => c.type === kind);
+  if (has('balance') && has('fenceShape') && has('rose')) return 'columns';
+  if (has('areaAffinity') && has('watchtower')) return 'split';
+  if (has('replicas') && has('sectioned')) return 'separateCopies';
+  if (has('replicas') && has('crossbridge') && has('gemini')) return 'bridgeCopies';
+  if (has('sectioned') && has('polyominoAffinity') && has('balloon')) return 'growth';
+  if (has('submatch') && has('pristineRange') && has('etchedRange') && has('calipers')) return 'bounds';
+  if (has('anchor') && has('rose') && has('crossbridge')) return 'bounds';
+  if (compass && has('submatch')) return 'exits';
+  const quota = clues.find(c => c.type === 'etchedPrecision');
+  if (quota && quota.count <= 2 && (compass || has('anchor'))) {
+    return has('areaNumber') ? 'growth' : 'corner';
+  }
+}
+
+function sweepEdge(state: State, sweep: Sweep, clues: Uint8Array): number {
   const g = state.grid;
-  if (!clues) {
+  if (sweep === 'split' || sweep === 'bridgeCopies') return chooseEdge(state, clues);
+  if (sweep === 'corner') {
     const last = state.edge.lastIndexOf(0);
     let edge = last;
     while (edge > 0 && g.edgeA[edge - 1] === g.edgeA[last]) edge--;
     while (state.edge[edge]) edge++;
     return edge;
   }
-  // When directional quotas are mixed with matching sections, resolve
-  // the two components with the fewest combined exits first.
+  // Score one component once, then sum costs across each open edge.
   const costs = new Float64Array(g.cells);
   for (const c of state.comps.values()) {
-    costs[c.id] = state.openEdges(c).length - 0.05 * c.cells.reduce((n, i) => n + clues[i], 0);
+    if (sweep === 'bounds') {
+      costs[c.id] = -Number(c.cells.length < c.lo) - 1 / (1 + c.hi - c.cells.length);
+      continue;
+    }
+    const marks = c.cells.reduce((n, i) => n + clues[i], 0);
+    const degree = state.openEdges(c).length;
+    costs[c.id] = sweep === 'growth' || sweep === 'separateCopies'
+      ? degree * 0.3 - c.cells.length - marks : degree - 0.05 * marks;
   }
   let best = Infinity, edge = -1;
   for (let i = 0; i < g.edges; i++) if (!state.edge[i]) {
-    const value = costs[state.compOf[g.edgeA[i]]] + costs[state.compOf[g.edgeB[i]]];
+    const a = g.edgeA[i], column = (a % g.w) * g.h + Math.floor(a / g.w);
+    const priority = sweep === 'separateCopies' ? -column : a;
+    const value = sweep === 'columns' ? column :
+      costs[state.compOf[a]] + costs[state.compOf[g.edgeB[i]]] + priority * 0.0001;
     if (value < best) { best = value; edge = i; }
   }
   return edge;

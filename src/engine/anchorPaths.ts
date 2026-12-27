@@ -7,7 +7,7 @@ import type { Labels } from './types.ts';
 
 // Construct disjoint routes to the frame first. A rejected route does not
 // imply a wall: all deductions and uniqueness proofs stay in the edge solver.
-export function anchorPaths(engine: Engine, state: State, end: number): { labels?: Labels; nodes: number } {
+export function anchorPaths(engine: Engine, state: State, end: number, budget: number): { labels?: Labels; nodes: number } {
   const {
     grid: g,
     puzzle: { clues },
@@ -93,7 +93,7 @@ export function anchorPaths(engine: Engine, state: State, end: number): { labels
     nodes = 0,
     attempt = 0;
   function search() {
-    if (++nodes > 1500 || Date.now() >= end) return;
+    if (++nodes > 1500 || work >= budget || Date.now() >= end) return;
     work++;
     let best: number[] | undefined,
       chosen = 0,
@@ -170,10 +170,10 @@ export function anchorPaths(engine: Engine, state: State, end: number): { labels
       search();
       owners[v] = 0;
       at[chosen] = prev;
-      if (found || nodes >= 1500 || Date.now() >= end) return;
+      if (found || nodes >= 1500 || work >= budget || Date.now() >= end) return;
     }
   }
-  for (; attempt < 100 && Date.now() < end && !found; attempt++) {
+  for (; attempt < 100 && work < budget && Date.now() < end && !found; attempt++) {
     nodes = 0;
     rng.shuffle(order);
     for (const a of adj) rng.shuffle(a);

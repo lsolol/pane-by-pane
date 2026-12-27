@@ -292,6 +292,7 @@ function filterOverlaps(
     const bad = new Uint32Array(words),
       blocked = new Uint32Array(words);
     for (const i of vertices.sort((a, b) => sizes[a] - sizes[b])) {
+      tick();
       const options: number[] = [];
       for (let k = 0; k < words && options.length <= 300; k++) {
         let v = columns[i][k] & live[k];
@@ -308,6 +309,7 @@ function filterOverlaps(
         tick();
         blocked.fill(0);
         each(masks[j], (c) => {
+          tick();
           const col = columns[c];
           for (let k = 0; k < words; k++) blocked[k] |= col[k];
         });

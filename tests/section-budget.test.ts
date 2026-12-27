@@ -155,3 +155,22 @@ test('Balance and a quota bound area on both sides of a tie', () => {
     assert.deepEqual([c.lo, c.hi], [lo, hi]);
   }
 });
+
+test('An etched island respects preprinted borders before initialization marks are applied', () => {
+  const puzzle: Puzzle = {
+    width: 4,
+    height: 2,
+    etched: [0, 1, 2, 3],
+    walls: [{ a: 1, b: 2 }],
+    clues: [
+      { type: 'areaNumber', cell: 0, value: 6 },
+      { type: 'etchedPrecision', count: 2 },
+    ],
+  };
+  const e = createEngine(puzzle);
+  assert.ok(verify(e, Int32Array.of(0, 0, 1, 1, 0, 0, 0, 0)));
+  const s = initialState(e, { propagate: false })!;
+  assert.equal(s.edge[edgeBetween(e.grid, 2, 3)], JOIN);
+  assert.equal(s.edge[edgeBetween(e.grid, 1, 2)], WALL);
+  assert.equal(s.edge[edgeBetween(e.grid, 2, 6)], WALL);
+});

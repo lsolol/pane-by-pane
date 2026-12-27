@@ -2477,14 +2477,19 @@ export class EtchedPrecisionRule extends DlcReachRule implements Rule {
     // the quota's area, each must consist entirely of etched cells.
     if (spare && sizes.size === this.numbers.length && remaining === spare * this.count) {
       const g = state.grid, seen = new Set(this.numbers.map(c => c.cell));
+      // init() collects marks before the engine applies them. Include
+      // the fixed walls already emitted by the earlier rules.
+      const blocked = new Set(out.filter(d => d.value === WALL).map(d => d.edge));
+      const wall = (edge: number) => state.edge[edge] === WALL || blocked.has(edge);
       const islands: number[][] = [];
       let capacity = 0;
       for (let c = 0; c < g.cells; c++) {
         if (seen.has(c) || !g.active[c] || !this.etched[c]) continue;
         const island = [c];
         seen.add(c);
-        for (const a of island) for (const b of g.adj[a]) {
-          if (seen.has(b) || !this.etched[b]) continue;
+        for (const a of island) for (let j = 0; j < g.adj[a].length; j++) {
+          const b = g.adj[a][j];
+          if (seen.has(b) || !this.etched[b] || wall(g.adjEdge[a][j])) continue;
           seen.add(b);
           island.push(b);
         }
@@ -2497,6 +2502,10 @@ export class EtchedPrecisionRule extends DlcReachRule implements Rule {
         for (const c of island) for (let j = 0; j < g.adj[c].length; j++) {
           const b = g.adj[c][j];
           if (members.has(b) && c > b) continue;
+          if (wall(g.adjEdge[c][j])) {
+            if (members.has(b)) return false;
+            continue;
+          }
           out.push({ edge: g.adjEdge[c][j], value: members.has(b) ? JOIN : WALL,
             technique: 'quota-island', tier: 3 });
         }

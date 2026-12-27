@@ -150,7 +150,8 @@ export function dlcCover(
   let stamp = 0,
     work = 0;
   function tick() {
-    if ((++work & 255) === 0 && Date.now() >= end) throw cutoff;
+    // Charge batches of catalog work as well as individual DFS nodes.
+    if ((work++ & 255) === 0 && (++result.nodes > nodeLimit || Date.now() >= end)) throw cutoff;
   }
   function emit(cells: number[]) {
     stamp++;

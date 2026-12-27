@@ -18,7 +18,7 @@ function partition(labels: Labels): string {
 
 // Every connected partition is induced by some subset of the grid edges.
 // Enumerate those subsets independently of the solver's component bounds.
-function exhaustive(puzzle: Puzzle) {
+function partitions(puzzle: Puzzle) {
   const engine = createEngine(puzzle);
   const g = engine.grid;
   assert.ok(g.edges <= 17);
@@ -38,6 +38,11 @@ function exhaustive(puzzle: Puzzle) {
     seen.add(key);
     if (verify(engine, labels)) valid.add(key);
   }
+  return { engine, valid };
+}
+
+function exhaustive(puzzle: Puzzle) {
+  const { engine, valid } = partitions(puzzle);
   const state = initialState(engine, { propagate: false })!;
   const before = state.edge.slice();
   const cover = dlcCover(engine, state, Infinity, valid.size + 1, 500000);
@@ -155,4 +160,48 @@ test('Cover search respects exhausted budgets and the preferred partition', () =
   }
   const prefer = Int32Array.from({ length: 12 }, (_, i) => i >> 1);
   assert.deepEqual(solve(engine, { limit: 1, prefer }).solutions[0], prefer);
+});
+
+test('Rule-directed sweeps enumerate each valid partition once in either branch order', () => {
+  const cases: Puzzle['clues'][] = [
+    [
+      { type: 'areaAffinity', cell: 1, material: 'etched', value: 1 },
+      { type: 'watchtower', x: 2, y: 1, count: 2 },
+    ],
+    [
+      { type: 'sectioned', count: 2 },
+      { type: 'replicas', cell: 1, symbol: 0 },
+      { type: 'replicas', cell: 10, symbol: 0 },
+    ],
+    [
+      { type: 'sectioned', count: 2 },
+      { type: 'balloon', cell: 5, side: 'up' },
+      { type: 'polyominoAffinity', cell: 1, material: 'etched', shape: '0,0;1,0' },
+    ],
+    [
+      { type: 'submatch' },
+      { type: 'etchedRange', min: 1 },
+      { type: 'pristineRange', min: 1 },
+      { type: 'calipers', cell: 5, aspect: 'wide' },
+    ],
+    [
+      { type: 'balance', cell: 4, lean: 'equal' },
+      { type: 'fenceShape', cell: 0, sides: 3 },
+      {
+        type: 'rose',
+        symbolCount: 1,
+        symbols: [
+          { cell: 1, symbol: 0 },
+          { cell: 10, symbol: 0 },
+        ],
+      },
+    ],
+  ];
+  for (const clues of cases) {
+    const { engine, valid } = partitions({ width: 4, height: 3, etched: [0, 1, 2, 3, 8, 9], clues });
+    const answer = solve(engine, { limit: valid.size + 1 });
+    assert.equal(answer.aborted, false);
+    assert.equal(answer.solutions.length, valid.size);
+    assert.deepEqual(new Set(answer.solutions.map(partition)), valid);
+  }
 });
