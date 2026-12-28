@@ -2,16 +2,20 @@ import type { Rule, Deduction } from './rule.ts';
 import type { CompassRule } from './foreign.ts';
 import type { DifferenceRule } from './compare.ts';
 import type { RoseRule } from './rose.ts';
-import { JOIN, WALL, type State } from '../state.ts';
+import { JOIN, WALL, type Comp, type State } from '../state.ts';
 
 /** Each Solitude symbol owns one region. Compare even disconnected
  * reservations against the same owner's compass and area budget. */
 export function ownerQuotas(state: State, rules: Rule[], out: Deduction[]): boolean {
   const rose = rules.find(r => r.kind === 'solitude' || (r.kind === 'rose' && (r as RoseRule).k === 1)) as RoseRule | undefined;
   if (!rose) return true;
+  const owners = [...state.comps.values()].filter(c => c.cells.some(x => rose.symbolOf[x] === 0));
+  return runOwnerQuotas(state, rules, owners, 'owner-quota', out);
+}
+
+export function runOwnerQuotas(state: State, rules: readonly Rule[], owners: Comp[], technique: string, out: Deduction[]): boolean {
   const compass = rules.find(r => r.kind === 'compass') as CompassRule | undefined;
   const g = state.grid;
-  const owners = [...state.comps.values()].filter(c => c.cells.some(x => rose.symbolOf[x] === 0));
   if (!owners.length) return false;
   const difference = rules.find(r => r.kind === 'difference') as DifferenceRule | undefined;
   if (difference && !difference.restrictOwnerAreas(state, owners.length)) return false;
@@ -75,8 +79,8 @@ export function ownerQuotas(state: State, rules: Rule[], out: Deduction[]): bool
   for (let e = 0; e < g.edges; e++) {
     if (state.edge[e]) continue;
     const a = masks[state.compOf[g.edgeA[e]]], b = masks[state.compOf[g.edgeB[e]]];
-    if (!(a & b)) out.push({ edge: e, value: WALL, technique: 'owner-quota', tier: 3 });
-    else if (a === b && !(a & (a - 1n))) out.push({ edge: e, value: JOIN, technique: 'owner-quota', tier: 3 });
+    if (!(a & b)) out.push({ edge: e, value: WALL, technique, tier: 3 });
+    else if (a === b && !(a & (a - 1n))) out.push({ edge: e, value: JOIN, technique, tier: 3 });
   }
   return true;
 }

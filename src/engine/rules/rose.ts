@@ -36,6 +36,9 @@ export class RoseRule implements Rule {
   private shared: Uint8Array;
   private subNeutral: Int32Array;
   private bridges: number[] = [];
+  private certificates: number[][][] = [];
+  private flow: Int8Array;
+  private queue: Int32Array;
   private conflictRules: Rule[] = [];
 
   setConflictRules(rules: Rule[]): void {
@@ -66,6 +69,8 @@ export class RoseRule implements Rule {
   constructor(clue: RoseClue, grid: Grid) {
     this.k = clue.symbolCount;
     const n = grid.cells;
+    this.flow = new Int8Array(grid.edges);
+    this.queue = new Int32Array(n);
     this.conflictStamp = new Int32Array(n * n);
     this.adj = Array.from({ length: n }, () => []);
     this.subSym = new Int32Array(n * this.k);
@@ -165,10 +170,15 @@ export class RoseRule implements Rule {
       // A non-shared root with two edge-disjoint short paths to each
       // missing color cannot have a compulsory bridge. This skips work
       // only; failure to find such paths still runs the complete DFS.
-      if (this.k === 2 && !neutral[id] && adj[id].length > 1) {
+      if (this.k >= 2 && !neutral[id] && adj[id].length > 1) {
         const root = compById[id]!;
-        if ((heldCache[id] & 1 || this.twoShortPaths(state, root, 1)) &&
-            (heldCache[id] & 2 || this.twoShortPaths(state, root, 2))) continue;
+        let need = full & ~heldCache[id];
+        while (need) {
+          const bit = need & -need;
+          if (!this.twoShortPaths(state, root, bit)) break;
+          need ^= bit;
+        }
+        if (!need) continue;
       }
       if (!this.symbolBridges(state, compById[id]!, full & ~heldCache[id], out, failure)) return false;
     }
@@ -205,7 +215,75 @@ export class RoseRule implements Rule {
       if (first >= 0) return true;
       first = v;
     }
-    return false;
+    return this.k > 1 && this.disjointPaths(state, root, target);
+  }
+
+  // A certificate stores original edges, never component IDs. Replaying
+  // the walk checks continuity even on siblings where a JOIN disappeared.
+  private disjointPaths(state: State, root: Comp, target: number): boolean {
+    const { grid: g, compOf, compById } = state;
+    const { flow, queue, parentEdge, heldCache, adj } = this;
+    const source = root.id, have = heldCache[source];
+    if (this.neutral[source]) return false;
+    const index = source * this.k + 31 - Math.clz32(target);
+    const cached = this.certificates[index];
+    flow.fill(0);
+    if (cached) {
+      let valid = true;
+      paths: for (const path of cached) {
+        let u = source;
+        for (const e of path) {
+          const a = compOf[g.edgeA[e]], b = compOf[g.edgeB[e]];
+          if (state.edge[e] === WALL || flow[e] || (u !== a && u !== b)) { valid = false; break paths; }
+          flow[e] = 1;
+          u = u === a ? b : a;
+          if (u !== source && ((heldCache[u] & have) || this.hasConflict(state, root, compById[u]!))) {
+            valid = false;
+            break paths;
+          }
+        }
+        if (!(heldCache[u] & target)) { valid = false; break; }
+      }
+      if (valid) return true;
+      flow.fill(0);
+    }
+    // Unit undirected capacity. The second BFS can cancel a used edge
+    // in reverse. Decompose the resulting flow before retaining paths.
+    const paths: number[][] = [];
+    for (let pass = 0; pass < 4; pass++) {
+      const extract = pass >= 2;
+      parentEdge.fill(-1);
+      parentEdge[source] = -2;
+      queue[0] = source;
+      let end = -1, tail = 1;
+      bfs: for (let head = 0; head < tail; head++) {
+        const u = queue[head];
+        for (const e of adj[u]) {
+          const a = compOf[g.edgeA[e]], dir = u === a ? 1 : -1;
+          if (extract ? flow[e] !== dir : flow[e] === dir) continue;
+          const v = dir === 1 ? compOf[g.edgeB[e]] : a;
+          if (parentEdge[v] !== -1) continue;
+          if (!extract && ((heldCache[v] & have) || this.hasConflict(state, root, compById[v]!))) {
+            parentEdge[v] = -2;
+            continue;
+          }
+          parentEdge[v] = e;
+          if (heldCache[v] & target) { end = v; break bfs; }
+          queue[tail++] = v;
+        }
+      }
+      if (end < 0) return false;
+      const path: number[] = [];
+      while (end !== source) {
+        const e = parentEdge[end], a = compOf[g.edgeA[e]];
+        if (extract) { path.push(e); flow[e] = 0; }
+        else flow[e] += end === a ? -1 : 1;
+        end = end === a ? compOf[g.edgeB[e]] : a;
+      }
+      if (extract) paths.push(path.reverse());
+    }
+    this.certificates[index] = paths;
+    return true;
   }
 
   private symbolBridges(state: State, root: Comp, need: number, out: Deduction[], failure?: {cell?: number; missing?: number}): boolean {

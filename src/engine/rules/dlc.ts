@@ -1,3 +1,5 @@
+import { runOwnerQuotas } from './owners.ts';
+import { FixedWallsRule } from './walls.ts';
 import { completeRegions } from './regionOptions.ts';
 import { pairedOutlines } from './pairedOutlines.ts';
 import { isRectangle } from './boxy.ts';
@@ -82,11 +84,15 @@ export function regionAspect(w: number, cells: readonly number[]): CaliperAspect
   return bh > bw ? 'tall' : bw > bh ? 'wide' : 'equal';
 }
 
+const conflictLists = new WeakMap<readonly Rule[], readonly Rule[]>();
+
 export class DlcReachRule {
   protected conflicts: readonly Rule[] = [];
 
   setConflictRules(rules: readonly Rule[]): void {
-    this.conflicts = rules.filter(r => r.mergeConflict);
+    let list = conflictLists.get(rules);
+    if (!list) conflictLists.set(rules, list = rules.filter(r => r.mergeConflict));
+    this.conflicts = list;
   }
 }
 
@@ -149,6 +155,13 @@ interface DlcScratch {
   hits: Int32Array;
   placed: number[];
   q: number[];
+  order: Int32Array;
+  low: Int32Array;
+  members: Uint8Array;
+  pocket: Comp[];
+  subset: Comp[];
+  clique: Comp[];
+  cuts: number[];
 }
 
 const dlcScratchCache = new WeakMap<Grid, DlcScratch>();
@@ -157,6 +170,8 @@ function dlcScratchFor(g: Grid): DlcScratch {
   let s = dlcScratchCache.get(g);
   if (!s) {
     s = {
+      order: new Int32Array(g.cells), low: new Int32Array(g.cells), members: new Uint8Array(g.cells),
+      pocket: [], subset: [], clique: [], cuts: [],
       open: [], openSeen: new Int32Array(g.edges), openStamp: 0,
       conflictSeen: new Int32Array(g.cells), conflictStamp: 0,
       aspectSeen: new Int32Array(g.cells), aspectStamp: 0,
@@ -246,7 +261,7 @@ function countMaterial(cells: readonly number[], etched: Uint8Array, material: G
 }
 
 /** Label connected components of active cells using non-WALL edges between cells of the same material. */
-function computeMaterialIslands(state: State, etched: Uint8Array): Int32Array {
+function computeMaterialIslands(state: Pick<State, 'grid' | 'edge'>, etched: Uint8Array): Int32Array {
   const g = state.grid;
   const s = dlcScratchFor(g);
   const island = s.islands;
@@ -382,6 +397,14 @@ function placeShape(
   return true;
 }
 
+// Snapshots own their storage. Restore every side channel consumed by
+// alternate-exit tests, even if another rule borrowed the BFS scratch.
+interface ReachSnapshot {
+  owner: number; version: number; unknown: number;
+  cells: number[]; dist: Int32Array; exits: Int32Array;
+}
+const reachSnapshots = new WeakMap<readonly Rule[], ReachSnapshot[]>();
+
 function reachableCells(rules: readonly Rule[], state: State, comp: Comp, blockedEdge = -1): { cells: number[]; dist: Int32Array } {
   const g = state.grid;
   const s = dlcScratchFor(g);
@@ -413,6 +436,24 @@ function reachableCells(rules: readonly Rule[], state: State, comp: Comp, blocke
     q = s.reachQ0;
   }
   q.length = 0;
+  let snapshot: ReachSnapshot | undefined;
+  if (!useAlt) {
+    let entries = reachSnapshots.get(rules);
+    if (!entries) reachSnapshots.set(rules, entries = []);
+    if (entries[comp.id]?.dist.length !== g.cells) entries[comp.id] = { owner: -1, version: -1, unknown: -1,
+      cells: [], dist: new Int32Array(g.cells), exits: new Int32Array(g.cells) };
+    snapshot = entries[comp.id];
+    if (snapshot.owner === state.ownerId && snapshot.version === state.version &&
+        snapshot.unknown === state.unknownCount) {
+      for (const c of snapshot.cells) {
+        q.push(c);
+        seen[c] = stamp;
+        dist[c] = snapshot.dist[c];
+        s.firstExit[c] = snapshot.exits[c];
+      }
+      return { cells: q, dist };
+    }
+  }
   for (let i = 0; i < comp.cells.length; i++) {
     const c = comp.cells[i];
     seen[c] = stamp;
@@ -445,6 +486,17 @@ function reachableCells(rules: readonly Rule[], state: State, comp: Comp, blocke
       if (!useAlt) s.firstExit[b] = da === 0 ? e : s.firstExit[a];
       dist[b] = da + 1;
       q.push(b);
+    }
+  }
+  if (snapshot) {
+    snapshot.owner = state.ownerId;
+    snapshot.version = state.version;
+    snapshot.unknown = state.unknownCount;
+    snapshot.cells.length = q.length;
+    for (let i = 0; i < q.length; i++) {
+      const c = snapshot.cells[i] = q[i];
+      snapshot.dist[c] = dist[c];
+      snapshot.exits[c] = s.firstExit[c];
     }
   }
   return { cells: q, dist };
@@ -885,6 +937,7 @@ export class CalipersRule extends DlcReachRule implements Rule {
   private byCell = new Map<number, CaliperAspect>();
 
   private globalAspect?: CaliperAspect;
+  private bounds = new WeakMap<readonly number[], { minX: number; maxX: number; minY: number; maxY: number }>();
 
   componentAspect(comp: Comp): CaliperAspect | false | undefined {
     let aspect: CaliperAspect | undefined;
@@ -1016,12 +1069,17 @@ export class CalipersRule extends DlcReachRule implements Rule {
         if (aspect === 'equal' ? horizontal && vertical : aspect === 'tall' ? vertical >= 2 : horizontal >= 2) continue;
       }
       // Compute current bounding box and reachable bounding box
-      let minX = Infinity, maxX = -1, minY = Infinity, maxY = -1;
-      for (const cell of comp.cells) {
-        const x = cell % g.w, y = Math.floor(cell / g.w);
-        if (x < minX) minX = x; if (x > maxX) maxX = x;
-        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      let bounds = this.bounds.get(comp.cells);
+      if (!bounds) {
+        let minX = Infinity, maxX = -1, minY = Infinity, maxY = -1;
+        for (const cell of comp.cells) {
+          const x = cell % g.w, y = Math.floor(cell / g.w);
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+        this.bounds.set(comp.cells, bounds = { minX, maxX, minY, maxY });
       }
+      const { minX, maxX, minY, maxY } = bounds;
       const curW = maxX - minX + 1, curH = maxY - minY + 1;
       const box = islands?.[c.cell];
       // If the current aspect already works, no exit can be mandatory.
@@ -1127,6 +1185,8 @@ export class AnchorRule extends DlcReachRule implements Rule {
   private byCell = new Map<number, Side[]>();
 
   private balloon?: BalloonRule;
+  private buffers?: { mask: Uint8Array; distances: Float64Array[]; tin: Int32Array; seen: Uint8Array };
+  private frames = new WeakMap<readonly number[], number>();
 
   constructor(clues: readonly AnchorClue[], balloon?: BalloonRule) {
     super();
@@ -1164,19 +1224,28 @@ export class AnchorRule extends DlcReachRule implements Rule {
 
   propagate(state: State, out: Deduction[]): boolean {
     const g = state.grid;
-    const seen = new Set<number>();
+    if (this.buffers?.mask.length !== g.cells) this.buffers = undefined;
+    const buffers = this.buffers ??= {
+      mask: new Uint8Array(g.cells), tin: new Int32Array(g.cells), seen: new Uint8Array(g.cells),
+      distances: Array.from({ length: 4 }, () => new Float64Array(g.cells)),
+    };
+    const seen = buffers.seen.fill(0);
     const sides: Side[] = ['up', 'down', 'left', 'right'];
     for (const clue of this.clues) {
       const comp = state.comp(clue.cell);
-      if (seen.has(comp.id)) continue;
-      seen.add(comp.id);
-      const required = this.sideMask(comp);
-      const missing = sides.filter((side, i) => (required & (1 << i)) &&
-        !comp.cells.some(c => touchesFrameSide(g, c, side)));
+      if (seen[comp.id]) continue;
+      seen[comp.id] = 1;
+      let frame = this.frames.get(comp.cells);
+      if (frame === undefined) {
+        frame = sides.reduce((m, side, i) => comp.cells.some(c => touchesFrameSide(g, c, side)) ? m | (1 << i) : m, 0);
+        this.frames.set(comp.cells, frame);
+      }
+      const required = this.sideMask(comp) & ~frame;
+      const missing = sides.filter((_, i) => required & (1 << i));
       if (!missing.length) continue;
       const { cells: reach, dist } = reachableCells(this.conflicts, state, comp);
       const s = dlcScratchFor(g);
-      const mask = new Uint8Array(g.cells);
+      const mask = buffers.mask.fill(0);
       const totals = missing.map((side, i) => {
         let count = 0;
         for (const c of reach) if (touchesFrameSide(g, c, side)) {
@@ -1192,7 +1261,7 @@ export class AnchorRule extends DlcReachRule implements Rule {
       let extra = 0;
       if (missing.length > 1) {
         const distances = missing.map((_, i) => {
-          const d = new Float64Array(g.cells).fill(Infinity);
+          const d = buffers.distances[i].fill(Infinity);
           const q = reach.filter(c => mask[c] & (1 << i));
           for (const c of q) d[c] = 0;
           let contracted = false;
@@ -1245,7 +1314,7 @@ export class AnchorRule extends DlcReachRule implements Rule {
 
       // Low links on the component multigraph. Skip only the incoming
       // edge, since a parallel edge is an alternative route.
-      const tin = new Int32Array(g.cells);
+      const tin = buffers.tin.fill(0);
       let time = 0;
       function visit(id: number, parent: number, counts: number[]): number {
         let low = tin[id] = ++time;
@@ -1547,12 +1616,13 @@ function canReachTransitions(state: State, comp: Comp, etched: Uint8Array, block
 // two components can have multiple independent connections.
 function materialPockets(state: State, etched: Uint8Array, out: Deduction[], technique: string,
   valid: (parts: Comp[], n: number, e: number, whole: boolean) => boolean): boolean {
-  const g = state.grid, order = new Int32Array(g.cells), low = new Int32Array(g.cells);
+  const g = state.grid;
+  const { order, low, pocket, cuts, subset } = dlcScratchFor(g);
+  order.fill(0);
   let time = 0;
   for (const root of state.comps.values()) {
     if (order[root.id]) continue;
-    const pocket: Comp[] = [];
-    const cuts: [number, number, number, number, number][] = [];
+    pocket.length = cuts.length = 0;
     let n = 0, e = 0;
     function visit(part: Comp, incoming: number) {
       const id = part.id;
@@ -1569,15 +1639,23 @@ function materialPockets(state: State, etched: Uint8Array, out: Deduction[], tec
           const start = pocket.length, beforeN = n, beforeE = e;
           visit(state.compById[next]!, edge);
           low[id] = Math.min(low[id], low[next]);
-          if (low[next] > order[id]) cuts.push([edge, start, pocket.length, n - beforeN, e - beforeE]);
+          if (low[next] > order[id]) cuts.push(edge, start, pocket.length, n - beforeN, e - beforeE);
         }
       }
     }
     visit(root, -1);
     if (!valid(pocket, n, e, true)) return false;
-    for (const [edge, start, end, size, count] of cuts) {
-      if (!valid(pocket.slice(start, end), size, count, false) ||
-          !valid(pocket.slice(0, start).concat(pocket.slice(end)), n - size, e - count, false))
+    for (let i = 0; i < cuts.length; i += 5) {
+      const edge = cuts[i], start = cuts[i+1], end = cuts[i+2], size = cuts[i+3], count = cuts[i+4];
+      subset.length = 0;
+      for (let j = start; j < end; j++) subset.push(pocket[j]);
+      let ok = valid(subset, size, count, false);
+      if (ok) {
+        subset.length = 0;
+        for (let j = 0; j < pocket.length; j++) if (j < start || j >= end) subset.push(pocket[j]);
+        ok = valid(subset, n - size, e - count, false);
+      }
+      if (!ok)
         out.push({ edge, value: JOIN, technique, tier: 2 });
     }
   }
@@ -1592,21 +1670,20 @@ export function materialContacts(grid: Grid, etched: Uint8Array): number[] {
   return edges;
 }
 
-function sectionBudget(state: State, parts: Comp[], n: number, k: number, etched: Uint8Array, rules: readonly Rule[]) {
-  const g = state.grid, ids = new Set(parts.map(c => c.id));
+function sectionBudget(state: State, parts: Comp[], n: number, k: number, contacts: number[], rules: readonly Rule[]) {
+  const g = state.grid, { members, clique } = dlcScratchFor(g);
+  members.fill(0);
   let available = 0, hi = 1;
   for (const part of parts) {
     hi = Math.max(hi, part.hi);
-    for (const c of part.cells) for (const edge of g.adjEdge[c]) {
-      const d = g.edgeB[edge];
-      if (g.edgeA[edge] === c && state.edge[edge] !== WALL && etched[c] !== etched[d] &&
-          ids.has(state.compOf[d])) available++;
-    }
+    members[part.id] = 1;
   }
+  for (const edge of contacts) if (state.edge[edge] !== WALL &&
+      members[state.compOf[g.edgeA[edge]]] && members[state.compOf[g.edgeB[edge]]]) available++;
   const limit = Math.floor(available / (k - 1));
   if (Math.floor((n + hi - 1) / hi) > limit) return false;
   if (limit >= parts.length) return true;
-  const clique: Comp[] = [];
+  clique.length = 0;
   for (const part of parts) if (clique.every(c => hasConflict(state, c, part, rules))) {
     clique.push(part);
     if (clique.length > limit) return false;
@@ -1638,6 +1715,54 @@ export class SectionedRule extends DlcReachRule implements Rule {
   private etched: Uint8Array;
   private count: number;
   private tightContacts = false;
+  private allRules: readonly Rule[] = [];
+  private staticIslands!: Int32Array;
+  private seen!: Int32Array;
+  private mark = 0;
+  private contacts!: number[];
+  private singletonOwners: number[] = [];
+  get hasSingletonOwners(): boolean { return this.singletonOwners.length > 0; }
+  private tree?: { contacts: Uint16Array; sections: Int32Array; first: Int32Array; multiple: Uint8Array };
+  private grid?: Grid;
+
+  override setConflictRules(rules: readonly Rule[]): void {
+    super.setConflictRules(rules);
+    this.allRules = rules;
+    this.grid = undefined;
+  }
+
+  // Grid and preset walls are only supplied after construction.
+  private prepare(grid: Grid) {
+    if (this.grid === grid) return;
+    this.grid = grid;
+    this.tree = undefined;
+    const edge = new Uint8Array(grid.edges);
+    for (const rule of this.allRules) if (rule instanceof FixedWallsRule)
+      for (const e of rule.edges) edge[e] = WALL;
+    this.staticIslands = computeMaterialIslands({ grid, edge }, this.etched).slice();
+    this.seen = new Int32Array(grid.cells);
+    this.contacts = materialContacts(grid, this.etched);
+    this.singletonOwners = [];
+    if (this.count === 2) for (let c = 0; c < grid.cells; c++) if (grid.active[c] && this.etched[c]) {
+      if (grid.adj[c].some(b => this.etched[b])) { this.singletonOwners.length = 0; break; }
+      this.singletonOwners.push(c);
+    }
+  }
+
+  mergeConflict(state: State, a: Comp, b: Comp): boolean {
+    if (a.cells.length + b.cells.length < this.count) return false;
+    this.prepare(state.grid);
+    if (++this.mark >= 0x7fffffff) { this.seen.fill(0); this.mark = 1; }
+    let e = 0, p = 0;
+    for (let i = 0; i < 2; i++) for (const c of (i ? b : a).cells) {
+      const id = this.staticIslands[c];
+      if (this.seen[id] === this.mark) continue;
+      this.seen[id] = this.mark;
+      if (this.etched[c]) e++; else p++;
+      if (e + p > this.count) return true;
+    }
+    return e + p + Number((e >= 2 && !p) || (p >= 2 && !e)) > this.count;
+  }
 
   private balances: readonly BalanceClue[];
   private minE: number;
@@ -1658,10 +1783,11 @@ export class SectionedRule extends DlcReachRule implements Rule {
   }
 
   init(state: State, out: Deduction[]): boolean {
+    this.prepare(state.grid);
     this.tightContacts = false;
     if (this.count > 1) {
       const g = state.grid;
-      const contacts = materialContacts(g, this.etched);
+      const contacts = this.contacts;
       // Contract each monochromatic section. A connected graph on k
       // vertices requires at least k-1 edges. A single region is impossible
       // when the entire board has a different number of sections.
@@ -1700,6 +1826,19 @@ export class SectionedRule extends DlcReachRule implements Rule {
 
   propagate(state: State, out: Deduction[]): boolean {
     const g = state.grid;
+    this.prepare(g);
+    if (this.singletonOwners.length) {
+      if (this.singletonOwners.length === g.activeCount) return false;
+      const owners: Comp[] = [];
+      if (++this.mark >= 0x7fffffff) { this.seen.fill(0); this.mark = 1; }
+      for (const c of this.singletonOwners) {
+        const owner = state.comp(c);
+        if (this.seen[owner.id] === this.mark) return false;
+        this.seen[owner.id] = this.mark;
+        owners.push(owner);
+      }
+      if (!runOwnerQuotas(state, this.allRules, owners, 'sectioned', out)) return false;
+    }
     if (this.tightContacts && !this.checkContactTrees(state, out)) return false;
     if (this.count > 1) for (let edge = 0; edge < g.edges; edge++) {
       if (state.edge[edge] !== UNKNOWN) continue;
@@ -1709,7 +1848,7 @@ export class SectionedRule extends DlcReachRule implements Rule {
       }
     }
     if (this.count > 1 && !materialPockets(state, this.etched, out, 'sectioned-reach',
-      (parts, n) => sectionBudget(state, parts, n, this.count, this.etched, this.conflicts))) return false;
+      (parts, n) => sectionBudget(state, parts, n, this.count, this.contacts, this.conflicts))) return false;
 
     if (this.count === 1) {
       for (let e = 0; e < g.edges; e++) {
@@ -1807,26 +1946,43 @@ export class SectionedRule extends DlcReachRule implements Rule {
     return true;
   }
 
-  private checkContactTrees(state: State, out: Deduction[]): boolean {
-    // Every material transition is already internal. The two final
+  checkContactTrees(state: State, out: Deduction[], edges = this.contacts): boolean {
+    // Every available transition is internal. The final
     // section graphs must be trees. A cycle in a partial graph cannot
     // disappear by identifying vertices without retaining parallel edges.
-    const g = state.grid, contacts = new Uint16Array(g.cells);
-    for (let e = 0; e < g.edges; e++) {
-      if (this.etched[g.edgeA[e]] === this.etched[g.edgeB[e]]) continue;
+    const g = state.grid;
+    const { contacts, sections, first, multiple } = this.tree ??= {
+      contacts: new Uint16Array(g.cells), sections: new Int32Array(g.cells),
+      first: new Int32Array(g.cells), multiple: new Uint8Array(g.cells),
+    };
+    contacts.fill(0);
+    for (const e of edges) {
       if (state.edge[e] !== JOIN) return state.edge[e] !== WALL;
       contacts[state.compOf[g.edgeA[e]]]++;
     }
     for (const c of state.comps.values()) {
-      if (contacts[c.id] >= this.count || componentSections(g, c.cells, this.etched).length !== contacts[c.id] + 1) return false;
+      const parts = componentSections(g, c.cells, this.etched);
+      if (contacts[c.id] >= this.count || parts.length !== contacts[c.id] + 1) return false;
+      for (const part of parts) for (const x of part) sections[x] = part[0];
     }
-    for (let edge = 0; edge < g.edges; edge++) {
-      if (state.edge[edge] !== UNKNOWN) continue;
-      const a = state.comp(g.edgeA[edge]), b = state.comp(g.edgeB[edge]);
-      if (a.id === b.id) continue;
-      const total = contacts[a.id] + contacts[b.id];
-      if (total >= this.count || (total && materialSections(g, a.cells.concat(b.cells), this.etched).length < total + 1)) {
-        out.push({ edge, value: WALL, technique: 'sectioned-cycle', tier: 3 });
+    // All open edges are monochromatic. Joining two trees must identify
+    // exactly one section pair, however many grid edges touch that pair.
+    first.fill(-1);
+    for (const a of state.comps.values()) {
+      for (const x of a.cells) for (let i = 0; i < g.adj[x].length; i++) {
+        const edge = g.adjEdge[x][i], y = g.adj[x][i], b = state.compOf[y];
+        if (state.edge[edge] || b <= a.id) continue;
+        const pair = sections[x] * g.cells + sections[y];
+        if (first[b] === -1) {
+          first[b] = pair;
+          multiple[b] = Number(contacts[a.id] + contacts[b] >= this.count);
+        } else if (first[b] !== pair) multiple[b] = 1;
+      }
+      for (const x of a.cells) for (let i = 0; i < g.adj[x].length; i++) {
+        const edge = g.adjEdge[x][i], b = state.compOf[g.adj[x][i]];
+        if (state.edge[edge] || b <= a.id) continue;
+        if (multiple[b]) out.push({ edge, value: WALL, technique: 'sectioned-cycle', tier: 3 });
+        first[b] = -1;
       }
     }
     return true;
@@ -2731,6 +2887,7 @@ export class MeticulousRule extends DlcReachRule implements Rule {
   private replicas: ReplicasRule | null;
   private mismatch: boolean;
   // State.merge replaces the cell array, including on copy-on-write branches.
+  private etchedCounts = new WeakMap<readonly number[], number>();
   private freeKeys = new WeakMap<readonly number[], string>();
   private match: boolean;
   private mingle: boolean;
@@ -2855,6 +3012,13 @@ export class MeticulousRule extends DlcReachRule implements Rule {
     let key: string | undefined, ec: number | undefined;
     const etched = () => ec ??= countMaterial(cells, this.etched, 'etched');
     const equal = (other: Comp) => {
+      if (cells.length !== other.cells.length) return false;
+      let count = this.etchedCounts.get(other.cells);
+      if (count === undefined) {
+        count = countMaterial(other.cells, this.etched, 'etched');
+        this.etchedCounts.set(other.cells, count);
+      }
+      if (etched() !== count) return false;
       let k = this.freeKeys.get(other.cells);
       if (k === undefined) {
         k = meticulousFreeKey(g.w, other.cells, this.etched);

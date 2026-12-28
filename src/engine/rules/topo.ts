@@ -663,6 +663,7 @@ const PARTITIONS_4_3: readonly (readonly number[])[] = [
 ];
 
 interface PreparedTower {
+  index: number;
   x: number; y: number;
   cells: number[];
   edges: number[];
@@ -679,12 +680,15 @@ interface PreparedTower {
  */
 export class WatchtowerRule implements Rule {
   readonly kind = 'watchtower';
+  private seenTower: Int32Array;
+  private towerStamp = 0;
   private towers: PreparedTower[];
   private towersAtCell: PreparedTower[][];
   private conflictRules: Rule[] = [];
 
   constructor(clues: WatchtowerClue[], grid: Grid) {
-    this.towers = clues.map((c) => {
+    this.seenTower = new Int32Array(clues.length);
+    this.towers = clues.map((c, index) => {
       const raw = vertexCells(grid, c.x, c.y);
       const isFullQuad = raw[0] >= 0 && raw[1] >= 0 && raw[2] >= 0 && raw[3] >= 0;
       const cells = raw.filter((x) => x >= 0);
@@ -699,7 +703,7 @@ export class WatchtowerRule implements Rule {
           if (e >= 0) edgePairs.push([e, i, j]);
         }
       }
-      return { x: c.x, y: c.y, cells, edges, edgePairs, count: c.count, isFullQuad };
+      return { index, x: c.x, y: c.y, cells, edges, edgePairs, count: c.count, isFullQuad };
     });
     this.towersAtCell = Array.from({ length: grid.cells }, () => []);
     for (const t of this.towers) {
@@ -922,7 +926,10 @@ export class WatchtowerRule implements Rule {
   }
 
   placementConflict(state: State, _base: Comp, cells: readonly number[], inside: Int32Array, stamp: number): boolean {
-    for (const t of this.towers) {
+    if (++this.towerStamp >= 0x7fffffff) { this.seenTower.fill(0); this.towerStamp = 1; }
+    for (const cell of cells) for (const t of this.towersAtCell[cell]) {
+      if (this.seenTower[t.index] === this.towerStamp) continue;
+      this.seenTower[t.index] = this.towerStamp;
       let k = 0;
       for (const c of t.cells) if (inside[c] === stamp) k++;
       if (k === 0) continue;

@@ -6,7 +6,10 @@ import { dlcCover } from './dlcCover.ts';
 import { affinityPaths } from './affinityPaths.ts';
 import { replicaPaths } from './replicaPaths.ts';
 import { anchorPaths } from './anchorPaths.ts';
-import { buildEtchedMask } from './rules/dlc.ts';
+import { TwoRegionRule } from './rules/twoRegion.ts';
+import { connected, cutoff } from './sectionCover.ts';
+import { regionKey } from './shape.ts';
+import { SectionedRule, buildEtchedMask, materialContacts, materialSections, touchesFrameSide } from './rules/dlc.ts';
 import { createEngine, initialState, propagate, verify, type Engine } from './engine.ts';
 import { JOIN, WALL, type Comp, type State } from './state.ts';
 import { DLC_RULE_KINDS, type Labels, type Puzzle } from './types.ts';
@@ -38,12 +41,62 @@ export interface SolveResult {
 
 export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveResult {
   const engine = 'rules' in puzzle ? puzzle : createEngine(puzzle);
+  const start = initialState(engine);
+  if (!start) return { solutions: [], nodes: 0, aborted: false };
+  const section = engine.rules.find((r): r is SectionedRule => r instanceof SectionedRule);
+  const k = engine.puzzle.clues.find(c => c.type === 'sectioned')?.count ?? 0;
+  const g = engine.grid;
+  if (section && k > 1 && !g.extraEdges?.length && engine.puzzle.clues.length === 1) {
+    const etched = buildEtchedMask(g, engine.puzzle.etched);
+    const contacts = materialContacts(g, etched).filter(e => start.edge[e] !== WALL);
+    const wall = start.edge.indexOf(WALL);
+    if (Math.floor(contacts.length / (k - 1)) === 3 &&
+        (wall >= 0 || materialSections(g, Array.from(g.active.keys()).filter(c => g.active[c]), etched).length !== k)) {
+      const result: SolveResult = { solutions: [], nodes: 0, aborted: false };
+      const limit = opts.limit ?? 2;
+      // Settle both roots before sharing the deadline. Parity alone can
+      // refute a two-region case even when the contact case is expensive.
+      const branches: { engine: Engine; state: State }[] = [];
+      for (const count of [3, 2]) {
+        const state = start.clone();
+        const tight = count === 3 && contacts.length === 3 * (k - 1);
+        if (tight && contacts.some(e => !state.edge[e] && !state.setEdge(e, JOIN))) continue;
+        const parity = count === 2 ? new TwoRegionRule(wall < 0 ? null : [g.edgeA[wall], g.edgeB[wall]]) : undefined;
+        const branch: Engine = { ...engine, rules: [...engine.rules, {
+          kind: 'section-count',
+          init: () => true,
+          propagate: (s, out) => parity ? parity.propagate(s, out) : !tight || section.checkContactTrees(s, out, contacts),
+          check: (_g, _labels, regions) => regions.length === count,
+        }] };
+        if (propagate(branch, state)) branches.push({ engine: branch, state });
+      }
+      for (const { engine: branch, state } of branches) {
+        // The counts partition the solution space, so witnesses from
+        // different branches are distinct even under label renaming.
+        // Reserve time for parity even if the contact-tree search stalls.
+        // A locally expired deadline still makes the overall result incomplete.
+        const now = Date.now();
+        const deadlineMs = branch === branches[0].engine && branches.length === 2 && opts.deadlineMs !== undefined
+          ? now + Math.floor((opts.deadlineMs - now) / 2) : opts.deadlineMs;
+        const part = searchFrom(branch, state, { ...opts, deadlineMs, limit: limit - result.solutions.length,
+          nodeLimit: (opts.nodeLimit ?? 500_000) - result.nodes }, true);
+        result.nodes += part.nodes;
+        result.solutions.push(...part.solutions);
+        result.aborted ||= part.aborted;
+        if (result.solutions.length >= limit) { result.aborted = false; break; }
+        if (part.aborted && (result.nodes >= (opts.nodeLimit ?? 500_000) || Date.now() >= (opts.deadlineMs ?? Infinity))) break;
+      }
+      return result;
+    }
+  }
+  return searchFrom(engine, start, opts, false);
+}
+
+function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBranch: boolean): SolveResult {
   const limit = opts.limit ?? 2;
   const nodeLimit = opts.nodeLimit ?? 500_000;
   const deadlineMs = opts.deadlineMs;
   const res: SolveResult = { solutions: [], nodes: 0, aborted: false };
-  const start = initialState(engine);
-  if (!start) return res;
   const dlc = engine.rules.some(r => dlcKinds.has(r.kind));
   const rose = dlc ? engine.rules.find((r): r is RoseRule => r instanceof RoseRule && r.k > 1) : undefined;
   // Signed immediate refutations per edge across sibling subtrees.
@@ -81,7 +134,25 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
       res.solutions.push(labels);
     }
   }
-  if (dlc && !opts.prefer && nodeLimit >= 50_000 && start.unknownCount >= 12) {
+  // With one etched owner per region, full root probes can compare
+  // remote compass reservations before committing to a local frontier.
+  const ownerCompass = compass && engine.rules.some(r => r instanceof SectionedRule && r.hasSingletonOwners);
+  if (!sectionBranch && dlc && !opts.prefer && nodeLimit >= 50_000) {
+    const now = Date.now(), remaining = (deadlineMs ?? Infinity) - now;
+    if (remaining >= 500) {
+      const has = (kind: string) => engine.puzzle.clues.some(c => c.type === kind);
+      if (engine.grid.cells <= 128 && has('submatch') && has('anchor') && has('balloon') &&
+          !has('sectioned') && !has('range') && !has('solitude')) {
+        const route = submatchWitnesses(engine, start, now + Math.min(1000, remaining / 4), 12_000, labels => {
+          remember(labels);
+          return res.solutions.length >= limit;
+        });
+        res.nodes += route.nodes;
+        if (res.solutions.length >= limit) return res;
+      }
+    }
+  }
+  if (!sectionBranch && dlc && !opts.prefer && nodeLimit >= 50_000 && start.unknownCount >= 12) {
     const now = Date.now();
     const remaining = (deadlineMs ?? Infinity) - now;
     if (remaining >= 500) {
@@ -96,13 +167,14 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
       const sweep = sweepPolicy(engine, compass);
       const config = !sweep && frontierOrder(engine, compass);
       if ((config || sweep) && clues) {
+        const frontierLimit = res.nodes + 20000;
         const frontier = config ? makeFrontier(engine, config) : undefined;
-        const stop = now + (config && config.history ? Math.min(4900, remaining * 0.98) : Math.min(2400, remaining / 2));
+        const stop = now + (config && config.history ? Math.min(4900, remaining * 0.98) : Math.min(ownerCompass ? 300 : 2400, remaining / 2));
         const splitFirst = sweep === 'columns' || sweep === 'split' || sweep === 'separateCopies';
 
         type Trial = { state: State; edge: number; value: typeof JOIN | typeof WALL };
         const pending: Trial[] = [{ state: start.clone(), edge: -1, value: JOIN }];
-        while (pending.length && Date.now() < stop && res.nodes < 20000) {
+        while (pending.length && Date.now() < stop && res.nodes < frontierLimit) {
           const { state, edge, value } = pending.pop()!;
           // The pivot is fixed below this branch. Its history only
           // affects ordering once we backtrack to a state where it is open.
@@ -149,7 +221,8 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
   if (clues && nodeLimit >= 200 && start.unknownCount > 0) {
     const now = Date.now();
     const end = deadlineMs === undefined ? now + 250
-      : Math.min(deadlineMs, now + Math.min(600, Math.floor((deadlineMs - now) / 4)));
+      : Math.min(deadlineMs, now + (ownerCompass ? Math.min(1900, (deadlineMs - now) / 2)
+        : Math.min(600, Math.floor((deadlineMs - now) / 4))));
     if (!selectiveRoot(engine, start, end)) return res;
     if (broad && start.unknownCount >= 16 && !probeRoot(engine, start, clues, end,
       child => record(child) && res.solutions.length >= limit)) return res;
@@ -274,6 +347,102 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
       { kind: 'edge', state: state.clone(), depth, edge, value: first });
   }
   return res;
+}
+
+/** Incomplete by design. Only verified witnesses can leave this search.
+ * A node here is a batch of 256 tile/row visits, including failed extensions. */
+export function submatchWitnesses(engine: Engine, start: State, deadline: number, cap: number,
+  accept: (labels: Labels) => boolean) {
+  const g = engine.grid, clues = engine.puzzle.clues;
+  const cells = Array.from(g.active.keys()).filter(c => g.active[c]);
+  const bit = Array.from(g.active.keys(), c => 1n << BigInt(c));
+  const mask = (xs: readonly number[]) => xs.reduce((m, c) => m | bit[c], 0n);
+  const anchors = clues.filter(c => c.type === 'anchor');
+  const sides = (side: typeof anchors[number]['side']) => mask(cells.filter(c => touchesFrameSide(g, c, side)));
+  const targets = anchors.map(a => sides(a.side));
+  const balloons = clues.filter(c => c.type === 'balloon').map(c => [bit[c.cell], sides(c.side)]);
+  const walls: bigint[] = [], joins: bigint[] = [];
+  for (let e = 0; e < g.edges; e++) if (start.edge[e])
+    (start.edge[e] === WALL ? walls : joins).push(bit[g.edgeA[e]] | bit[g.edgeB[e]]);
+  const valid = (m: bigint) => !walls.some(w => (w & m) === w) &&
+    !balloons.some(([cell, side]) => (cell & m) && (side & m));
+  const splits = (m: bigint) => joins.some(j => (j & m) && (j & m) !== j);
+  const etched = buildEtchedMask(g, engine.puzzle.etched);
+  const adj = g.adj.map((ns, c) => ns.filter(n => etched[c] === etched[n]));
+  type Tile = { m: bigint; key: string; around: bigint; ban: bigint; size: number };
+  const by = bit.map(() => [] as Tile[]);
+  const matching = bit.map(() => new Map<string, Tile[]>());
+  const rows = anchors.map(() => [] as bigint[]), all = new Set<bigint>();
+  const labels = Int32Array.from(bit, (_, c) => g.active[c] ? c : -1);
+  let visits = 0, stage: 'tiles' | 'rows' = 'tiles';
+  function tick() {
+    if (visits >= cap * 256 || Date.now() >= deadline) throw cutoff;
+    visits++;
+  }
+  function search(used: bigint): boolean {
+    tick();
+    const i = anchors.findIndex(a => !(bit[a.cell] & used));
+    if (i < 0) {
+      // The remaining cells are singletons, so no JOIN may be left over.
+      if (joins.some(j => (j & used) !== j)) return false;
+      return verify(engine, labels) && accept(labels.slice());
+    }
+    for (const row of rows[i]) {
+      tick();
+      if (row & used) continue;
+      const next = used | row;
+      if (anchors.some((a, j) => !(bit[a.cell] & next) && !rows[j].some(r => !(r & next)))) continue;
+      for (const c of cells) if (row & bit[c]) labels[c] = anchors[i].cell;
+      if (search(used | row)) return true;
+      for (const c of cells) if (row & bit[c]) labels[c] = c;
+    }
+    return false;
+  }
+  try {
+    connected(cells, adj, g.active, xs => {
+      tick();
+      const m = mask(xs);
+      if (!valid(m)) return false;
+      if (!splits(m)) {
+        const tile = { m, key: regionKey(g.w, xs), size: xs.length,
+          around: mask(xs.flatMap(c => g.adj[c])), ban: m | mask(xs.flatMap(c => adj[c])) };
+        for (const c of xs) {
+          by[c].push(tile);
+          const list = matching[c].get(tile.key);
+          if (list) list.push(tile); else matching[c].set(tile.key, [tile]);
+        }
+      }
+      return xs.length < 8;
+    });
+    stage = 'rows';
+    for (const max of [12, 16, 20, 24, 28, 32, 40]) {
+      for (const anchor of anchors) {
+        const seen = new Set<bigint>();
+        function grow(m: bigint, tile: Tile, around: bigint, ban: bigint, n: number) {
+          tick();
+          if (seen.has(m) || !valid(m)) return;
+          seen.add(m);
+          if (anchors.every((a, i) => !(bit[a.cell] & m) || (m & targets[i]))) {
+            if (!all.has(m)) {
+              all.add(m);
+              anchors.forEach((a, i) => { if (bit[a.cell] & m) rows[i].push(m); });
+            }
+            return;
+          }
+          if (n + tile.size > max) return;
+          for (const c of cells) if (bit[c] & around & ~ban) for (const b of matching[c].get(tile.key) ?? []) {
+            if (!(b.m & ban)) grow(m | b.m, tile, around | b.around, ban | b.ban, n + tile.size);
+          }
+        }
+        for (const b of by[anchor.cell]) grow(b.m, b, b.around, b.ban, b.size);
+      }
+      if (search(0n)) break;
+    }
+  } catch (error) {
+    if (error !== cutoff) throw error;
+    return { aborted: true, nodes: Math.ceil(visits / 256), stage };
+  }
+  return { aborted: false, nodes: Math.ceil(visits / 256), stage };
 }
 
 /** A short first pass can prefer large components, marked components,
