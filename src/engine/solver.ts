@@ -5,6 +5,7 @@ import { selectiveRoot } from './rootDeductions.ts';
 import { dlcCover } from './dlcCover.ts';
 import { sectionTrees } from './sectionTrees.ts';
 import { replicaCaliperWitnesses } from './replicaCaliperWitnesses.ts';
+import { finalWitness } from './finalWitnesses.ts';
 import { affinityPaths } from './affinityPaths.ts';
 import { replicaPaths } from './replicaPaths.ts';
 import { anchorPaths } from './anchorPaths.ts';
@@ -151,9 +152,14 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
   // With one etched owner per region, full root probes can compare
   // remote compass reservations before committing to a local frontier.
   const ownerCompass = compass && engine.rules.some(r => r instanceof SectionedRule && r.hasSingletonOwners);
+  let seededFinal = false;
   if (!sectionBranch && dlc && !opts.prefer && nodeLimit >= 50_000) {
     const now = Date.now(), remaining = (deadlineMs ?? Infinity) - now;
     if (remaining >= 500) {
+      res.nodes += finalWitness(engine, start, deadlineMs ?? Infinity,
+        Math.min(12_000, Math.floor((nodeLimit - res.nodes) / 2)), remember);
+      if (res.solutions.length >= limit) return res;
+      seededFinal = res.solutions.length > 0;
       const has = (kind: string) => engine.puzzle.clues.some(c => c.type === kind);
       if (engine.grid.cells <= 128 && has('submatch') && has('anchor') && has('balloon') &&
           !has('sectioned') && !has('range') && !has('solitude')) {
@@ -166,7 +172,7 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
       }
     }
   }
-  if (!sectionBranch && dlc && !opts.prefer && nodeLimit >= 50_000 && start.unknownCount >= 12) {
+  if (!sectionBranch && dlc && !opts.prefer && nodeLimit >= 50_000 && !seededFinal && start.unknownCount >= 12) {
     const now = Date.now();
     const remaining = (deadlineMs ?? Infinity) - now;
     if (remaining >= 500) {

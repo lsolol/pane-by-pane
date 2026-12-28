@@ -290,7 +290,7 @@ function filterOverlaps(
       });
     }
     const bad = new Uint32Array(words),
-      blocked = new Uint32Array(words);
+      active = new Int32Array(words);
     for (const i of vertices.sort((a, b) => sizes[a] - sizes[b])) {
       tick();
       const options: number[] = [];
@@ -304,20 +304,27 @@ function filterOverlaps(
       }
       if (!options.length) return;
       if (options.length > 300) continue;
-      for (let k = 0; k < words; k++) bad[k] = live[k] & ~columns[i][k];
-      for (const j of options) {
-        tick();
-        blocked.fill(0);
-        each(masks[j], (c) => {
-          tick();
-          const col = columns[c];
-          for (let k = 0; k < words; k++) blocked[k] |= col[k];
-        });
-        let any = 0;
-        for (let k = 0; k < words; k++) any |= bad[k] &= blocked[k];
-        if (!any) break;
+
+      let len = 0;
+      for (let k = 0; k < words; k++) {
+        bad[k] = live[k] & ~columns[i][k];
+        if (bad[k]) active[len++] = k;
       }
-      for (let k = 0; k < words; k++) live[k] &= ~bad[k];
+      for (const j of options) {
+        if (!len) break;
+        tick();
+        const cols: Uint32Array[] = [];
+        each(masks[j], c => {tick(); cols.push(columns[c]);});
+        let next = 0;
+        for (let p = 0; p < len; p++) {
+          const k = active[p];
+          let mask = 0;
+          for (let q = 0; q < cols.length; q++) mask |= cols[q][k];
+          if ((bad[k] &= mask)) active[next++] = k;
+        }
+        len = next;
+      }
+      for (let p = 0; p < len; p++) live[active[p]] &= ~bad[active[p]];
     }
     let n = 0;
     for (let j = 0; j < masks.length; j++) if (live[j >>> 5] & (1 << (j & 31))) masks[n++] = masks[j];
