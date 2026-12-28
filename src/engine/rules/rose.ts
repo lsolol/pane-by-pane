@@ -162,6 +162,14 @@ export class RoseRule implements Rule {
         }
         if (this.twoShortPaths(state, root)) continue;
       }
+      // A non-shared root with two edge-disjoint short paths to each
+      // missing color cannot have a compulsory bridge. This skips work
+      // only; failure to find such paths still runs the complete DFS.
+      if (this.k === 2 && !neutral[id] && adj[id].length > 1) {
+        const root = compById[id]!;
+        if ((heldCache[id] & 1 || this.twoShortPaths(state, root, 1)) &&
+            (heldCache[id] & 2 || this.twoShortPaths(state, root, 2))) continue;
+      }
       if (!this.symbolBridges(state, compById[id]!, full & ~heldCache[id], out, failure)) return false;
     }
     return this.k !== 1 || this.solitudeOwners(state, heldCache, out);
@@ -178,16 +186,17 @@ export class RoseRule implements Rule {
     return this.narrowExit(state, this.heldCache, out, deadline, maxCandidates);
   }
 
-  private twoShortPaths(state: State, root: Comp): boolean {
+  private twoShortPaths(state: State, root: Comp, target = 1): boolean {
     const { grid: g, compOf, compById } = state;
+    const have = this.heldCache[root.id];
     let first = -1;
     for (const edge of this.adj[root.id]) {
       const v = compOf[g.edgeA[edge]] === root.id ? compOf[g.edgeB[edge]] : compOf[g.edgeA[edge]];
-      if (v === first || this.hasConflict(state, root, compById[v]!)) continue;
-      let found = !!this.heldCache[v];
+      if (v === first || (this.heldCache[v] & have) || this.hasConflict(state, root, compById[v]!)) continue;
+      let found = !!(this.heldCache[v] & target);
       if (!found) for (const next of this.adj[v]) {
         const w = compOf[g.edgeA[next]] === v ? compOf[g.edgeB[next]] : compOf[g.edgeA[next]];
-        if (this.heldCache[w] && !this.hasConflict(state, root, compById[w]!)) {
+        if ((this.heldCache[w] & target) && !(this.heldCache[w] & have) && !this.hasConflict(state, root, compById[w]!)) {
           found = true;
           break;
         }

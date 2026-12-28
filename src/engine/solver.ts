@@ -299,6 +299,26 @@ interface FrontierOrder {
 
 function frontierOrder(engine: Engine, compass: boolean): FrontierOrder | undefined {
   const has = (kind: string) => engine.puzzle.clues.some(c => c.type === kind);
+  // Keep connected section searches local to constrained pieces.
+  // These orders only select the next edge; they never remove a branch.
+  if (has('anchor') && has('rose') && has('crossbridge'))
+    return { degree: -1, size: 0, marks: -1, deficit: -2, fixed: -1, history: 3, columns: true, horizontal: 1 };
+  if (has('replicas') && has('crossbridge') && has('gemini'))
+    return { degree: 1, size: 0, marks: 2, smaller: -1, tight: -8, history: 0.05, columns: true, horizontal: 1 };
+  if (has('sectioned') && has('crossbridge') && !has('anchor'))
+    return { degree: 1, size: -3, marks: -1, deficit: -6, fixed: -5, tight: -8, smaller: -1, history: 0.05, reverseX: true, transition: 2 };
+  if (has('sectioned') && has('polyominoAffinity'))
+    return { size: 0, smaller: 3, marks: -1, columns: true, splitAbove: 14, horizontal: -1 };
+  if (has('sectioned') && has('watchtower') && has('difference'))
+    return { size: -3, marks: 2, fixed: -5, tight: -2, history: 0.25, reverseX: true, horizontal: -1 };
+  if (has('sectioned') && has('bricky') && has('loopy'))
+    return { degree: 1, size: -3, marks: -4, fixed: -5, tight: -2, history: 1, reverseX: true, reverseY: true, transition: -2, split: 'transition' };
+  if (has('sectioned') && has('areaNumber') && !has('submatch'))
+    return { degree: 1, size: -1, marks: -1, deficit: -2, smaller: -1, fixed: -1, transition: -2 };
+  if (has('anchor') && has('pristineRange') && has('submatch'))
+    return { size: -1, marks: -1, deficit: -2, fixed: -5, tight: 2, history: 0.25, columns: true, reverseY: true, transition: 2, split: true, horizontal: -1 };
+  if (has('boxy') && has('calipers') && has('replicas'))
+    return { size: -3, fixed: 2, tight: -8, reverseX: true, horizontal: 1, history: 0.25 };
   if (has('loopy') && has('bricky') && has('calipers'))
     return { size: 0, fixed: -1, tight: -8, smaller: -1, deficit: -2, columns: true, transition: 2, history: 3, splitAbove: 5 };
   if (has('etchedBoxy') && has('rose'))
@@ -328,6 +348,8 @@ function frontierOrder(engine: Engine, compass: boolean): FrontierOrder | undefi
     return engine.puzzle.clues.some(c => c.type === 'areaAffinity' && c.material === 'pristine')
       ? { degree: -1, size: 0, marks: -1, smaller: 3, columns: true, reverseX: true }
       : { degree: 1, size: 0, marks: -4, smaller: -1, split: true };
+  if (has('submatch') && engine.puzzle.clues.some(c => c.type === 'rose' && c.symbols.length >= 4 * c.symbolCount))
+    return { size: -3, fixed: 2, tight: -8, reverseX: true, horizontal: 1, history: 0.25 };
   if (has('submatch') && has('rose'))
     return { degree: 1, size: -3, marks: -4, deficit: -2, reverseX: true, reverseY: true, horizontal: -1 };
   if (has('anchor') && has('balance'))
@@ -390,7 +412,7 @@ function makeFrontier(engine: Engine, config: FrontierOrder) {
   };
 }
 
-type Sweep = 'corner' | 'exits' | 'bounds' | 'growth' | 'columns' | 'split' | 'separateCopies' | 'bridgeCopies';
+type Sweep = 'corner' | 'exits' | 'bounds' | 'growth' | 'columns' | 'split' | 'separateCopies';
 
 function sweepPolicy(engine: Engine, compass: boolean): Sweep | undefined {
   const clues = engine.puzzle.clues;
@@ -398,10 +420,8 @@ function sweepPolicy(engine: Engine, compass: boolean): Sweep | undefined {
   if (has('balance') && has('fenceShape') && clues.some(c => c.type === 'rose' && c.symbols.length === 2 * c.symbolCount)) return 'columns';
   if (has('areaAffinity') && has('watchtower')) return 'split';
   if (has('replicas') && has('sectioned')) return 'separateCopies';
-  if (has('replicas') && has('crossbridge') && has('gemini')) return 'bridgeCopies';
   if (has('sectioned') && has('polyominoAffinity') && has('balloon')) return 'growth';
   if (has('submatch') && has('pristineRange') && has('etchedRange') && has('calipers')) return 'bounds';
-  if (has('anchor') && has('rose') && has('crossbridge')) return 'bounds';
   if (compass && has('submatch')) return 'exits';
   const quota = clues.find(c => c.type === 'etchedPrecision');
   if (quota && quota.count <= 2 && (compass || has('anchor'))) {
@@ -411,7 +431,7 @@ function sweepPolicy(engine: Engine, compass: boolean): Sweep | undefined {
 
 function sweepEdge(state: State, sweep: Sweep, clues: Uint8Array): number {
   const g = state.grid;
-  if (sweep === 'split' || sweep === 'bridgeCopies') return chooseEdge(state, clues);
+  if (sweep === 'split') return chooseEdge(state, clues);
   if (sweep === 'corner') {
     const last = state.edge.lastIndexOf(0);
     let edge = last;

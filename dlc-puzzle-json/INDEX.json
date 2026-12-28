@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T03:46:45.910Z",
+  "generatedAt": "2026-12-28T08:12:01.736Z",
   "totalScreenshots": 804,
   "transcribed": 804,
   "missingCount": 0,
@@ -5349,8 +5349,8 @@
       "file": "FIN/FIN-003.json",
       "size": "12x12",
       "holes": 0,
-      "etched": 58,
-      "walls": 23,
+      "etched": 26,
+      "walls": 22,
       "clues": 27,
       "rules": [
         "pristineNonBoxy",
@@ -5384,7 +5384,7 @@
       "file": "FIN/FIN-005.json",
       "size": "14x14",
       "holes": 0,
-      "etched": 79,
+      "etched": 98,
       "walls": 77,
       "clues": 36,
       "rules": [
@@ -11050,7 +11050,7 @@
       "file": "SUB/SUB-051.json",
       "size": "12x12",
       "holes": 13,
-      "etched": 66,
+      "etched": 67,
       "walls": 6,
       "clues": 2,
       "rules": [
@@ -11149,7 +11149,7 @@
       "file": "SUB/SUB-057.json",
       "size": "14x14",
       "holes": 4,
-      "etched": 7,
+      "etched": 96,
       "walls": 0,
       "clues": 14,
       "rules": [
@@ -12105,7 +12105,7 @@
       "file": "TSQ/TSQ-057.json",
       "size": "9x9",
       "holes": 0,
-      "etched": 37,
+      "etched": 38,
       "walls": 4,
       "clues": 13,
       "rules": [

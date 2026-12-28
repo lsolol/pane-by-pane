@@ -290,3 +290,37 @@ test('Section catalogs with towers and balance preserve small-board partitions',
     clues: [{type: 'sectioned', count: 3}, {type:'balance',cell:0,lean:'pristine'}],
   });
 });
+
+test('Submatch and translated copies preserve exhaustive covers with and without bridges', () => {
+  for (const cornerBridges of [[], [{ a: 0, b: 4 }]]) {
+    for (const etched of [[0,2,4,6,8], [0,3,6], [0,1,3,4]]) {
+      const result = exhaustive({
+        width: 3, height: 3, etched, cornerBridges,
+        clues: [
+          { type: 'range', min: 1, max: 9 },
+          { type: 'submatch' },
+          { type: 'replicas', cell: 0, symbol: 0 },
+          { type: 'replicas', cell: 8, symbol: 0 },
+          { type: 'replicas', cell: 3, symbol: 1 },
+        ],
+      });
+      assert.equal(result.aborted, false);
+    }
+  }
+});
+
+test('Two-color Rose reachability preserves solutions across competing routes', () => {
+  for (const other of [1, 2, 4]) {
+    const puzzle: Puzzle = {
+      width: 3, height: 3, holes: [6],
+      clues: [{ type: 'rose', symbolCount: 2, symbols: [
+        { cell: 0, symbol: 0 }, { cell: 8, symbol: 0 },
+        { cell: other, symbol: 1 }, { cell: 7, symbol: 1 },
+      ] }],
+    };
+    const { engine, valid } = partitions(puzzle);
+    const result = solve(engine, { limit: valid.size + 1 });
+    assert.equal(result.aborted, false);
+    assert.deepEqual(new Set(result.solutions.map(partition)), valid);
+  }
+});

@@ -3170,6 +3170,9 @@ function propagateMaterialBoxy(rules: readonly Rule[], state: State, etched: Uin
   const g = state.grid;
   const hasExtra = !!(g.extraEdges?.length);
   for (const comp of state.comps.values()) {
+    // In a purely orthogonal component of one or two cells, each
+    // material section is already a singleton or a domino.
+    if (!hasExtra && comp.cells.length <= 2) continue;
     const secs = componentSections(g, comp.cells, etched);
     if (state.isClosed(comp)) {
       for (let i = 0; i < secs.length; i++) {

@@ -123,14 +123,15 @@ export function dlcCover(
   const useQuota = quota > 0 && hi > 8 && (numbers.length > 0 || has('balance') || has('compass'));
   // A small-region pass can supply witnesses on otherwise unbounded boards.
   // Only exhaustive catalogs can establish uniqueness or no solution.
-  const cap = 8;
+  const boundedSections = has('submatch') && has('range') && hi <= 9;
+  const cap = boundedSections ? 9 : 8;
   const largeSections = sections === 3 && has('areaAffinity') && has('anchor');
   const bySection =
     !pair &&
     hi > cap &&
     ((sections === 2 && (has('balance') || has('anchor') || towerSections)) ||
       (sections === 3 && (has('gemini') || has('submatch') || has('balance') || largeSections)));
-  if (!pair && !largeSections) end = Math.min(end, Date.now() + 1500);
+  if (!pair && !largeSections && !boundedSections) end = Math.min(end, Date.now() + 1500);
   if (!pair && !bySection && !useQuota && hi > cap && !has('match') && !has('sizeSeparation')) return;
   let partial = !pair && hi > cap;
   const etched = buildEtchedMask(g, engine.puzzle.etched ?? []);
@@ -160,10 +161,32 @@ export function dlcCover(
     // Charge batches of catalog work as well as individual DFS nodes.
     if ((work++ & 255) === 0 && (++result.nodes > nodeLimit || Date.now() >= end)) throw cutoff;
   }
+  // Equal section sizes are necessary before testing congruence. Reuse
+  // the membership stamp to avoid constructing shapes for rejected rows.
+  const visitedPart = new Int32Array(g.cells), part = new Int32Array(g.cells);
+  function equalParts(cells: number[]) {
+    let size = 0;
+    for (const seed of cells) {
+      if (visitedPart[seed] === stamp) continue;
+      part[0] = seed;
+      visitedPart[seed] = stamp;
+      let n = 1;
+      for (let j = 0; j < n; j++) for (const v of g.adj[part[j]]) {
+        if (inside[v] === stamp && etched[seed] === etched[v] && visitedPart[v] !== stamp) {
+          part[n++] = v;
+          visitedPart[v] = stamp;
+        }
+      }
+      if (cells.length % n || (size && size !== n)) return false;
+      size = n;
+    }
+    return true;
+  }
   function emit(cells: number[]) {
     stamp++;
     for (const i of cells) inside[i] = stamp;
     const n = cells.length;
+    if (boundedSections && !equalParts(cells)) return;
     if (match && g.activeCount % n) return;
     if (requireNumber && !numbers.some((c) => inside[c.cell] === stamp)) return;
     let key: string | undefined, symbol: number | undefined;
@@ -350,6 +373,27 @@ export function dlcCover(
         const keys = new Set(rows.map(row => row.key));
         if (keys.size === k) required.push(...keys);
       }
+    }
+    // A translated outline needs at least one placement at every
+    // occurrence of its letter. This remains a necessary condition
+    // when a single placement contains several occurrences.
+    if (symbols.size) {
+      const required = new Map<number, number>();
+      const support = new Map<number, Map<string, Set<number>>>();
+      for (const sym of symbols.values()) {
+        required.set(sym, (required.get(sym) ?? 0) + 1);
+        support.set(sym, new Map());
+      }
+      for (const row of rows) if (row.symbol !== undefined) {
+        const map = support.get(row.symbol)!;
+        const covered = map.get(row.translation!) ?? new Set<number>();
+        for (const i of row.cells) if (symbols.has(i)) covered.add(i);
+        map.set(row.translation!, covered);
+      }
+      let n = 0;
+      for (const row of rows) if (row.symbol === undefined ||
+          support.get(row.symbol)!.get(row.translation!)!.size === required.get(row.symbol)) rows[n++] = row;
+      rows.length = n;
     }
     const byCell: number[][] = Array.from({ length: g.cells }, () => []);
     rows.forEach((row, i) => {
