@@ -1,3 +1,5 @@
+import { symbolCells } from './rules/solitude.ts';
+import { touchesFrameSide } from './rules/dlc.ts';
 import { vertexCells } from './grid.ts';
 import { connected, cutoff, sectionRows } from './sectionCover.ts';
 import { verify, type Engine } from './engine.ts';
@@ -257,6 +259,32 @@ export function dlcCover(
       const order = comps.map(c => c.id);
       const darkCount = new Uint16Array(g.cells);
       const maxBySeed = new Uint16Array(g.cells).fill(Math.min(hi, cap));
+      let low = 1, high = g.cells;
+      for (const c of clues) if (c.type === 'range') {
+        low = Math.max(low, c.min ?? 1);
+        high = Math.min(high, c.max ?? g.cells);
+      }
+      const fixedRange = low === high && has('range') ? low : undefined;
+      const seeded = !pair && !bySection && !useQuota && fixedRange !== undefined &&
+        fixedRange <= cap && has('solitude');
+      const marked = new Uint8Array(g.cells), frameMask = new Uint8Array(g.cells);
+      const anchorMask = new Uint8Array(g.cells), balloonMask = new Uint8Array(g.cells);
+      if (seeded) {
+        for (const i of symbolCells(clues)) {
+          const id = state.compOf[i];
+          if (marked[id]) return result;
+          marked[id] = 1;
+        }
+        const sides = ['up', 'down', 'left', 'right'] as const;
+        for (const c of clues) if (c.type === 'anchor' || c.type === 'balloon') {
+          (c.type === 'anchor' ? anchorMask : balloonMask)[state.compOf[c.cell]] |= 1 << sides.indexOf(c.side);
+        }
+        for (const c of comps) for (const i of c.cells) for (let j = 0; j < sides.length; j++) {
+          if (touchesFrameSide(g, i, sides[j])) frameMask[c.id] |= 1 << j;
+        }
+        // connected excludes earlier seeds, so all legal rows start at their only mark.
+        order.sort((a, b) => marked[b] - marked[a]);
+      }
       if (useQuota) {
         // Each distinct number needs a separate region. Generate numbered
         // shapes first. A later seed cannot include an earlier seed, so the
@@ -306,8 +334,16 @@ export function dlcCover(
         (set) => {
           tick();
           const cells: number[] = [];
+          const seed = set[0];
+          let frame = 0;
+          if (seeded && !marked[seed]) return false;
           let max = maxBySeed[set[0]], dark = 0;
           for (const id of set) {
+            if (seeded) {
+              if (id !== seed && marked[id]) return false;
+              frame |= frameMask[id];
+              if (frame & balloonMask[seed]) return false;
+            }
             const c = state.compById[id]!;
             if (useQuota) {
               dark += darkCount[id];
@@ -316,6 +352,10 @@ export function dlcCover(
             max = Math.min(max, c.hi);
             cells.push(...c.cells);
             if (cells.length > max) return false;
+          }
+          if (seeded) {
+            if (cells.length === fixedRange && !(anchorMask[seed] & ~frame)) emit(cells);
+            return cells.length < Math.min(max, fixedRange);
           }
           if (!useQuota || dark === quota) emit(cells);
           return cells.length < max && (!useQuota || cells.length + quota - dark <= max);
@@ -395,6 +435,52 @@ export function dlcCover(
           support.get(row.symbol)!.get(row.translation!)!.size === required.get(row.symbol)) rows[n++] = row;
       rows.length = n;
     }
+    const indexed = !match && !mingle && !separate && !pairs.length && !symbols.size;
+    if (indexed && !partial && !requireNumber && rows.length > 0) {
+      // Every other cell must have a disjoint row in any completion.
+      // Keep each pass's domains immutable while compacting the row array.
+      const words = Math.ceil(g.cells / 32);
+      for (let pass = 0; pass < 8; pass++) {
+        const domains: number[][] = Array.from({ length: g.cells }, () => []);
+        const masks = new Uint32Array(rows.length * words), last = new Int32Array(g.cells);
+        for (let j = 0; j < rows.length; j++) {
+          tick();
+          const offset = j * words;
+          for (const i of rows[j].cells) {
+            domains[i].push(offset);
+            masks[offset + (i >>> 5)] |= 1 << (i & 31);
+          }
+        }
+        const order = [...g.active.keys()].filter(i => g.active[i] && domains[i].length <= 400)
+          .sort((a, b) => domains[a].length - domains[b].length);
+        function disjoint(x: number, y: number) {
+          for (let w = 0; w < words; w++) if ((masks[x+w] & masks[y+w]) !== 0) return false;
+          return true;
+        }
+        let kept = 0;
+        outer: for (let j = 0; j < rows.length; j++) {
+          tick();
+          const x = j * words;
+          for (const i of order) {
+            tick();
+            if ((masks[x + (i >>> 5)] & (1 << (i & 31))) !== 0) continue;
+            const list = domains[i];
+            if (list.length && disjoint(x, list[last[i]])) continue;
+            let k = 0;
+            while (k < list.length && !disjoint(x, list[k])) {
+              if ((k & 15) === 0) tick();
+              k++;
+            }
+            if (k === list.length) continue outer;
+            last[i] = k;
+          }
+          rows[kept++] = rows[j];
+        }
+        if (kept === rows.length) break;
+        rows.length = kept;
+        if (!kept) break;
+      }
+    }
     const byCell: number[][] = Array.from({ length: g.cells }, () => []);
     rows.forEach((row, i) => {
       for (const c of row.cells) byCell[c].push(i);
@@ -468,7 +554,6 @@ export function dlcCover(
     // For pure exact cover, keep live column sizes and undo only the
     // removals made in this branch. Mismatch keys are secondary columns
     // (at most one, never required). Other constraints use compatible().
-    const indexed = !match && !mingle && !separate && !pairs.length && !symbols.size;
     const sameKey = new Map<string, number[]>();
     if (indexed && mismatch) rows.forEach((row, i) => {
       const bucket = sameKey.get(row.key) ?? [];
@@ -489,7 +574,7 @@ export function dlcCover(
     const columns = new Map<string, number>();
     if (indexed) for (const key of required) {
       columns.set(key, byCell.length);
-      byCell.push(sameKey.get(key)!);
+      byCell.push(sameKey.get(key) ?? []);
     }
     const incidence = rows.map(row => columns.has(row.key) ? [...row.cells, columns.get(row.key)!] : row.cells);
     const counts = Int32Array.from(byCell, a => a.length);

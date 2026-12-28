@@ -3,6 +3,8 @@ import type { Deduction } from './rules/rule.ts';
 import { completeRegions } from './rules/regionOptions.ts';
 import { selectiveRoot } from './rootDeductions.ts';
 import { dlcCover } from './dlcCover.ts';
+import { sectionTrees } from './sectionTrees.ts';
+import { replicaCaliperWitnesses } from './replicaCaliperWitnesses.ts';
 import { affinityPaths } from './affinityPaths.ts';
 import { replicaPaths } from './replicaPaths.ts';
 import { anchorPaths } from './anchorPaths.ts';
@@ -56,7 +58,7 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
       const limit = opts.limit ?? 2;
       // Settle both roots before sharing the deadline. Parity alone can
       // refute a two-region case even when the contact case is expensive.
-      const branches: { engine: Engine; state: State }[] = [];
+      const branches: { engine: Engine; state: State; tight: boolean }[] = [];
       for (const count of [3, 2]) {
         const state = start.clone();
         const tight = count === 3 && contacts.length === 3 * (k - 1);
@@ -68,9 +70,9 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
           propagate: (s, out) => parity ? parity.propagate(s, out) : !tight || section.checkContactTrees(s, out, contacts),
           check: (_g, _labels, regions) => regions.length === count,
         }] };
-        if (propagate(branch, state)) branches.push({ engine: branch, state });
+        if (propagate(branch, state)) branches.push({ engine: branch, state, tight });
       }
-      for (const { engine: branch, state } of branches) {
+      for (const { engine: branch, state, tight } of branches) {
         // The counts partition the solution space, so witnesses from
         // different branches are distinct even under label renaming.
         // Reserve time for parity even if the contact-tree search stalls.
@@ -78,8 +80,17 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
         const now = Date.now();
         const deadlineMs = branch === branches[0].engine && branches.length === 2 && opts.deadlineMs !== undefined
           ? now + Math.floor((opts.deadlineMs - now) / 2) : opts.deadlineMs;
+        const remaining = (deadlineMs ?? Infinity) - now;
+        const budget = (opts.nodeLimit ?? 500_000) - result.nodes;
+        const seeds: Labels[] = [];
+        if (tight && !opts.prefer && remaining >= 200 && budget >= 1000) {
+          const route = sectionTrees(branch, state, contacts, k, now + Math.min(750, remaining / 2),
+            Math.min(12_000, Math.floor(budget / 2)));
+          result.nodes += route.nodes;
+          if (route.labels) seeds.push(route.labels);
+        }
         const part = searchFrom(branch, state, { ...opts, deadlineMs, limit: limit - result.solutions.length,
-          nodeLimit: (opts.nodeLimit ?? 500_000) - result.nodes }, true);
+          nodeLimit: (opts.nodeLimit ?? 500_000) - result.nodes }, true, seeds);
         result.nodes += part.nodes;
         result.solutions.push(...part.solutions);
         result.aborted ||= part.aborted;
@@ -92,7 +103,8 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
   return searchFrom(engine, start, opts, false);
 }
 
-function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBranch: boolean): SolveResult {
+function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBranch: boolean,
+  seedSolutions: Labels[] = []): SolveResult {
   const limit = opts.limit ?? 2;
   const nodeLimit = opts.nodeLimit ?? 500_000;
   const deadlineMs = opts.deadlineMs;
@@ -134,6 +146,8 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
       res.solutions.push(labels);
     }
   }
+  for (const labels of seedSolutions) remember(labels);
+  if (res.solutions.length >= limit) return res;
   // With one etched owner per region, full root probes can compare
   // remote compass reservations before committing to a local frontier.
   const ownerCompass = compass && engine.rules.some(r => r instanceof SectionedRule && r.hasSingletonOwners);
@@ -164,10 +178,14 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
         if (route.labels) remember(route.labels);
         if (res.solutions.length >= limit) return res;
       }
+      const witness = replicaCaliperWitnesses(engine, start, deadlineMs ?? Infinity, nodeLimit - res.nodes);
+      res.nodes += witness.nodes;
+      if (witness.labels) remember(witness.labels);
+      if (res.solutions.length >= limit) return res;
       const sweep = sweepPolicy(engine, compass);
       const config = !sweep && frontierOrder(engine, compass);
       if ((config || sweep) && clues) {
-        const frontierLimit = res.nodes + 20000;
+        const frontierLimit = Math.min(nodeLimit, res.nodes + 20000);
         const frontier = config ? makeFrontier(engine, config) : undefined;
         const stop = now + (config && config.history ? Math.min(4900, remaining * 0.98) : Math.min(ownerCompass ? 300 : 2400, remaining / 2));
         const splitFirst = sweep === 'columns' || sweep === 'split' || sweep === 'separateCopies';
@@ -193,6 +211,7 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
           // the clone and all its copy-on-write descendants are finished.
           pending.push({ state, edge: pivot, value: second }, { state: state.clone(), edge: pivot, value: first });
         }
+        if (pending.length && res.nodes >= nodeLimit) { res.aborted = true; return res; }
         if (!pending.length) return res;
       }
       const end = now + Math.min(3800, remaining * 0.78);
