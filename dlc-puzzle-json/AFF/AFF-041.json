@@ -125,10 +125,10 @@
             "shape": "0,0;1,0;2,0;1,1"
           },
           {
-            "type": "areaAffinity",
+            "type": "polyominoAffinity",
             "cell": 80,
             "material": "etched",
-            "value": 1
+            "shape": "0,0;0,1"
           },
           {
             "type": "areaAffinity",
@@ -140,7 +140,7 @@
             "type": "polyominoAffinity",
             "cell": 107,
             "material": "etched",
-            "shape": "1,0;1,1;0,2;1,2"
+            "shape": "2,0;2,1;0,2;1,2;2,2"
           },
           {
             "type": "polyominoAffinity",

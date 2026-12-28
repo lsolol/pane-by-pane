@@ -247,7 +247,7 @@ test('Routing witnesses satisfy the original rules without mutating the search r
   const { readFileSync } = await import('node:fs');
   const { replicaPaths } = await import('../src/engine/replicaPaths.ts');
   const { anchorPaths } = await import('../src/engine/anchorPaths.ts');
-  for (const id of ['REP-020', 'REP-070', 'ANC-015']) {
+  for (const id of ['REP-020', 'REP-070', 'ANC-015', 'ANC-046']) {
     const file = 'dlc-puzzle-json/' + id.split('-')[0] + '/' + id + '.json';
     const engine = createEngine(JSON.parse(readFileSync(file, 'utf8')).levels[0].puzzle);
     const root = initialState(engine)!;
@@ -258,4 +258,35 @@ test('Routing witnesses satisfy the original rules without mutating the search r
     assert.ok(result.labels && verify(engine, result.labels), id);
     assert.deepEqual(root.edge, before);
   }
+});
+
+test('Affinity routing verifies disjoint material placements and honors cutoffs', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { affinityPaths } = await import('../src/engine/affinityPaths.ts');
+  for (const id of ['AFF-026','AFF-041']) {
+    const file = 'dlc-puzzle-json/AFF/' + id + '.json';
+    const engine = createEngine(JSON.parse(readFileSync(file, 'utf8')).levels[0].puzzle);
+    const empty = affinityPaths(engine, Infinity, 0);
+    assert.equal(empty.labels, undefined);
+    assert.equal(empty.nodes, 0);
+    const result = affinityPaths(engine, Infinity, 500000);
+    assert.ok(result.labels && verify(engine,result.labels), id);
+  }
+});
+
+test('Section catalogs with towers and balance preserve small-board partitions', () => {
+  for (const count of [2, 3]) {
+    exhaustive({
+      width: 3, height: 3, etched: [0,2,4,6,8],
+      clues: [
+        { type: 'sectioned', count: 2 },
+        { type: 'rose', symbolCount: 1, symbols: [0, 4, 8].map(cell => ({cell, symbol: 0})) },
+        { type: 'watchtower', x: 1, y: 1, count },
+      ],
+    });
+  }
+  exhaustive({
+    width: 3, height: 3, etched: [1,3,5,7],
+    clues: [{type: 'sectioned', count: 3}, {type:'balance',cell:0,lean:'pristine'}],
+  });
 });

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T18:14:00.775Z",
+  "generatedAt": "2026-12-28T03:46:45.910Z",
   "totalScreenshots": 804,
   "transcribed": 804,
   "missingCount": 0,
@@ -1953,7 +1953,7 @@
       "file": "BAL/BAL-017.json",
       "size": "9x9",
       "holes": 0,
-      "etched": 15,
+      "etched": 16,
       "walls": 0,
       "clues": 20,
       "rules": [
@@ -5334,10 +5334,11 @@
       "holes": 0,
       "etched": 48,
       "walls": 8,
-      "clues": 16,
+      "clues": 21,
       "rules": [
         "balance",
-        "replicas"
+        "replicas",
+        "crossbridge"
       ],
       "officialDifficulty": 5,
       "warnings": []
@@ -9965,7 +9966,7 @@
       "file": "SEC/SEC-048.json",
       "size": "7x7",
       "holes": 3,
-      "etched": 18,
+      "etched": 26,
       "walls": 0,
       "clues": 7,
       "rules": [

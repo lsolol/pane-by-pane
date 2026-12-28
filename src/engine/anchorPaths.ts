@@ -1,3 +1,4 @@
+import { crossingRoutes } from './crossingRoutes.ts';
 import { verify, type Engine } from './engine.ts';
 import type { State } from './state.ts';
 import { WALL } from './state.ts';
@@ -25,6 +26,8 @@ export function anchorPaths(engine: Engine, state: State, end: number, budget: n
     !routePairs && clues.some((c) => !['anchor', 'solitude', 'crossbridge'].includes(c.type))
   )
     return { nodes: 0 };
+  const crossing = crossingRoutes(engine, end, budget);
+  if (crossing.labels) return crossing;
   const ids = state.compIds.slice(),
     rng = new Rng(4021);
   const adj = Array.from({ length: g.cells }, () => [] as number[]);
@@ -54,7 +57,7 @@ export function anchorPaths(engine: Engine, state: State, end: number, budget: n
     };
   });
   let found: Labels | undefined;
-  let work = 0;
+  let work = crossing.nodes;
   function allowed(id: number, color: number) {
     if (owners[id] && owners[id] !== color) return false;
     for (const v of incompatible[id]) if (owners[v] === color) return false;

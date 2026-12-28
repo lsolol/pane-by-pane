@@ -3,6 +3,7 @@ import type { Deduction } from './rules/rule.ts';
 import { completeRegions } from './rules/regionOptions.ts';
 import { selectiveRoot } from './rootDeductions.ts';
 import { dlcCover } from './dlcCover.ts';
+import { affinityPaths } from './affinityPaths.ts';
 import { replicaPaths } from './replicaPaths.ts';
 import { anchorPaths } from './anchorPaths.ts';
 import { buildEtchedMask } from './rules/dlc.ts';
@@ -86,11 +87,17 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
     if (remaining >= 500) {
       // Try a rule-directed order before the general search. Defer the
       // sibling until needed, so an early solution pays for one path only.
+      if (engine.puzzle.clues.some(c => c.type === 'polyominoAffinity')) {
+        const route = affinityPaths(engine, now + Math.min(3000, remaining * 0.65), nodeLimit - res.nodes);
+        res.nodes += route.nodes;
+        if (route.labels) remember(route.labels);
+        if (res.solutions.length >= limit) return res;
+      }
       const sweep = sweepPolicy(engine, compass);
       const config = !sweep && frontierOrder(engine, compass);
       if ((config || sweep) && clues) {
         const frontier = config ? makeFrontier(engine, config) : undefined;
-        const stop = now + (config && config.history ? Math.min(4200, remaining * 0.85) : Math.min(2400, remaining / 2));
+        const stop = now + (config && config.history ? Math.min(4900, remaining * 0.98) : Math.min(2400, remaining / 2));
         const splitFirst = sweep === 'columns' || sweep === 'split' || sweep === 'separateCopies';
 
         type Trial = { state: State; edge: number; value: typeof JOIN | typeof WALL };
@@ -108,7 +115,7 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
             continue;
           }
           const pivot = frontier ? frontier.edge(state) : sweepEdge(state, sweep!, clues);
-          const first = (frontier ? frontier.split(pivot) : splitFirst) ? WALL : JOIN;
+          const first = (frontier ? frontier.split(state, pivot) : splitFirst) ? WALL : JOIN;
           const second = first === WALL ? JOIN : WALL;
           // Process the clone first. The original stays untouched until
           // the clone and all its copy-on-write descendants are finished.
@@ -131,7 +138,7 @@ export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveRe
           if (route.labels) remember(route.labels);
           if (res.solutions.length >= limit) return res;
         }
-        const path = res.solutions.length ? { nodes: 0, labels: undefined } : anchorPaths(engine, start, Math.min(end, Date.now() + 900), nodeLimit - res.nodes);
+        const path = res.solutions.length ? { nodes: 0, labels: undefined } : anchorPaths(engine, start, Math.min(end, Date.now() + (sparseAnchors && engine.grid.extraEdges?.length ? 2600 : 900)), nodeLimit - res.nodes);
         res.nodes += path.nodes;
         if (path.labels) remember(path.labels);
         if (res.solutions.length >= limit) return res;
@@ -287,19 +294,26 @@ interface FrontierOrder {
   horizontal?: number;
   transition?: number;
   split?: boolean | 'transition';
+  splitAbove?: number;
 }
 
 function frontierOrder(engine: Engine, compass: boolean): FrontierOrder | undefined {
   const has = (kind: string) => engine.puzzle.clues.some(c => c.type === kind);
+  if (has('loopy') && has('bricky') && has('calipers'))
+    return { size: 0, fixed: -1, tight: -8, smaller: -1, deficit: -2, columns: true, transition: 2, history: 3, splitAbove: 5 };
   if (has('etchedBoxy') && has('rose'))
-    return { degree: 1, size: 0, smaller: -1, reverseY: true, transition: 2, history: 3 };
+    return { degree: 1, size: -3, deficit: -2, tight: -2, columns: true, reverseX: true, reverseY: true, transition: -2, history: 3, horizontal: 1 };
+  if (has('balance') && has('replicas') && has('crossbridge'))
+    return { degree: 1, size: -1, marks: -1, fixed: -5, deficit: -2, smaller: 3, columns: true, reverseX: true, reverseY: true, horizontal: -1, history: 3 };
   if (has('replicas') && has('meticulous') && has('calipers'))
     return { size: 1, marks: -4, fixed: -1, columns: true, reverseX: true, reverseY: true, history: 0.25 };
   if (has('submatch') && has('solitude') && has('areaNumber'))
     return { degree: 1, size: -3, marks: -4, columns: true, reverseX: true, transition: 2, horizontal: -1 };
   if (has('areaAffinity') && has('calipers') && !has('sectioned'))
     return { size: 1, columns: true, transition: -2 };
-  if (has('balance') && has('rose') && !has('fenceShape'))
+  if (has('balance') && has('fenceShape') && has('rose'))
+    return { size: 0, tight: -2, smaller: 1, deficit: -2, columns: true, reverseX: true, reverseY: true, transition: 2, split: true, horizontal: -1 };
+  if (has('balance') && has('rose'))
     return { degree: 1, size: 0, marks: -1, reverseY: true, transition: 2, split: true };
   if (has('balloon') && has('anchor') && has('etchedPrecision'))
     return { degree: 1, size: 0, marks: -1, deficit: -6, tight: -8, columns: true, reverseX: true, reverseY: true, transition: -2 };
@@ -351,7 +365,9 @@ function makeFrontier(engine: Engine, config: FrontierOrder) {
   });
   return {
     history,
-    split: (i: number) => config.split === 'transition' ? crosses(i) :
+    split: (state: State, i: number) => config.splitAbove !== undefined
+      ? state.comp(g.edgeA[i]).cells.length + state.comp(g.edgeB[i]).cells.length > config.splitAbove
+      : config.split === 'transition' ? crosses(i) :
       !!config.split,
     edge(state: State) {
       for (const c of state.comps.values()) {
@@ -379,7 +395,7 @@ type Sweep = 'corner' | 'exits' | 'bounds' | 'growth' | 'columns' | 'split' | 's
 function sweepPolicy(engine: Engine, compass: boolean): Sweep | undefined {
   const clues = engine.puzzle.clues;
   const has = (kind: string) => clues.some(c => c.type === kind);
-  if (has('balance') && has('fenceShape') && has('rose')) return 'columns';
+  if (has('balance') && has('fenceShape') && clues.some(c => c.type === 'rose' && c.symbols.length === 2 * c.symbolCount)) return 'columns';
   if (has('areaAffinity') && has('watchtower')) return 'split';
   if (has('replicas') && has('sectioned')) return 'separateCopies';
   if (has('replicas') && has('crossbridge') && has('gemini')) return 'bridgeCopies';

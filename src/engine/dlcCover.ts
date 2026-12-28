@@ -1,3 +1,4 @@
+import { vertexCells } from './grid.ts';
 import { connected, cutoff, sectionRows } from './sectionCover.ts';
 import { verify, type Engine } from './engine.ts';
 import { regionKey } from './shape.ts';
@@ -106,8 +107,10 @@ export function dlcCover(
   const clues = engine.puzzle.clues;
   const has = (type: (typeof clues)[number]['type']) => clues.some((c) => c.type === type);
   // Vertex constraints have stronger propagation in the edge search.
-  if (has('bricky') || has('watchtower') || has('loopy') || has('inequality')) return;
+  if (has('bricky') || has('loopy') || has('inequality')) return;
   const sections = clues.find((c) => c.type === 'sectioned')?.count;
+  const towerSections = sections === 2 && has('rose') && has('watchtower');
+  if (has('watchtower') && !towerSections) return;
   const pair = sections === 2 && has('submatch') && !g.extraEdges?.length;
   const comps = Array.from(state.comps.values());
   // Etched and pristine cells partition each region.
@@ -125,8 +128,8 @@ export function dlcCover(
   const bySection =
     !pair &&
     hi > cap &&
-    ((sections === 2 && (has('balance') || has('anchor'))) ||
-      (sections === 3 && (has('gemini') || has('submatch') || largeSections)));
+    ((sections === 2 && (has('balance') || has('anchor') || towerSections)) ||
+      (sections === 3 && (has('gemini') || has('submatch') || has('balance') || largeSections)));
   if (!pair && !largeSections) end = Math.min(end, Date.now() + 1500);
   if (!pair && !bySection && !useQuota && hi > cap && !has('match') && !has('sizeSeparation')) return;
   let partial = !pair && hi > cap;
@@ -198,18 +201,34 @@ export function dlcCover(
   const result: SolveResult = { solutions: [], aborted: false, nodes: 0 };
   try {
     if (pair) paired(state, etched, tick, emit);
-    else if (bySection)
+    else if (bySection) {
+      const maxPart = largeSections || (sections === 2 && has('anchor')) ? 18 : towerSections ? 14 : cap;
+      // Every section lies in one connected same-material component.
+      // Include all possible bridge connections when checking this cap.
+      const seen = new Uint8Array(g.cells);
+      partial = false;
+      for (let i = 0; i < g.cells; i++) if (g.active[i] && !seen[i]) {
+        const queue = [i];
+        seen[i] = 1;
+        for (const u of queue) for (const v of g.adj[u]) {
+          if (!seen[v] && etched[v] === etched[u]) {
+            seen[v] = 1;
+            queue.push(v);
+          }
+        }
+        if (queue.length > maxPart) { partial = true; break; }
+      }
       sectionRows(
         engine,
         state,
         etched,
         sections,
         has('submatch'),
-        largeSections || (sections === 2 && has('anchor')) ? 18 : cap,
+        maxPart,
         tick,
         emit
       );
-    else {
+    } else {
       const available = new Uint8Array(g.cells);
       const adj: number[][] = Array.from({ length: g.cells }, () => []);
       const order = comps.map(c => c.id);
@@ -447,8 +466,32 @@ export function dlcCover(
         for (const c of incidence[i]) counts[c]++;
       }
     }
+    const towers = clues.filter(c => c.type === 'watchtower').map(c => ({
+      count: c.count,
+      cells: vertexCells(g, c.x, c.y).filter(i => i >= 0),
+    }));
+    // Rows already on the path are complete regions. A tower still
+    // touching uncovered cells needs at least one more region, and at
+    // most one per uncovered cell.
+    function towersFit() {
+      for (const {cells, count} of towers) {
+        let missing = 0, used = 0;
+        for (let j = 0; j < cells.length; j++) {
+          const id = labels[cells[j]];
+          if (id < 0) missing++;
+          else {
+            let first = true;
+            for (let k = 0; k < j; k++) if (labels[cells[k]] === id) first = false;
+            if (first) used++;
+          }
+        }
+        if (used + Number(missing > 0) > count || used + missing < count) return false;
+      }
+      return true;
+    }
     function search(left: number): boolean {
       if (++result.nodes > nodeLimit || Date.now() >= end) throw cutoff;
+      if (towers.length && !towersFit()) return false;
       if (!left) {
         if (verify(engine, labels)) {
           // Preserve State.labels() numbering, independent of pivot order.
