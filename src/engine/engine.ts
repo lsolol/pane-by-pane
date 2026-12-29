@@ -1,4 +1,4 @@
-import { makeGrid, vertexCells, type Grid } from './grid.ts';
+import { puzzleGrid, type Grid } from './grid.ts';
 import { buildRules, type Deduction, type Rule } from './rules/index.ts';
 import { State, UNKNOWN } from './state.ts';
 import { regionOptions } from './rules/regionOptions.ts';
@@ -14,22 +14,7 @@ export interface Engine {
 }
 
 export function createEngine(puzzle: Puzzle, cachedGrid?: Grid, skipValidate = false): Engine {
-  let grid = cachedGrid;
-  if (!grid) {
-    const base = makeGrid(puzzle.width, puzzle.height, puzzle.holes ?? []);
-    const extras: [number, number][] = [];
-    for (const cb of puzzle.cornerBridges ?? []) {
-      extras.push([cb.a, cb.b]);
-    }
-    for (const c of puzzle.clues) {
-      if (c.type === 'crossbridge') {
-        const [nw, ne, sw, se] = vertexCells(base, c.x, c.y);
-        if (nw >= 0 && se >= 0) extras.push([nw, se]);
-        if (ne >= 0 && sw >= 0) extras.push([ne, sw]);
-      }
-    }
-    grid = extras.length ? makeGrid(puzzle.width, puzzle.height, puzzle.holes ?? [], extras) : base;
-  }
+  const grid = cachedGrid ?? puzzleGrid(puzzle);
   if (!skipValidate) validate(puzzle, grid);
   return { puzzle, grid, rules: buildRules(puzzle, grid) };
 }
@@ -80,7 +65,24 @@ export interface Step {
   edges: number;
 }
 
+export interface DifficultyTelemetry {
+  direct?: [area: number, components: number];
+  look?: [area: number, components: number];
+  width: number;
+  cases: number;
+}
+
+/** Only record new marks accepted on the root proof. */
+export function recordDifficulty(t: DifficultyTelemetry, d: Deduction): void {
+  if (d.table) for (const width of d.table.widths) t.width = Math.max(t.width, width);
+  t.width = Math.max(t.width, d.tableMaxWidth ?? 0);
+  t.cases = Math.max(t.cases, d.outline?.count ?? 0, d.areaCases?.length ?? 0,
+    d.table?.survivors ?? 0, d.tableSurvivors ?? 0,
+    d.technique === 'bifurcation' || d.technique === 'both-ways' ? 2 : 0);
+}
+
 export interface PropagateOptions {
+  telemetry?: DifficultyTelemetry;
   failure?: { rule?: string; cell?: number };
   /** Apply only the lowest available tier per round and record each round. */
   stepwise?: boolean;
@@ -128,6 +130,7 @@ function apply(state: State, ds: Deduction[], opts: PropagateOptions): boolean {
     if (!state.setEdge(d.edge, d.value)) return false;
     edges++;
     if (recordSteps) {
+      if (opts.telemetry) recordDifficulty(opts.telemetry, d);
       techniques ??= {};
       techniques[d.technique] = (techniques[d.technique] ?? 0) + 1;
       if (!opts.stepwise && d.tier > maxTier) maxTier = d.tier;

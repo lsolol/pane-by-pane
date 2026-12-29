@@ -1,5 +1,5 @@
-import { ruleConflict, type GenerateOptions } from '../engine/generator/generate.ts';
-import type { RuleKind } from '../engine/types.ts';
+import { autoDimensions, ruleConflict, type GenerateOptions } from '../engine/generator/generate.ts';
+import { DLC_RULE_KINDS, type RuleKind } from '../engine/types.ts';
 
 /** All base-game rule kinds supported by the interactive puzzle generator. */
 export const RANDOM_GENERATOR_RULES: readonly RuleKind[] = [
@@ -27,22 +27,7 @@ export const RANDOM_GENERATOR_RULES: readonly RuleKind[] = [
 ];
 
 /** Lunar Lights DLC rule kinds supported by the interactive puzzle generator. */
-export const DLC_GENERATOR_RULES: readonly RuleKind[] = [
-  'replicas',
-  'calipers',
-  'anchor',
-  'balloon',
-  'balance',
-  'sectioned',
-  'submatch',
-  'areaAffinity',
-  'polyominoAffinity',
-  'etchedPrecision',
-  'meticulous',
-  'crossbridge',
-  'etchedBoxy',
-  'etchedNonBoxy',
-];
+export const DLC_GENERATOR_RULES: readonly RuleKind[] = DLC_RULE_KINDS;
 
 const dlcFallback: readonly (readonly RuleKind[])[] = [
   ['areaNumber', 'anchor'], ['areaNumber', 'balance'], ['areaNumber', 'sectioned'],
@@ -55,6 +40,8 @@ const dlcFamilies: readonly (readonly RuleKind[])[] = [
   ['areaNumber', 'calipers'], ['areaNumber', 'balloon'], ['areaNumber', 'areaAffinity'],
   ['areaNumber', 'etchedPrecision'], ['areaNumber', 'etchedBoxy'], ['areaNumber', 'etchedNonBoxy'],
   ['areaNumber', 'polyominoAffinity'], ['areaNumber', 'submatch'],
+  ['areaNumber', 'etchedRange'], ['areaNumber', 'pristineRange'],
+  ['areaNumber', 'pristineBoxy'], ['areaNumber', 'pristineNonBoxy'], ['areaNumber', 'crossbridge'],
   ['areaNumber', 'replicas'], ['areaNumber', 'replicas', 'meticulous'],
 ];
 const dlcMediumFamilies: readonly (readonly RuleKind[])[] = [
@@ -66,6 +53,41 @@ const dlcLargeFamilies: readonly (readonly RuleKind[])[] = [
   ['polyomino', 'sectioned'], ['polyomino', 'anchor'], ['polyomino', 'balloon'], ['polyomino', 'calipers'],
   ['polyomino', 'etchedBoxy'], ['polyomino', 'etchedNonBoxy'], ['polyomino', 'replicas'],
 ];
+
+// Keep retries separate from the shuffle bag. These are generation
+// preferences only. Every returned board still receives the same rating.
+const autoFamilies: Record<number, readonly (readonly RuleKind[])[]> = {
+  1: ['anchor', 'balloon', 'balance', 'sectioned', 'etchedRange', 'pristineBoxy',
+      'areaAffinity', 'crossbridge'].map(rule => ['areaNumber', 'watchtower', rule as RuleKind]),
+  2: dlcFamilies,
+  3: dlcFamilies,
+  4: [
+    ['polyomino', 'areaAffinity'], ['polyomino', 'etchedRange'], ['polyomino', 'pristineRange'],
+    ['polyomino', 'etchedBoxy'], ['polyomino', 'pristineBoxy'], ['polyomino', 'polyominoAffinity'],
+    ['polyomino', 'bricky', 'etchedNonBoxy'], ['polyomino', 'bricky', 'pristineNonBoxy'],
+    ['polyomino', 'bricky', 'balance'], ['polyomino', 'replicas', 'meticulous'],
+  ],
+  5: [
+    ['polyomino', 'etchedRange'], ['polyomino', 'pristineRange'], ['polyomino', 'balance'],
+    ['polyomino', 'areaAffinity'], ['polyomino', 'polyominoAffinity'], ['polyomino', 'etchedBoxy'],
+    ['polyomino', 'pristineBoxy'], ['polyomino', 'pristineNonBoxy'], ['polyomino', 'etchedNonBoxy'],
+    ['polyomino', 'bricky', 'balance'], ['polyomino', 'sizeSeparation', 'etchedRange'],
+  ],
+  6: [
+    ['polyomino', 'balance'], ['polyomino', 'areaAffinity'], ['polyomino', 'polyominoAffinity'],
+    ['polyomino', 'etchedBoxy'], ['polyomino', 'pristineBoxy'], ['polyomino', 'pristineRange'],
+    ['polyomino', 'etchedRange'], ['polyomino', 'bricky', 'balance'],
+    ['polyomino', 'bricky', 'etchedBoxy'], ['polyomino', 'bricky', 'pristineBoxy'],
+  ],
+  7: [
+    ['polyomino', 'bricky', 'pristineNonBoxy'], ['polyomino', 'bricky', 'etchedNonBoxy'],
+    ['polyomino', 'bricky', 'etchedRange'], ['polyomino', 'bricky', 'calipers'],
+    ['polyomino', 'pristineNonBoxy'], ['polyomino', 'etchedNonBoxy'],
+    ['polyomino', 'bricky', 'polyominoAffinity'], ['polyomino', 'replicas'],
+    ['polyomino', 'balance'], ['polyomino', 'areaAffinity'], ['polyomino', 'crossbridge'],
+    ['polyomino', 'etchedBoxy'], ['polyomino', 'pristineBoxy'], ['polyomino', 'pristineRange'],
+  ],
+};
 
 /** Build True Random generation options for Lunar Lights DLC rules. */
 export function buildDlcRandomOptions(
@@ -79,30 +101,51 @@ export function buildDlcRandomOptions(
   const b = Math.min(7, Math.max(1, Math.round(stars[1])));
   const lo = Math.min(a, b);
   const hi = Math.max(a, b);
+  // Auto can change dimensions to reach a star band. Explicit size
+  // selections still use the player's original limits.
+  const target = randInt(rand, lo, hi);
+  if (size === 'auto') {
+    const choices = autoFamilies[target];
+    const pick = cycle && !lastRetry ? cycle.draw('dlc/auto/' + target, choices.length, rand)
+      : randInt(rand, 0, choices.length-1);
+    // A fixed final draw would dominate the actual winners whenever
+    // the first family has an expensive tiling. Keep retries diverse.
+    const rules: RuleKind[] = [...choices[pick]];
+    return { ...autoDimensions(target, rules, rand), autoDimensions: true, rules, stars: [lo, hi],
+      ...(lo < hi ? { preferStar: target } : {}), walls: target >= 3, mask: 'rect',
+      attempts: 120, maxMs: target === 7 ? 12000 : 8000 };
+  }
   const side = Number(size);
-  const band = Number.isInteger(side) && side >= 4 && side <= 20 ? [side, side] as const
-    : size === 'medium' || size === 'small' || size === 'large' ? bands[size] : [4, 6] as const;
-  const isLarge = size === 'large' || (Number.isInteger(side) && side >= 10);
-  const isMedium = !isLarge && (size === 'medium' || (Number.isInteger(side) && side >= 7));
-  const max = size === 'medium' ? (lo >= 6 ? 8 : 9) : size === 'large' ? 13 : band[1];
-  const width = randInt(rand, band[0], max);
-  const height = randInt(rand, Math.max(band[0], width - 1), Math.min(max, width + 1));
+  const exact = Number.isInteger(side) && side >= 4 && side <= 20;
+  const band = exact ? [side, side] as const
+    : size === 'medium' || size === 'small' || size === 'large' ? bands[size] : bands.small;
+  const [min, max] = exact ? band
+    : size === 'medium' ? (target >= 7 ? [10, 11] : target === 6 ? [9, 11] : target === 5 ? [8, 10] : [7, 9])
+    : size === 'large' ? (target >= 7 ? [14, 17] : target === 6 ? [12, 16] : [12, 13])
+    : band;
+  const width = randInt(rand, min, max);
+  const height = randInt(rand, Math.max(min, width - 1), Math.min(max, width + 1));
+  const isLarge = size === 'large' || (exact && width >= 10);
+  const isMedium = !isLarge && (size === 'medium' || (exact && width >= 7));
   const families = lastRetry
     ? (isLarge || isMedium ? dlcLargeFallback : dlcFallback)
     : (isLarge ? dlcLargeFamilies : isMedium ? dlcMediumFamilies : dlcFamilies);
   const index = cycle && !lastRetry
-    ? cycle.draw('dlc/' + size + '/' + lo + '-' + hi, families.length, rand)
+    ? cycle.draw('dlc/' + size + '/' + families.length + '/' + lo + '-' + hi, families.length, rand)
     : randInt(rand, 0, families.length - 1);
   const rules = [...families[index]];
   return {
     width,
     height,
+    autoDimensions: !exact,
+    ...(exact ? {} : { dimensionBounds: band }),
+    ...(lo < hi ? { preferStar: target } : {}),
     rules,
     stars: [lo, hi],
     mask: 'rect',
     walls: isLarge || isMedium,
     attempts: 120,
-    maxMs: isLarge ? 12_000 : 8_000,
+    maxMs: isLarge || target >= 7 ? 12_000 : 8_000,
   };
 }
 
@@ -163,9 +206,9 @@ const compact: readonly Family[] = [
 const wide: readonly Family[] = [
   [['loopy', 'range'], ['loopy', 'nonBoxy', 'range'], ['loopy', 'mingle', 'range']],
   [['loopy', 'bricky', 'range']],
-  [['polyomino']],
-  [['rose', 'range']],
-  [['areaNumber'], ['compass']],
+  [['polyomino'], ['polyomino', 'range', 'inequality'], ['polyomino', 'range', 'difference']],
+  [['rose', 'range'], ['fenceShape', 'range']],
+  [['areaNumber'], ['compass'], ['areaNumber', 'watchtower']],
 ];
 
 /** Session-local shuffle bags. Retries do not consume the next requested draw. */
@@ -182,35 +225,47 @@ export class RandomRuleCycle {
   }
 }
 
-function hardOptions(lo: number, hi: number, size: RandomSize, band: readonly [number, number] | undefined,
-  rand: () => number, retry: boolean, cycle?: RandomRuleCycle): GenerateOptions {
+function hardOptions(lo: number, hi: number, target: number, size: RandomSize, band: readonly [number, number] | undefined,
+  exact: boolean, rand: () => number, retry: boolean, cycle?: RandomRuleCycle): GenerateOptions {
   const large = !!band && band[0] >= 10;
   const families = large ? wide : compact;
   const index = cycle && !retry ? cycle.draw(size + '/' + lo + '-' + hi, families.length, rand)
     : randInt(rand, 0, families.length - 1);
   const family = families[index];
+  const largeRetry: readonly RuleKind[][] = [
+    ['polyomino'], ['areaNumber', 'watchtower'], ['fenceShape', 'range'], ['rose', 'range'],
+  ];
+  const retryFamilies: readonly RuleKind[][] = target === 7
+    ? [['rose', 'range'], ['fenceShape', 'range'], ['polyomino', 'range', 'inequality'], ['mismatch', 'range']]
+    : [['polyomino'], ['areaNumber', 'bricky'], ['fenceShape', 'range'], ['polyomino', 'range']];
   const rules: RuleKind[] = retry
-    ? large ? ['polyomino'] : lo === 7 ? ['rose', 'range'] : hi === 6 ? ['polyomino'] : ['polyomino', 'range']
+    ? large ? [...largeRetry[randInt(rand, 0, largeRetry.length - 1)]] : [...retryFamilies[randInt(rand, 0, retryFamilies.length - 1)]]
     : [...family[randInt(rand, 0, family.length - 1)]];
   // Prefer compact boards for costly placement searches. Exact dimensions
   // always win, including 4×4 where Loopy has little space for an island.
-  const min = large ? band[0] : band ? Math.min(band[1], Math.max(6, band[0])) : 6;
-  const max = large ? band[1] : band ? Math.max(min, Math.min(8, band[1])) : 7;
+  const min = exact ? band![0]
+    : large ? (target >= 7 ? 14 : band![0])
+    : size === 'medium' ? (target >= 7 ? 10 : target === 6 ? 9 : 8)
+    : band ? Math.min(band[1], Math.max(6, band[0])) : 6;
+  const max = exact ? band![1]
+    : large ? (target >= 7 ? 18 : 17)
+    : size === 'medium' ? band![1]
+    : band ? Math.max(min, Math.min(8, band[1])) : 7;
   let width = randInt(rand, min, max);
   let height = randInt(rand, Math.max(min, width - 2), Math.min(max, width + 2));
-  if (rules.includes('boxy') && rules.includes('mismatch') && (!band || band[0] <= 6)) {
-    width = Math.min(width, 6);
-    height = Math.min(height, 6);
-  }
+  if (!band) ({ width, height } = autoDimensions(target, rules, rand));
   if (Math.min(width, height) < 5 && rules.includes('loopy')) rules.splice(0, rules.length, 'fenceShape', 'range');
   return {
-    width, height, rules, stars: [lo, hi],
+    width, height, autoDimensions: !exact,
+    ...(band && !exact ? { dimensionBounds: band } : {}),
+    ...(lo < hi ? { preferStar: target } : {}),
+    rules, stars: [lo, hi],
     // A wider choice of rectangle factors leaves more placements to compare.
     ...(rules.includes('boxy') ? { minSize: 2, maxSize: Math.max(6, Math.min(8, Math.max(width, height) + 1)) } : {}),
     mask: rules.includes('match') ? 'symmetric' : 'rect',
-    walls: large && rules.length === 1,
+    walls: !band || (large && !rules.includes('loopy')) || size === 'medium',
     roseSymbols: rules.includes('rose') ? 3 : 2,
-    attempts: 120, maxMs: large ? 12_000 : 8_000,
+    attempts: 120, maxMs: large || target >= 7 ? 12_000 : 8_000,
   };
 }
 
@@ -226,17 +281,22 @@ export function buildTrueRandomOptions(
   const b = Math.min(7, Math.max(1, Math.round(stars[1])));
   const lo = Math.min(a, b);
   const hi = Math.max(a, b);
+  const target = randInt(rand, lo, hi);
   const side = Number(size);
-  const band = Number.isInteger(side) && side >= 4 && side <= 20 ? [side, side] as const
+  const exact = Number.isInteger(side) && side >= 4 && side <= 20;
+  const band = exact ? [side, side] as const
     : size === 'medium' || size === 'small' || size === 'large' ? bands[size] : undefined;
-  if (lo >= 6) return hardOptions(lo, hi, size, band, rand, lastRetry, cycle);
+  if (lo >= 6 || target >= 6 || (!band && lo === 5)) return hardOptions(lo, hi, target, size, band, exact, rand, lastRetry, cycle);
   if (band && band[0] >= 10) {
-    const width = randInt(rand, band[0], band[1]);
-    const height = randInt(rand, Math.max(band[0], width - 2), Math.min(band[1], width + 2));
+    const hiSide = exact ? band[1] : Math.min(band[1], 16);
+    const width = randInt(rand, band[0], hiSide);
+    const height = randInt(rand, Math.max(band[0], width - 2), Math.min(hiSide, width + 2));
     const pool: RuleKind[] = hi <= 3 ? ['fenceShape', 'areaNumber'] :
       ['polyomino', 'rose', 'compass'];
     const first = lastRetry ? 'rose' : pool[randInt(rand, 0, pool.length - 1)];
-    return { width, height, rules: first === 'rose' ? ['rose', 'range'] : [first],
+    return { width, height, autoDimensions: !exact, ...(exact ? {} : { dimensionBounds: band }),
+      ...(lo < hi ? { preferStar: target } : {}),
+      rules: first === 'rose' ? ['rose', 'range'] : [first],
       stars: [lo, hi], mask: 'rect', walls: first !== 'rose',
       roseSymbols: 3, attempts: 120, maxMs: 12_000 };
   }
@@ -273,7 +333,8 @@ export function buildTrueRandomOptions(
       [['compass', 'solitude'], ['polyomino', 'range']], [['polyomino'], ['areaNumber']],
     ];
     const rules = choices[lo][randInt(rand, 0, 1)];
-    return { width, height, rules, stars: [lo, hi], mask: 'rect', walls: hi <= 3,
+    if (!band) ({ width, height } = autoDimensions(randInt(rand, lo, hi), rules, rand));
+    return { width, height, autoDimensions: !band, rules, stars: [lo, hi], mask: 'rect', walls: hi <= 3,
       roseSymbols: 2, attempts: 120, maxMs: 8_000 };
   }
 
@@ -332,11 +393,7 @@ export function buildTrueRandomOptions(
     rules.push('areaNumber', 'delta');
   }
 
-  // Clamp dimensions if a shape-exhaustive rule was selected.
-  if (rules.includes('mismatch') || rules.includes('match')) {
-    width = Math.min(width, 7);
-    height = Math.min(height, 7);
-  }
+  if (!band) ({ width, height } = autoDimensions(randInt(rand, lo, hi), rules, rand));
   if (rules.includes('loopy') && band?.[1] !== 4) {
     width = Math.max(width, 5);
     height = Math.max(height, 5);
@@ -352,6 +409,9 @@ export function buildTrueRandomOptions(
     height,
     rules,
     stars: [lo, hi],
+    autoDimensions: !exact,
+    ...(band && !exact ? { dimensionBounds: band } : {}),
+    ...(lo < hi ? { preferStar: target } : {}),
     seed: undefined,
     mask,
     walls,

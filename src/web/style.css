@@ -2501,3 +2501,21 @@ button.color-swatch.color-swatch-auto.active {
   #top #actions button.icon span { display: none; }
   #top #actions button.icon { width: 44px; }
 }
+
+.tip-glass-canvas { display: block; width: 32px; height: 32px; pointer-events: none; }
+.tip-cell > .tip-glass-canvas { width: 100%; height: 100%; }
+.tip-glass-number {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #241d17;
+  text-shadow: 0 0 2px #fff;
+}
+
+.rule canvas.rule-glass-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 5px;
+  background: #f8f6ef;
+}

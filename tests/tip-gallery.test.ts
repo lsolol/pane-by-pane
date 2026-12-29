@@ -9,8 +9,8 @@ import type { Puzzle } from '../src/engine/types.ts';
 
 test('all three languages contain all unique rule-grouped techniques with valid related links', () => {
   const expectedTotal = GUIDE.en.tips.length + EXTRA_TIPS.length;
-  assert.equal(EXTRA_TIPS.length, 51);
-  assert.equal(expectedTotal, 56);
+  assert.equal(EXTRA_TIPS.length, 66);
+  assert.equal(expectedTotal, 71);
   for (const lang of ['zh', 'en', 'ko'] as const) {
     const lessons = allLessons(lang);
     const idSet = new Set(lessons.map((x) => x.id));
@@ -108,4 +108,112 @@ test('stepper controls, rule-group sections, and related jump links are wired in
   assert.match(gallery, /tip-jump-btn/);
   assert.match(gallery, /jumpToLesson/);
   assert.match(gallery, /aria-pressed/);
+});
+
+test('Lunar Lights lessons require their actual rule combinations', () => {
+  const tips = (...clues: Puzzle['clues']) => levelTipIds({ width: 3, height: 2, clues });
+  const a = { type: 'replicas', cell: 0, symbol: 0 } as const;
+  assert.ok(!tips(a).includes('replicaFusion'));
+  assert.ok(tips(a, { type: 'mingle' }).includes('replicaFusion'));
+  assert.ok(tips(a, { type: 'sizeSeparation' }).includes('replicaFusion'));
+  const sub = { type: 'submatch' } as const;
+  assert.ok(!tips(sub, { type: 'sectioned', count: 3 }).includes('equalSections'));
+  assert.ok(tips(sub, { type: 'sectioned', count: 2 }).includes('equalSections'));
+  assert.ok(!tips({ type: 'sectioned', count: 3 }, { type: 'range', min: 2, max: 3 }).includes('sectionSingles'));
+  assert.ok(tips({ type: 'sectioned', count: 3 }, { type: 'range', min: 3, max: 3 }).includes('sectionSingles'));
+  assert.ok(!tips({ type: 'areaNumber', cell: 0, value: 4 }).includes('caliperFactors'));
+});
+
+test('Every forced edge in the new guide follows from the illustrated givens', async () => {
+  const { createEngine, verify } = await import('../src/engine/engine.ts');
+  const { glassScenes } = await import('../src/web/glassScenes.ts');
+  const section: Puzzle['clues'] = [{ type: 'sectioned', count: 2 }, { type: 'submatch' }];
+  const cases: [keyof typeof glassScenes, Puzzle['clues'], number][] = [
+    ['dlcReplicasMatch', [], 1], ['dlcCalipersSpan', [], 1], ['dlcAnchorPath', [], 1],
+    ['dlcBalloonExclude', [], 0], ['dlcBalanceCount', [{ type: 'range', max: 4 }], 1],
+    ['dlcSectionedBounds', [{ type: 'sectioned', count: 1 }], 0], ['dlcSubmatchShape', section, 1],
+    ['dlcAreaAffinityCap', [], 1], ['dlcPolyAffinityFit', [], 0], ['dlcEtchedQuota', [{type:'etchedPrecision', count:2}], 1],
+    ['dlcCrossbridge', [], 0], ['dlcEtchedBoxy', [{type:'etchedBoxy'}], 1],
+    ['replicaFusion', [{type:'mingle'}], 0], ['replicaFusion', [{type:'sizeSeparation'}], 0],
+    ['replicaBudget', [], 0], ['bridgeTally', [], 0], ['balanceConflict', [], 0],
+    ['equalSections', section, 1], ['sectionSingles', [{type:'sectioned',count:3},{type:'range',min:3,max:3}], 0],
+    ['quotaIsland', [{type:'etchedPrecision',count:2},{type:'areaNumber',cell:0,value:4}], 0],
+    ['quotaPocket', [{type:'etchedPrecision',count:2}], 0], ['anchorBalloon', [], 0],
+    ['caliperFactors', [{type:'boxy'},{type:'areaNumber',cell:1,value:6}], 0],
+    ['affinityConflict', [], 0], ['sharedBend', [...section,{type:'pristineNonBoxy'}], 0],
+    ['compassRemainder', [{type:'compass',cell:4,up:3,right:-1,left:-1,down:-1},{type:'areaNumber',cell:3,value:5}], 1],
+  ];
+  for (const [id, rules, premise] of cases) {
+    const given = glassScenes[id][premise], last = glassScenes[id][2];
+    const { etched, clues = [], bridge } = given.glass!;
+    const width = given.grid[0].length, height = given.grid.length;
+    const holes = [...given.grid.join('')].flatMap((c,i) => c === '#' ? [i] : []);
+    const endpoints = (edge: string) => {
+      const [y,x,d] = edge.split(',');
+      const a = Number(y) * width + Number(x);
+      return { a, b: a + (d === 'D' ? width : 1) };
+    };
+    const walls = (given.walls ?? []).map(endpoints);
+    const puzzle: Puzzle = { width, height, holes, etched, walls, clues: [...rules,...clues] };
+    if (bridge) puzzle.clues.push({type:'crossbridge', x:bridge[0], y:bridge[1], pair:'main'});
+    const engine = createEngine(puzzle);
+    const labels = new Int32Array(width * height).fill(-1);
+    let witnesses = 0;
+    function enumerate(cell: number, next: number) {
+      if (cell < labels.length) {
+        if (holes.includes(cell)) return enumerate(cell+1,next);
+        for (let i=0;i<=next;i++) {
+          labels[cell]=i;
+          enumerate(cell+1, Math.max(next,i+1));
+        }
+        return;
+      }
+      const joined = (edge: string) => {
+        const {a,b}=endpoints(edge);
+        return labels[a] === labels[b];
+      };
+      if (!(given.open ?? []).every(joined) || !verify(engine,labels)) return;
+      witnesses++;
+      for (const edge of last.walls ?? []) assert.ok(!joined(edge), id + ' wall ' + edge);
+      for (const edge of last.open ?? []) assert.ok(joined(edge), id + ' join ' + edge);
+    }
+    enumerate(0,0);
+    assert.ok(witnesses, id);
+  }
+});
+
+test('The three pattern diagrams show the required transition budget, mask and parity', async () => {
+  const { glassScenes } = await import('../src/web/glassScenes.ts');
+  const { createEngine, verify } = await import('../src/engine/engine.ts');
+  const { regionKey } = await import('../src/engine/shape.ts');
+  const budget = glassScenes.sectionBudget[2];
+  const etched = budget.glass!.etched!;
+  const engine = createEngine({ width: 3, height: 4, etched, clues: [{type:'sectioned', count:3}] });
+  // Four transitions permit at most two connected regions. Test every
+  // two-coloring without relying on search ordering or symmetry breaking.
+  let valid = 0;
+  for (let m = 0; m < 4096; m++) {
+    const labels = Int32Array.from({length:12}, (_,i) => m >> i & 1);
+    if (!verify(engine,labels)) continue;
+    valid++;
+    for (const mark of budget.open!) {
+      const [r,c,dir] = mark.split(',');
+      const a = Number(r)*3 + Number(c);
+      assert.equal(labels[a],labels[a+(dir==='R'?1:3)]);
+    }
+  }
+  assert.ok(valid > 0);
+  const mask = glassScenes.dlcMeticulousMatch[2];
+  const letters = mask.glass!.clues!;
+  const labels = Int32Array.of(0,0,0,1,1,1);
+  const pair = { width:3, height:2, etched:mask.glass!.etched, clues:letters };
+  assert.ok(verify(createEngine(pair),labels));
+  assert.ok(mask.invalid && !verify(createEngine({...pair,clues:[...letters,{type:'meticulous'}]}),labels));
+  const parity = glassScenes.tetrominoParity[2];
+  const cells = parity.focus!.map(x => {
+    const [r,c]=x.split(',').map(Number);
+    return r*3+c;
+  });
+  assert.equal(cells.filter(i=>parity.grid.join('')[i]==='0').length,3);
+  assert.equal(regionKey(3,cells),regionKey(3,[0,1,2,4]));
 });

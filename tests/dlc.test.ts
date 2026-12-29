@@ -224,8 +224,8 @@ test('DLC solving guide scenes and rule groups are valid in all 3 languages', ()
 });
 
 test('DLC random generator keeps separate rule list and produces valid solvable puzzles', () => {
-  assert.equal(DLC_GENERATOR_RULES.length, 14);
-  for (const [size, min, max, expectedFamilies] of [['small', 4, 6, 13], ['medium', 7, 8, 11], ['large', 12, 20, 7]] as const) {
+  assert.deepEqual(new Set(DLC_GENERATOR_RULES), new Set(DLC_RULE_KINDS));
+  for (const [size, min, max, expectedFamilies] of [['small', 4, 6, 18], ['medium', 7, 11, 11], ['large', 12, 20, 7]] as const) {
     const cycle = new RandomRuleCycle();
     const control = new RandomRuleCycle();
     const seen = new Set<string>();
@@ -237,7 +237,7 @@ test('DLC random generator keeps separate rule list and produces valid solvable 
       assert.deepEqual(opts, draw(control));
       assert.ok(opts.rules.some(r => DLC_GENERATOR_RULES.includes(r)));
       assert.ok(opts.rules.includes('areaNumber') || opts.rules.includes('range') || opts.rules.includes('polyomino'));
-      assert.ok(!opts.rules.includes('crossbridge'));
+      if (opts.rules.includes('crossbridge')) assert.equal(size, 'small');
       assert.equal(ruleConflict(opts.rules), null);
       assert.ok([opts.width, opts.height].every(n => n >= min && n <= max));
       seen.add(opts.rules.join(','));
@@ -1097,5 +1097,21 @@ test('seeded DLC combinations agree with exhaustive connected partitions', () =>
     for (const count of [2, 3]) exhaustiveDlc({ ...board, clues: [
       { type: 'sectioned', count }, { type: 'submatch' }, { type: 'nonBoxy' },
     ] });
+  }
+});
+
+test('New DLC glass rules and crossing routes survive clue removal and independent solving', () => {
+  for (const rule of ['crossbridge', 'etchedRange', 'pristineRange', 'pristineBoxy', 'pristineNonBoxy'] as const) {
+    const result = generate({ width: 5, height: 5, rules: ['areaNumber',rule], walls: true,
+      seed: 798, attempts: 60, maxMs: 8000 });
+    assert.ok(result, rule);
+    const engine = createEngine(result.puzzle);
+    assert.ok(result.puzzle.clues.some(c => c.type === rule), rule);
+    assert.ok(verify(engine, result.solution), rule);
+    if (rule === 'crossbridge') assert.equal(engine.grid.extraEdges?.length, 2);
+    else assert.ok(result.puzzle.etched?.length && result.puzzle.etched.length < engine.grid.activeCount);
+    const search = solve(engine, { limit: 2 });
+    assert.ok(!search.aborted && search.solutions.length === 1, rule);
+    assert.ok(solveLogically(engine).solved, rule);
   }
 });

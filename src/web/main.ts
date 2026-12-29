@@ -1,3 +1,4 @@
+import { glassIcon, type GlassClue } from './glassClues.ts';
 import { createEngine } from '../engine/engine.ts';
 import { shapeName, shapeSize } from '../engine/shape.ts';
 import { RULE_KINDS, type Puzzle, type RuleKind } from '../engine/types.ts';
@@ -582,7 +583,7 @@ function startGenerate(
   const randomOptions = randomMode === 'dlc' ? buildDlcRandomOptions : buildTrueRandomOptions;
   const raceManualSeeds = !explicitSeed && !raceTrueRandom && (starLo >= 4 || opts.width * opts.height >= 64);
   // Give the selected family the full first race, even on a 6–7 range.
-  const raceSameRules = raceTrueRandom && starLo >= 6;
+  const raceSameRules = raceTrueRandom && (starLo >= 6 || (opts.preferStar ?? 0) >= 6);
   const lanes = raceTrueRandom
     ? Math.min(pool, trueRandomRetries)
     : raceManualSeeds
@@ -1292,7 +1293,29 @@ function loadPuzzle(p: Puzzle, solution: Int32Array, stars: number, difficulty: 
 const dlcRuleOrder = [
   'replicas', 'calipers', 'anchor', 'balloon', 'balance', 'sectioned', 'submatch',
   'areaAffinity', 'polyominoAffinity', 'etchedPrecision', 'meticulous', 'crossbridge', 'etchedBoxy', 'etchedNonBoxy',
+  'pristineBoxy', 'pristineNonBoxy', 'etchedRange', 'pristineRange',
 ] as const;
+
+function materialBounds(min?: number, max?: number): string {
+  if (min === undefined) return '≤ ' + (max ?? '∞');
+  if (max === undefined) return '≥ ' + min;
+  return min === max ? '= ' + min : min + '–' + max;
+}
+
+function glassExamples(kind: typeof dlcRuleOrder[number], p: Puzzle): HTMLCanvasElement[] {
+  if (kind === 'crossbridge') return [glassIcon('bridge')];
+  if (kind.startsWith('etched')) return [glassIcon('etched')];
+  if (kind.startsWith('pristine')) return [glassIcon('plain')];
+  if (kind === 'meticulous' || kind === 'sectioned' || kind === 'submatch') return [glassIcon('etched'), glassIcon('plain')];
+  const examples = new Map<string, GlassClue>();
+  for (const c of p.clues) {
+    if (c.type !== kind || !('cell' in c)) continue;
+    const { cell, ...mark } = c;
+    examples.set(JSON.stringify(mark), c);
+    if (examples.size === 4) break;
+  }
+  return [...examples.values()].map(glassIcon);
+}
 
 function buildRulesInfo(p: Puzzle): void {
   rulesInfo.replaceChildren();
@@ -1353,11 +1376,14 @@ function buildRulesInfo(p: Puzzle): void {
     } else if (c.type === 'loopy') {
       add(M.rule.loopy, M.desc.loopy);
     } else if (c.type === 'sectioned' || c.type === 'etchedPrecision') {
-      add(M.rule[c.type], M.desc[c.type](c.count));
+      add(M.rule[c.type], M.desc[c.type](c.count), glassExamples(c.type, p));
+    } else if (c.type === 'pristineRange' || c.type === 'etchedRange') {
+      add(M.rule[c.type], M.desc[c.type] + ' ' + materialBounds(c.min, c.max), glassExamples(c.type, p));
     }
   }
   for (const kind of dlcRuleOrder) {
-    if (kind !== 'sectioned' && kind !== 'etchedPrecision' && kinds.has(kind)) add(M.rule[kind], M.desc[kind]);
+    if (kind === 'sectioned' || kind === 'etchedPrecision' || kind === 'etchedRange' || kind === 'pristineRange') continue;
+    if (kinds.has(kind)) add(M.rule[kind], M.desc[kind], glassExamples(kind, p));
   }
   if (kinds.has('polyomino')) add(M.rule.polyomino, M.desc.polyomino);
   if (kinds.has('gemini')) add(M.rule.gemini, M.desc.gemini, [edgeBadgeIcon('gemini', 18)]);
@@ -1426,12 +1452,13 @@ function buildGoalBar(p: Puzzle, stars: number): void {
     else if (c.type === 'bricky') specs.set('bricky', () => chip(M.chip.bricky));
     else if (c.type === 'loopy') specs.set('loopy', () => chip(M.chip.loopy));
     else if (c.type === 'sectioned' || c.type === 'etchedPrecision') specs.set(c.type, () => chip(M.chip[c.type](c.count)));
+    else if (c.type === 'etchedRange' || c.type === 'pristineRange') specs.set(c.type, () => chip(M.chip[c.type] + ' ' + materialBounds(c.min, c.max)));
     else if (c.type === 'watchtower') specs.set('watchtower', () => chip(M.chip.watchtower));
   }
   for (const k of ['areaNumber', 'range', 'shapeBank', 'rose', 'solitude', 'polyomino', 'boxy', 'nonBoxy', 'gemini', 'delta', 'inequality', 'difference', 'mingle', 'match', 'mismatch', 'palisade', 'watchtower', 'fenceShape', 'compass', 'bricky', 'loopy', 'sizeSeparation']) specs.get(k)?.();
   const kinds = new Set(p.clues.map(c => c.type));
   for (const kind of dlcRuleOrder) {
-    if (kind === 'sectioned' || kind === 'etchedPrecision') specs.get(kind)?.();
+    if (kind === 'sectioned' || kind === 'etchedPrecision' || kind === 'pristineRange' || kind === 'etchedRange') specs.get(kind)?.();
     else if (kinds.has(kind)) chip(M.chip[kind]);
   }
   chip('?', [], 'info').setAttribute('aria-label', M.chip.open);

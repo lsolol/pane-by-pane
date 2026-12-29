@@ -13,6 +13,8 @@ import type { Labels } from '../types.ts';
  *   tilePartition   regions drawn from a fixed shape bank (backtracking tiler)
  */
 export interface PartitionOptions {
+  deadlineMs?: number;
+  turnBias?: boolean;
   minSize: number;
   maxSize: number;
   /** reject partitions where two bordering regions have equal area */
@@ -81,6 +83,7 @@ export function tipCount(g: Grid, region: readonly number[]): number {
 
 export function growPartition(g: Grid, rng: Rng, opt: PartitionOptions, attempts = 200): Labels | null {
   for (let a = 0; a < attempts; a++) {
+    if (opt.deadlineMs !== undefined && Date.now() >= opt.deadlineMs) break;
     const labels = growOnce(g, rng, opt);
     if (labels && acceptable(g, labels, opt)) return labels;
   }
@@ -136,7 +139,17 @@ function growOnce(g: Grid, rng: Rng, opt: PartitionOptions): Labels | null {
         if (labels[n] < 0) frontier.push(n);
       }
       while (cells.length < target && frontier.length > 0) {
-        const fi = rng.int(frontier.length);
+        let fi = rng.int(frontier.length);
+        if (opt.turnBias && cells.length >= 2 && rng.chance(0.65)) {
+          const last = cells[cells.length - 1];
+          const stride = Math.abs(last - cells[cells.length - 2]);
+          for (let t = 0; t < frontier.length; t++) {
+            const i = (fi + t) % frontier.length;
+            const step = Math.abs(frontier[i] - last);
+            if (labels[frontier[i]] < 0 && (step === 1 || step === g.w) &&
+                step !== stride && g.adj[last].includes(frontier[i])) { fi = i; break; }
+          }
+        }
         const pick = frontier[fi];
         frontier[fi] = frontier[frontier.length - 1];
         frontier.pop();
@@ -334,6 +347,7 @@ function acceptable(g: Grid, labels: Labels, opt: PartitionOptions): boolean {
 export interface PairPartitionOptions {
   /** number of congruent pairs to place (all of them, unless `minPairs` allows fewer on a crowded board) */
   pairs: number;
+  translated?: boolean;
   minPairs?: number;
   /** cell count of the paired shapes */
   sizeLo: number;
@@ -349,6 +363,24 @@ export interface PairPartitionOptions {
  * A partition built around pairs of congruent regions that border each other,
  * with the rest of the board cut into small regions.
  */
+export function cornerPair(g: Grid, rng: Rng, deadlineMs?: number): Labels | null {
+  // Two congruent tips next to a single longer pane. Gemini can fix
+  // the second tip from the first, then Delta rules out splitting the
+  // longer pane into two more tips. The rest grows independently.
+  const x = rng.chance(0.5) ? 0 : g.w - 1, y = rng.chance(0.5) ? 0 : g.h - 1;
+  const a = y * g.w + x;
+  const [dx, dy] = rng.shuffle([x === 0 ? 1 : -1, y === 0 ? g.w : -g.w]);
+  const corner = [a, a + dx, a + dy, a + dx + dy];
+  if (!corner.every(c => g.active[c])) return null;
+  const rest = makeGrid(g.w, g.h, [...g.holes, ...corner]);
+  const labels = growPartition(rest, rng, { minSize: 2, maxSize: 6, sizeSeparation: true, deadlineMs }, 500);
+  if (!labels) return null;
+  let id = Math.max(...labels) + 1;
+  for (const c of corner.slice(0, 2)) labels[c] = id++;
+  for (const c of corner.slice(2)) labels[c] = id;
+  return relabel(labels);
+}
+
 export function pairPartition(g: Grid, rng: Rng, opt: PairPartitionOptions, attempts = 60): Labels | null {
   const minPairs = Math.max(1, Math.min(opt.pairs, opt.minPairs ?? opt.pairs));
   const noRect = opt.rest?.noRectangles === true;
@@ -363,6 +395,7 @@ export function pairPartition(g: Grid, rng: Rng, opt: PairPartitionOptions, atte
     return null;
   };
   for (let attempt = 0; attempt < attempts; attempt++) {
+    if (opt.rest?.deadlineMs !== undefined && Date.now() >= opt.rest.deadlineMs) break;
     const labels = new Int32Array(g.cells).fill(-1);
     const free = g.active.slice();
     let id = 0;
@@ -371,10 +404,11 @@ export function pairPartition(g: Grid, rng: Rng, opt: PairPartitionOptions, atte
       const key = pickPairShape();
       if (!key) continue;
       const orients = keyOrientations(key);
-      const a = placeShape(g, free, rng.pick(orients), rng, null);
+      const orientation = rng.pick(orients);
+      const a = placeShape(g, free, orientation, rng, null);
       if (!a) continue;
       for (const c of a) free[c] = 0;
-      const b = placeShape(g, free, rng.pick(orients), rng, a);
+      const b = placeShape(g, free, opt.translated ? orientation : rng.pick(orients), rng, a);
       if (!b) {
         for (const c of a) free[c] = 1;
         continue;
@@ -655,6 +689,10 @@ export function tilePartition(g: Grid, bank: ShapeKey[], rng: Rng, opt: Partial<
 
   const rec = (startCell: number, depth: number): boolean => {
     if (++nodes > nodeLimit) return false;
+    if ((nodes & 63) === 0 && opt.deadlineMs !== undefined && Date.now() >= opt.deadlineMs) {
+      nodes = nodeLimit + 1;
+      return false;
+    }
     let first = -1;
     for (let c = startCell; c < g.cells; c++) if (labels[c] === -1) { first = c; break; }
     if (first < 0) return true;
@@ -727,7 +765,7 @@ export function tileWithHoles(
   rng: Rng,
   holeBudget: number,
   nodeLimit = 40000,
-  opt: { distinctNeighbours?: boolean; noCross?: boolean } = {},
+  opt: { distinctNeighbours?: boolean; noCross?: boolean; deadlineMs?: number } = {},
 ): { labels: Labels; holes: number[] } | null {
   const labels = new Int32Array(g.cells).fill(-1);
   for (let c = 0; c < g.cells; c++) if (!g.active[c]) labels[c] = -2;
@@ -765,6 +803,10 @@ export function tileWithHoles(
 
   const rec = (startCell: number, depth: number): boolean => {
     if (++nodes > nodeLimit) return false;
+    if ((nodes & 63) === 0 && opt.deadlineMs !== undefined && Date.now() >= opt.deadlineMs) {
+      nodes = nodeLimit + 1;
+      return false;
+    }
     let first = -1;
     for (let c = startCell; c < g.cells; c++) if (labels[c] === -1) { first = c; break; }
     if (first < 0) return true;
@@ -868,7 +910,33 @@ export function hasCross(g: Grid, labels: Labels): boolean {
   return false;
 }
 
+/** A binary colouring changes an even number of times around each
+ * interior vertex. A uniform rim closes the loops along the frame.
+ * Four-way contacts allow nested regions without a single huge sea. */
+export function loopMosaic(g: Grid, rng: Rng): Labels {
+  const colour = new Uint8Array(g.cells);
+  for (let y = 1; y < g.h - 1; y++) for (let x = 1; x < g.w - 1; x++) {
+    colour[y * g.w + x] = ((x + y) % 2) ^ Number(rng.chance(0.10));
+  }
+  const labels = new Int32Array(g.cells).fill(-1);
+  let id = 0;
+  for (let i = 0; i < g.cells; i++) {
+    if (labels[i] >= 0) continue;
+    labels[i] = id;
+    const queue = [i];
+    for (const c of queue) for (const n of g.adj[c]) {
+      if (labels[n] < 0 && colour[n] === colour[c]) {
+        labels[n] = id;
+        queue.push(n);
+      }
+    }
+    id++;
+  }
+  return labels;
+}
+
 export interface LoopyPartitionOptions {
+  deadlineMs?: number;
   minSize: number;
   maxSize: number;
   islands?: number;
@@ -897,12 +965,13 @@ export function loopyPartition(g: Grid, rng: Rng, opt: LoopyPartitionOptions, at
   const innerCells = activeCells(g).filter(inner);
   const allActive = activeCells(g);
   for (let a = 0; a < attempts; a++) {
+    if (opt.deadlineMs !== undefined && Date.now() >= opt.deadlineMs) break;
     const labels = new Int32Array(g.cells).fill(-1);
     const blocked = new Uint8Array(g.cells); // cells an island may not take (margins)
     const usedIslandKeys = opt.distinctShapes ? new Set<ShapeKey>() : null;
     let id = 1;
     // islands over roughly half the board; the rest is the sea between them
-    const want = opt.islands ?? Math.max(1, Math.round((1.1 * g.activeCount) / (opt.minSize + opt.maxSize)));
+    const want = opt.islands ?? Math.max(1, Math.round(((0.7 + rng.next() * 0.7) * g.activeCount) / (opt.minSize + opt.maxSize)));
     const seeds = rng.shuffle(innerCells.slice());
     let placed = 0;
     for (const seed of seeds) {
@@ -994,13 +1063,14 @@ export function loopyPartition(g: Grid, rng: Rng, opt: LoopyPartitionOptions, at
  * in two (one piece would repeat a small shape), and the rest of the board is
  * grown into distinct larger shapes of at most 2k+1 cells.
  */
-export function mismatchPartition(g: Grid, rng: Rng, opt: { rectangles?: boolean } = {}, attempts = 60): Labels | null {
+export function mismatchPartition(g: Grid, rng: Rng, opt: { rectangles?: boolean; deadlineMs?: number } = {}, attempts = 60): Labels | null {
   const k = opt.rectangles ? (g.activeCount >= 60 ? 6 : 4) : g.activeCount >= 90 ? 4 : 3;
   const small: ShapeKey[] = [];
   for (let n = 1; n <= k; n++) small.push(...(opt.rectangles ? allPolyominoes(n).filter(isRectangleKey) : allPolyominoes(n)));
   const restLo = k + 1;
   const restHi = 2 * k + 1;
   for (let a = 0; a < attempts; a++) {
+    if (opt.deadlineMs !== undefined && Date.now() >= opt.deadlineMs) break;
     const labels = new Int32Array(g.cells).fill(-1);
     const free = g.active.slice();
     let id = 0;
@@ -1023,8 +1093,8 @@ export function mismatchPartition(g: Grid, rng: Rng, opt: { rectangles?: boolean
     const restGrid = makeGrid(g.w, g.h, holes);
     if (restGrid.activeCount < restLo) continue;
     const rest = opt.rectangles
-      ? tilePartition(restGrid, rectangleBank(restLo, restHi), rng, { distinctShapes: true }, 5000)
-      : growPartition(restGrid, rng, { minSize: restLo, maxSize: restHi, distinctShapes: true }, 40);
+      ? tilePartition(restGrid, rectangleBank(restLo, restHi), rng, { distinctShapes: true, deadlineMs: opt.deadlineMs }, 5000)
+      : growPartition(restGrid, rng, { minSize: restLo, maxSize: restHi, distinctShapes: true, deadlineMs: opt.deadlineMs }, 40);
     if (!rest) continue;
     for (let c = 0; c < g.cells; c++) if (rest[c] >= 0) labels[c] = id + rest[c];
     const out = relabel(labels);

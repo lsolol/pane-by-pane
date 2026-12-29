@@ -18,6 +18,8 @@ export type Symmetry = 'lr' | 'tb' | 'both';
 export interface MaskOptions {
   /** fraction of cells to remove (default: random in 0.08..0.22) */
   ratio?: number;
+  /** Leave a larger connected interior for advanced deductions. */
+  light?: boolean;
   /** which symmetry to enforce (default: random) */
   symmetry?: Symmetry;
   /** allow one interior hole (default true) */
@@ -73,7 +75,7 @@ function isNiceAfterRemoval(w: number, h: number, active: Uint8Array, removedCel
 
 /** Returns the list of hole cells (indices `y*w+x`). */
 export function randomMask(w: number, h: number, rng: Rng, opt: MaskOptions = {}): number[] {
-  const ratio = opt.ratio ?? 0.08 + rng.next() * 0.14;
+  const ratio = opt.ratio ?? (opt.light ? 0.03 + rng.next() * 0.05 : 0.08 + rng.next() * 0.14);
   const symmetry: Symmetry = opt.symmetry ?? rng.pick<Symmetry>(['lr', 'tb', 'both', 'both']);
   const cells = w * h;
   const active = new Uint8Array(cells).fill(1);

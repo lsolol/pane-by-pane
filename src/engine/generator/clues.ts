@@ -263,7 +263,15 @@ export function deriveClueUnits(g: Grid, labels: Labels, rng: Rng, opt: ClueOpti
       const sides = allSides.filter((s) => !regions[r].some((c) => touchesFrameSide(g, c, s)));
       if (!sides.length) continue;
       const [cell] = someCells(r, 1);
-      if (cell !== undefined) units.push({ kind: 'balloon', clues: [{ type: 'balloon', cell, side: rng.pick(sides) }] });
+      if (cell !== undefined) {
+        // A near miss against the frame rules out more placements than
+        // pointing away from a distant side of the window.
+        const distance = (s: Side) => s === 'up' ? Math.floor(cell / g.w) :
+          s === 'down' ? g.h - 1 - Math.floor(cell / g.w) :
+          s === 'left' ? cell % g.w : g.w - 1 - cell % g.w;
+        const side = rng.shuffle(sides).sort((a, b) => distance(a) - distance(b))[0];
+        units.push({ kind: 'balloon', clues: [{ type: 'balloon', cell, side }] });
+      }
     }
   }
   if (has('balance')) {
@@ -350,6 +358,13 @@ export function deriveClueUnits(g: Grid, labels: Labels, rng: Rng, opt: ClueOpti
       });
       if (ok) units.push({ kind: 'submatch', clues: [{ type: 'submatch' }], required: true });
     }
+    for (const type of ['etchedRange', 'pristineRange'] as const) {
+      if (!has(type)) continue;
+      const dark = type === 'etchedRange';
+      const counts = regions.map(reg => reg.filter(c => !!etched[c] === dark).length);
+      const min = Math.min(...counts), max = Math.max(...counts);
+      if (max > 0) units.push({ kind: type, clues: [{ type, ...(min ? { min } : {}), max }], required: true });
+    }
     if (has('etchedPrecision')) {
       const counts = regions.map((reg) => reg.filter((c) => etched[c] === 1).length);
       if (counts.length && counts[0] > 0 && counts.every((n) => n === counts[0])) {
@@ -369,6 +384,7 @@ export function deriveClueUnits(g: Grid, labels: Labels, rng: Rng, opt: ClueOpti
           const bl = vy * g.w + (vx - 1);
           const br = vy * g.w + vx;
           if (!g.active[tl] || !g.active[tr] || !g.active[bl] || !g.active[br]) continue;
+          if (g.extraEdges?.length && !g.extraEdges.some(([a,b]) => a === tl && b === br)) continue;
           if (labels[tl] === labels[br] && labels[tr] === labels[bl] && labels[tl] !== labels[tr]) {
             candidates.push({ x: vx, y: vy, pair: 'main' });
           }
@@ -379,13 +395,13 @@ export function deriveClueUnits(g: Grid, labels: Labels, rng: Rng, opt: ClueOpti
         units.push({ kind: 'crossbridge', clues: [{ type: 'crossbridge', ...pick }], required: true });
       }
     }
-    if (has('etchedBoxy')) {
-      const ok = regions.every((reg) => materialSections(g, reg, etched).every((s) => etched[s[0]] !== 1 || isRectangle(g.w, s)));
-      if (ok) units.push({ kind: 'etchedBoxy', clues: [{ type: 'etchedBoxy' }], required: true });
-    }
-    if (has('etchedNonBoxy')) {
-      const ok = regions.every((reg) => materialSections(g, reg, etched).every((s) => etched[s[0]] !== 1 || !isRectangle(g.w, s)));
-      if (ok) units.push({ kind: 'etchedNonBoxy', clues: [{ type: 'etchedNonBoxy' }], required: true });
+    for (const type of ['etchedBoxy', 'etchedNonBoxy', 'pristineBoxy', 'pristineNonBoxy'] as const) {
+      if (!has(type)) continue;
+      const dark = type === 'etchedBoxy' || type === 'etchedNonBoxy';
+      const rectangular = type === 'etchedBoxy' || type === 'pristineBoxy';
+      const ok = regions.every(reg => materialSections(g, reg, etched)
+        .every(s => !!etched[s[0]] !== dark || isRectangle(g.w, s) === rectangular));
+      if (ok) units.push({ kind: type, clues: [{ type }], required: true });
     }
 
     // Track edges that already carry a border marker so two markers never stack on the same edge.
@@ -531,6 +547,35 @@ export function roseSymbolCells(g: Grid, region: number[], k: number, rng: Rng, 
   const tipSet = new Set(tips);
   const rest = rng.shuffle(region.filter((c) => !tipSet.has(c)));
   return [...tips, ...rest.slice(0, k - tips.length)];
+}
+
+/** Every legal frame symbol at a currently unmarked location. Alternatives
+ * sharing the same cell are mutually exclusive when drawing from this pool. */
+export function frameCandidates(g: Grid, solution: Labels, outlines: ClueUnit[], kind: 'anchor' | 'balloon') {
+  const marked = new Set(flatten(outlines).flatMap(c => 'cell' in c ? [c.cell] : []));
+  const units: ClueUnit[] = [];
+  for (const cells of regionsOf(solution)) {
+    for (const side of ['up', 'right', 'down', 'left'] as const) {
+      if (cells.some(c => touchesFrameSide(g, c, side)) !== (kind === 'anchor')) continue;
+      for (const cell of cells) if (!marked.has(cell)) units.push({ kind, clues: [{ type: kind, cell, side }] });
+    }
+  }
+  return units;
+}
+
+/** Start with scattered true clues. Keep a reserve from the very same
+ * placement to restore if the sparse deal fails to pin the partition. */
+export function sampleClues(units: ClueUnit[], labels: Labels, rng: Rng) {
+  const seen = new Set<string>(), main: ClueUnit[] = [], reserve: ClueUnit[] = [];
+  for (const u of rng.shuffle(units.slice())) {
+    const c = u.clues[0];
+    const key = 'cell' in c ? c.type + labels[c.cell] : c.type;
+    const sparse = 'cell' in c || 'edge' in c || c.type === 'watchtower';
+    if (!u.required && sparse && seen.has(key) && rng.chance('cell' in c ? 0.48 : 0.8)) reserve.push(u);
+    else main.push(u);
+    seen.add(key);
+  }
+  return { main, reserve };
 }
 
 export function flatten(units: ClueUnit[]): Clue[] {

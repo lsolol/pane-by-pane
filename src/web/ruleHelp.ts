@@ -17,11 +17,11 @@ export function uniqueRuleClues(clues: readonly Clue[]): Clue[] {
       out.push(clue);
       continue;
     }
-    if (clue.type === 'range') {
+    if (clue.type === 'range' || clue.type === 'etchedRange' || clue.type === 'pristineRange') {
       const prev = out[idx] as RangeClue;
       const min = prev.min === undefined ? clue.min : clue.min === undefined ? prev.min : Math.max(prev.min, clue.min);
       const max = prev.max === undefined ? clue.max : clue.max === undefined ? prev.max : Math.min(prev.max, clue.max);
-      out[idx] = { type: 'range', ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) };
+      out[idx] = { type: clue.type, ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) };
     } else if (clue.type === 'shapeBank') {
       const prev = out[idx] as ShapeBankClue;
       const nextSet = new Set(clue.shapes.map((k) => canonical(parseKey(k))));

@@ -190,6 +190,11 @@ export const TECHNIQUE_TO_LESSON: Record<string, string> = {
   'replicas-shift': 'dlcReplicasMatch',
   'sectioned-full': 'dlcSectionedBounds',
   'sectioned-reach': 'dlcSectionedBounds',
+  'replicas-fuse': "replicaFusion",
+  'sectioned-singles': "sectionSingles",
+  'sectioned-budget': "sectionBudget",
+  'quota-island': "quotaIsland",
+  'sectioned-cycle': "sectionBudget",
   'sectioned-sealed-full': 'dlcSectionedBounds',
   'submatch-diff': 'dlcSubmatchShape',
   'submatch-full': 'dlcSubmatchShape',
@@ -266,6 +271,8 @@ const VERTEX_TECHNIQUES = new Set([
 ]);
 
 export function lessonIdForTechnique(technique: string, puzzle: Puzzle): string {
+  if (technique === 'rose-bridge' && puzzle.clues.some(c => c.type === 'solitude') &&
+      !puzzle.clues.some(c => c.type === 'rose')) return 'solitudeEmpty';
   if (technique === 'palisade' && puzzle.clues.some(c => c.type === 'fenceShape') &&
       !puzzle.clues.some(c => c.type === 'palisade')) return 'fenceRotate';
   if (technique === 'same-symbol' || technique === 'merge-conflict') {
@@ -974,9 +981,10 @@ export function buildWalkthrough(puzzle: Puzzle, opts: BuildWalkthroughOptions =
     // Direct logical solver exhausted — fall back cleanly to complete search so
     // the player can always finish stepping through to the complete verified solution.
     if (!searchSolution) {
-      const remMs = deadlineMs !== undefined ? Math.max(200, deadlineMs - Date.now()) : 2000;
-      const solRes = solve(engine, { limit: 1, deadlineMs: Date.now() + remMs });
+      if (deadlineMs !== undefined && Date.now() >= deadlineMs) break;
+      const solRes = solve(engine, { limit: 1, deadlineMs: deadlineMs ?? Date.now() + 2000 });
       if (solRes.solutions.length === 0) {
+        if (solRes.aborted) break;
         return { solved: false, broken: true, usedSearchFallback, initialEdges, steps };
       }
       searchSolution = solRes.solutions[0];
@@ -1116,6 +1124,11 @@ const TECHNIQUE_NAMES: Record<WalkthroughLang, Record<string, string>> = {
     'replicas-shift': '复刻平移',
     'sectioned-full': '材质分区已满',
     'sectioned-reach': '分区必经边',
+    'replicas-fuse': "相邻复刻合并",
+    'sectioned-singles': "每段只有一格",
+    'sectioned-budget': "清点跨材质连接",
+    'quota-island': "蚀刻余区",
+    'sectioned-cycle': "跨材质连接没有余量",
     'sectioned-sealed-full': '分区全部封闭',
     'submatch-diff': '分区形状冲突',
     'submatch-full': '分区形状已满',
@@ -1129,14 +1142,14 @@ const TECHNIQUE_NAMES: Record<WalkthroughLang, Record<string, string>> = {
     'balance-count': '平衡计数封边',
     'sectioned-single': '分区单材质隔断',
     'affinity-full': '亲和面积已满',
-    'affinity-reach': '亲和必经边',
+    'affinity-reach': '亲和力可达范围',
     'poly-affinity-full': '亲和形状已满',
     'etched-quota-full': '蚀刻配额已满',
     'etched-quota-reach': '蚀刻配额必经边',
     'crossbridge-split': '角桥正交分隔',
     lookahead: '一步试探矛盾',
     bifurcation: '假设反证（分支排除）',
-    'complete-search': '高阶试探收束',
+    'complete-search': '按已验证的解演示',
   },
   en: {
     'fixed-wall': 'Given Border',
@@ -1209,6 +1222,11 @@ const TECHNIQUE_NAMES: Record<WalkthroughLang, Record<string, string>> = {
     'replicas-shift': 'Replica Translation',
     'sectioned-full': 'Section Limit',
     'sectioned-reach': 'Required Section Path',
+    'replicas-fuse': "Touching replicas",
+    'sectioned-singles': "One pane per section",
+    'sectioned-budget': "Count material transitions",
+    'quota-island': "An all-etched region",
+    'sectioned-cycle': "No spare transitions",
     'sectioned-sealed-full': 'All Sections Sealed',
     'submatch-diff': 'Incompatible Sections',
     'submatch-full': 'Section Shape Complete',
@@ -1222,14 +1240,14 @@ const TECHNIQUE_NAMES: Record<WalkthroughLang, Record<string, string>> = {
     'balance-count': 'Balance Material Bound',
     'sectioned-single': 'Single-Material Split',
     'affinity-full': 'Affinity Count Full',
-    'affinity-reach': 'Affinity Required Edge',
+    'affinity-reach': 'Area Affinity reach',
     'poly-affinity-full': 'Affinity Shape Full',
     'etched-quota-full': 'Etched Quota Full',
     'etched-quota-reach': 'Etched Quota Bridge',
-    'crossbridge-split': 'Crossbridge Orthogonal Split',
+    'crossbridge-split': 'Side borders at a crossbridge',
     lookahead: 'One-Step Lookahead',
     bifurcation: 'Contradiction (Bifurcation)',
-    'complete-search': 'Deep Search Reduction',
+    'complete-search': 'Follow a verified solution',
   },
   ko: {
     'fixed-wall': '주어진 경계선',
@@ -1302,6 +1320,11 @@ const TECHNIQUE_NAMES: Record<WalkthroughLang, Record<string, string>> = {
     'replicas-shift': '복제 평행 이동',
     'sectioned-full': '재질 구획 상한',
     'sectioned-reach': '구획 필수 경로',
+    'replicas-fuse': "맞닿은 복제 잇기",
+    'sectioned-singles': "조각마다 한 칸",
+    'sectioned-budget': "재질 사이의 연결 수",
+    'quota-island': "식각 전용 구역",
+    'sectioned-cycle': "남는 연결이 없을 때",
     'sectioned-sealed-full': '모든 구획 폐쇄',
     'submatch-diff': '구획 모양 충돌',
     'submatch-full': '구획 모양 완성',
@@ -1315,14 +1338,14 @@ const TECHNIQUE_NAMES: Record<WalkthroughLang, Record<string, string>> = {
     'balance-count': '균형 재질 수 제한',
     'sectioned-single': '단일 재질 구역 분리',
     'affinity-full': '재질 넓이 충족',
-    'affinity-reach': '재질 넓이 필수 연결선',
+    'affinity-reach': '재질 넓이 도달 범위',
     'poly-affinity-full': '재질 도형 완성',
     'etched-quota-full': '식각 정밀 목표 충족',
     'etched-quota-reach': '식각 정밀 필수 연결선',
     'crossbridge-split': '교차 다리 직교 분리',
     lookahead: '한 수 앞 모순 확인',
     bifurcation: '가정 후 모순 배제',
-    'complete-search': '탐색 기반 단계 좁히기',
+    'complete-search': '검증된 풀이 따라가기',
   },
 };
 
@@ -1342,7 +1365,7 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
     compass: '指南针方向计数限制了区域向该侧的曼哈顿跨度上限，超界边线必须封死。',
     'compass-reach': '为满足指南针指定方向上的格数需求，区域必须穿过当前唯一的必经边。',
     'fence-comp': '旋转或镜像比对围栏朝向后，这些边的界/通状态被唯一锁定。',
-    'fence-deadend': '两枚三面封闭的格只能作为末梢死胡同各自连接更大区域，绝不能直接对连成 2 格封闭区。',
+    'fence-deadend': '两个格子都只有一个出口。若把它们连通，就会封成一个两格区域，但其中至少一格所在的区域需要三格或更多。因此要画边界。',
     'shape-bank-geom': '结合整个形状池的共有几何上限（禁止 2×2 或最大直段长度），此处必须设为边界。',
     'mismatch-count': '较小形状（如 1 格或 2 格）的配额已用尽或无合法新组合，禁止该区域就此封闭。',
     'mismatch-partition': '剩余的不同形状无法凑出这块空地的面积，因此整块必须连在一起。',
@@ -1382,14 +1405,14 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
     'rose-bridge': '断开此边会使该区域无法接触全套必需符号，它是保持符号可达的唯一桥边。',
     'rose-narrow-exit': '通过仅有窄口与外界相连的瓶颈时，各成员区域需分走各自符号出口，不能半途截断。',
     'solitude-owner': '独居格只能依附于唯一可到达且兼容的核心符号，通向它的必经路径得以确立。',
-    'area-budget': '当前未封口区域的最小面积总和恰好耗尽剩余可用格数，互斥区域间必须画界。',
+    'area-budget': '这些必须分开的区域按最小面积计算，已经占满全盘。这组格子只能归入其中一个区域，而相邻格不能归入该区域，因此要画边界。',
     'size-full': '该区域已达到允许的最大面积，所有其余未定开口均须立墙封口。',
     'merge-conflict': '若打通此边并将两侧合并，新区域会立即触发面积、形状或邻居冲突，故此处必为边界。',
     'forced-exit': '该区域尚未满足最小面积需求，而此处已是其唯一能够继续扩展的出口。',
     'reach-exact': '将当前所有可达格全部算入也刚好等于所需下限，因此必经之格都必须并入本区。',
     'reach-bridge': '一旦断开此必经桥边，该区域能触及的总格数将低于最小面积下限，故必须连通。',
     'shape-place': '枚举此区域全部合法形状放置方案后，发现所有方案都在此边取得完全一致的结论。',
-    'anchor-distance': '剩余格数只够走最短路，排除偏离路线的格子。',
+    'anchor-distance': '剩余格数只够沿最短路线到达指定方向的边框。跨过标记边会绕远，因此要画边界。',
     'balance-reach': '封住这里就无法凑齐天平所需的材质格。',
     'mat-boxy-fill': '补齐同材质矩形内的空缺。',
     'mat-nonboxy-exit': '该材质分区不能是矩形，只能从这里延伸。',
@@ -1398,12 +1421,17 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
     'replicas-shift': '比较同号区域的所有可行平移，确定这条边。',
     'sectioned-full': '合并会使材质分区数超过上限。',
     'sectioned-reach': '封住这里就无法形成足够的材质分区。',
+    'replicas-fuse': "同字母若分区，两个区域必定同形且等大，违反本题的相邻限制。连通这两个字母。",
+    'sectioned-singles': "区段数已达到面积上限。同材质的两格相连会使区段数不足，因此要画边界。",
+    'sectioned-budget': "每区需要的跨材质连接数至少是区段数减一。全盘不能只分一区，而两区刚好用尽全部跨材质连接，因此这些边都必须连通。",
+    'quota-island': "扣除已知面积后，剩余格数刚好够满足余下的蚀刻定额。这组相连的蚀刻格必须单独成区。",
+    'sectioned-cycle': "每条跨材质连接都不可缺少。此处连通会产生重复通路，或让该区占用过多连接，因此要分开。",
     'sectioned-sealed-full': '所需分区均已封闭，区域不能继续扩张。',
     'submatch-diff': '已封闭的分区形状不同，两区不能合并。',
     'submatch-full': '该分区与已封闭的样板同形，不能再扩张。',
     'submatch-place': '所有与样板同形的分区摆法都确定了这条边。',
     'meticulous-duplicate': '合并会重复已封闭区域的形状和材质图案。',
-    'replicas-diff': '不同复刻字母不能具有相同的平移形状和朝向，因此两区不能合并。',
+    'replicas-diff': '不同字母必须对应不同的复刻形状。若连通这两个线索，它们就会共用同一个区域，因此要画边界。',
     'replicas-match': '相同复刻字母必须保持相同的平移形状与朝向，由此封口或确定边界。',
     'calipers-bounds': '为满足卡尺标注的高宽比较关系（高/宽/等），排除会突破外接框上限的扩展边。',
     'anchor-reach': '切断此边会使区域无法触及锚点指定的外框或孔洞边，因此必须连通。',
@@ -1418,7 +1446,7 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
     'crossbridge-split': '角桥顶点周围的四条正交邻边必须全部保持为边界。',
     lookahead: '若假设此边取相反状态，单轮规则传播就会立刻导出明显矛盾，因此当前选择必然成立。',
     bifurcation: '假设此边取反并沿逻辑链推演，在较短步数内即触及僵局与矛盾，故原边必定成立。',
-    'complete-search': '纯局部技巧暂已用尽，全局精确搜索验证此关键边状态，从而继续解锁后续连锁逻辑。',
+    'complete-search': '暂时没有找到下一步逻辑推导。这里按一个已验证的解演示，尚未证明其他解也必须这样走。',
   },
   en: {
     'fixed-wall': 'This border is printed directly on the board and cannot be crossed.',
@@ -1435,7 +1463,7 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
     compass: 'The Compass direction count caps how far this region can extend; edges beyond reach must close.',
     'compass-reach': 'To reach the required count in that Compass direction, the region must expand through this bridge edge.',
     'fence-comp': 'Matching rotated or reflected Fence shapes leaves only one valid edge configuration here.',
-    'fence-deadend': 'Two 3-walled dead-end cells cannot join directly into an isolated 2-cell cap without breaking connectivity.',
+    'fence-deadend': 'Each cell has only one exit. Joining them would seal a two-cell region, but at least one of them needs a region of three or more cells. Draw a border between them.',
     'shape-bank-geom': 'No allowed shape in the bank permits a 2×2 block or straight run exceeding this span, forcing a border.',
     'mismatch-count': 'Smaller polyomino shapes are exhausted under Mismatch, so this component cannot seal off prematurely.',
     'mismatch-partition': 'No two or more unused shapes can fill this pocket exactly. Keep it in one piece.',
@@ -1475,14 +1503,14 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
     'rose-bridge': 'This edge is a bridge required for the region to reach a missing Rose symbol.',
     'rose-narrow-exit': 'Through a narrow bottleneck, competing Rose components must claim separate exits without cutting each other off.',
     'solitude-owner': 'This cell can only belong to one reachable symbol owner under Solitude.',
-    'area-budget': 'Remaining global cell area tightly equals active region minimums, forbidding wasteful merges.',
+    'area-budget': 'The minimum sizes of regions that must stay separate already use every cell. This group fits only one of those regions. Its neighbor cannot belong to that region, so draw a border.',
     'size-full': 'This component already reached its exact maximum area, so all remaining open exits must close as borders.',
     'merge-conflict': 'Joining these two components would immediately violate area, shape, or neighbor rules, forcing a border.',
     'forced-exit': 'This region still needs more cells and has only one open exit left to grow through.',
     'reach-exact': 'The entire reachable envelope is just enough to satisfy the area lower bound, so all reachable bridges must join.',
     'reach-bridge': 'Closing this bridge edge would cut the reachable area below the required minimum size, so it must join.',
     'shape-place': 'Checking every legal polyomino placement shows all surviving layouts agree on this edge.',
-    'anchor-distance': 'Only a shortest route to the frame fits the remaining area.',
+    'anchor-distance': 'The region has just enough room to reach the required side by a shortest path. Crossing a marked edge would take a detour, so draw a border there.',
     'balance-reach': 'Blocking this edge leaves too few cells of the required material to balance the region.',
     'mat-boxy-fill': 'Fill the gaps inside the material rectangle.',
     'mat-nonboxy-exit': 'This section must extend through its only exit to avoid a rectangle.',
@@ -1491,12 +1519,17 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
     'replicas-shift': 'All feasible translations between matching letters agree on this edge.',
     'sectioned-full': 'Merging would exceed the section limit.',
     'sectioned-reach': 'Blocking this edge leaves too few reachable material transitions.',
+    'replicas-fuse': "Separate copies of the same letter would have equal shapes and areas. The neighboring-region rule forbids that, so join the letters.",
+    'sectioned-singles': "The section count uses every available cell. Joining these two panes of one material would leave too few sections.",
+    'sectioned-budget': "Each region needs at least one fewer material transition than its section count. One region cannot cover the board, and two use every transition. Join all marked pairs.",
+    'quota-island': "The numbered regions leave just enough space for the remaining etched quotas. This connected group must form one all-etched region.",
+    'sectioned-cycle': "The material transitions are all needed. This join would create a redundant connection or put too many transitions in one region. Keep the two groups separate.",
     'sectioned-sealed-full': 'All required sections are sealed, so the region cannot grow.',
     'submatch-diff': 'Sealed sections of different shapes cannot share a region.',
     'submatch-full': 'This section already matches the sealed template and cannot grow.',
     'submatch-place': 'Every section placement matching the template agrees on this edge.',
     'meticulous-duplicate': 'Merging would repeat a closed region’s shape and material pattern.',
-    'replicas-diff': 'Different replica letters cannot share the same translated shape and orientation, so they must stay separate.',
+    'replicas-diff': 'Different letters require different replica shapes. Joining the marked cells would put both letters in the same region, so draw a border.',
     'replicas-match': 'Matching replica letters must share the exact translated shape and orientation, sealing this region.',
     'calipers-bounds': 'Expanding across this edge would break the required Calipers height-vs-width comparison.',
     'anchor-reach': 'Closing this edge cuts off every route to the required frame side, so it must join.',
@@ -1511,7 +1544,7 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
     'crossbridge-split': 'All four orthogonal edges meeting at a crossbridge vertex must remain borders.',
     lookahead: 'Flipping this edge triggers an immediate contradiction within one propagation pass.',
     bifurcation: 'Assuming the opposite state leads a short hypothetical chain straight to contradiction.',
-    'complete-search': 'Direct local deductions are exhausted here; global exact search pins this edge and unlocks further logic.',
+    'complete-search': 'No further deduction was found. This move follows one verified solution. Other solutions may differ.',
   },
   ko: {
     'fixed-wall': '처음부터 퍼즐에 주어진 경계선입니다.',
@@ -1528,7 +1561,7 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
     compass: '나침반 방향 숫자가 최대 뻗어 나갈 범위를 제한하여 벗어나는 변을 막습니다.',
     'compass-reach': '나침반이 요구하는 방향 칸 수를 채우려면 이 필수 연결선을 지나야 합니다.',
     'fence-comp': '회전과 반사를 고려해 울타리 모양을 맞추면 이 변의 상태가 하나로 정해집니다.',
-    'fence-deadend': '삼면이 막힌 두 칸을 서로 이으면 고립된 2칸 막다른 구역이 되므로 이어질 수 없습니다.',
+    'fence-deadend': '두 칸 모두 출구가 하나뿐입니다. 서로 이으면 두 칸짜리 구역이 닫히지만 적어도 한 칸은 세 칸 이상의 구역에 속해야 합니다. 두 칸 사이에 경계를 그으세요.',
     'shape-bank-geom': '도형 창고 전체가 공유하는 2×2 금지 또는 최대 직선 길이 제한에 따라 이 변이 경계선으로 확정됩니다.',
     'mismatch-count': '작은 모양들이 이미 쓰였기 때문에 이 구역은 더 작은 모양으로 닫을 수 없습니다.',
     'mismatch-partition': '남은 서로 다른 모양 둘 이상으로 이 공간을 채울 수 없어 한 구역으로 이어요.',
@@ -1568,14 +1601,14 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
     'rose-bridge': '이 변을 막으면 필요한 기호 칸에 닿을 수 없으므로 반드시 이어져야 하는 다리입니다.',
     'rose-narrow-exit': '좁은 병목 출구마다 각 기호 구역이 나누어 빠져나가야 합니다.',
     'solitude-owner': '독거 칸이 도달하여 속할 수 있는 기호 주인이 단 하나뿐입니다.',
-    'area-budget': '남은 전체 칸 수가 활성 구역 최소 넓이 합과 같아 불필요한 합치기를 막습니다.',
+    'area-budget': '서로 분리해야 하는 구역의 최소 넓이를 더하면 모든 칸이 채워집니다. 이 칸 묶음이 들어갈 수 있는 구역은 하나뿐이고 이웃 칸은 그 구역에 들어갈 수 없으므로 경계를 그으세요.',
     'size-full': '이미 최대 넓이를 채웠으므로 열려 있는 나머지 변은 모두 경계선으로 닫힙니다.',
     'merge-conflict': '양쪽을 합치면 넓이·모양·인접 규칙에 즉시 위배되므로 경계선이 됩니다.',
     'forced-exit': '더 커져야 하는 구역에 남은 확장 출구가 이 한 곳뿐입니다.',
     'reach-exact': '도달 가능한 모든 칸을 다 합쳐야 하한 넓이를 채우므로 전부를 포함해야 합니다.',
     'reach-bridge': '이 다리 변을 막으면 도달 가능한 넓이가 최소 필요 넓이보다 줄어들므로 반드시 이어져야 합니다.',
     'shape-place': '가능한 모든 모양 배치를 놓아 보아도 이 변의 결론이 모두 일치합니다.',
-    'anchor-distance': '남은 면적으로는 테두리까지 최단 경로만 가능합니다.',
+    'anchor-distance': '남은 칸으로는 지정된 테두리까지 최단 경로로만 갈 수 있습니다. 표시된 변을 지나면 돌아가야 하므로 그곳에 경계를 그으세요.',
     'balance-reach': '여기를 막으면 균형에 필요한 재질 칸이 부족합니다.',
     'mat-boxy-fill': '같은 재질의 직사각형 안을 채웁니다.',
     'mat-nonboxy-exit': '직사각형을 피하려면 유일한 출구로 늘려야 합니다.',
@@ -1584,12 +1617,17 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
     'replicas-shift': '같은 기호 사이의 모든 가능한 평행 이동에서 이 변의 상태가 같습니다.',
     'sectioned-full': '합치면 재질 구획 수가 상한을 넘습니다.',
     'sectioned-reach': '여기를 막으면 필요한 재질 구획을 만들 수 없습니다.',
+    'replicas-fuse': "같은 글자를 나누면 모양과 넓이가 같은 구역이 맞닿아 조건을 어깁니다. 두 칸을 이으세요.",
+    'sectioned-singles': "조각 수가 최대 넓이와 같습니다. 같은 재질 두 칸을 이으면 조각 수가 부족해지므로 경계를 그으세요.",
+    'sectioned-budget': "각 구역에는 조각 수보다 하나 적은 만큼의 재질 간 연결이 필요합니다. 한 구역으로는 불가능하고 두 구역이면 연결이 모두 필요합니다. 표시한 칸을 이으세요.",
+    'quota-island': "숫자 구역을 빼면 남은 칸이 식각 할당량과 정확히 같습니다. 이 식각 묶음은 따로 한 구역이 됩니다.",
+    'sectioned-cycle': "재질 사이의 연결이 모두 필요합니다. 여기서 이으면 길이 중복되거나 한 구역에 연결이 너무 많아지므로 분리하세요.",
     'sectioned-sealed-full': '필요한 구획이 모두 닫혀 더 늘릴 수 없습니다.',
     'submatch-diff': '닫힌 구획의 모양이 달라 합칠 수 없습니다.',
     'submatch-full': '닫힌 구획의 모양과 일치하므로 더 늘릴 수 없습니다.',
     'submatch-place': '본보기와 일치하는 모든 구획 배치에서 이 변의 상태가 같습니다.',
     'meticulous-duplicate': '합치면 닫힌 구역의 모양과 재질 무늬가 반복됩니다.',
-    'replicas-diff': '서로 다른 레플리카 기호는 같은 모양과 방향이 될 수 없어 분리해야 합니다.',
+    'replicas-diff': '서로 다른 문자는 서로 다른 복제 모양을 나타냅니다. 두 칸을 이으면 두 문자가 같은 구역에 들어가므로 경계를 그으세요.',
     'replicas-match': '같은 레플리카 기호는 같은 모양과 방향이어야 하므로 이 변을 막습니다.',
     'calipers-bounds': '이 변을 이으면 캘리퍼스의 가로·세로 비교 조건을 위반합니다.',
     'anchor-reach': '이 변을 막으면 지정된 테두리에 도달할 수 없으므로 반드시 이어져야 합니다.',
@@ -1604,7 +1642,7 @@ const TECHNIQUE_REASONS: Record<WalkthroughLang, Record<string, string>> = {
     'crossbridge-split': '교차 다리 꼭짓점의 네 직교 변은 모두 경계여야 합니다.',
     lookahead: '반대로 놓아 보면 한 단계 만에 규칙 모순이 발생해 현재 선택이 확정됩니다.',
     bifurcation: '반대로 가정해 짧게 따라가면 모순에 부딪히므로 원래 값이 참입니다.',
-    'complete-search': '국소 추론이 소진되어 전역 탐색으로 이 핵심 변을 확정하고 다음 논리를 엽니다.',
+    'complete-search': '다음 추론을 찾지 못해 검증된 풀이 하나를 따릅니다. 다른 풀이에서는 이 선택이 달라질 수 있습니다.',
   },
 };
 
@@ -1626,7 +1664,10 @@ function summarizeChanges(
     else joins++;
     coords.push(edgePairText(g, ch.edge));
   }
-  const coordsText = coords.join(', ');
+  // For mixed steps, say which coordinates belong to each action.
+  const coordsText = walls && joins
+    ? changes.map((ch, i) => edgeActionText(lang, ch) + ' ' + coords[i]).join(', ')
+    : coords.join(', ');
 
   if (lang === 'zh') {
     const parts: string[] = [];
@@ -1877,6 +1918,25 @@ function outlineReason(step: WalkthroughStep, g: Grid, lang: WalkthroughLang) {
       ko: `여기를 막으면 ${a}에서 ${b}로만 나갈 수 있습니다. 옆의 ${large}칸 영역과 합치면 ${max}칸을 넘고, ${c}의 세 면 울타리에서 길이 끝나면 최대 3칸으로 최소 ${min}칸에 못 미칩니다. 여기를 이으세요.`,
     }[lang];
   }
+  const wall = step.deducedEdges.every(ch => ch.value === WALL);
+  const join = step.deducedEdges.every(ch => ch.value === JOIN);
+  if (wall || join) {
+    const why = wall ? {
+      zh: '每条标记边都只有一侧属于这个区域，因此要画边界。',
+      en: 'Each marked edge has one endpoint inside the region and the other outside. Draw a border there.',
+      ko: '표시한 각 변의 한쪽만 이 구역에 포함되므로 그 사이에 경계를 그으세요.',
+    } : {
+      zh: '每条标记边两侧的格子都属于这个区域，因此要连通。',
+      en: 'Both cells at each marked edge belong to the region. Join them.',
+      ko: '표시한 변 양쪽의 칸이 모두 이 구역에 속하므로 이으세요.',
+    };
+    const start = {
+      zh: `从 ${a} 出发，检查了全部 ${count} 种候选轮廓。`,
+      en: `${count === 1 ? 'Only one candidate outline contains' : 'All ' + count + ' candidate outlines contain'} ${a}. `,
+      ko: `${a}을 포함하는 후보 윤곽 ${count}개를 모두 확인했습니다. `,
+    };
+    return start[lang] + why[lang];
+  }
   return {
     zh: `从 ${a} 出发，符合条件的连通轮廓有 ${count} 种。它们在标出的边上结论一致。`,
     en: `Starting at ${a}, the number of possible connected outlines is ${count}. They agree on the marked edges.`,
@@ -1901,6 +1961,27 @@ function fenceReason(step: WalkthroughStep, puzzle: Puzzle, g: Grid, lang: Walkt
   }
 }
 
+function directionalReason(step: WalkthroughStep, lang: WalkthroughLang): string | undefined {
+  if (!step.deducedEdges.length) return;
+  const wall = step.deducedEdges.every(ch => ch.value === WALL);
+  const join = step.deducedEdges.every(ch => ch.value === JOIN);
+  if (step.technique === 'affinity-reach' && wall) return {
+    en: 'These panes can supply only one remaining material count. Joining the neighboring group would prevent them from reaching that region.',
+    zh: '这些格子只能分给一个尚未满足的材料数字。若与邻组相连，就无法归入该区，因此要画边界。',
+    ko: '이 칸들을 받을 수 있는 재질 단서는 하나뿐입니다. 옆 묶음과 이으면 그 구역에 들어갈 수 없으니 경계를 그으세요.',
+  }[lang];
+  if (step.technique === 'calipers-bounds' && join) return {
+    en: 'A border here would cut off a row or column needed for the required height or width. Keep the route open.',
+    zh: '在这里画边界会挡住达到所需高度或宽度的必经通路。连通这条边。',
+    ko: '여기를 막으면 필요한 높이나 너비를 채울 행이나 열에 닿을 수 없습니다. 이 길을 이으세요.',
+  }[lang];
+  if (step.technique === 'calipers-bounds' && !wall) return {
+    en: 'Keep enough rows and columns reachable for the indicated proportions.',
+    zh: '为满足卡尺要求，必须保留足够的可达行数和列数。',
+    ko: '캘리퍼스 조건을 만족하도록 필요한 행과 열을 남겨 두세요.',
+  }[lang];
+}
+
 export function explainWalkthroughStep(
   step: WalkthroughStep,
   puzzle: Puzzle,
@@ -1910,11 +1991,19 @@ export function explainWalkthroughStep(
   const names = TECHNIQUE_NAMES[lang];
   const reasons = TECHNIQUE_REASONS[lang];
   const fence = step.technique === 'palisade' && step.lessonId === 'fenceRotate';
-  const title = names[fence ? 'fence-comp' : step.technique] ?? step.technique;
-  const reason = step.matchEvidence ? explainMatch(step.matchEvidence, g, lang)
+  const solitudeBridge = step.technique === 'rose-bridge' && step.lessonId === 'solitudeEmpty';
+  const title = solitudeBridge ? {
+    en: 'Only route to a clue', zh: '通往线索的唯一路径', ko: '단서로 가는 유일한 경로',
+  }[lang] : names[fence ? 'fence-comp' : step.technique] ?? step.technique;
+  const reason = solitudeBridge ? {
+    en: 'Each region needs exactly one clue. A border here would leave a group of cells unable to reach any clue, so join across this edge.',
+    zh: '每个区域必须恰好包含一个线索。在这里画边界会使一组格子无法到达任何线索，因此要连通两侧。',
+    ko: '각 구역에는 단서가 정확히 하나 있어야 합니다. 여기에 경계를 그으면 단서에 닿을 수 없는 칸들이 생기므로 양쪽을 이으세요.',
+  }[lang] : step.matchEvidence ? explainMatch(step.matchEvidence, g, lang)
     : step.note ? (fence && fenceReason(step, puzzle, g, lang)) || step.note[lang]
     : step.outline ? outlineReason(step, g, lang)
-    : fence ? fenceReason(step, puzzle, g, lang) ?? reasons['fence-comp'] : reasons[step.technique] ?? '';
+    : fence ? fenceReason(step, puzzle, g, lang) ?? reasons['fence-comp']
+    : directionalReason(step, lang) ?? reasons[step.technique] ?? '';
   const intro = step.index === 0 && puzzle.clues.some(c => c.type === 'match') ? matchIntro(puzzle, g, lang) + '\n' : '';
   const { actionLabel, coordsText } = summarizeChanges(lang, g, step.deducedEdges);
 
@@ -1938,7 +2027,7 @@ export function explainWalkthroughStep(
 
   const inside = step.internalJoins?.map(e => edgePairText(g, e)).join(', ');
   const closure = !inside ? '' : {
-    en: ' Both sides of ' + inside + ' now belong to the same region, so these edges also open.',
+    en: ' Both sides of ' + inside + ' now belong to the same region, so ' + (step.internalJoins?.length === 1 ? 'this edge also opens.' : 'these edges also open.'),
     zh: ' ' + inside + ' 两侧已连成同一区域，因此也必须连通。',
     ko: ' ' + inside + ' 양쪽이 같은 구역에 속하므로 이 변도 연결됩니다.',
   }[lang];

@@ -669,13 +669,16 @@ export function coverSupport(engine: Engine, state: State, deadline: number,
     found = true;
   }
   const out: Deduction[] = [];
+  let tableMaxWidth = 0;
+  if (!explain) for (const width of widths) tableMaxWidth = Math.max(tableMaxWidth, width);
   const cellsOf = (t: Tile) => all.filter(c => t.used & flags[c]);
   if (found)
     for (let e = 0; e < g.edges; e++)
       if (!state.edge[e] && (joins | walls) & flags[e]) {
         const value = joins & flags[e] ? JOIN : WALL;
         if (!explain) {
-          out.push({ edge: e, value, technique: compare ? 'owner-cases' : 'cover-table', tier: 6 });
+          out.push({ edge: e, value, technique: compare ? 'owner-cases' : 'cover-table', tier: 6,
+            tableMaxWidth, tableSurvivors: survivors });
           continue;
         }
         // Use an outline touching this edge, not the first column in the

@@ -22,6 +22,9 @@ export interface Deduction {
   areas?: [bigint, bigint];
   linkFailure?: string;
   links?: number[][];
+  /** Summary for rating when explanation details are omitted. */
+  tableMaxWidth?: number;
+  tableSurvivors?: number;
   table?: { start: number; widths: number[]; samples?: number[][]; rejected?: number[]; blocked?: number; forced?: number[][]; failures?: number[]; survivors?: number };
   outline?: { anchor: number; count: number };
   areaCases?: { size: number; failure?: string; cell?: number; example?: number; value?: number }[];

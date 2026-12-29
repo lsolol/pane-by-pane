@@ -1,3 +1,5 @@
+import { patch, rate } from './difficultyFeatures.ts';
+import { recordDifficulty, type DifficultyTelemetry } from './engine.ts';
 import { regionCases } from './rootDeductions.ts';
 import { DLC_RULE_KINDS } from './types.ts';
 import { compassPair, compassPaths } from './compassPaths.ts';
@@ -31,6 +33,7 @@ export interface LogicalResult {
   /** the puzzle is inconsistent (no solution) */
   broken: boolean;
   steps: Step[];
+  telemetry?: DifficultyTelemetry;
   deductions: number;
   maxTier: number;
   bifurcations: number;
@@ -42,7 +45,7 @@ export interface LogicalResult {
   /** progress when we gave up: fraction of edges determined */
   progress: number;
   labels?: Labels;
-  /** if bifurcation discovered a distinct valid solution (proving non-uniqueness) */
+  /** if a stalled solve revealed a distinct valid solution (proving non-uniqueness) */
   altSolution?: Labels;
 }
 
@@ -55,17 +58,7 @@ export const TIER_NAMES: Record<number, string> = {
   6: 'deep what-if',
 };
 
-/** Tier-scaled hypothetical weights for bifurcation steps. */
-function hypoSkillWeight(tier: number): number {
-  return tier <= 4 ? 2.2 : tier === 5 ? 3.5 : 5.0;
-}
-
-/**
- * Complexity weight per deduction technique (from `glimmith-deduction-skills.md`).
- * More complex skills receive strictly higher weights; `difficultyScore()` combines
- * the hardest skill needed, weighted skill work, lookahead/hypothetical effort,
- * and general board/rule complexity.
- */
+/** Technique complexity weights shared with walkthrough ordering. */
 export const SKILL_WEIGHT: Record<string, number> = {
   // Tier 1: Trivial / direct local facts
   'fixed-wall': 0.05,
@@ -169,57 +162,6 @@ export const SKILL_WEIGHT: Record<string, number> = {
   bifurcation: 2.20,
 };
 
-function stepBaseWeight(tech: string, tier: number): number {
-  return tech === 'bifurcation' ? hypoSkillWeight(tier) : (SKILL_WEIGHT[tech] ?? tier * 0.25);
-}
-
-// Global inventory bookkeeping and one-time cost of comparing complete
-// placements. Count the latter once even if one comparison fixes many edges.
-const INVENTORY_COST = 0.4;
-const COVER_COST = 0.8;
-function usesGlobalCover(tech: string): boolean {
-  return tech === 'match-cover' || tech === 'match-twins' || tech === 'mismatch-cover';
-}
-
-// Monotone in every input: the generator uses this same calculation as
-// a lower bound while solving. Repeated routine work saturates quickly.
-function traceScore(base: number, denom: number, cover: number, peak: number,
-  direct: number, advanced: number, looks: number, bifSum: number, bifCount: number): number {
-  return base + cover + 2.1 * Math.min(3, peak) +
-    Math.min(0.35, 0.09 * Math.log1p(direct) / denom) +
-    Math.min(1, 0.35 * Math.log1p(advanced) / denom) +
-    Math.min(2.8, 0.95 * Math.log1p(looks)) +
-    Math.min(2, 0.6 * Math.log1p(bifSum) + 0.3 * Math.log1p(bifCount));
-}
-
-function staticDifficultyBase(engine: Engine): number {
-  const g = engine.grid;
-  const rk = new Set<string>();
-  for (const r of engine.rules) if (r.kind !== 'core' && r.kind !== 'forcedBridges') rk.add(r.kind);
-  let clueCells = 0;
-  for (const c of engine.puzzle.clues) {
-    if ('cell' in c) clueCells++;
-    else if (c.type === 'rose') clueCells += c.symbols.length;
-  }
-  const wallCount = engine.puzzle.walls?.length ?? 0;
-  const scale = Math.max(0, Math.sqrt(g.activeCount) - 3);
-  const logSize = Math.max(0, Math.log(Math.max(9, g.activeCount) / 9));
-  const ruleSpan = Math.max(0, rk.size - 1);
-  const sparsity = Math.max(0, 1 - (clueCells + 0.5 * wallCount) / Math.max(1, g.activeCount));
-  const relPenalty =
-    (rk.has('difference') ? 0.6 : 0) +
-    (rk.has('compass') ? 0.5 : 0) +
-    (rk.has('inequality') ? 0.35 : 0) +
-    (rk.has('mismatch') ? 0.4 : 0) +
-    (rk.has('match') ? 0.3 : 0) +
-    (rk.has('sizeSeparation') || rk.has('mingle') ? 0.25 : 0) +
-    (rk.has('bricky') || rk.has('loopy') || rk.has('watchtower') ? 0.25 : 0) +
-    (rk.has('solitude') || rk.has('boxy') || rk.has('nonBoxy') ? 0.2 : 0) +
-    (rk.has('shapeBank') || rk.has('gemini') || rk.has('delta') ? 0.2 : 0);
-  return Math.min(2.4, 0.55 * (0.48 * scale + 0.41 * logSize + 0.26 * ruleSpan + 0.20 * relPenalty + 0.36 * sparsity +
-    (rk.has('mismatch') ? INVENTORY_COST : 0)));
-}
-
 /**
  * Tier of a hypothetical from how many edges had to be settled inside it
  * before the contradiction showed. Propagation rounds are a poor measure: a
@@ -236,16 +178,11 @@ export interface LogicalOptions {
   allowBifurcation?: boolean;
   /** max hypotheticals before giving up (default 40) */
   maxBifurcations?: number;
-  /** stop early as soon as the monotonic difficulty score guarantees stars > maxStars */
+  /** Compatibility hint only. Partial proofs have no safe lower bound for the learned rating. */
   maxStars?: number;
   /** optional wall-clock deadline (Date.now() ms) */
   deadlineMs?: number;
-  /**
-   * Optional known valid solution (used by the generator). Since all clues are
-   * true of this solution and propagators are sound, only the edge value
-   * opposite to `knownSolution` can cause a contradiction in lookahead.
-   * Case comparisons still need both alternatives.
-   */
+  /** Probe for a second solution only after ordinary deduction stalls. */
   knownSolution?: Labels;
 }
 
@@ -255,17 +192,13 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
   const allowBif = opts.allowBifurcation ?? true;
   const maxBif = opts.maxBifurcations ?? Math.max(60, Math.round(engine.grid.activeCount * 0.9));
   const deadlineMs = opts.deadlineMs;
-  const knownSolution = opts.knownSolution;
-  const maxScore = opts.maxStars !== undefined && opts.maxStars >= 1 && opts.maxStars < 7
-    ? STAR_THRESHOLDS[opts.maxStars - 1]
-    : Infinity;
-  const baseScore = staticDifficultyBase(engine);
-  const denom = Math.max(0.75, Math.sqrt(Math.max(1, engine.grid.activeCount) / 36));
+  const telemetry: DifficultyTelemetry = { width: 0, cases: 0 };
   const steps: Step[] = [];
   const result: LogicalResult = {
     solved: false,
     broken: false,
     steps,
+    telemetry,
     deductions: 0,
     maxTier: 0,
     bifurcations: 0,
@@ -273,48 +206,6 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
     difficulty: 0,
     stars: 1,
     progress: 0,
-  };
-  let capIdx = 0;
-  let capMaxSkill = 0;
-  let capDirect = 0;
-  let capAdv = 0;
-  let capLookEdges = 0;
-  let capCover = 0;
-  let capBifSum = 0;
-  let capBifCount = 0;
-  const overStarCap = (extraLookEdges = 0, extraHypoTier = 0): boolean => {
-    if (maxScore === Infinity) return false;
-    while (capIdx < steps.length) {
-      const s = steps[capIdx++];
-      for (const [tech, cnt] of Object.entries(s.techniques)) {
-        const bw = stepBaseWeight(tech, s.tier);
-        if (bw > capMaxSkill) capMaxSkill = bw;
-        if (usesGlobalCover(tech)) capCover = COVER_COST;
-        const eff = bw * (1 + 0.25 * Math.log1p(Math.max(0, cnt - 1)));
-        if (tech === 'bifurcation') {
-          capBifCount++;
-          capBifSum += bw;
-        } else if (tech === 'lookahead') {
-          capLookEdges += cnt;
-        } else {
-          capDirect += eff;
-          if (bw >= 0.45) capAdv += eff;
-        }
-      }
-    }
-    let maxSkill = capMaxSkill;
-    if (extraLookEdges > 0 && SKILL_WEIGHT.lookahead > maxSkill) maxSkill = SKILL_WEIGHT.lookahead;
-    let bifSum = capBifSum;
-    let bifCount = capBifCount;
-    if (extraHypoTier > 0) {
-      const hw = hypoSkillWeight(extraHypoTier);
-      if (hw > maxSkill) maxSkill = hw;
-      bifSum += hw;
-      bifCount++;
-    }
-    const lookEdges = capLookEdges + extraLookEdges;
-    const lb = traceScore(baseScore, denom, capCover, maxSkill, capDirect, capAdv, lookEdges, bifSum, bifCount);
-    return Math.round(lb * 100) / 100 >= maxScore;
   };
   const finish = (state: State | null): LogicalResult => {
     for (const s of steps) {
@@ -328,19 +219,18 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
     return result;
   };
 
-  const state = initialState(engine, { stepwise: true, steps });
+  const state = initialState(engine, { stepwise: true, steps, telemetry });
   if (!state) {
     result.broken = true;
     return finish(null);
   }
 
-  let lookaheadRounds = 0;
   let triedStrip = false;
   let lastTableUnknowns = 0;
   let retried = false;
   for (;;) {
     if (deadlineMs !== undefined && Date.now() >= deadlineMs) return finish(state);
-    if (!propagate(engine, state, { stepwise: true, steps })) {
+    if (!propagate(engine, state, { stepwise: true, steps, telemetry })) {
       result.broken = true;
       return finish(state);
     }
@@ -354,26 +244,15 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
       result.labels = labels;
       return finish(state);
     }
-    if (overStarCap()) return finish(state);
     if (deadlineMs !== undefined && Date.now() >= deadlineMs) return finish(state);
     // One look ahead: every edge whose other value breaks a rule at once.
     // Each is sound on its own, and adding facts only makes the others more
     // certain, so they are applied together as one round.
-    // On large boards with a known solution, run a tiny bounded DFS probe before the
-    // first full lookahead sweep so non-unique clue drops abort in ~1-3ms instead of
-    // paying for hundreds of edge clones across multiple lookahead rounds.
-    if (knownSolution && lookaheadRounds === 0 && engine.grid.edges > 220) {
-      const alt = probeAltSolution(engine, state, knownSolution, 24, deadlineMs);
-      if (alt) {
-        result.altSolution = alt;
-        return finish(state);
-      }
-    }
+    telemetry.direct ??= patch(state);
     const cache = roundCache(engine, state);
-    const earlyTable = !triedStrip && !knownSolution && allowBif && result.bifurcations<maxBif && preferTable(engine,state);
-    if (!earlyTable && allowLook && !overStarCap(0, 0)) {
-      lookaheadRounds++;
-      const looks = lookahead(engine, state, deadlineMs, knownSolution, cache);
+    const earlyTable = !triedStrip && allowBif && result.bifurcations<maxBif && preferTable(engine,state);
+    if (!earlyTable && allowLook) {
+      const looks = lookahead(engine, state, deadlineMs, cache);
       if (looks.length) {
         let n = 0;
         for (const d of looks) {
@@ -390,18 +269,9 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
       }
     }
     if (!allowBif || result.bifurcations >= maxBif) return finish(state);
-    if (overStarCap(0, 4)) return finish(state);
     if (deadlineMs !== undefined && Date.now() >= deadlineMs) return finish(state);
-    // When solving inside the generator with a known solution, a tiny bounded DFS probe
-    // catches 99%+ of non-unique removals in <0.5ms before exhaustive bifurcation runs.
-    if (knownSolution && (result.bifurcations === 0 || result.bifurcations === 2)) {
-      const alt = probeAltSolution(engine, state, knownSolution, 40, deadlineMs);
-      if (alt) {
-        result.altSolution = alt;
-        return finish(state);
-      }
-    }
-    const tryStrip: boolean = !triedStrip && !knownSolution;
+    if (!earlyTable && allowLook) telemetry.look ??= patch(state);
+    const tryStrip: boolean = !triedStrip;
     const strip = tryStrip ? tableDeductions(engine, state, deadlineMs) : [];
     if (tryStrip) {
       triedStrip = true;
@@ -409,17 +279,19 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
     }
     if (earlyTable && !strip.length) continue;
     let found = !strip.length || preferLocal(engine, state, strip)
-      ? bifurcate(engine, state, deadlineMs, knownSolution, cache) : null;
+      ? bifurcate(engine, state, deadlineMs, cache) : null;
     if (!found && strip.length) found = { deductions: strip };
-    if (!found && !knownSolution && (!retried || compassPlacements(engine)) && retryTable(state, lastTableUnknowns)) {
+    if (!found && (!retried || compassPlacements(engine)) && retryTable(state, lastTableUnknowns)) {
       retried = true;
       lastTableUnknowns = state.unknownCount;
       const deductions = tableDeductions(engine, state, deadlineMs, 1500);
-      if (deductions.length) found = { deductions, altSolution: undefined };
+      if (deductions.length) found = { deductions };
     }
-    if (!found) return finish(state);
-    if (found.altSolution) {
-      result.altSolution = found.altSolution;
+    if (!found) {
+      if (opts.knownSolution) {
+        const alt = probeAltSolution(engine, state, opts.knownSolution, 40, deadlineMs);
+        if (alt) result.altSolution = alt;
+      }
       return finish(state);
     }
     const cases = new Set<number>();
@@ -435,6 +307,7 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
         result.broken = true;
         return finish(state);
       }
+      recordDifficulty(telemetry, d);
       steps.push({ tier: d.tier, techniques: { [d.technique]: 1 }, edges: 1 });
     }
   }
@@ -511,6 +384,11 @@ export const TECHNIQUE_LABELS: Record<string, string> = {
   'replicas-shift': '같은 기호 사이의 모든 가능한 평행 이동에서 이 변의 상태가 같습니다.',
   'sectioned-full': '합치면 재질 구획 수가 상한을 넘습니다.',
   'sectioned-reach': '여기를 막으면 필요한 재질 구획을 만들 수 없습니다.',
+  'replicas-fuse': "같은 글자를 나누면 모양과 넓이가 같은 구역이 맞닿아 조건을 어깁니다. 두 칸을 이으세요.",
+  'sectioned-singles': "조각 수가 최대 넓이와 같습니다. 같은 재질 두 칸을 이으면 조각 수가 부족해지므로 경계를 그으세요.",
+  'sectioned-budget': "각 구역에는 조각 수보다 하나 적은 만큼의 재질 간 연결이 필요합니다. 한 구역으로는 불가능하고 두 구역이면 연결이 모두 필요합니다. 표시한 칸을 이으세요.",
+  'quota-island': "숫자 구역을 빼면 남은 칸이 식각 할당량과 정확히 같습니다. 이 식각 묶음은 따로 한 구역이 됩니다.",
+  'sectioned-cycle': "재질 사이의 연결이 모두 필요합니다. 여기서 이으면 길이 중복되거나 한 구역에 연결이 너무 많아지므로 분리하세요.",
   'sectioned-sealed-full': '필요한 구획이 모두 닫혀 더 늘릴 수 없습니다.',
   'submatch-diff': '닫힌 구획의 모양이 달라 합칠 수 없습니다.',
   'submatch-full': '닫힌 구획의 모양과 일치하므로 더 늘릴 수 없습니다.',
@@ -684,7 +562,7 @@ export function allDeductions(engine: Engine, state: State, capture?: (work: Sta
   const cache = roundCache(engine, work);
   const earlyTable = preferTable(engine,work);
   if(!earlyTable) {
-    const looks = lookahead(engine, work, deadline, undefined, cache);
+    const looks = lookahead(engine, work, deadline, cache);
     if (looks.length) return looks;
   }
   const pending = memo?.computed ? memo.marks.filter(d => !work.edge[d.edge]) : tableDeductions(engine, work, deadline, 900, true);
@@ -695,16 +573,16 @@ export function allDeductions(engine: Engine, state: State, capture?: (work: Sta
   }
   if (pending.length) {
     if (preferLocal(engine, work, pending)) {
-      const local = bifurcate(engine, work, deadline, undefined, cache);
+      const local = bifurcate(engine, work, deadline, cache);
       if (local?.deductions.length) return local.deductions;
     }
     return pending;
   }
   if(earlyTable) {
-    const looks = lookahead(engine, work, deadline, undefined, cache);
+    const looks = lookahead(engine, work, deadline, cache);
     if (looks.length) return looks;
   }
-  const b = bifurcate(engine, work, deadline, undefined, cache);
+  const b = bifurcate(engine, work, deadline, cache);
   if (!b && memo && (!memo.retried || compassPlacements(engine)) && retryTable(work, memo.lastTableUnknowns ?? 0)) {
     memo.retried = true;
     memo.lastTableUnknowns = work.unknownCount;
@@ -741,7 +619,7 @@ function roundCache(engine: Engine, state: State) {
 }
 type RoundCache = ReturnType<typeof roundCache>;
 
-function lookahead(engine: Engine, state: State, deadlineMs?: number, knownSolution?: Labels, cache?: RoundCache): Deduction[] {
+function lookahead(engine: Engine, state: State, deadlineMs?: number, cache?: RoundCache): Deduction[] {
   const out: Deduction[] = [];
   const g = engine.grid;
   const ds: Deduction[] = [];
@@ -784,18 +662,10 @@ function lookahead(engine: Engine, state: State, deadlineMs?: number, knownSolut
   for (let e = 0; e < g.edges; e++) {
     if (state.edge[e] !== UNKNOWN) continue;
     if (deadlineMs !== undefined && (e & 15) === 0 && Date.now() >= deadlineMs) return out;
-    if (knownSolution) {
-      const solVal = knownSolution[g.edgeA[e]] === knownSolution[g.edgeB[e]] ? JOIN : WALL;
-      const opp: 1 | 2 = solVal === JOIN ? WALL : JOIN;
-      if (fails(e, opp)) {
-        out.push({ edge: e, value: solVal, technique: 'lookahead', tier: 3 });
-      }
-    } else {
-      for (const v of [JOIN, WALL] as const) {
-        if (!fails(e, v)) continue;
-        out.push({ edge: e, value: v === JOIN ? WALL : JOIN, technique: 'lookahead', tier: 3 });
-        break;
-      }
+    for (const v of [JOIN, WALL] as const) {
+      if (!fails(e, v)) continue;
+      out.push({ edge: e, value: v === JOIN ? WALL : JOIN, technique: 'lookahead', tier: 3 });
+      break;
     }
   }
   return out;
@@ -936,9 +806,8 @@ function bifurcate(
   engine: Engine,
   state: State,
   deadlineMs?: number,
-  knownSolution?: Labels,
   cache?: RoundCache,
-): { deductions: Deduction[]; altSolution?: Labels } | null {
+): { deductions: Deduction[] } | null {
   const g = engine.grid;
   const tried = new Set<number>();
   const order: number[] = [];
@@ -957,8 +826,6 @@ function bifurcate(
   if (!cache) for (const comp of [...state.comps.values()].sort((a, b) => (a.hi - a.cells.length) - (b.hi - b.cells.length))) {
     for (const e of state.openEdges(comp)) order.push(e);
   }
-  const large = g.edges > 220;
-  const maxCandidates = knownSolution && large ? 48 : Infinity;
   // Each new mark can tighten several connected Difference domains.
   // Propagate smaller batches before testing more hypothetical edges.
   const batch = engine.rules.some(r => r.kind === 'difference') ? 4 : 8;
@@ -966,7 +833,7 @@ function bifurcate(
   const forced = new Map<number, Deduction>();
   for (const e of order) {
     if (tried.has(e) || forced.has(e)) continue;
-    if (tried.size >= maxCandidates || forced.size >= batch) break;
+    if (forced.size >= batch) break;
     if (deadlineMs !== undefined && Date.now() >= deadlineMs) break;
     tried.add(e);
     let joined: State | undefined;
@@ -977,11 +844,6 @@ function bifurcate(
       if (cached === null || (!cached && !next.setEdge(e, v)) || !propagate(engine, next, { settledRef })) {
         forced.set(e, { edge: e, value: v === JOIN ? WALL : JOIN, tier: hypotheticalTier(settledRef.count), technique: 'bifurcation' });
         break;
-      }
-      if (knownSolution && next.isComplete() &&
-        (knownSolution[g.edgeA[e]] === knownSolution[g.edgeB[e]]) !== (v === JOIN)) {
-        const labels = next.labels();
-        if (verify(engine, labels)) return { deductions: [], altSolution: labels };
       }
       if (!forced.size) links.record(e, v, next);
       if (!joined) { joined = next; continue; }
@@ -1004,8 +866,8 @@ function bifurcate(
 }
 
 /**
- * Fast bounded solution-guided DFS probe to detect non-uniqueness before an
- * exhaustive `bifurcate()` sweep. Forces one edge opposite to `knownSolution`,
+ * Fast bounded solution-guided DFS probe to detect non-uniqueness after
+ * ordinary deduction stalls. Forces one edge opposite to `knownSolution`,
  * then prefers `knownSolution`'s values on remaining edges so local swaps
  * complete in a handful of nodes. Sound: only returns a verified complete
  * solution that disagrees with `knownSolution`.
@@ -1072,41 +934,16 @@ function probeAltSolution(
   return null;
 }
 
-/**
- * Skill-first heuristic. Board size and repeated work have bounded influence.
- */
-export function difficultyScore(r: Pick<LogicalResult, 'steps' | 'maxTier' | 'solved'>, engine: Engine): number {
-  const denom = Math.max(0.75, Math.sqrt(Math.max(1, engine.grid.activeCount) / 36));
-  let maxSkill = 0;
-  let direct = 0;
-  let adv = 0;
-  let lookEdges = 0;
-  let cover = 0;
-  let bifSum = 0;
-  let bifCount = 0;
-  for (const s of r.steps) {
-    for (const [tech, cnt] of Object.entries(s.techniques)) {
-      const bw = stepBaseWeight(tech, s.tier);
-      if (bw > maxSkill) maxSkill = bw;
-      if (usesGlobalCover(tech)) cover = COVER_COST;
-      const eff = bw * (1 + 0.25 * Math.log1p(Math.max(0, cnt - 1)));
-      if (tech === 'bifurcation') {
-        bifCount++;
-        bifSum += bw;
-      } else if (tech === 'lookahead') {
-        lookEdges += cnt;
-      } else {
-        direct += eff;
-        if (bw >= 0.45) adv += eff;
-      }
-    }
-  }
-  const score = traceScore(staticDifficultyBase(engine), denom, cover, maxSkill, direct, adv, lookEdges, bifSum, bifCount) +
-    (r.solved ? 0 : 0.82);
-  return Math.round(score * 100) / 100;
+/** Reuse the accepted proof and its root snapshots without replaying the solve. */
+export function difficultyScore(
+  r: Pick<LogicalResult, 'steps' | 'maxTier' | 'solved' | 'labels' | 'telemetry'>,
+  engine: Engine,
+): number {
+  return rate(r, engine.puzzle, SKILL_WEIGHT);
 }
 
-const STAR_THRESHOLDS = [1.97, 3.25, 4.73, 5.57, 6.66, 8.83];
+const STAR_THRESHOLDS = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5];
+
 export function starsFor(score: number): number {
   let s = 1;
   for (const t of STAR_THRESHOLDS) if (score >= t) s++;

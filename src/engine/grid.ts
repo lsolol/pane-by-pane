@@ -1,3 +1,4 @@
+import type { Puzzle } from './types.ts';
 /**
  * Grid geometry. Cells are indexed `y * w + x` over the bounding rectangle;
  * some cells may be holes (inactive). Edges exist only between two active,
@@ -183,4 +184,21 @@ export function vertexEdges(g: Grid, x: number, y: number): number[] {
   add(nw, sw);
   add(ne, se);
   return out;
+}
+
+/** Use identical bridge indices for solving, hints, playback and saved marks. */
+export function puzzleGrid(puzzle: Puzzle): Grid {
+  const base = makeGrid(puzzle.width, puzzle.height, puzzle.holes ?? []);
+  const extras: [number, number][] = [];
+  for (const cb of puzzle.cornerBridges ?? []) {
+    extras.push([cb.a, cb.b]);
+  }
+  for (const c of puzzle.clues) {
+    if (c.type === 'crossbridge') {
+      const [nw, ne, sw, se] = vertexCells(base, c.x, c.y);
+      if (nw >= 0 && se >= 0) extras.push([nw, se]);
+      if (ne >= 0 && sw >= 0) extras.push([ne, sw]);
+    }
+  }
+  return extras.length ? makeGrid(puzzle.width, puzzle.height, puzzle.holes ?? [], extras) : base;
 }

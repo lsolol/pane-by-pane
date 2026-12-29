@@ -8,7 +8,7 @@ import { WALL, type PlayerState } from './model.ts';
 import { edgeBetween, neighbourInDirection, vertexCells, vertexEdges } from '../engine/grid.ts';
 import { isRectangle } from '../engine/rules/boxy.ts';
 import { fenceRotations } from '../engine/rules/foreign.ts';
-import { buildEtchedMask, materialSections, meticulousTranslationKey, regionAspect, touchesFrameSide, translationKey } from '../engine/rules/dlc.ts';
+import { buildEtchedMask, materialSections, meticulousFreeKey, meticulousTranslationKey, regionAspect, touchesFrameSide, translationKey } from '../engine/rules/dlc.ts';
 import { canonical, parseKey, regionKey, shapeSize } from '../engine/shape.ts';
 import type { Puzzle } from '../engine/types.ts';
 import { ROSE_GLYPHS } from './board.ts';
@@ -132,6 +132,9 @@ export function findViolations(puzzle: Puzzle, ps: PlayerState): Violations {
   let dlcSubmatch = false;
   let dlcEtchedPrecision: number | null = null;
   let dlcMeticulous = false;
+  const ranges = puzzle.clues.filter(c => c.type === 'etchedRange' || c.type === 'pristineRange');
+  const pristineBoxy = puzzle.clues.some(c => c.type === 'pristineBoxy');
+  const pristineNonBoxy = puzzle.clues.some(c => c.type === 'pristineNonBoxy');
   let dlcEtchedBoxy = false;
   let dlcEtchedNonBoxy = false;
   let boxy = false;
@@ -312,7 +315,14 @@ export function findViolations(puzzle: Puzzle, ps: PlayerState): Violations {
   // Separate regions at explicit walls (drawn or fixed) AND at boundaries between
   // two different painted regions, so adjacent differently-coloured painted tiles
   // are evaluated as distinct regions even before walls are drawn between them.
+  for (const [a, b] of g.extraEdges ?? []) {
+    if (ps.paint[a] && ps.paint[b] && ps.paint[a] !== ps.paint[b]) {
+      bad.add(a);
+      bad.add(b);
+    }
+  }
   const isSeparated = (e: number): boolean => {
+    if (e >= ps.sideEdges) return false;
     if (ps.isWall(e)) return true;
     const a = g.edgeA[e];
     const b = g.edgeB[e];
@@ -347,6 +357,7 @@ export function findViolations(puzzle: Puzzle, ps: PlayerState): Violations {
 
   // claimed regions (paint): can only grow
   const claimed = ps.components((e) => {
+    if (e >= ps.sideEdges) return true;
     if (ps.isWall(e)) return false;
     const a = g.edgeA[e];
     return ps.paint[a] !== 0 && ps.paint[a] === ps.paint[g.edgeB[e]];
@@ -391,7 +402,7 @@ export function findViolations(puzzle: Puzzle, ps: PlayerState): Violations {
   for (const [label, cells] of definite) {
     const n = cells.length;
     const key = regionKey(g.w, cells);
-    shapeOf.set(label, key);
+    shapeOf.set(label, dlcMeticulous ? meticulousFreeKey(g.w, cells, etched) : key);
     let v = n < rangeMin || n > rangeMax;
     if (bank && !bank.has(key)) v = true;
     for (const c of cells) {
@@ -414,6 +425,18 @@ export function findViolations(puzzle: Puzzle, ps: PlayerState): Violations {
     if (boxy && !isRectangle(g.w, cells)) v = true;
     if (nonBoxy && isRectangle(g.w, cells)) v = true;
     // Lunar Lights DLC definite-region checks
+    if (ranges.length) {
+      const dark = cells.filter(c => etched[c]).length;
+      for (const range of ranges) {
+        const count = range.type === 'etchedRange' ? dark : n - dark;
+        if (count < (range.min ?? 0) || count > (range.max ?? Infinity)) v = true;
+      }
+    }
+    if (pristineBoxy || pristineNonBoxy) {
+      for (const part of materialSections(g, cells, etched)) {
+        if (!etched[part[0]] && (isRectangle(g.w, part) ? pristineNonBoxy : pristineBoxy)) v = true;
+      }
+    }
     if (dlcSectioned !== null && materialSections(g, cells, etched).length !== dlcSectioned) v = true;
     if (dlcEtchedPrecision !== null && cells.filter((x) => etched[x] === 1).length !== dlcEtchedPrecision) v = true;
     if (dlcEtchedBoxy && materialSections(g, cells, etched).some((sec) => etched[sec[0]] === 1 && !isRectangle(g.w, sec))) v = true;

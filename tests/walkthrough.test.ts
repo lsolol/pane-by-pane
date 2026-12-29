@@ -311,3 +311,28 @@ test('contradiction chains for lookahead/bifurcation record full chain steps wit
   }
   assert.ok(testedChainCount >= 1, 'Expected to exercise at least 1 lookahead/bifurcation contradiction chain');
 });
+
+test('A fallback move demonstrates one solution without implying a forced edge', () => {
+  const puzzle: Puzzle = { width: 2, height: 2, clues: [] };
+  const engine = createEngine(puzzle);
+  assert.equal(solve(engine, { limit: 2 }).solutions.length, 2);
+  const trace = buildWalkthrough(puzzle);
+  assert.ok(trace.solved && trace.usedSearchFallback);
+  const step = trace.steps.find(s => s.technique === 'complete-search')!;
+  for (const [lang, pattern] of [['en', /one verified solution/], ['zh', /一个已验证的解/], ['ko', /풀이 하나/]] as const) {
+    assert.match(explainWalkthroughStep(step, puzzle, engine.grid, lang).summary, pattern);
+  }
+  const expired = buildWalkthrough(puzzle, { deadlineMs: 0 });
+  assert.ok(!expired.solved && !expired.broken);
+});
+
+test('Solitude bridges explain clue reachability without introducing Rose Window', () => {
+  const puzzle: Puzzle = { width: 3, height: 1, clues: [{ type: 'solitude' }, { type: 'calipers', cell: 0, aspect: 'wide' }] };
+  const trace = buildWalkthrough(puzzle);
+  const step = trace.steps.find(s => s.technique === 'rose-bridge')!;
+  assert.ok(step);
+  assert.equal(step.lessonId, 'solitudeEmpty');
+  const text = explainWalkthroughStep(step, puzzle, createEngine(puzzle).grid, 'en');
+  assert.doesNotMatch(text.title + text.summary, /Rose/i);
+  assert.match(text.summary, /exactly one clue/);
+});

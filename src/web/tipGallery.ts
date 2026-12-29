@@ -1,3 +1,4 @@
+import { paintGlassClue, crossbridgeVertex, paintEtching, type GlassClue } from './glassClues.ts';
 import type { Puzzle, RuleKind } from '../engine/types.ts';
 import {
   compassIcon,
@@ -57,6 +58,22 @@ export function allLessons(language: Lang): Lesson[] {
 
 function relevant(tip: Lesson, puzzle: Puzzle): boolean {
   const kinds = new Set<RuleKind>(puzzle.clues.map((c) => c.type));
+  const exact = puzzle.clues.find(c => c.type === 'range' && c.min !== undefined && c.min === c.max);
+  const sections = puzzle.clues.find(c => c.type === 'sectioned')?.count;
+  switch (tip.id) {
+    case 'replicaFusion': return kinds.has('replicas') && (kinds.has('mingle') || kinds.has('sizeSeparation'));
+    case 'bridgeTally': return kinds.has('crossbridge') && kinds.has('areaAffinity');
+    case 'equalSections': return sections === 2 && kinds.has('submatch');
+    case 'quotaIsland': return kinds.has('etchedPrecision') && kinds.has('areaNumber');
+    case 'sectionSingles': return exact?.type === 'range' && exact.min === sections;
+    case 'sharedBend': return sections === 2 && kinds.has('submatch') && !kinds.has('crossbridge') &&
+      !puzzle.cornerBridges?.length && (kinds.has('etchedNonBoxy') || kinds.has('pristineNonBoxy'));
+    case 'anchorBalloon': return kinds.has('anchor') && kinds.has('balloon');
+    case 'caliperFactors': return kinds.has('calipers') && kinds.has('boxy') && (!!exact || kinds.has('areaNumber'));
+    case 'compassRemainder': return kinds.has('compass') && (!!exact || kinds.has('areaNumber'));
+    case 'tetrominoParity': return puzzle.clues.some(c => c.type === 'shapeBank' &&
+      c.shapes.some(shape => shape.split(';').length === 4));
+  }
   if (tip.id === 'parityFence') return kinds.has('loopy') && kinds.has('fenceShape');
   if (tip.id === 'brickySizeSep') return kinds.has('bricky') && kinds.has('sizeSeparation');
   // Only a global exact-area clue makes the division argument unconditional.
@@ -96,6 +113,18 @@ function buildCellClueNode(clue: SceneCellClue): HTMLElement {
   }
 }
 
+function glassCanvas(etched: boolean, clue?: GlassClue, bridge = false) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 96;
+  canvas.className = 'tip-glass-canvas';
+  const ctx = canvas.getContext('2d')!;
+  ctx.scale(3, 3);
+  if (etched) paintEtching(ctx, 0, 0, 32, false);
+  if (clue) paintGlassClue(ctx, 16, 16, 32, clue);
+  if (bridge) crossbridgeVertex(ctx, 16, 16, 32, 'main');
+  return canvas;
+}
+
 function figure(scene: Scene, accessibleLabel: string, id: LessonId): HTMLElement {
   const fig = elt('figure', 'tip-example');
   fig.setAttribute('aria-label', accessibleLabel);
@@ -112,11 +141,17 @@ function figure(scene: Scene, accessibleLabel: string, id: LessonId): HTMLElemen
   for (let row = 0; row < height; row++) for (let col = 0; col < width; col++) {
     const char = rows[row][col], cell = elt('span', 'tip-cell');
     const cc = clueByCell.get(`${row},${col}`);
+    const index = row * width + col;
+    const glassClue = scene.glass?.clues?.find(c => c.cell === index);
+    const etched = !!scene.glass?.etched?.includes(index);
+    if (etched || glassClue) cell.append(glassCanvas(etched, glassClue));
     if (cc) {
       cell.classList.add('tip-cell-clue');
       cell.append(buildCellClueNode(cc));
-    } else {
-      cell.textContent = char === '.' || char === '#' ? '' : char;
+    } else if (etched && !glassClue && /[2-9]/.test(char)) {
+      cell.append(elt('span', 'tip-glass-number', char));
+    } else if (!glassClue && !etched) {
+      cell.textContent = char === '.' || char === '#' || (scene.glass && /[ABCD]/.test(char)) ? '' : char;
     }
     if (char === '.' || char === '#') cell.classList.add('tip-cell-blank');
     else if (/[01ABCD]/.test(char) && char.length === 1) cell.classList.add('tip-cell-' + char);
@@ -136,6 +171,14 @@ function figure(scene: Scene, accessibleLabel: string, id: LessonId): HTMLElemen
     if (opens.has(row + ',' + col + ',R')) cell.classList.add('tip-open-right');
     if (opens.has(row + ',' + col + ',D')) cell.classList.add('tip-open-bottom');
     board.append(cell);
+  }
+  if (scene.glass?.bridge) {
+    const [x, y] = scene.glass.bridge;
+    const marker = elt('span', 'tip-vertex-clue tip-vertex-canvas-wrap');
+    marker.style.left = (100 * x / width) + '%';
+    marker.style.top = (100 * y / height) + '%';
+    marker.append(glassCanvas(false, undefined, true));
+    board.append(marker);
   }
   for (const ec of scene.edgeClues ?? []) {
     const match = /^(\d+),(\d+),([RD])$/.exec(ec.edge);

@@ -1,4 +1,4 @@
-import { edgeBetween, makeGrid, otherCell, type Grid } from '../engine/grid.ts';
+import { edgeBetween, makeGrid, puzzleGrid, vertexEdges, otherCell, type Grid } from '../engine/grid.ts';
 import type { Puzzle } from '../engine/types.ts';
 
 /**
@@ -98,8 +98,13 @@ export class PlayerState {
   /** Monotonic counter bumped on every history/state transition so UI gestures can detect stale state. */
   revision = 0;
 
+  // Only shared sides can carry player marks. The bridge links appended
+  // to the grid participate in connectivity and never enter save files.
+  readonly sideEdges: number;
+
   constructor(puzzle: Puzzle) {
-    this.grid = makeGrid(puzzle.width, puzzle.height, puzzle.holes ?? []);
+    this.sideEdges = makeGrid(puzzle.width, puzzle.height, puzzle.holes ?? []).edges;
+    this.grid = puzzleGrid(puzzle);
     this.paint = new Int32Array(this.grid.cells);
     this.edge = new Uint8Array(this.grid.edges);
     this.fixed = new Uint8Array(this.grid.edges);
@@ -110,6 +115,9 @@ export class PlayerState {
     // Border-marker clues always sit on a region boundary: treat their edge as a fixed border
     // for official presets, custom JSON imports, and generated puzzles alike.
     for (const c of puzzle.clues) {
+      if (c.type === 'crossbridge') {
+        for (const e of vertexEdges(this.grid, c.x, c.y)) this.fixed[e] = 1;
+      }
       if (c.type === 'difference' || c.type === 'inequality' || c.type === 'gemini' || c.type === 'delta') {
         const e = edgeBetween(this.grid, c.edge.a, c.edge.b);
         if (e >= 0) this.fixed[e] = 1;
@@ -521,7 +529,7 @@ export class PlayerState {
   // -- edges -----------------------------------------------------------------
 
   setEdge(e: number, v: EdgeMark): void {
-    if (this.fixed[e] || this.edge[e] === v) return;
+    if (e < 0 || e >= this.sideEdges || this.fixed[e] || this.edge[e] === v) return;
     this.edge[e] = v;
     this.stamp[this.grid.cells + e] = v === NONE ? 0 : this.clock++;
     if (v === WALL) {
@@ -641,7 +649,7 @@ export class PlayerState {
     const border: number[] = [];
     for (const c of this.regionCells(id)) {
       const es = g.adjEdge[c];
-      for (let i = 0; i < es.length; i++) if (this.paint[g.adj[c][i]] !== id && !this.fixed[es[i]]) border.push(es[i]);
+      for (let i = 0; i < es.length; i++) if (es[i] < this.sideEdges && this.paint[g.adj[c][i]] !== id && !this.fixed[es[i]]) border.push(es[i]);
     }
     const missing = border.filter((e) => this.edge[e] !== WALL);
     const targets = missing.length ? missing : border;
@@ -652,14 +660,14 @@ export class PlayerState {
   // -- persistence -------------------------------------------------------------
 
   serialize(): string {
-    return JSON.stringify({ paint: Array.from(this.paint), edge: Array.from(this.edge), hue: this.hue });
+    return JSON.stringify({ paint: Array.from(this.paint), edge: Array.from(this.edge.subarray(0, this.sideEdges)), hue: this.hue });
   }
 
   deserialize(text: string): boolean {
     try {
       const d = JSON.parse(text) as { paint?: unknown; edge?: unknown; hue?: unknown };
       if (!d || !Array.isArray(d.paint) || !Array.isArray(d.edge) || !Array.isArray(d.hue)) return false;
-      if (d.paint.length !== this.grid.cells || d.edge.length !== this.grid.edges) return false;
+      if (d.paint.length !== this.grid.cells || d.edge.length !== this.sideEdges) return false;
       const idMap = new Map<number, number>();
       let nextDense = 1;
       const paint = new Int32Array(this.grid.cells);
@@ -680,7 +688,8 @@ export class PlayerState {
         }
         paint[c] = mapped;
       }
-      const edge = Uint8Array.from(d.edge.map((v, e) => (!this.fixed[e] && v === WALL ? WALL : NONE)));
+      const edge = new Uint8Array(this.grid.edges);
+      edge.set(d.edge.map((v, e) => (!this.fixed[e] && v === WALL ? WALL : NONE)));
       this.paint = paint;
       this.edge = edge;
       this.hue = hue;
