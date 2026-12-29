@@ -1,3 +1,5 @@
+import { routeProof } from './routeProof.ts';
+import { proofOrder, proofSearch } from './proofSearch.ts';
 import { RoseRule } from './rules/rose.ts';
 import type { Deduction } from './rules/rule.ts';
 import { completeRegions } from './rules/regionOptions.ts';
@@ -149,6 +151,26 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
   }
   for (const labels of seedSolutions) remember(labels);
   if (res.solutions.length >= limit) return res;
+  if (!sectionBranch && dlc && limit >= 2 && nodeLimit >= 50_000 && start.unknownCount >= 12) {
+    const now = Date.now(), remaining = (deadlineMs ?? Infinity) - now;
+    if (remaining >= 500) {
+      const accept = (labels: Labels) => {
+        remember(labels);
+        return res.solutions.length >= limit;
+      };
+      const order = proofOrder(engine);
+      const trial = order
+        ? proofSearch(engine, start, order, now + Math.min(4550, remaining * 0.92),
+          Math.floor(nodeLimit / 2), opts.prefer, accept)
+        : routeProof(engine, start, now + Math.min(900, remaining / 4),
+          Math.floor(nodeLimit / 5), opts.prefer, accept);
+      if (trial) {
+        res.nodes += trial.nodes;
+        if (trial.exhausted || res.solutions.length >= limit) return res;
+        if (res.solutions.length) opts = { ...opts, prefer: res.solutions[0] };
+      }
+    }
+  }
   // With one etched owner per region, full root probes can compare
   // remote compass reservations before committing to a local frontier.
   const ownerCompass = compass && engine.rules.some(r => r instanceof SectionedRule && r.hasSingletonOwners);
@@ -191,6 +213,11 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
       const sweep = sweepPolicy(engine, compass);
       const config = !sweep && frontierOrder(engine, compass);
       if ((config || sweep) && clues) {
+        const has = (kind: string) => engine.rules.some(r => r.kind === kind);
+        const probeAfter = (has('loopy') && has('calipers')) ||
+          (has('sectioned') && has('polyominoAffinity') && !has('balloon')) ||
+          (has('anchor') && has('rose') && has('crossbridge'));
+        const preferAfter = (has('sectioned') && has('balance')) || (has('etchedBoxy') && has('rose'));
         const frontierLimit = Math.min(nodeLimit, res.nodes + 20000);
         const frontier = config ? makeFrontier(engine, config) : undefined;
         const stop = now + (config && config.history ? Math.min(4900, remaining * 0.98) : Math.min(ownerCompass ? 300 : 2400, remaining / 2));
@@ -208,6 +235,20 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
           if (state.isComplete()) {
             record(state);
             if (res.solutions.length >= limit) return res;
+            if (limit >= 2 && res.solutions.length && (probeAfter || preferAfter) && pending.length) {
+              opts = { ...opts, prefer: res.solutions[0] };
+              if (probeAfter) {
+                const trial = proofSearch(engine, start, 'probe', deadlineMs ?? Infinity,
+                  nodeLimit - res.nodes, opts.prefer, labels => {
+                    remember(labels);
+                    return res.solutions.length >= limit;
+                  });
+                res.nodes += trial.nodes;
+                res.aborted = !trial.exhausted && res.solutions.length < limit;
+                return res;
+              }
+              break;
+            }
             continue;
           }
           const pivot = frontier ? frontier.edge(state) : sweepEdge(state, sweep!, clues);
