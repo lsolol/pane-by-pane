@@ -219,21 +219,40 @@ type AutoOptions = Omit<GenerateOptions, 'width' | 'height'> & { width?: never; 
 /** Pick dimensions after choosing a family. Placement rules often settle
  * whole regions at once, so give them a little more room. */
 export function autoDimensions(target: number, rules: readonly RuleKind[], rand: () => number) {
+  if (target === 4 && rules.includes('polyomino') && rules.includes('sectioned')) return { width: 8, height: 8 };
+  if (target === 3 && rules.includes('replicas')) return { width: 5, height: 5 };
   const rigid = rules.some(k => k === 'match' || k === 'boxy' || k === 'loopy');
   const outlines = rules.includes('polyomino') || rules.includes('shapeBank');
   const side = [0, 4, 4, 5, 6, 8, 9, 12][target]
     + (rigid ? (target >= 4 ? 2 : Number(target !== 1)) : outlines && target >= 4 ? 1 : 0);
   if (target >= 6 && rules.includes('loopy')) return { width: 14, height: target === 6 ? 13 : 14 };
-  if (target >= 6 && rules.includes('match')) return { width: 14, height: 12 };
-  if (target === 7 && rules.some(k => k === 'boxy' || k === 'delta' || k === 'solitude')) return { width: 14, height: 14 };
+  if (target === 6 && rules.includes('mismatch')) return { width: 10, height: 9 };
+  // Give number clues room for competing placements before opening borders.
+  if (target === 7 && rules.includes('areaNumber') && rules.length === 2) {
+    if (rules.includes('difference')) return { width: 15, height: 14 };
+    if (rules.includes('shapeBank') || rules.includes('fenceShape')) return { width: 14, height: 14 };
+  }
+  if (target === 7 && rules.includes('solitude')) return { width: 16, height: 15 };
+  // Both rectangles admit bent triominoes and tetrominoes.
+  if (target >= 6 && rules.includes('match')) return target === 7 ? { width: 18, height: 16 } : { width: 14, height: 12 };
+  // Rectangles propagate quickly. Leave room for another column of placements.
+  if (target === 7 && rules.includes('boxy')) return { width: 15, height: 14 };
+  if (target === 7 && rules.some(k => k === 'delta' || k === 'nonBoxy')) return { width: 14, height: 14 };
   if (target === 5 && rules.includes('mismatch')) return { width: 7, height: 6 };
   if (target === 5 && rules.includes('watchtower')) return { width: 9, height: 9 };
   if (target === 5 && rules.includes('replicas')) return { width: 9, height: 8 };
-  if (target === 6 && rules.some(k => k === 'etchedPrecision' || k === 'solitude' || k === 'nonBoxy')) return { width: 11, height: 11 };
+  if (target === 6 && rules.includes('solitude')) return { width: 13, height: 12 };
+  if (target === 6 && rules.some(k => k === 'etchedPrecision' || k === 'nonBoxy')) return { width: 11, height: 11 };
   if (target === 6 && rules.some(k => k === 'difference' || k === 'inequality' || k === 'delta' || k === 'mingle')) return { width: 11, height: 10 };
   if (target === 7 && rules.includes('mismatch')) return { width: 12, height: 12 };
   if (target === 7 && !rules.includes('shapeBank')) {
-    if (outlines) return { width: 14, height: 14 };
+    if (outlines) {
+      // Give short outlines another column of placements. Restrictive
+      // glass quotas and no-cross boards need time for deletion proofs.
+      const wider = rules.some(k => k === 'areaNumber' || k === 'replicas' || k === 'calipers' ||
+        k === 'areaAffinity' || k === 'sectioned' || k === 'pristineRange' || k === 'pristineBoxy');
+      return { width: wider && !rules.includes('bricky') && !rules.includes('meticulous') ? 15 : 14, height: 14 };
+    }
     const short = rules.includes('areaNumber') && (rules.length === 1 ||
       rules.includes('watchtower') || rules.includes('compass')) ? 13 : 12;
     return { width: 14, height: short + Number(rand() < 0.5) };
@@ -265,7 +284,11 @@ export function generate(input: GenerateOptions | AutoOptions): GeneratedPuzzle 
       const canGrow = dims.width < maxSide || dims.height < maxSide;
       const canShrink = dims.width > minSide || dims.height > minSide;
       let under = 0, over = 0, stalled = 0, count = 0;
-      const resize = () => !!adaptive && ((under >= 3 && canGrow) || ((over >= 3 || stalled >= 3) && canShrink));
+      // A single slow deletion can exhaust the remaining retries. When there
+      // is no verified result yet, shrink early enough for another full audit.
+      const urgent = () => goalLo >= 6 && !best && !under && !over && stalled > 0 &&
+        phaseEnd !== undefined && phaseEnd - Date.now() < 4500;
+      const resize = () => !!adaptive && ((under >= 3 && canGrow) || ((over >= 3 || stalled >= 3 || urgent()) && canShrink));
       const result = generateSized({ ...input, ...dims, stars: [goalLo, goalHi], autoDimensions: automatic, seed, attempts: Math.min(attempts - used, phaseBudget - (used - startUsed)), onAttempt: a => {
         count = a.attempt;
         if (a.reason === 'stars' && a.stars !== undefined) {
@@ -285,7 +308,9 @@ export function generate(input: GenerateOptions | AutoOptions): GeneratedPuzzle 
       }
       if (!resize() || !count) break;
       used += count;
-      const step = under >= 3 ? 1 : -1;
+      // Avoid skipping the usable sizes just below a stalled 6★ deal.
+      const divisor = goalLo === 6 && !input.dimensionBounds ? 9 : 5;
+      const step = under >= 3 ? 1 : urgent() ? -Math.ceil(Math.min(dims.width, dims.height) / divisor) : -1;
       const adjust = (n: number) => Math.min(maxSide, Math.max(minSide, n + step));
       dims = { width: adjust(dims.width), height: adjust(dims.height) };
     }
@@ -330,6 +355,7 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
     }
     best = candidate;
   }
+  const freeAuto = opt.autoDimensions && !opt.dimensionBounds;
   const useBank = opt.rules.includes('shapeBank');
   const sizeSep = opt.rules.includes('sizeSeparation');
   const boxy = opt.rules.includes('boxy');
@@ -360,7 +386,11 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
   // end up with few or no walls, but on a plain rectangle two dominoes in a
   // 2x2 block with diagonal symbols can be paired either way, and only a wall
   // settles that.)
-  const wallMode = !outlining && !(mismatch && opt.rules.includes('areaNumber') && starLo >= 5 && opt.walls === true);
+  // With exactly one area number per pane we can pin a sparse deal directly.
+  // Other Solitude combinations still start with the complete partition.
+  const soloNumbers = opt.autoDimensions && starLo >= 6 && solitude && opt.rules.length === 2 &&
+    opt.rules.includes('areaNumber') && opt.walls === true && !opt.partition && opt.minSize === undefined && opt.maxSize === undefined;
+  const wallMode = !soloNumbers && !outlining && !(mismatch && opt.rules.includes('areaNumber') && starLo >= 5 && opt.walls === true);
   const [autoLo, autoHi] = autoSizeBand(opt.width, opt.height, starLo, starHi);
   const explicitSize = opt.minSize !== undefined || opt.maxSize !== undefined;
   // Big outlines often fit in only one place. Keep automatically sized
@@ -368,7 +398,9 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
   const polyLimit = !explicitSize && starHi >= 5 && (opt.rules.includes('polyomino') || opt.rules.includes('polyominoAffinity')) ? 6 : undefined;
   // Short outlines admit several rotations and leave a large coupled
   // patch even after printing enough borders to pin a dense tiling.
-  const shortOutlines = starLo === 7 && polyLimit && opt.autoDimensions && !bricky && !roseK &&
+  // No-cross tilings also benefit from short pieces. Leave room for
+  // tetrominoes where a crowded junction cannot take a smaller piece.
+  const shortOutlines = starLo === 7 && polyLimit && opt.autoDimensions && !roseK &&
     !nonBoxy && !wallMode && !sizeSep;
   /** Precision: every region has exactly this many cells */
   const precisionN = opt.rules.includes('range') && opt.minSize !== undefined && opt.minSize === opt.maxSize ? opt.minSize : undefined;
@@ -413,12 +445,20 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
   const sizeBand = (): [number, number] => {
     let lo = opt.minSize ?? autoLo;
     let hi = opt.maxSize ?? autoHi;
+    if (soloNumbers) return [2, freeAuto && starLo === 7 ? 4 : 6];
+    // Adjacent areas must differ. Offer enough sizes to finish the last pockets.
+    if (starLo === 7 && opt.autoDimensions && !explicitSize && sizeSep && numbersOutline && !roseK && !nonBoxy) return [2, 9];
     if (mismatch && numbersOutline && starLo >= 5 && !explicitSize) return [4, 9];
     if (starLo === 7 && !explicitSize && !roseOnly && numbersOutline && !sizeSep && !boxy && !loopy) {
+      // More small panes give Delta more candidate edges for relocation.
+      if (freeAuto && opt.rules.length === 2 && opt.rules.includes('delta')) return [3, 5];
       return [Math.max(3, roseK), 6 + rng.int(2)];
     }
     if (shortOutlines) {
-      if (opt.rules.includes('etchedPrecision')) return [3, 6];
+      // Short pieces leave more placements, but proving each outline
+      // necessary under an exact quota can consume a whole request.
+      if (opt.rules.includes('etchedPrecision')) return freeAuto && best ? [2, 4] : [3, 6];
+      if (bricky) return [2, 4];
       return [2, 3];
     }
     if (starLo === 7 && polyLimit && g.activeCount >= 240) return [Math.max(2, roseK, nonBoxy ? 3 : 2), 6];
@@ -473,25 +513,38 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
   function initialWalls(): number {
     if (opt.walls !== true) return typeof opt.walls === 'number' ? opt.walls : 0;
     if (opt.autoDimensions && starLo >= 6) {
-      if (match) return 0.35 + rng.next() * 0.09;
-      if (useBank && opt.rules.includes('areaNumber')) return 0.39 + rng.next() * 0.13;
-      if (loopy && numbersOutline) return (starLo === 6 ? 0.27 : 0.2) + rng.next() * 0.1;
+      if (soloNumbers) return 0.65 + rng.next() * 0.1;
+      if (freeAuto && match) return (starLo === 6 ? 0.35 : 0.42) + rng.next() * 0.09;
+      if (match) return (starLo === 6 ? 0.31 : 0.35) + rng.next() * 0.09;
+      if (useBank && opt.rules.includes('areaNumber')) return (starLo === 7 ? 0.46 : 0.39) + rng.next() * 0.13;
+      if (freeAuto && loopy && numbersOutline) return (starLo === 6 ? 0.32 : 0.30) + rng.next() * 0.1;
+      if (loopy && numbersOutline) return (starLo === 6 ? 0.29 : 0.33) + rng.next() * 0.1;
       if (starLo === 7 && sizeSep) return 0.76 + rng.next() * 0.08;
       if (mismatch || opt.rules.includes('delta')) return 0.78 + rng.next() * 0.09;
-      if (boxy) return 0.33 + rng.next() * 0.09;
+      if (boxy) return (freeAuto && starLo === 7 ? 0.25 : 0.33) + rng.next() * 0.09;
       if (numbersOutline && opt.rules.some(k => k === 'difference' || k === 'inequality' || k === 'gemini')) {
         return (starLo === 7 ? 0.75 : 0.63) + rng.next() * 0.08;
       }
+      if (freeAuto && starLo === 6 && numbersOutline && (nonBoxy || mingle)) return 0.65 + rng.next() * 0.08;
       if (starLo === 6 && numbersOutline && !sizeSep) return 0.56 + rng.next() * 0.1;
+      if (starLo === 7 && numbersOutline && nonBoxy) return freeAuto ? 0.78 + rng.next() * 0.06 : 0.71 + rng.next() * 0.09;
+      if (starLo === 7 && numbersOutline && opt.rules.includes('compass')) return 0.65 + rng.next() * 0.11;
       if (starLo === 7 && numbersOutline && !sizeSep) {
         return 0.69 + rng.next() * 0.1;
       }
+      if (freeAuto && starLo === 6 && polyLimit && opt.rules.includes('areaNumber')) return 0.24 + rng.next() * 0.1;
       if (shortOutlines) {
-        if (opt.rules.includes('anchor') || opt.rules.includes('balloon')) return 0.34 + rng.next() * 0.06;
-        if (opt.rules.includes('etchedPrecision')) return 0.25 + rng.next() * 0.07;
+        // A companion on a short outline needs a pinned tiling before it can
+        // rule out a local swap. Give these dense deals a stronger frame.
+        if (opt.rules.includes('areaNumber')) return freeAuto ? 0.43 + rng.next() * 0.07 : 0.41 + rng.next() * 0.08;
+        if (opt.rules.includes('replicas') && !opt.rules.includes('meticulous')) return 0.44 + rng.next() * 0.08;
+        if (opt.rules.includes('anchor') || opt.rules.includes('balloon')) return 0.35 + rng.next() * 0.06;
+        if (opt.rules.includes('etchedPrecision')) return freeAuto && best
+          ? 0.23 + rng.next() * 0.06 : 0.32 + rng.next() * 0.08;
         return 0.39 + rng.next() * 0.08;
       }
     }
+    if (opt.autoDimensions && starLo === 5 && opt.rules.includes('watchtower') && numbersOutline) return 0.48 + rng.next() * 0.12;
     if (opt.autoDimensions && starLo === 5 && opt.rules.includes('delta') && numbersOutline) return 0.56 + rng.next() * 0.1;
     if (opt.autoDimensions && starLo === 5 && (nonBoxy || mingle) && numbersOutline) return 0.49 + rng.next() * 0.15;
     if (match) return 0.28 + rng.next() * 0.28;
@@ -746,7 +799,9 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
           .filter(n => g.activeCount % n === 0);
         // A bent triomino tiles these rectangles in multiple orientations.
         const bent = opt.autoDimensions && starLo >= 6 && !explicitSize && !boxy && divisible.includes(3);
-        const tile = bent ? 3 : divisible.length && starHi > 2 ? rng.pick(divisible) : undefined;
+        // Mix in larger congruent tiles when the rectangle fits them.
+        const alternate = bent && starLo === 7 && divisible.includes(4) && attempt % 4 === 0;
+        const tile = alternate ? 4 : bent ? 3 : divisible.length && starHi > 2 ? rng.pick(divisible) : undefined;
         bank = catalogBank(rng, { count: 1, minSize: tile ?? minS, maxSize: tile ?? maxS, rectangles: bent ? false : rectangles });
       }
       if (mismatch && precisionN !== undefined && precisionN <= 8) {
@@ -805,7 +860,7 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
         }
       } else if (loopy) {
         const [sizeLo, sizeHi] = explicitSize || starLo < 5 ? sizeBand() : [3, 6];
-        const nested = opt.autoDimensions && !explicitSize && starLo >= 6 && numbersOutline &&
+        const nested = opt.autoDimensions && !explicitSize && starLo >= 5 && numbersOutline &&
           opt.rules.length === 2 && !g.holes.length;
         solution = nested ? loopMosaic(g, rng) : loopyPartition(g, rng, {
           deadlineMs, minSize: sizeLo,
@@ -926,9 +981,14 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
           deltaPair = { a: tip, b: next };
         }
       }
-      const wallRatio = initialWalls();
+      // If pinning repeatedly stalls, guarantee a fully bordered starting deal.
+      const fullFrame = soloNumbers && attempt % 5 === 0;
+      // A loop deletion can be expensive even on a pinned deal. Alternate
+      // with a stronger frame to make counterexamples local.
+      const wallRatio = loopy && numbersOutline && opt.autoDimensions && starLo === 7 && opt.walls === true &&
+        attempt % 2 === 0 ? 0.53 + rng.next() * 0.09 : initialWalls();
       walls = shortOutlines && opt.walls === true
-        ? frameWalls(g, solution, rng, wallRatio) : wallMode ? allBorders(g, solution) : wallRatio > 0 ? pickWalls(g, solution, rng, wallRatio) : [];
+        ? frameWalls(g, solution, rng, wallRatio) : wallMode || fullFrame ? allBorders(g, solution) : wallRatio > 0 ? pickWalls(g, solution, rng, wallRatio) : [];
       if (deltaPair && !walls.some(w => edgeKey(w) === edgeKey(deltaPair!))) walls.push(deltaPair);
       etchedCells = mkEtched(solution);
       if (needsEtched && !etchedCells.length) { report('no-clues'); continue; }
@@ -1135,7 +1195,10 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
       // A demonstrated alternative tells us exactly which joins must be
       // separated. Only a true border of the intended solution is eligible.
       if (opt.walls === true && !wallMode && !opt.partition) {
-        for (let i = 0; i < (oneNumber ? 14 : 8) && pinRes.other && (deadlineMs === undefined || Date.now() < deadlineMs); i++) {
+        // One area number determines every Match tile. Several independent
+        // swaps may need a separating wall before a deal is pinned.
+        const repairLimit = freeAuto && match && starLo >= 6 ? 18 : oneNumber ? 14 : 8;
+        for (let i = 0; i < repairLimit && pinRes.other && (deadlineMs === undefined || Date.now() < deadlineMs); i++) {
           if (!repair(pinRes.other)) break;
           full = mkPuzzle(flatten(units));
           pinRes = checkPinned(full);
@@ -1265,7 +1328,10 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
     }
     let { puzzle } = branch;
     walls = branch.baseWalls;
-    const auditEnd = phase(0.78);
+    // Keep an absolute reserve for another partition on expensive deals.
+    const reserve = opt.autoDimensions && starLo >= 6 && !best && (loopy || useBank || nonBoxy);
+    const auditEnd = reserve && endMs !== undefined && endMs - t0 > 6000
+      ? Math.min(phase(0.78)!, endMs - 4000) : phase(0.78);
     let minimal = minimiseBoard(puzzle, g, solution, walls, auditEnd, witnessStore, starLo >= 5, stats);
     if (!minimal && stats.detail?.endsWith('-delta') && !solitude && !roseK && numbersOutline) {
       const replacement = exchangeDelta(puzzle, walls, g, solution, auditEnd);
@@ -1281,20 +1347,23 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
       Number('cell' in c || 'edge' in c || 'x' in c)), 0);
     stats.maxOutline = Math.max(0, ...puzzle.clues.map(c => 'shape' in c ? shapeSize(c.shape) : 0));
     let analysis = minimal ? canonicalAnalysis(puzzle, solution, opt, endMs, stats) : null;
+    // Keep the audited deal if a later border opening or relocation
+    // reaches the target only under a truncated logical search.
+    const beforeUpgrade = analysis && analysis.stars < starLo ? { puzzle, analysis } : null;
     // Removing a wall preserves two-solution witnesses, but not a proof
     // of zero solutions for a non-monotone symbol deletion.
     const stable = (!solitude || puzzle.clues.every(c => !('cell' in c) || c.type === 'areaNumber')) && roseK !== 1;
     if (analysis && analysis.stars < starLo && starLo >= 4 && stable && (wallMode || opt.walls === true)) {
-      const opened = openBorders(puzzle, solution, opt, rng, endMs, starLo, starHi, stats);
+      const opened = openBorders(puzzle, solution, opt, rng, endMs, starLo, starHi, stats, analysis.difficulty);
       if (opened && opened.analysis.difficulty > analysis.difficulty) {
         puzzle = opened.puzzle;
         analysis = opened.analysis;
         stats.walls = puzzle.walls?.length ?? 0;
       }
     }
-    if (analysis?.stars === 6 && starLo === 7 && analysis.difficulty >= 6.4 && opt.autoDimensions &&
+    if (analysis?.stars === 6 && starLo === 7 && analysis.difficulty >= 6.35 && opt.autoDimensions &&
         !opt.partition && requireLogical && (endMs === undefined || endMs - Date.now() >= 200)) {
-      const moved = moveMark(puzzle, g, solution, walls, opt, rng, endMs, stats);
+      const moved = moveMark(puzzle, g, solution, walls, opt, rng, endMs, stats, witnessStore);
       if (moved) {
         puzzle = moved.puzzle;
         analysis = moved.analysis;
@@ -1306,6 +1375,30 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
       if ((starLo >= 5 && !prepared.branches.length) || stats.detail?.includes('marker-') ||
           stats.detail?.includes('last-kind-removable')) prepared = null;
       continue;
+    }
+    // A time-limited table deduction can change the rating of a short
+    // outline, including after mark relocation. Replay the final deal.
+    if (analysis.stars === 7 && opt.autoDimensions && opt.rules.includes('polyomino')) {
+      const largeBand = opt.dimensionBounds && opt.dimensionBounds[0] >= 12;
+      const rated = analysis;
+      const stableReplay = (ms: number) => {
+        const probeEnd = Math.min(endMs ?? Infinity, Date.now() + ms);
+        if (Date.now() >= probeEnd) return false;
+        const replay = solveLogically(puzzle, { deadlineMs: probeEnd });
+        return replay.solved && replay.stars === rated.stars && replay.labels &&
+          sameLabels(replay.labels, solution) && Date.now() < probeEnd &&
+          (!largeBand || replay.difficulty === rated.difficulty);
+      };
+      if (!stableReplay(480) || ((largeBand || freeAuto) && !stableReplay(10000))) {
+        stats.detail = 'unstable-replay';
+        if (!beforeUpgrade) {
+          report('unverified');
+          prepared = null;
+          continue;
+        }
+        ({ puzzle, analysis } = beforeUpgrade);
+        stats.walls = puzzle.walls?.length ?? 0;
+      }
     }
     if (cap > starHi || (starLo >= 5 && !prepared.branches.length)) order = ordersPerSolution;
     if (analysis.stars > prepared.bestStars) prepared.bestStars = analysis.stars;
@@ -1398,11 +1491,13 @@ export function autoSizeBand(width: number, height: number, starLo: number, star
  * opening any ordinary borders. Search these cheaper variants without
  * repeating deletion proofs. Only the final gate may accept a new board. */
 function openBorders(p: Puzzle, solution: Labels, opt: GenerateOptions, rng: Rng,
-  end: number | undefined, lo: number, hi: number, stats: Partial<AttemptInfo>) {
+  end: number | undefined, lo: number, hi: number, stats: Partial<AttemptInfo>, difficulty: number) {
   const markers = new Set(withMarkerWalls(p.clues, []).map(edgeKey));
   const base = (p.walls ?? []).filter(e => !markers.has(edgeKey(e)));
-  const nudge = lo === 7 && opt.autoDimensions;
+  const nudge = (lo === 7 || (lo === 6 && !opt.dimensionBounds && opt.rules.includes('match'))) && opt.autoDimensions;
+  // Near the target explore sibling deletions as well as a single greedy chain.
   const outlines = nudge && opt.rules.includes('polyomino');
+  const close = nudge && (!outlines || !opt.dimensionBounds) && difficulty >= 6.35;
   const stop = Math.min(end ?? Infinity, Date.now() + (outlines ? 2900 : nudge ? 2750 : lo === 7 ? 3900 : 1100));
   const seen = new Set<string>();
   let best: { puzzle: Puzzle; analysis: LogicalResult } | undefined;
@@ -1422,6 +1517,10 @@ function openBorders(p: Puzzle, solution: Labels, opt: GenerateOptions, rng: Rng
     }
   }
   for (let k = 0; k < (outlines ? 48 : 32) && keep.length && Date.now() < stop; k++) {
+    if (close && k > 0 && k % 5 === 0) {
+      keep = base;
+      step = 1;
+    }
     const trials = [];
     const free = keep.filter(w => !fixed.has(w));
     if (!free.length) break;
@@ -1443,6 +1542,24 @@ function openBorders(p: Puzzle, solution: Labels, opt: GenerateOptions, rng: Rng
     const trial = trials.sort((a, b) => b.rank - a.rank)[0];
     if (!trial) { step = Math.max(1, step >> 1); continue; }
     if (Date.now() >= stop) break;
+    // Promising candidates go straight to the unguided audit. Reuse its
+    // counterexamples to avoid a second, guided uniqueness search.
+    const replay = nudge && trial.rank > 0 && (close || trial.rank >= (outlines ? 165 : 122) ||
+      k % (outlines ? 9 : 4) === 3 || !trial.rest.length);
+    if (replay && outlines) {
+      const probe: Partial<AttemptInfo> = { exactNodes: 0 };
+      const analysis = canonicalAnalysis(trial.puzzle, solution, opt, Math.min(stop, Date.now() + 1250), probe, alternatives);
+      stats.exactNodes! += probe.exactNodes!;
+      if (!analysis || analysis.stars > hi) {
+        step = Math.max(1, step >> 1);
+        continue;
+      }
+      keep = trial.rest;
+      step = Math.min(step + 1, 3);
+      if (!best || best.analysis.difficulty < analysis.difficulty) best = { puzzle: trial.puzzle, analysis };
+      if (analysis.stars >= lo) break;
+      continue;
+    }
     const r = solve(trial.engine, { limit: 2, prefer: solution, nodeLimit: GEN_NODE_LIMIT,
       deadlineMs: Math.min(stop, Date.now() + 230) });
     stats.exactNodes! += r.nodes;
@@ -1458,11 +1575,11 @@ function openBorders(p: Puzzle, solution: Labels, opt: GenerateOptions, rng: Rng
       continue;
     }
     keep = trial.rest;
-    if (nudge) step = Math.min(step + 1, 3);
+    if (nudge) {
+      step = Math.min(step + 1, 3);
+      if (!replay) continue;
+    }
     if (!trial.rank && keep.length) continue;
-    // Spend replay time on broad patches, sampling smaller ones
-    // periodically in case their local contradictions are deep.
-    if (nudge && trial.rank < (outlines ? 165 : 122) && keep.length && k % (outlines ? 9 : 4) !== 3) continue;
     const analysis = canonicalAnalysis(trial.puzzle, solution, opt, nudge ? Math.min(stop, Date.now() + 1500) : stop);
     if (!analysis || analysis.stars > hi) continue;
     if (!best || best.analysis.difficulty < analysis.difficulty) best = { puzzle: trial.puzzle, analysis };
@@ -1476,8 +1593,8 @@ function openBorders(p: Puzzle, solution: Labels, opt: GenerateOptions, rng: Rng
  * unresolved patches. Re-prove necessity from scratch: old witnesses may
  * no longer satisfy the moved clue. */
 function moveMark(p: Puzzle, grid: Grid, solution: Labels, originalWalls: EdgeRef[], opt: GenerateOptions,
-  rng: Rng, end: number | undefined, stats: Partial<AttemptInfo>) {
-  const stop = Math.min(end ?? Infinity, Date.now() + 2200);
+  rng: Rng, end: number | undefined, stats: Partial<AttemptInfo>, witnesses: WitnessStore | null) {
+  const stop = Math.min(end ?? Infinity, Date.now() + 2600);
   const used = new Set(p.clues.flatMap(c => 'cell' in c ? [c.cell] : 'symbols' in c ? c.symbols.map(s => s.cell) : []));
   const printed = new Set(p.walls?.map(edgeKey));
   const base = originalWalls.filter(w => printed.has(edgeKey(w)));
@@ -1505,7 +1622,8 @@ function moveMark(p: Puzzle, grid: Grid, solution: Labels, originalWalls: EdgeRe
     const count = puzzle.clues.length;
     // Reject any deal which changed in the deletion audit. This preserves
     // the exact serialized puzzle rated above, including all marker walls.
-    if (minimiseBoard(puzzle, grid, solution, base, stop, null, true, probe) &&
+    // allowsTrial rechecks every rule on the moved deal, including its walls.
+    if (minimiseBoard(puzzle, grid, solution, base, stop, witnesses, true, probe) &&
         puzzle.clues.length === count && Date.now() < stop) return { puzzle, analysis };
   }
 }
@@ -1517,7 +1635,7 @@ function boardKey(p: Puzzle) {
 
 /** The only acceptance gate. Rebuild from serialized fields, including the
  * crossings. No cached grid, preferred partition or search-time hints. */
-function canonicalAnalysis(p: Puzzle, solution: Labels, opt: GenerateOptions, end?: number, stats: Partial<AttemptInfo> = {}) {
+function canonicalAnalysis(p: Puzzle, solution: Labels, opt: GenerateOptions, end?: number, stats: Partial<AttemptInfo> = {}, alternatives?: Labels[]) {
   const fail = (reason: string) => { stats.detail = reason; return null; };
   const expired = () => end !== undefined && Date.now() >= end;
   if (expired()) return fail('audit-timeout');
@@ -1537,6 +1655,7 @@ function canonicalAnalysis(p: Puzzle, solution: Labels, opt: GenerateOptions, en
   if (p.clues.length > (opt.maxClues ?? Math.ceil(engine.grid.activeCount * fraction))) return fail('density');
   if (!verify(engine, solution)) return fail('invalid');
   const exact = solve(engine, { limit: 2, deadlineMs: end });
+  if (alternatives) for (const alt of exact.solutions) if (!sameLabels(alt, solution)) alternatives.push(alt);
   stats.exactNodes = (stats.exactNodes ?? 0) + exact.nodes;
   if (expired() || exact.aborted) return fail('exact-timeout');
   if (exact.solutions.length !== 1 || !sameLabels(exact.solutions[0], solution) ||
@@ -1589,6 +1708,8 @@ function minimiseBoard(puzzle: Puzzle, grid: Grid, solution: Labels, baseWalls: 
   const symbol = (c: Clue) => c.type === 'rose' || (solitude && 'cell' in c);
   const order = puzzle.clues.filter(c => c.type !== 'crossbridge' &&
     ('cell' in c || 'edge' in c || 'x' in c || c.type === 'rose'));
+  const soloAreas = solitude && puzzle.clues.every(c => c.type === 'solitude' || c.type === 'areaNumber') &&
+    puzzle.clues.reduce((sum, c) => sum + (c.type === 'areaNumber' ? c.value : 0), 0) === grid.activeCount;
   const freedom = new Map<Clue, number>();
   const essential = new Set<Clue>();
   if (hard) {
@@ -1612,6 +1733,8 @@ function minimiseBoard(puzzle: Puzzle, grid: Grid, solution: Labels, baseWalls: 
   for (const clue of order) {
     if (expired()) return fail('deletion-timeout');
     if (essential.has(clue)) continue;
+    // Each pane needs exactly one number, and their areas already sum to the board.
+    if (soloAreas && clue.type === 'areaNumber') continue;
     const limit = () => Math.min(deadlineMs ?? Infinity, Date.now() + (hard ? 350 : deadlineMs === undefined ? 3000 : 500));
     if (clue.type === 'rose') {
       if (clue.symbolCount > 1) continue;

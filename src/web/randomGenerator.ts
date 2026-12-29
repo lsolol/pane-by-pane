@@ -134,9 +134,13 @@ export function buildDlcRandomOptions(
     ? cycle.draw('dlc/' + size + '/' + families.length + '/' + lo + '-' + hi, families.length, rand)
     : randInt(rand, 0, families.length - 1);
   const rules = [...families[index]];
+  // Leave time for quota and outline deletion proofs at the bottom
+  // of the Large band, especially on the last independent draw.
+  const expensive = lastRetry || rules.includes('balloon') || (target === 5 && rules.includes('sectioned'));
+  const sideLimit = size === 'large' && expensive && (target === 5 || target === 6) ? (target === 5 ? 12 : 13) : max;
   return {
-    width,
-    height,
+    width: Math.min(width, sideLimit),
+    height: Math.min(height, sideLimit),
     autoDimensions: !exact,
     ...(exact ? {} : { dimensionBounds: band }),
     ...(lo < hi ? { preferStar: target } : {}),
@@ -232,11 +236,18 @@ function hardOptions(lo: number, hi: number, target: number, size: RandomSize, b
   const index = cycle && !retry ? cycle.draw(size + '/' + lo + '-' + hi, families.length, rand)
     : randInt(rand, 0, families.length - 1);
   const family = families[index];
-  const largeRetry: readonly RuleKind[][] = [
-    ['polyomino'], ['areaNumber', 'watchtower'], ['fenceShape', 'range'], ['rose', 'range'],
+  // Hard races share the initial draw across lanes. Give the independent
+  // retry several ways to reach 7★ without relying on plain outlines.
+  const largeRetry: readonly RuleKind[][] = size === 'large' && target === 7 ? [
+    ['polyomino', 'range', 'difference'], ['areaNumber', 'difference'],
+    ['polyomino', 'range', 'inequality'], ['rose', 'range'], ['polyomino'],
+  ] : [
+    ['polyomino'], size === 'large' ? ['polyomino', 'range'] : ['areaNumber', 'watchtower'],
+    ['fenceShape', 'range'], ['rose', 'range'],
   ];
   const retryFamilies: readonly RuleKind[][] = target === 7
-    ? [['rose', 'range'], ['fenceShape', 'range'], ['polyomino', 'range', 'inequality'], ['mismatch', 'range']]
+    ? [['rose', 'range'], ['fenceShape', 'range'], ['polyomino', 'range', 'inequality'],
+       size === 'auto' ? ['polyomino', 'range', 'difference'] : ['mismatch', 'range']]
     : [['polyomino'], ['areaNumber', 'bricky'], ['fenceShape', 'range'], ['polyomino', 'range']];
   const rules: RuleKind[] = retry
     ? large ? [...largeRetry[randInt(rand, 0, largeRetry.length - 1)]] : [...retryFamilies[randInt(rand, 0, retryFamilies.length - 1)]]
@@ -248,6 +259,8 @@ function hardOptions(lo: number, hi: number, target: number, size: RandomSize, b
     : size === 'medium' ? (target >= 7 ? 10 : target === 6 ? 9 : 8)
     : band ? Math.min(band[1], Math.max(6, band[0])) : 6;
   const max = exact ? band![1]
+    : size === 'large' && target === 6 && rules.includes('watchtower') ? 13
+    : size === 'large' && target === 7 && (retry || rules.includes('rose')) ? 15
     : large ? (target >= 7 ? 18 : 17)
     : size === 'medium' ? band![1]
     : band ? Math.max(min, Math.min(8, band[1])) : 7;
