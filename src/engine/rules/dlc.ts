@@ -135,6 +135,7 @@ interface DlcScratch {
   sealedStamp: number;
   secIn: Int32Array;
   secSeen: Int32Array;
+  sectionQueue: Int32Array;
   secStamp: number;
   islands: Int32Array;
   matReach: Int32Array;
@@ -181,6 +182,7 @@ function dlcScratchFor(g: Grid): DlcScratch {
       islandStamp: 0, otherStamp: 0, sealedStamp: 0,
       secIn: new Int32Array(g.cells),
       secSeen: new Int32Array(g.cells),
+      sectionQueue: new Int32Array(g.cells),
       secStamp: 0,
       islands: new Int32Array(g.cells),
       matReach: new Int32Array(g.cells),
@@ -405,7 +407,8 @@ interface ReachSnapshot {
 }
 const reachSnapshots = new WeakMap<readonly Rule[], ReachSnapshot[]>();
 
-function reachableCells(rules: readonly Rule[], state: State, comp: Comp, blockedEdge = -1): { cells: number[]; dist: Int32Array } {
+function reachableCells(rules: readonly Rule[], state: State, comp: Comp, blockedEdge = -1,
+  material?: Uint8Array, want = 0, more = Infinity): { cells: number[]; dist: Int32Array } {
   const g = state.grid;
   const s = dlcScratchFor(g);
   const useAlt = blockedEdge >= 0;
@@ -437,7 +440,9 @@ function reachableCells(rules: readonly Rule[], state: State, comp: Comp, blocke
   }
   q.length = 0;
   let snapshot: ReachSnapshot | undefined;
-  if (!useAlt) {
+  // Quota callers can stop at the first surplus witness. A prefix
+  // never enters the full-reach cache or proves an exit mandatory.
+  if (!useAlt && !material) {
     let entries = reachSnapshots.get(rules);
     if (!entries) reachSnapshots.set(rules, entries = []);
     if (entries[comp.id]?.dist.length !== g.cells) entries[comp.id] = { owner: -1, version: -1, unknown: -1,
@@ -486,6 +491,7 @@ function reachableCells(rules: readonly Rule[], state: State, comp: Comp, blocke
       if (!useAlt) s.firstExit[b] = da === 0 ? e : s.firstExit[a];
       dist[b] = da + 1;
       q.push(b);
+      if (material && material[b] === want && --more === 0) return { cells: q, dist };
     }
   }
   if (snapshot) {
@@ -754,6 +760,17 @@ export class ReplicasRule extends DlcReachRule implements Rule {
     }
   }
 
+  // Only component arrays have stable membership. Catalog arrays may be borrowed.
+  private componentKeys = new WeakMap<readonly number[], string>();
+  private componentKey(w: number, comp: Comp): string {
+    let value = this.componentKeys.get(comp.cells);
+    if (value === undefined) {
+      value = this.key(w, comp.cells);
+      this.componentKeys.set(comp.cells, value);
+    }
+    return value;
+  }
+
   private key(w: number, cells: readonly number[]): string {
     return this.etched ? meticulousTranslationKey(w, cells, this.etched) : translationKey(w, cells);
   }
@@ -800,7 +817,7 @@ export class ReplicasRule extends DlcReachRule implements Rule {
       if (owner !== undefined && owner !== symbol) return false;
       owners.set(comp.id, symbol);
       if (!state.isClosed(comp)) continue;
-      if (!keys.add(symbol, this.key(g.w, comp.cells))) return false;
+      if (!keys.add(symbol, this.componentKey(g.w, comp))) return false;
       templates.set(symbol, comp.cells);
     }
 
@@ -816,7 +833,7 @@ export class ReplicasRule extends DlcReachRule implements Rule {
         if (state.isClosed(comp)) continue;
         if (!state.narrow(comp, sz, sz)) return false;
         if (comp.cells.length === sz) {
-          if (this.key(g.w, comp.cells) !== key) return false;
+          if (this.componentKey(g.w, comp) !== key) return false;
           for (const e of openEdges(state, comp)) {
             out.push({ edge: e, value: WALL, technique: 'replicas-match', tier: 2 });
           }
@@ -914,7 +931,7 @@ export class ReplicasRule extends DlcReachRule implements Rule {
         const comp = state.comp(other.cell);
         if (!state.isClosed(comp)) continue;
         key ??= this.key(state.grid.w, cells);
-        if ((clue.symbol === other.symbol) !== (key === this.key(state.grid.w, comp.cells))) return true;
+        if ((clue.symbol === other.symbol) !== (key === this.componentKey(state.grid.w, comp))) return true;
       }
     }
     return false;
@@ -1989,7 +2006,32 @@ export class SectionedRule extends DlcReachRule implements Rule {
   }
 
   placementConflict(state: State, _base: Comp, cells: readonly number[]): boolean {
-    return materialSections(state.grid, cells, this.etched).length !== this.count;
+    // Only the number of sections matters here. Reject the first
+    // excess section, reusing the grid's stamped membership buffers.
+    const g = state.grid, s = dlcScratchFor(g);
+    if (++s.secStamp >= 0x3fffffff) {
+      s.secIn.fill(0);
+      s.secSeen.fill(0);
+      s.secStamp = 1;
+    }
+    const stamp = s.secStamp;
+    for (const c of cells) s.secIn[c] = stamp;
+    let count = 0;
+    for (const seed of cells) {
+      if (s.secSeen[seed] === stamp) continue;
+      if (++count > this.count) return true;
+      s.secSeen[seed] = stamp;
+      let n = 1;
+      s.sectionQueue[0] = seed;
+      for (let i = 0; i < n; i++) {
+        for (const b of g.adj[s.sectionQueue[i]]) {
+          if (s.secIn[b] !== stamp || s.secSeen[b] === stamp || this.etched[seed] !== this.etched[b]) continue;
+          s.secSeen[b] = stamp;
+          s.sectionQueue[n++] = b;
+        }
+      }
+    }
+    return count !== this.count;
   }
 
   check(grid: Grid, _labels: Labels, regions: number[][]): boolean {
@@ -2314,7 +2356,7 @@ export class AreaAffinityRule extends DlcReachRule implements Rule {
         }
         continue;
       }
-      const { cells: reach } = reachableCells(this.conflicts, state, comp);
+      const { cells: reach } = reachableCells(this.conflicts, state, comp, -1, this.etched, wantEtched, c.value - cur + 1);
       const maxM = countMaterial(reach, this.etched, c.material);
       if (maxM < c.value) return false;
       if (!state.narrow(comp, Math.max(comp.lo, comp.cells.length + (c.value - cur)), comp.hi)) return false;
@@ -2480,7 +2522,9 @@ export class PolyominoAffinityRule extends DlcReachRule implements Rule {
       if (!state.narrow(comp, Math.max(comp.lo, comp.cells.length + (entry.size - mc.length)), comp.hi)) return false;
       // Verify at least one valid placement of shape covers `mc` within reachable cells (exact mode only)
       if ((mc.length > 0 || entry.size <= 6) && !entry.separate) {
-        const { cells: reach, dist } = reachableCells(this.conflicts, state, comp);
+        const { cells: reach, dist } = !mc.length && entry.size <= 6
+          ? reachableCells(this.conflicts, state, comp, -1, this.etched, wantEtched, 33)
+          : reachableCells(this.conflicts, state, comp);
         const s = dlcScratchFor(g);
         if (++s.polyStamp >= 0x3fffffff) {
           s.polyReach.fill(0);
@@ -2712,7 +2756,7 @@ export class EtchedPrecisionRule extends DlcReachRule implements Rule {
         if (!state.narrow(comp, comp.cells.length + 1, comp.hi)) return false;
         continue;
       }
-      const { cells: reach } = reachableCells(this.conflicts, state, comp);
+      const { cells: reach } = reachableCells(this.conflicts, state, comp, -1, this.etched, 1, this.count - ec + 1);
       const maxE = countMaterial(reach, this.etched, 'etched');
       if (maxE < this.count) return false;
       if (!state.narrow(comp, Math.max(comp.lo, comp.cells.length + (this.count - ec)), comp.hi)) return false;
@@ -2846,7 +2890,7 @@ export class MaterialRangeRule extends DlcReachRule implements Rule {
           if (!state.narrow(comp, comp.cells.length + 1, comp.hi)) return false;
           continue;
         }
-        const { cells: reach } = reachableCells(this.conflicts, state, comp);
+        const { cells: reach } = reachableCells(this.conflicts, state, comp, -1, this.etched, this.want, this.min - mc + 1);
         const maxM = countMaterial(reach, this.etched, this.material);
         if (maxM < this.min) return false;
         if (!state.narrow(comp, Math.max(comp.lo, comp.cells.length + (this.min - mc)), comp.hi)) return false;

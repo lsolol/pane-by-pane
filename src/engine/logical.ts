@@ -1,3 +1,6 @@
+import { outlineLinks } from './outlineLinks.ts';
+import { outlineSupport } from './outlineSupport.ts';
+import { nestedCases } from './nestedCases.ts';
 import { patch, rate } from './difficultyFeatures.ts';
 import { recordDifficulty, type DifficultyTelemetry } from './engine.ts';
 import { regionCases } from './rootDeductions.ts';
@@ -23,10 +26,10 @@ import type { Labels, Puzzle } from './types.ts';
  * Solver B: human-style. Applies the cheapest available deduction tier each
  * round and records the sequence. When no direct deduction exists it first
  * looks one move ahead (an edge whose other value breaks a rule at once —
- * tier 3, "lookahead"), then tries a single hypothetical ("if this edge were
+ * tier 3, "lookahead"), then tries a hypothetical ("if this edge were
  * a JOIN, we reach a contradiction, so it is a WALL") — tiers 4-6 by how much
- * has to be worked out inside it. Puzzles that need deeper guessing are
- * reported as not logically solvable.
+ * has to be worked out inside it. DLC boards can also use bounded nested case splits.
+ * An unresolved branch never counts as a contradiction.
  */
 export interface LogicalResult {
   solved: boolean;
@@ -225,15 +228,23 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
     return finish(null);
   }
 
+  const started = Date.now();
+  // Local to this monotone root. Every subsequent position entails every
+  // earlier implication. Never share conditional state objects across rounds.
+  const implications: Set<number>[] = [];
+  let initial = true;
+  let quickScan = false;
   let triedStrip = false;
+  let triedLinks = false;
   let lastTableUnknowns = 0;
   let retried = false;
   for (;;) {
     if (deadlineMs !== undefined && Date.now() >= deadlineMs) return finish(state);
-    if (!propagate(engine, state, { stepwise: true, steps, telemetry })) {
+    if (!initial && !propagate(engine, state, { stepwise: true, steps, telemetry })) {
       result.broken = true;
       return finish(state);
     }
+    initial = false; // initialState already propagated to fixpoint.
     if (state.isComplete()) {
       const labels = state.labels();
       if (!verify(engine, labels)) {
@@ -249,10 +260,18 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
     // Each is sound on its own, and adding facts only makes the others more
     // certain, so they are applied together as one round.
     telemetry.direct ??= patch(state);
-    const cache = roundCache(engine, state);
+    const cache = roundCache(engine, state, !quickScan && allowBif && result.bifurcations < maxBif && deadlineMs !== undefined);
+    if (cache && deadlineMs !== undefined && allowBif) cache.implications = implications;
     const earlyTable = !triedStrip && allowBif && result.bifurcations<maxBif && preferTable(engine,state);
-    if (!earlyTable && allowLook) {
+    // A full two-sided propagation also tests immediate contradictions.
+    // Avoid rescanning the entire frontier at tier 3 on slow DLC rounds.
+    const skipScan = cache && deadlineMs !== undefined && result.bifurcations && Date.now() - started >= 40;
+    if (!earlyTable && allowLook && !skipScan) {
       const looks = lookahead(engine, state, deadlineMs, cache);
+      if (cache?.order && cache.complete) {
+        quickScan = true;
+        cache.order = undefined;
+      }
       if (looks.length) {
         let n = 0;
         for (const d of looks) {
@@ -270,10 +289,19 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
     }
     if (!allowBif || result.bifurcations >= maxBif) return finish(state);
     if (deadlineMs !== undefined && Date.now() >= deadlineMs) return finish(state);
-    if (!earlyTable && allowLook) telemetry.look ??= patch(state);
+    if (!earlyTable && allowLook && !skipScan) telemetry.look ??= patch(state);
     const tryStrip: boolean = !triedStrip;
-    const strip = tryStrip ? tableDeductions(engine, state, deadlineMs) : [];
-    if (tryStrip) {
+    // Single-layer table comparison, subject to the same hypothetical
+    // budget as other tables. Keep small positions on the local path.
+    let table: Deduction[] = [];
+    if (!triedLinks && cache && deadlineMs !== undefined && state.unknownCount >= 44) {
+      triedLinks = true;
+      table = outlineLinks(engine, state, Math.min(deadlineMs, Date.now() + 205));
+    }
+    const outlines = table.length ? table : cache && deadlineMs !== undefined && tryStrip
+      ? outlineSupport(engine, state, Math.min(deadlineMs ?? Infinity, Date.now() + 12)) : [];
+    const strip = outlines.length ? outlines : tryStrip ? tableDeductions(engine, state, deadlineMs) : [];
+    if (tryStrip && !outlines.length) {
       triedStrip = true;
       lastTableUnknowns = state.unknownCount;
     }
@@ -285,6 +313,10 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
       retried = true;
       lastTableUnknowns = state.unknownCount;
       const deductions = tableDeductions(engine, state, deadlineMs, 1500);
+      if (deductions.length) found = { deductions };
+    }
+    if (!found && cache && (deadlineMs === undefined || Date.now() < deadlineMs)) {
+      const deductions = nestedCases(engine, state, Math.min(deadlineMs ?? Infinity, Date.now() + 220), 84, 3, cache.order);
       if (deductions.length) found = { deductions };
     }
     if (!found) {
@@ -612,9 +644,35 @@ interface LookaheadContext {
   towerTmp: number[];
 }
 
-function roundCache(engine: Engine, state: State) {
+// All contacts of two joined components represent the same equality.
+// Keep just one representative per pair in timed DLC solves.
+function frontier(engine: Engine, state: State): number[] {
+  const g = engine.grid, clues = new Uint8Array(g.cells);
+  for (const c of engine.puzzle.clues) {
+    if ('cell' in c) clues[c.cell]++;
+    if ('symbols' in c) for (const s of c.symbols) clues[s.cell]++;
+  }
+  const pairs = new Set<number>(), degree = new Int32Array(g.cells);
+  const edges = rankedEdges(state, clues).filter(e => {
+    const a = state.compOf[g.edgeA[e]], b = state.compOf[g.edgeB[e]];
+    const key = Math.min(a,b) * g.cells + Math.max(a,b);
+    if (pairs.has(key)) return false;
+    pairs.add(key);
+    degree[a]++; degree[b]++;
+    return true;
+  });
+  if (engine.rules.some(r => ['sectioned','submatch','rose','areaAffinity','etchedPrecision','crossbridge','meticulous'].includes(r.kind))) {
+    const pressure = (i: number) => 100 * state.compById[i]!.cells.length - degree[i];
+    const score = (e: number) => pressure(state.compOf[g.edgeA[e]]) + pressure(state.compOf[g.edgeB[e]]);
+    const growth = edges.slice().sort((a,b) => score(b) - score(a));
+    return [...new Set(edges.flatMap((e,i) => [e, growth[i]]))];
+  }
+  return edges;
+}
+
+function roundCache(engine: Engine, state: State, timed = false) {
   if (!engine.rules.some(r => dlcKinds.has(r.kind))) return;
-  return { owner: state.ownerId, version: state.version, unknown: state.unknownCount,
+  return { implications: undefined as Set<number>[] | undefined, complete: false, order: timed ? frontier(engine, state) : undefined, owner: state.ownerId, version: state.version, unknown: state.unknownCount,
     results: new Map<number, State | null>() };
 }
 type RoundCache = ReturnType<typeof roundCache>;
@@ -659,15 +717,20 @@ function lookahead(engine: Engine, state: State, deadlineMs?: number, cache?: Ro
     roseDirtyList: [],
     towerTmp: [],
   };
-  for (let e = 0; e < g.edges; e++) {
+  const order = cache?.order;
+  const stop = order ? Date.now() + 32 : Infinity;
+  for (let j = 0; j < (order?.length ?? g.edges); j++) {
+    if (order && Date.now() >= stop && j * 3 < order.length) return out;
+    const e = order ? order[j] : j;
     if (state.edge[e] !== UNKNOWN) continue;
-    if (deadlineMs !== undefined && (e & 15) === 0 && Date.now() >= deadlineMs) return out;
+    if (deadlineMs !== undefined && (order || (e & 15) === 0) && Date.now() >= deadlineMs) return out;
     for (const v of [JOIN, WALL] as const) {
       if (!fails(e, v)) continue;
       out.push({ edge: e, value: v === JOIN ? WALL : JOIN, technique: 'lookahead', tier: 3 });
       break;
     }
   }
+  if (cache) cache.complete = true;
   return out;
 }
 
@@ -786,7 +849,9 @@ function breaksAtOnce(
       if (!roseEntry.rule.propagateSubset(next, list, v, origIdA, origIdB, nextIdA)) return true;
       continue;
     }
-    if (!r.propagate(next, ds)) return true;
+    // The normal single-layer pass will still run to fixpoint. Avoid
+    // building full translation catalogs for every speculative lookahead.
+    if (!r.propagate(next, ds, undefined, !!cache?.implications && r.kind === 'replicas')) return true;
   }
   for (let i = 0; i < ds.length; i++) {
     const d = ds[i];
@@ -809,17 +874,19 @@ function bifurcate(
   cache?: RoundCache,
 ): { deductions: Deduction[] } | null {
   const g = engine.grid;
+  if (cache && (cache.owner !== state.ownerId || cache.version !== state.version ||
+      cache.unknown !== state.unknownCount)) cache = undefined;
   const tried = new Set<number>();
   const order: number[] = [];
-  if (cache) {
+  if (cache?.order) order.push(...cache.order);
+  else if (cache) {
     const clues = new Uint8Array(g.cells);
     for (const c of engine.puzzle.clues) {
       if ('cell' in c) clues[c.cell]++;
       if ('symbols' in c) for (const s of c.symbols) clues[s.cell]++;
     }
     order.push(...rankedEdges(state, clues));
-    if (cache.owner !== state.ownerId || cache.version !== state.version ||
-        cache.unknown !== state.unknownCount) cache.results.clear();
+
   } else {
     order.push(chooseEdge(state));
   }
@@ -831,19 +898,51 @@ function bifurcate(
   const batch = engine.rules.some(r => r.kind === 'difference') ? 4 : 8;
   const links = new EdgeLinks(state);
   const forced = new Map<number, Deduction>();
+  const rows = cache?.implications;
+  const queue: number[] = [];
+  // Encode JOIN as 2e and WALL as 2e+1. Each link follows from one
+  // assumption and direct rules. Following links introduces no new guess.
+  function forward(next: State, key: number) {
+    if (!rows) return true;
+    queue.length = 0;
+    queue.push(key);
+    for (let i = 0; i < queue.length; i++) {
+      const facts = rows[queue[i]];
+      if (!facts) continue;
+      for (const mark of facts) {
+        const edge = mark >> 1, value = mark & 1 ? WALL : JOIN;
+        if (next.edge[edge] === value) continue;
+        if (!next.setEdge(edge, value)) return false;
+        queue.push(mark);
+      }
+    }
+    return true;
+  }
   for (const e of order) {
     if (tried.has(e) || forced.has(e)) continue;
-    if (forced.size >= batch) break;
+    if (forced.size >= batch || (rows && forced.size && tried.size >= 12)) break;
     if (deadlineMs !== undefined && Date.now() >= deadlineMs) break;
     tried.add(e);
     let joined: State | undefined;
     for (const v of [JOIN, WALL] as const) {
       const cached = cache?.results.get(2 * e + v);
-      const next = (cached ?? state).clone();
+      // Each ordered trial owns its clone and is consumed once per round (tried), so propagation can mutate it in place.
+      const next = cache?.order && cached ? cached : (cached ?? state).clone();
       const settledRef = { count: cached ? state.unknownCount - cached.unknownCount : 0 };
-      if (cached === null || (!cached && !next.setEdge(e, v)) || !propagate(engine, next, { settledRef })) {
+      if (cached === null || (!cached && !next.setEdge(e, v)) ||
+          !forward(next, 2 * e + v - 1) || !propagate(engine, next, { settledRef }) ||
+          (cache?.order && next.isComplete() && !verify(engine, next.labels()))) {
         forced.set(e, { edge: e, value: v === JOIN ? WALL : JOIN, tier: hypotheticalTier(settledRef.count), technique: 'bifurcation' });
         break;
+      }
+      if (rows) {
+        const key = 2 * e + v - 1;
+        for (let j = 0; j < g.edges; j++) {
+          if (state.edge[j] || !next.edge[j] || j === e) continue;
+          const mark = 2 * j + next.edge[j] - 1;
+          (rows[key] ??= new Set()).add(mark);
+          (rows[mark ^ 1] ??= new Set()).add(key ^ 1);
+        }
       }
       if (!forced.size) links.record(e, v, next);
       if (!joined) { joined = next; continue; }

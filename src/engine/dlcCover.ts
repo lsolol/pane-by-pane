@@ -97,12 +97,25 @@ function paired(state: State, etched: Uint8Array, tick: () => void, emit: (cells
 
 /** No edges in the caller's state change. Only verified solutions survive
  * a cutoff, and an incomplete search always reports aborted. */
-export function dlcCover(
+// Catalog mode returns before any cover search. Never publish a truncated
+// inventory or a witness-only restriction to the logical solver.
+export function outlineRows(engine: Engine, state: State, end: number) {
+  const catalog: { rows?: Row[] } = {};
+  runCover(engine, state, end, 0, 50000, catalog);
+  return catalog.rows;
+}
+
+export function dlcCover(engine: Engine, state: State, end: number, limit: number, nodeLimit: number) {
+  return runCover(engine, state, end, limit, nodeLimit);
+}
+
+function runCover(
   engine: Engine,
   state: State,
   end: number,
   limit: number,
-  nodeLimit: number
+  nodeLimit: number,
+  catalog?: { rows?: Row[] }
 ): SolveResult | undefined {
   const g = state.grid;
   if (!g.activeCount || g.activeCount > 200 || g.cells > 400) return;
@@ -136,6 +149,7 @@ export function dlcCover(
   if (!pair && !largeSections && !boundedSections) end = Math.min(end, Date.now() + 1500);
   if (!pair && !bySection && !useQuota && hi > cap && !has('match') && !has('sizeSeparation')) return;
   let partial = !pair && hi > cap;
+  if (catalog && partial && !bySection && !useQuota) return;
   const etched = buildEtchedMask(g, engine.puzzle.etched ?? []);
   const match = has('match'),
     mismatch = has('mismatch'),
@@ -154,7 +168,7 @@ export function dlcCover(
   // Different number clues can share a region. Favor one clue per region
   // only as a witness search, never as a constraint in a complete search.
   const requireNumber =
-    !pair && numbers.length > 0 && numbers.reduce((sum, c) => sum + c.value, 0) === g.activeCount;
+    !catalog && !pair && numbers.length > 0 && numbers.reduce((sum, c) => sum + c.value, 0) === g.activeCount;
   const rows: Row[] = [],
     inside = new Int32Array(g.cells);
   let stamp = 0,
@@ -243,6 +257,7 @@ export function dlcCover(
         }
         if (queue.length > maxPart) { partial = true; break; }
       }
+      if (catalog && partial) return;
       sectionRows(
         engine,
         state,
@@ -327,6 +342,7 @@ export function dlcCover(
           adj[c.id].push(a === c.id ? b : a);
         }
       }
+      if (catalog && partial) return;
       connected(
         order,
         adj,
@@ -480,6 +496,10 @@ export function dlcCover(
         rows.length = kept;
         if (!kept) break;
       }
+    }
+    if (catalog) {
+      if (!partial && !requireNumber && Date.now() < end) catalog.rows = rows;
+      return;
     }
     const byCell: number[][] = Array.from({ length: g.cells }, () => []);
     rows.forEach((row, i) => {

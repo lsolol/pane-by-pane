@@ -7,6 +7,7 @@ interface RoScratch {
   inside: Int32Array;
   status: Int8Array;
   possible: Uint32Array;
+  conflict: Int8Array;
 }
 const roScratchCache = new WeakMap<State['grid'], RoScratch>();
 function roScratchFor(g: State['grid']): RoScratch {
@@ -16,6 +17,7 @@ function roScratchFor(g: State['grid']): RoScratch {
       inside: new Int32Array(g.cells),
       status: new Int8Array(g.cells),
       possible: new Uint32Array(g.cells),
+      conflict: new Int8Array(g.cells),
     };
     roScratchCache.set(g, s);
   }
@@ -70,6 +72,9 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
     const start = budget;
     let count = 0, min = Infinity, max = 0;
     possible.fill(0);
+    // State is unchanged during one base enumeration. Different frontier
+    // paths test the same ordered pair, independently of the partial list.
+    const conflict = sc.conflict.fill(0);
     const visit = (id: number, index: number, lo: number, hi: number): void => {
       if (--budget < 0) return;
       if (deadline !== undefined && (budget & 2047) === 0 && Date.now() >= deadline) { budget = -1; return; }
@@ -77,8 +82,14 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
       lo = Math.max(lo, comp.lo);
       hi = Math.min(hi, comp.hi);
       if (lo > hi || cells.length + comp.cells.length > hi) return;
-      if (id !== base.id && (state.mergeConflict(base, comp) ||
-        conflicts.some(r => r.mergeConflict!(state, base, comp)))) return;
+      if (id !== base.id) {
+        if (!conflict[id]) {
+          let bad = state.mergeConflict(base, comp);
+          for (let k = 0; !bad && k < conflicts.length; k++) bad = conflicts[k].mergeConflict!(state, base, comp);
+          conflict[id] = bad ? -1 : 1;
+        }
+        if (conflict[id] < 0) return;
+      }
       if (catalog?.allow && comp.cells.some(c => !catalog.allow!(c))) return;
       for (const c of comp.cells) {
         for (let j = 0; j < g.adj[c].length; j++) {
@@ -98,15 +109,20 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
         }
       }
       const excess = catalog?.reject?.(cells, inside) || compass?.overQuota(cells, g.w);
-      if (!excess && cells.length >= lo && !hooks.some(r => r.placementConflict!(state, base, cells, inside, 1))) {
+      if (!excess && cells.length >= lo) {
         let valid = true;
-        let key: string | undefined;
-        for (const c of cells) {
-          const m = state.comp(c);
-          if (m.areaMask !== undefined && !(m.areaMask & (1n << BigInt(cells.length)))) { valid = false; break; }
-          if (m.shapes || m.notShapes.size) {
-            key ??= regionKey(g.w, cells);
-            if (m.notShapes.has(key) || (m.shapes && !m.shapes.has(key))) { valid = false; break; }
+        for (let k = 0; k < hooks.length; k++) {
+          if (hooks[k].placementConflict!(state, base, cells, inside, 1)) { valid = false; break; }
+        }
+        if (valid) {
+          let key: string | undefined;
+          for (const c of cells) {
+            const m = state.comp(c);
+            if (m.areaMask !== undefined && !(m.areaMask & (1n << BigInt(cells.length)))) { valid = false; break; }
+            if (m.shapes || m.notShapes.size) {
+              key ??= regionKey(g.w, cells);
+              if (m.notShapes.has(key) || (m.shapes && !m.shapes.has(key))) { valid = false; break; }
+            }
           }
         }
         if (valid) {
@@ -122,7 +138,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
       }
       while (frontier.length > len) status[frontier.pop()!] = 0;
       for (const c of comp.cells) inside[c] = 0;
-      cells.length -= comp.cells.length;
+      for (let k = 0; k < comp.cells.length; k++) cells.pop();
     };
     status[base.id] = 1;
     visit(base.id, 0, catalog?.target ?? base.lo, catalog?.target ?? base.hi);

@@ -283,6 +283,23 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
       }
     }
   }
+  // A logical witness can now come from a complete placement table.
+  // Keep the exact cover proof available even when preferred labels
+  // bypassed the witness searches above. Rebuild from the unchanged root.
+  if (!sectionBranch && dlc && opts.prefer && limit >= 2 && !res.solutions.length &&
+      start.unknownCount >= 44 && nodeLimit - res.nodes >= 50_000) {
+    const now = Date.now(), remaining = (deadlineMs ?? Infinity) - now;
+    if (remaining >= 500) {
+      const cover = dlcCover(engine, start, now + Math.min(650, remaining / 5), limit, nodeLimit - res.nodes);
+      if (cover) {
+        cover.nodes += res.nodes;
+        if (!cover.aborted || cover.nodes > nodeLimit) return cover;
+        res.nodes = cover.nodes;
+        for (const labels of cover.solutions) remember(labels);
+        if (res.solutions.length >= limit) return res;
+      }
+    }
+  }
   // initialState already ran full propagation.
   if (clues && nodeLimit >= 200 && start.unknownCount > 0) {
     const now = Date.now();

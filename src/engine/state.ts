@@ -203,6 +203,7 @@ export class State {
   }
 
   isClosed(c: Comp): boolean {
+    if (c.closedChecked) return true;
     const g = this.grid;
     for (const cell of c.cells) {
       const es = g.adjEdge[cell];

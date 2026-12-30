@@ -472,6 +472,8 @@ export class CoreRule implements Rule {
       source = comp.cells[0];
       if (failure) failure.cell = comp.cells[0];
       const size = comp.cells.length;
+      // An already closed region cannot reopen under monotone edge writes.
+      if (comp.closedChecked) return size >= comp.lo && size <= comp.hi;
       open.length = 0;
       for (let ci = 0; ci < size; ci++) {
         const es = g.adjEdge[comp.cells[ci]];
