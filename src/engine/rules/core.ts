@@ -446,6 +446,7 @@ export class CoreRule implements Rule {
       scratch.seenStampArr.fill(0);
       scratch.seenStamp = 0;
     }
+    scratch.incidentReady = false;
     const sStamp = ++scratch.seenStamp;
     const seenStampArr = scratch.seenStampArr;
     const seenIdx = scratch.seenIdx;
@@ -876,6 +877,15 @@ export class CoreRule implements Rule {
     const inside = scratch.inside;
     for (let i = 0; i < comp.cells.length; i++) inCompStamp[comp.cells[i]] = pStamp;
 
+    // No edges change inside a Core pass. If a cell touches no known
+    // edge, it cannot violate an internal wall or a perimeter join.
+    if (!scratch.incidentReady) {
+      scratch.incidentReady = true;
+      scratch.incident.fill(0);
+      for (let e = 0; e < g.edges; e++) if (state.edge[e]) {
+        scratch.incident[g.edgeA[e]] = scratch.incident[g.edgeB[e]] = 1;
+      }
+    }
     const viableShapes = new Set<ShapeKey>();
     const viable: Placement[] = [];
     const candBuf = scratch.candBuf;
@@ -978,19 +988,20 @@ export class CoreRule implements Rule {
     let covered = 0;
     for (let k = 0; k < n; k++) {
       const c = cells[k];
-      if (!g.active[c]) return false;
+      if (g.activeCount !== g.cells && !g.active[c]) return false;
       inside[c] = stamp;
       if (inCompStamp[c] === pStamp) covered++;
     }
     if (covered !== comp.cells.length) return false;
     for (let k = 0; k < n; k++) {
       const c = cells[k];
+      if (!scratch.incident[c]) continue;
       const es = g.adjEdge[c];
       for (let i = 0; i < es.length; i++) {
         const e = es[i];
         const v = state.edge[e];
         if (v === UNKNOWN) continue;
-        const o = otherCell(g, e, c);
+        const o = g.adj[c][i];
         if (inside[o] === stamp) {
           if (o > c && v === WALL) return false;
         } else if (v === JOIN) return false;
@@ -1017,6 +1028,8 @@ export class CoreRule implements Rule {
 
 /** Per-grid scratch buffers for placement, reachability, conflict cache, and pockets. */
 interface Scratch {
+  incident: Uint8Array;
+  incidentReady: boolean;
   inClique: Uint8Array;
   comps: Comp[];
   clique: Comp[];
@@ -1067,6 +1080,7 @@ function scratchFor(g: Grid, scratchCache: WeakMap<Grid, Scratch>): Scratch {
     const cells = g.cells;
     const edges = g.edges;
     s = {
+      incident: new Uint8Array(cells), incidentReady: false,
       inClique: new Uint8Array(cells), comps: [], clique: [], open: [],
       inCompStamp: new Int32Array(cells),
       unionStamp: new Int32Array(cells),

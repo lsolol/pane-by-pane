@@ -462,6 +462,8 @@ export class CompassRule implements Rule {
     this.ensurePrepared(g);
     const clueAtCell = this.clueAtCell;
     const w = g.w;
+    if (A.cells.length === 1 && B.cells.length === 1 &&
+        clueAtCell[A.cells[0]] < 0 && clueAtCell[B.cells[0]] < 0) return false;
     const cluesA: PreparedCompass[] = [];
     const cluesB: PreparedCompass[] = [];
     const checkCells = (owner: Comp, other: Comp, listOut: PreparedCompass[]): boolean => {
@@ -501,6 +503,10 @@ export class CompassRule implements Rule {
     }
     return false;
   }
+
+  // One clue's blocked-exit trials all use the same components,
+  // directional counts and bounds. Only the excluded edge varies.
+  private compatible = new Int8Array(0);
 
   private reachableDirs(
     state: State,
@@ -549,8 +555,11 @@ export class CompassRule implements Rule {
         if (seen[oid] === st) continue;
         seen[oid] = st;
         const oc = compById[oid]!;
-        if (this.hasMergeConflict(state, comp, oc)) continue;
-        if (this.exceedsWith(c, curUp, curDown, curLeft, curRight, oc, w)) continue;
+        if (!this.compatible[oid]) {
+          this.compatible[oid] = this.hasMergeConflict(state, comp, oc) ||
+            this.exceedsWith(c, curUp, curDown, curLeft, curRight, oc, w) ? -1 : 1;
+        }
+        if (this.compatible[oid] < 0) continue;
         const oCells = oc.cells;
         for (let j = 0; j < oCells.length; j++) {
           const cell = oCells[j];
@@ -673,6 +682,8 @@ export class CompassRule implements Rule {
 
       // Directional reachability & forced bottleneck edges (`compass-reach`, tier 3).
       if (needUp > 0 || needDown > 0 || needLeft > 0 || needRight > 0) {
+        if (this.compatible.length < g.cells) this.compatible = new Int8Array(g.cells);
+        else this.compatible.fill(0);
         const fullReach = this.reachableDirs(
           state, comp, c, curUp, curDown, curLeft, curRight, -1,
           false, needUp, needDown, needLeft, needRight,
@@ -702,7 +713,7 @@ export class CompassRule implements Rule {
             const a = g.edgeA[e];
             const nbCell = compOf[a] === comp.id ? g.edgeB[e] : a;
             const oc = compById[compOf[nbCell]]!;
-            if (this.hasMergeConflict(state, comp, oc) || this.exceedsWith(c, curUp, curDown, curLeft, curRight, oc, w)) continue;
+            if (this.compatible[oc.id] < 0) continue;
             let mustJoin = false;
             let available = fullReach;
             if (tightUp || tightDown || tightLeft || tightRight) {

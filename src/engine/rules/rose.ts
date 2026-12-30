@@ -215,7 +215,7 @@ export class RoseRule implements Rule {
       if (first >= 0) return true;
       first = v;
     }
-    return this.k > 1 && this.disjointPaths(state, root, target);
+    return (this.k > 1 || this.fastSolitude) && this.disjointPaths(state, root, target);
   }
 
   // A certificate stores original edges, never component IDs. Replaying

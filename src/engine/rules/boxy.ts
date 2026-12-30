@@ -212,6 +212,7 @@ export class BoxyRule implements Rule {
     }
     if (combos > limit) return null;
     const rects: { x0: number; x1: number; y0: number; y1: number }[] = [];
+    this.resetConflicts(g.cells);
     for (let x0 = b.x0; x0 >= 0; x0--) {
       for (let x1 = b.x1; x1 < g.w; x1++) {
         const rw = x1 - x0 + 1;
@@ -411,6 +412,7 @@ export class BoxyRule implements Rule {
     const inter = scratch.inter;
     const seen = scratch.seenStamp;
     let count = 0;
+    this.resetConflicts(g.cells);
     for (let x0 = b.x0; x0 >= 0; x0--) {
       for (let x1 = b.x1; x1 < g.w; x1++) {
         const rw = x1 - x0 + 1;
@@ -451,6 +453,14 @@ export class BoxyRule implements Rule {
     return true;
   }
 
+  private conflicts = new Int8Array(0);
+
+  // One enumeration has a fixed base and reads an unchanged state.
+  private resetConflicts(size: number): void {
+    if (this.conflicts.length < size) this.conflicts = new Int8Array(size);
+    else this.conflicts.fill(0);
+  }
+
   /** Could this rectangle be the final region of `comp`? */
   private rectOk(state: State, comp: Comp, x0: number, x1: number, y0: number, y1: number): boolean {
     const g = state.grid;
@@ -460,17 +470,15 @@ export class BoxyRule implements Rule {
         if (!g.active[c]) return false;
         const oc = state.comp(c);
         if (oc !== comp) {
-          if (this.hasConflict(state, comp, oc)) return false;
-          // the other component must lie entirely inside the rectangle
-          for (const d of oc.cells) {
-            const dx = d % g.w;
-            const dy = (d - dx) / g.w;
-            if (dx < x0 || dx > x1 || dy < y0 || dy > y1) return false;
-          }
+          if (!this.conflicts[oc.id]) this.conflicts[oc.id] = this.hasConflict(state, comp, oc) ? -1 : 1;
+          if (this.conflicts[oc.id] < 0) return false;
         }
+        // Every component is JOIN-connected. Any omitted member
+        // requires a JOIN crossing the perimeter, checked below.
         // no wall inside, no join across the boundary
         const es = g.adjEdge[c];
         for (let i = 0; i < es.length; i++) {
+          if (state.edge[es[i]] === UNKNOWN) continue;
           const o = g.adj[c][i];
           const ox = o % g.w;
           const oy = (o - ox) / g.w;

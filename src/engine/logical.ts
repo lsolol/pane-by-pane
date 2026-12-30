@@ -1,3 +1,4 @@
+import { boundaryCases } from './boundaryCases.ts';
 import { outlineLinks } from './outlineLinks.ts';
 import { outlineSupport } from './outlineSupport.ts';
 import { nestedCases } from './nestedCases.ts';
@@ -233,8 +234,19 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
   // earlier implication. Never share conditional state objects across rounds.
   const implications: Set<number>[] = [];
   let initial = true;
-  let quickScan = false;
   let triedStrip = false;
+  let truncatedTable = false;
+  const dlc = engine.rules.some(r => dlcKinds.has(r.kind));
+  // Anonymous inequality sweeps can require most of the time slice.
+  // Keep the original table order and budget on these boards.
+  const inequalitySweep = engine.rules.some(r => r.kind === 'inequality') &&
+    engine.puzzle.clues.every(c => c.type === 'inequality' || c.type === 'areaNumber');
+  // Reserve a local slice only on short calls. With a longer budget a
+  // finished table can settle the whole board, even after a local stall.
+  const localFirst = !dlc && !inequalitySweep && deadlineMs !== undefined && deadlineMs - started <= 1000;
+  const namedSweep = localFirst && (compassPair(engine, state) || preferOwnerCases(engine) ||
+    engine.rules.some(r => r.kind === 'rose') &&
+      engine.rules.some(r => r.kind === 'watchtower' || r.kind === 'areaNumber' || r.kind === 'difference' || r.kind === 'bricky'));
   let triedLinks = false;
   let lastTableUnknowns = 0;
   let retried = false;
@@ -260,16 +272,15 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
     // Each is sound on its own, and adding facts only makes the others more
     // certain, so they are applied together as one round.
     telemetry.direct ??= patch(state);
-    const cache = roundCache(engine, state, !quickScan && allowBif && result.bifurcations < maxBif && deadlineMs !== undefined);
+    const cache = roundCache(engine, state, allowBif && result.bifurcations < maxBif && deadlineMs !== undefined, localFirst);
     if (cache && deadlineMs !== undefined && allowBif) cache.implications = implications;
     const earlyTable = !triedStrip && allowBif && result.bifurcations<maxBif && preferTable(engine,state);
     // A full two-sided propagation also tests immediate contradictions.
-    // Avoid rescanning the entire frontier at tier 3 on slow DLC rounds.
+    // Avoid rescanning the entire frontier at tier 3 on slow rounds.
     const skipScan = cache && deadlineMs !== undefined && result.bifurcations && Date.now() - started >= 40;
     if (!earlyTable && allowLook && !skipScan) {
       const looks = lookahead(engine, state, deadlineMs, cache);
       if (cache?.order && cache.complete) {
-        quickScan = true;
         cache.order = undefined;
       }
       if (looks.length) {
@@ -294,28 +305,49 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
     // Single-layer table comparison, subject to the same hypothetical
     // budget as other tables. Keep small positions on the local path.
     let table: Deduction[] = [];
-    if (!triedLinks && cache && deadlineMs !== undefined && state.unknownCount >= 44) {
+    if (dlc && !triedLinks && cache && deadlineMs !== undefined && state.unknownCount >= 44) {
       triedLinks = true;
       table = outlineLinks(engine, state, Math.min(deadlineMs, Date.now() + 205));
     }
-    const outlines = table.length ? table : cache && deadlineMs !== undefined && tryStrip
+    const outlines = table.length ? table : dlc && cache && deadlineMs !== undefined && tryStrip
       ? outlineSupport(engine, state, Math.min(deadlineMs ?? Infinity, Date.now() + 12)) : [];
-    const strip = outlines.length ? outlines : tryStrip ? tableDeductions(engine, state, deadlineMs) : [];
+    const tableEnd = localFirst && deadlineMs !== undefined
+      ? Math.min(deadlineMs, Date.now() + (namedSweep ? 550 : 195)) : deadlineMs;
+    const strip = outlines.length ? outlines : tryStrip ? tableDeductions(engine, state, tableEnd) : [];
     if (tryStrip && !outlines.length) {
       triedStrip = true;
+      truncatedTable = !strip.length && tableEnd !== undefined && deadlineMs !== undefined && tableEnd < deadlineMs;
       lastTableUnknowns = state.unknownCount;
     }
     if (earlyTable && !strip.length) continue;
     let found = !strip.length || preferLocal(engine, state, strip)
       ? bifurcate(engine, state, deadlineMs, cache) : null;
     if (!found && strip.length) found = { deductions: strip };
+    // Keep the retry across the early-table continue, then spend it once on a local stall.
+    if (!found && truncatedTable && deadlineMs !== undefined && Date.now() < deadlineMs) {
+      truncatedTable = false;
+      lastTableUnknowns = state.unknownCount;
+      const deductions = tableDeductions(engine, state, deadlineMs);
+      if (deductions.length) found = { deductions };
+    }
     if (!found && (!retried || compassPlacements(engine)) && retryTable(state, lastTableUnknowns)) {
       retried = true;
       lastTableUnknowns = state.unknownCount;
       const deductions = tableDeductions(engine, state, deadlineMs, 1500);
       if (deductions.length) found = { deductions };
     }
-    if (!found && cache && (deadlineMs === undefined || Date.now() < deadlineMs)) {
+    if (!found && allowLook && cache?.implications && deadlineMs !== undefined && Date.now() < deadlineMs &&
+        engine.rules.some(r => r.kind === 'replicas')) {
+      // A small trial skips translation domains. Retry from a fresh clone
+      // and never mix its conditional state with the quick pass.
+      const deductions = lookahead(engine, state, Math.min(deadlineMs, Date.now() + 110));
+      if (deductions.length) found = { deductions };
+    }
+    if (!found && dlc && cache && deadlineMs !== undefined && Date.now() < deadlineMs) {
+      const deductions = boundaryCases(engine, state, Math.min(deadlineMs, Date.now() + 85), implications);
+      if (deductions.length) found = { deductions };
+    }
+    if (!found && dlc && cache && (deadlineMs === undefined || Date.now() < deadlineMs)) {
       const deductions = nestedCases(engine, state, Math.min(deadlineMs ?? Infinity, Date.now() + 220), 84, 3, cache.order);
       if (deductions.length) found = { deductions };
     }
@@ -645,7 +677,7 @@ interface LookaheadContext {
 }
 
 // All contacts of two joined components represent the same equality.
-// Keep just one representative per pair in timed DLC solves.
+// Keep just one representative per pair in timed solves.
 function frontier(engine: Engine, state: State): number[] {
   const g = engine.grid, clues = new Uint8Array(g.cells);
   for (const c of engine.puzzle.clues) {
@@ -670,8 +702,8 @@ function frontier(engine: Engine, state: State): number[] {
   return edges;
 }
 
-function roundCache(engine: Engine, state: State, timed = false) {
-  if (!engine.rules.some(r => dlcKinds.has(r.kind))) return;
+function roundCache(engine: Engine, state: State, timed = false, localFirst = false) {
+  if (!(localFirst && timed) && !engine.rules.some(r => dlcKinds.has(r.kind))) return;
   return { implications: undefined as Set<number>[] | undefined, complete: false, order: timed ? frontier(engine, state) : undefined, owner: state.ownerId, version: state.version, unknown: state.unknownCount,
     results: new Map<number, State | null>() };
 }
