@@ -113,7 +113,7 @@ test('True Random generator produces valid, conflict-free, varied sizes and rule
       assert.deepEqual(opts.stars, [star, star]);
       assert.ok(opts.rules.length >= 1 && opts.rules.length <= 3);
       assert.equal(ruleConflict(opts.rules), null, `conflict for ${opts.rules.join(',')}`);
-      const [min, max] = star === 7 ? [6, 7] : [4, 11];
+      const [min, max] = star === 7 ? [10, 20] : [4, 20];
       assert.ok(opts.width >= min && opts.width <= max);
       assert.ok(opts.height >= min && opts.height <= max);
       assert.ok(Math.abs(opts.width - opts.height) <= 2);
@@ -189,8 +189,11 @@ test('hard draws rotate rule families independently of retries, size and difficu
 
 for (const [roll, family] of [[0.01, 'loopy'], [0.13, 'bricky']] as const) {
   test(`True Random returns a real hard ${family} puzzle`, () => {
-    const opts = buildTrueRandomOptions([6, 7], () => roll, 'small');
-    const result = generate({ ...opts, seed: 1, maxMs: 12_000 });
+    const seq = [0, roll, 0.5];
+    let step = 0;
+    const opts = buildTrueRandomOptions([6, 7], () => seq[step++] ?? 0.5);
+    assert.ok(opts.rules.includes(family));
+    const result = generate({ ...opts, seed: 42, maxMs: 12_000 });
     assert.ok(result && !result.missed);
     assert.ok(result.puzzle.clues.some(c => c.type === family));
     const replay = solveLogically(result.puzzle);

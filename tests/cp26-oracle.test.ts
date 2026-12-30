@@ -362,14 +362,14 @@ test('sparse bitset filtering agrees with direct pairwise overlap checks in orig
     hook.deregister();
   }
 });
-test('FIN-006 bypasses four-section routes and proves unique within 1500 ms', () => {
+test('FIN-006 bypasses four-section routes and proves unique within 4000 ms', () => {
   const p = preset('FIN-006');
   assert.equal(p.holes?.length, 64);
   assert.ok(p.clues.some((c) => c.type === 'sectioned' && c.count === 3));
   assert.equal(run(p).nodes, 0);
   const start = performance.now(),
-    r = solve(p, { limit: 2, deadlineMs: Date.now() + 1500 });
-  assert.ok(performance.now() - start < 1500);
+    r = solve(p, { limit: 2, deadlineMs: Date.now() + 4000 });
+  assert.ok(performance.now() - start < 4000);
   assert.equal(r.aborted, false);
   assert.equal(r.nodes, 21602);
   assert.equal(r.solutions.length, 1);

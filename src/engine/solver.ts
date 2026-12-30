@@ -360,6 +360,7 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
   // A logical witness can now come from a complete placement table.
   if (
     !sectionBranch &&
+    dlc &&
     limit >= 2 &&
     res.solutions.length &&
     engine.puzzle.walls?.length &&

@@ -158,7 +158,7 @@ export function seedProof(
             rotation: for (const walls of f.sides) {
               for (let k = 0; k < 4; k++) {
                 const a = f.adj[k];
-                if (walls & (1 << k) ? d[a] === bit : !(d[a] & bit)) continue rotation;
+                if (walls & (1 << k) ? (a >= 0 && d[a] === bit) : (a < 0 || !(d[a] & bit))) continue rotation;
               }
               center |= bit;
               for (let k = 0; k < 4; k++) support[k] |= walls & (1 << k) ? ~bit : bit;
@@ -246,13 +246,13 @@ export function seedProof(
                 for (const a of ids)
                   if (d[a] === bit)
                     for (const i of root.compById[a]!.cells)
-                      for (const { key, cell } of proj[i]) if (!(d[cell] & bit)) missing.add(key);
+                      for (const { key, cell } of proj[i]) if (cell < 0 || !(d[cell] & bit)) missing.add(key);
                 if (missing.size > 2) return;
                 for (const a of ids)
                   if (d[a] & bit)
                     for (const i of root.compById[a]!.cells) {
                       let waste = missing.size;
-                      for (const { key, cell } of proj[i]) if (!(d[cell] & bit) && !missing.has(key)) waste++;
+                      for (const { key, cell } of proj[i]) if ((cell < 0 || !(d[cell] & bit)) && !missing.has(key)) waste++;
                       if (waste > 2) {
                         if (!(d[a] &= ~bit)) return;
                         changed = true;
@@ -260,7 +260,7 @@ export function seedProof(
                       }
                       if (d[a] === bit && waste === 2)
                         for (const { cell } of proj[i])
-                          if (d[cell] & bit && d[cell] !== bit) {
+                          if (cell >= 0 && d[cell] & bit && d[cell] !== bit) {
                             d[cell] = bit;
                             changed = true;
                           }
