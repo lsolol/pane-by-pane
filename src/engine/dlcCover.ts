@@ -109,13 +109,27 @@ export function dlcCover(engine: Engine, state: State, end: number, limit: numbe
   return runCover(engine, state, end, limit, nodeLimit);
 }
 
+// A complete section catalog is a separate exact-only entry point.
+// Never let this change the inventory requested by the logical solver.
+export function completeSections(
+  engine: Engine,
+  state: State,
+  end: number,
+  limit: number,
+  nodeLimit: number
+) {
+  const k = engine.puzzle.clues.find((c) => c.type === 'sectioned')?.count;
+  if (k !== 2 && k !== 3) return;
+  if (nodeLimit <= 0 || Date.now() >= end) return { nodes: 0, solutions: [], aborted: true };
+  return runCover(engine, state, end, limit, nodeLimit, undefined, true);
+}
 function runCover(
   engine: Engine,
   state: State,
   end: number,
   limit: number,
   nodeLimit: number,
-  catalog?: { rows?: Row[] }
+  catalog?: { rows?: Row[] }, complete=false
 ): SolveResult | undefined {
   const g = state.grid;
   if (!g.activeCount || g.activeCount > 200 || g.cells > 400) return;
@@ -143,10 +157,10 @@ function runCover(
   const largeSections = sections === 3 && has('areaAffinity') && has('anchor');
   const bySection =
     !pair &&
-    hi > cap &&
+    (complete || hi > cap &&
     ((sections === 2 && (has('balance') || has('anchor') || towerSections)) ||
-      (sections === 3 && (has('gemini') || has('submatch') || has('balance') || largeSections)));
-  if (!pair && !largeSections && !boundedSections) end = Math.min(end, Date.now() + 1500);
+      (sections === 3 && (has('gemini') || has('submatch') || has('balance') || largeSections))));
+  if (!complete && !pair && !largeSections && !boundedSections) end = Math.min(end, Date.now() + 1500);
   if (!pair && !bySection && !useQuota && hi > cap && !has('match') && !has('sizeSeparation')) return;
   let partial = !pair && hi > cap;
   if (catalog && partial && !bySection && !useQuota) return;
@@ -175,7 +189,10 @@ function runCover(
     work = 0;
   function tick() {
     // Charge batches of catalog work as well as individual DFS nodes.
-    if ((work++ & 255) === 0 && (++result.nodes > nodeLimit || Date.now() >= end)) throw cutoff;
+    if ((work++ & 255) === 0) {
+      if (result.nodes >= nodeLimit || Date.now() >= end) throw cutoff;
+      result.nodes++;
+    }
   }
   // Equal section sizes are necessary before testing congruence. Reuse
   // the membership stamp to avoid constructing shapes for rejected rows.
@@ -241,7 +258,38 @@ function runCover(
   try {
     if (pair) paired(state, etched, tick, emit);
     else if (bySection) {
-      const maxPart = largeSections || (sections === 2 && has('anchor')) ? 18 : towerSections ? 14 : cap;
+      // With exactly two sections and every pristine cell marked
+      // equal, both sides have the area of one etched rectangle.
+      const equal = new Set(
+        clues
+          .filter((c) => c.type === 'balance' && c.lean === 'equal')
+          .map((c) => ('cell' in c ? c.cell : -1))
+      );
+      const balancedBox =
+        complete &&
+        sections === 2 &&
+        has('etchedBoxy') &&
+        g.active.every((v, i) => !v || etched[i] || equal.has(i));
+      let area = 0;
+      if (balancedBox)
+        for (let i = 0; i < g.cells; i++) {
+          let width = g.w - (i % g.w);
+          for (let j = i; j < g.cells && width; j += g.w) {
+            let w = 0;
+            while (w < width && etched[j + w] && g.active[j + w]) w++;
+            width = w;
+            area = Math.max(area, w * (1 + (j - i) / g.w));
+          }
+        }
+      const maxPart = balancedBox
+        ? area
+        : complete
+          ? g.activeCount
+          : largeSections || (sections === 2 && has('anchor'))
+            ? 18
+            : towerSections
+              ? 14
+              : cap;
       // Every section lies in one connected same-material component.
       // Include all possible bridge connections when checking this cap.
       const seen = new Uint8Array(g.cells);
@@ -255,18 +303,19 @@ function runCover(
             queue.push(v);
           }
         }
-        if (queue.length > maxPart) { partial = true; break; }
+        if (!balancedBox && queue.length > maxPart) { partial = true; break; }
       }
       if (catalog && partial) return;
       sectionRows(
         engine,
         state,
         etched,
-        sections,
+        sections!,
         has('submatch'),
         maxPart,
         tick,
-        emit
+        emit,
+        balancedBox
       );
     } else {
       const available = new Uint8Array(g.cells);
@@ -450,6 +499,34 @@ function runCover(
       for (const row of rows) if (row.symbol === undefined ||
           support.get(row.symbol)!.get(row.translation!)!.size === required.get(row.symbol)) rows[n++] = row;
       rows.length = n;
+    }
+    if (complete && pairs.length) {
+      // Each Gemini endpoint needs a disjoint twin. Rebuild support
+      // after each pass so a removed row can no longer support others.
+      for (let pass = 0; pass < 8; pass++) {
+        const domain: Row[][] = Array.from({ length: g.cells }, () => []);
+        for (const row of rows) for (const i of row.cells) domain[i].push(row);
+        let keep = 0;
+        outer: for (const row of rows) {
+          tick();
+          for (const p of pairs)
+            if (p.type === 'gemini') {
+              const { a, b } = p.edge;
+              const other = row.cells.includes(a) ? b : row.cells.includes(b) ? a : -1;
+              if (
+                other >= 0 &&
+                !domain[other].some((t) => {
+                  tick();
+                  return t.key === row.key && !t.cells.some((i) => row.cells.includes(i));
+                })
+              )
+                continue outer;
+            }
+          rows[keep++] = row;
+        }
+        if (keep === rows.length) break;
+        rows.length = keep;
+      }
     }
     const indexed = !match && !mingle && !separate && !pairs.length && !symbols.size;
     if (indexed && !partial && !requireNumber && rows.length > 0) {
@@ -639,7 +716,8 @@ function runCover(
       return true;
     }
     function search(left: number): boolean {
-      if (++result.nodes > nodeLimit || Date.now() >= end) throw cutoff;
+      if (result.nodes >= nodeLimit || Date.now() >= end) throw cutoff;
+      result.nodes++;
       if (towers.length && !towersFit()) return false;
       if (!left) {
         if (verify(engine, labels)) {
@@ -712,7 +790,7 @@ function runCover(
       return false;
     }
     search(active.length);
-    if (result.solutions.length < limit && (partial || requireNumber)) result.aborted = true;
+    if (result.solutions.length < limit && (partial || requireNumber || Date.now() >= end)) result.aborted = true;
     return result;
   } catch (e) {
     if (e !== cutoff) throw e;
@@ -720,3 +798,5 @@ function runCover(
     return result;
   }
 }
+
+

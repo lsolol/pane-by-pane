@@ -47,7 +47,8 @@ export function sectionRows(
   submatch: boolean,
   maxPart: number,
   tick: () => void,
-  emit: (cells: number[]) => void
+  emit: (cells: number[]) => void,
+  requireEtchedRectangle = false
 ) {
   const g = state.grid;
   const bits = Array.from({ length: g.cells }, (_, i) => 1n << BigInt(i));
@@ -164,6 +165,9 @@ export function sectionRows(
         sign & (sign - 1)
       )
         return false;
+      // Non-rectangles may still grow into a rectangle.
+      if (requireEtchedRectangle && color && (maxX - minX + 1) * (maxY - minY + 1) !== cells.length)
+        return cells.length < maxPart;
       groups[color].push({
         cells: cells.slice(),
         mask,

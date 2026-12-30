@@ -1,10 +1,13 @@
+import { pairedFrontier } from './pairedFrontier.ts';
+import { tileProof, rectangleProof } from './materialProof.ts';
+import { seedProof } from './seedProof.ts';
 import { routeProof } from './routeProof.ts';
 import { proofOrder, proofSearch } from './proofSearch.ts';
 import { RoseRule } from './rules/rose.ts';
 import type { Deduction } from './rules/rule.ts';
 import { completeRegions } from './rules/regionOptions.ts';
 import { selectiveRoot } from './rootDeductions.ts';
-import { dlcCover } from './dlcCover.ts';
+import { dlcCover, completeSections } from './dlcCover.ts';
 import { sectionTrees } from './sectionTrees.ts';
 import { replicaCaliperWitnesses } from './replicaCaliperWitnesses.ts';
 import { finalWitness } from './finalWitnesses.ts';
@@ -45,6 +48,15 @@ export interface SolveResult {
 }
 
 export function solve(puzzle: Puzzle | Engine, opts: SolveOptions = {}): SolveResult {
+  const deadline = opts.deadlineMs ?? Infinity;
+  if ((opts.nodeLimit ?? Infinity) <= 0 || Date.now() >= deadline)
+    return { solutions: [], nodes: 0, aborted: true };
+  const result = solveWithinBudget(puzzle, opts);
+  if (result.solutions.length < (opts.limit ?? 2) && Date.now() >= deadline) result.aborted = true;
+  return result;
+}
+
+function solveWithinBudget(puzzle: Puzzle | Engine, opts: SolveOptions): SolveResult {
   const engine = 'rules' in puzzle ? puzzle : createEngine(puzzle);
   const start = initialState(engine);
   if (!start) return { solutions: [], nodes: 0, aborted: false };
@@ -159,11 +171,69 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
         return res.solutions.length >= limit;
       };
       const order = proofOrder(engine);
-      const trial = order
-        ? proofSearch(engine, start, order, now + Math.min(4550, remaining * 0.92),
-          Math.floor(nodeLimit / 2), opts.prefer, accept)
-        : routeProof(engine, start, now + Math.min(900, remaining / 4),
-          Math.floor(nodeLimit / 5), opts.prefer, accept);
+      const has = (kind: string) => engine.puzzle.clues.some((c) => c.type === kind);
+      const stop = now + Math.min(3200, remaining * 0.65),
+        cap = Math.floor(nodeLimit / 2);
+      function structural() {
+        if (
+          has('sectioned') &&
+          ((has('meticulous') && has('gemini')) ||
+            (has('etchedBoxy') && has('balance') && has('pristineNonBoxy')))
+        ) {
+          const r = completeSections(engine, start, stop, limit, cap);
+          if (r) {
+            for (const l of r.solutions) accept(l);
+            return { nodes: r.nodes, exhausted: !r.aborted };
+          }
+        }
+        if (has('sectioned') && has('etchedBoxy') && has('areaAffinity')) {
+          const r = rectangleProof(engine, start, stop, cap, opts.prefer, accept);
+          if (r) return r;
+        }
+        if (has('meticulous') && has('match') && has('replicas'))
+          return tileProof(engine, start, stop, cap, opts.prefer, accept);
+        if (has('replicas') && has('mismatch') && engine.grid.activeCount >= 60)
+          return pairedFrontier(engine, start, stop, cap, opts.prefer, accept);
+        if (
+          (has('sectioned') && has('areaAffinity')) ||
+          (has('polyominoAffinity') && !has('areaAffinity')) ||
+          (has('balance') &&
+            has('rose') &&
+            !has('crossbridge') &&
+            engine.puzzle.clues.some((c) => c.type === 'balance' && c.lean === 'equal'))
+        )
+          return seedProof(engine, start, now + Math.min(700, remaining / 5), cap, opts.prefer, accept);
+        if (has('solitude') && has('anchor') && has('crossbridge'))
+          return routeProof(
+            engine,
+            start,
+            now + Math.min(3900, remaining * 0.8),
+            Math.floor(nodeLimit * 0.95),
+            opts.prefer,
+            accept
+          );
+      }
+      const trial =
+        structural() ??
+        (order
+          ? proofSearch(
+              engine,
+              start,
+              order,
+              now + Math.min(4550, remaining * 0.92),
+              Math.floor(nodeLimit / 2),
+              opts.prefer,
+              accept,
+              deadlineMs
+            )
+          : routeProof(
+              engine,
+              start,
+              now + Math.min(900, remaining / 4),
+              Math.floor(nodeLimit / 5),
+              opts.prefer,
+              accept
+            ));
       if (trial) {
         res.nodes += trial.nodes;
         if (trial.exhausted || res.solutions.length >= limit) return res;
@@ -214,13 +284,14 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
       const config = !sweep && frontierOrder(engine, compass);
       if ((config || sweep) && clues) {
         const has = (kind: string) => engine.rules.some(r => r.kind === kind);
-        const probeAfter = (has('loopy') && has('calipers')) ||
+        const probeAfter = (has('etchedPrecision') && has('pristineNonBoxy') && has('anchor') && has('balloon')) ||
+          (has('loopy') && has('calipers')) ||
           (has('sectioned') && has('polyominoAffinity') && !has('balloon')) ||
           (has('anchor') && has('rose') && has('crossbridge'));
         const preferAfter = (has('sectioned') && has('balance')) || (has('etchedBoxy') && has('rose'));
         const frontierLimit = Math.min(nodeLimit, res.nodes + 20000);
         const frontier = config ? makeFrontier(engine, config) : undefined;
-        const stop = now + (config && config.history ? Math.min(4900, remaining * 0.98) : Math.min(ownerCompass ? 300 : 2400, remaining / 2));
+        let stop = now + (config && config.history ? Math.min(4900, remaining * 0.98) : Math.min(ownerCompass ? 300 : 2400, remaining / 2));
         const splitFirst = sweep === 'columns' || sweep === 'split' || sweep === 'separateCopies';
 
         type Trial = { state: State; edge: number; value: typeof JOIN | typeof WALL };
@@ -235,6 +306,9 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
           if (state.isComplete()) {
             record(state);
             if (res.solutions.length >= limit) return res;
+            // A bounded sweep can finish its pending siblings instead of
+            // restarting the proof once discovery has succeeded.
+            if (sweep === 'bounds' && res.solutions.length && deadlineMs !== undefined) stop = deadlineMs;
             if (limit >= 2 && res.solutions.length && (probeAfter || preferAfter) && pending.length) {
               opts = { ...opts, prefer: res.solutions[0] };
               if (probeAfter) {
@@ -284,6 +358,30 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
     }
   }
   // A logical witness can now come from a complete placement table.
+  if (
+    !sectionBranch &&
+    limit >= 2 &&
+    res.solutions.length &&
+    engine.puzzle.walls?.length &&
+    engine.puzzle.clues.some((c) => c.type === 'submatch') &&
+    engine.puzzle.clues.some((c) => c.type === 'rose')
+  ) {
+    const r = proofSearch(
+      engine,
+      start,
+      'scan',
+      deadlineMs ?? Infinity,
+      nodeLimit - res.nodes,
+      res.solutions[0],
+      (l) => {
+        remember(l);
+        return res.solutions.length >= limit;
+      }
+    );
+    res.nodes += r.nodes;
+    res.aborted = !r.exhausted && res.solutions.length < limit;
+    return res;
+  }
   // Keep the exact cover proof available even when preferred labels
   // bypassed the witness searches above. Rebuild from the unchanged root.
   if (!sectionBranch && dlc && opts.prefer && limit >= 2 && !res.solutions.length &&
@@ -303,8 +401,11 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
   // initialState already ran full propagation.
   if (clues && nodeLimit >= 200 && start.unknownCount > 0) {
     const now = Date.now();
+    // Cutting a section sweep short can leave a much larger DFS tree.
+    // Allow both passes more time when a partition is already available.
+    const seededSections = (opts.prefer || res.solutions.length) && engine.rules.some(r => r instanceof SectionedRule);
     const end = deadlineMs === undefined ? now + 250
-      : Math.min(deadlineMs, now + (ownerCompass ? Math.min(1900, (deadlineMs - now) / 2)
+      : Math.min(deadlineMs, now + (ownerCompass || seededSections ? Math.min(1900, (deadlineMs - now) / 2)
         : Math.min(600, Math.floor((deadlineMs - now) / 4))));
     if (!selectiveRoot(engine, start, end)) return res;
     if (broad && start.unknownCount >= 16 && !probeRoot(engine, start, clues, end,
@@ -355,10 +456,11 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
       for (const d of marks) if (!state.setEdge(d.edge, d.value)) continue search;
       if (marks.length && !propagate(engine, state, { small: true })) continue;
     }
-    if (++res.nodes > nodeLimit || (deadlineMs !== undefined && Date.now() >= deadlineMs)) {
+    if (res.nodes >= nodeLimit || (deadlineMs !== undefined && Date.now() >= deadlineMs)) {
       res.aborted = true;
       break;
     }
+    res.nodes++;
     if (state.isComplete()) {
       record(state);
       if (res.solutions.length >= limit) break;
@@ -821,3 +923,4 @@ export function isUnique(puzzle: Puzzle | Engine): boolean {
   const r = solve(puzzle, { limit: 2 });
   return !r.aborted && r.solutions.length === 1;
 }
+

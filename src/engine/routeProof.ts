@@ -21,11 +21,11 @@ interface Goal {
 export function routeProof(engine: Engine, root: State, end: number, budget: number,
   prefer: Labels | undefined, accept: (labels: Labels) => boolean) {
   const g = engine.grid, clues = engine.puzzle.clues;
-  if (g.cells > 200 || g.extraEdges?.length) return;
+  if (g.cells > 200) return;
   const pairs = clues.some(c => c.type === 'mismatch') &&
     clues.every(c => c.type === 'mismatch' || c.type === 'replicas');
   const anchors = clues.some(c => c.type === 'solitude') &&
-    clues.every(c => c.type === 'solitude' || c.type === 'anchor');
+    clues.every(c => c.type === 'solitude' || c.type === 'anchor' || c.type === 'crossbridge');
   if (!pairs && !anchors) return;
 
   const ids = root.compIds;
@@ -66,31 +66,37 @@ export function routeProof(engine: Engine, root: State, end: number, budget: num
   }
   const queue = new Int32Array(g.cells), seen = new Int32Array(g.cells), dist = new Int32Array(g.cells);
   let nodes = 0, stamp = 0, stopped = false;
-  function allowed(v: number, goal: Goal) {
-    if (owner[v] || (reserved[v] && reserved[v] !== goal.owner)) return false;
-    for (const w of walls[v]) if (owner[w] === goal.owner) return false;
-    // Within each final region choose a shortest path. A chord to any
-    // earlier vertex would shorten it, so such a path never needs a chord.
-    for (const w of adj[v]) if (w !== goal.tip && owner[w] === goal.owner) return false;
-    return true;
-  }
+  // Block only vertices adjacent to an earlier vertex on the same
+  // route. Keep the tip open until we commit its successor.
+  const blocked = goals.map(() => new Uint8Array(g.cells));
+  // Each recursive level consumes one free component. Keep its selected
+  // first steps separate while reusing the BFS queue for every goal.
+  const steps = Array.from({ length: ids.length + 1 }, () => new Int32Array(g.cells));
+  const bridges = !!g.extraEdges?.length;
   function visit(free: number) {
     if (nodes >= budget || Date.now() >= end) { stopped = true; return; }
-    nodes++;
-    let best = Infinity, next: Goal | undefined, choices: number[] = [], need = 0;
-    for (const goal of goals) {
+
+    if (!bridges) nodes++;
+    const choices = steps[free];
+    let best = Infinity, next: Goal | undefined, nChoices = 0, need = 0;
+    for (let j = 0; j < goals.length; j++) {
+      const goal = goals[j], block = blocked[j];
       const { tip, target } = goal;
       if (target[tip]) continue;
       let count = 1, distance = -1;
       queue[0] = tip;
       seen[tip] = ++stamp;
       dist[tip] = 0;
-      const options: number[] = [];
+      let options = 0;
       for (let i = 0; i < count && distance < 0; i++) {
         const a = queue[i];
-        for (const b of adj[a]) {
-          if (seen[b] === stamp || !allowed(b, goal)) continue;
-          if (!i) options.push(b);
+        const neighbors = adj[a];
+        neighbor: for (let k = 0; k < neighbors.length; k++) {
+          const b = neighbors[k];
+          if (seen[b] === stamp || owner[b] || block[b] || (reserved[b] && reserved[b] !== goal.owner)) continue;
+          const excluded = walls[b];
+          for (let w = 0; w < excluded.length; w++) if (owner[excluded[w]] === goal.owner) continue neighbor;
+          if (!i) options++;
           seen[b] = stamp;
           queue[count++] = b;
           dist[b] = dist[a] + 1;
@@ -100,9 +106,17 @@ export function routeProof(engine: Engine, root: State, end: number, budget: num
       // Each further step consumes a distinct unused component. The BFS
       // ignores collisions between future paths and is only a lower bound.
       if (distance < 0 || (need += distance) > free) return;
-      const score = options.length * 1000 - distance;
-      if (score < best) { best = score; next = goal; choices = options; }
+      const score = bridges ? -tip : options * 1000 - distance;
+      if (score < best) {
+        best = score;
+        next = goal;
+        nChoices = options;
+        for (let k = 0; k < options; k++) choices[k] = queue[k + 1];
+      }
     }
+    // Like the main solver, charge viable states after propagation.
+    // A forced continuation does not make a new branching decision.
+    if (bridges && (!next || nChoices > 1)) nodes++;
     if (!next) {
       const state = root.clone();
       for (let j = 0; j < g.edges; j++) {
@@ -116,7 +130,10 @@ export function routeProof(engine: Engine, root: State, end: number, budget: num
       return;
     }
     const old = next.tip;
-    for (const v of choices) {
+    const block = blocked[next.owner - 1];
+    for (const w of adj[old]) block[w]++;
+    for (let i = 0; i < nChoices; i++) {
+      const v = choices[i];
       owner[v] = next.owner;
       next.tip = v;
       visit(free - 1);
@@ -124,7 +141,8 @@ export function routeProof(engine: Engine, root: State, end: number, budget: num
       next.tip = old;
       if (stopped) return;
     }
+    for (const w of adj[old]) block[w]--;
   }
   visit(ids.length - goals.length);
-  return { nodes, exhausted: !stopped };
+  return { nodes, exhausted: !stopped && Date.now() < end };
 }

@@ -2,11 +2,22 @@ import { propagate, verify, type Engine } from './engine.ts';
 import { JOIN, WALL, type State } from './state.ts';
 import type { Labels } from './types.ts';
 
-type Order = 'scan' | 'growth' | 'full' | 'degree' | 'probe' | 'deep';
+type Order = 'sample' | 'scan' | 'growth' | 'full' | 'degree' | 'probe' | 'deep';
 
 export function proofOrder(engine: Engine): Order | undefined {
   const kinds = new Set<string>(engine.puzzle.clues.map(c => c.type));
   const has = (k: string) => kinds.has(k);
+  if (has('meticulous') && has('replicas') && kinds.size === 2 && engine.grid.activeCount <= 32)
+    return 'sample';
+  if (has('loopy') && has('bricky') && has('replicas')) return 'sample';
+  if (
+    has('sectioned') &&
+    has('compass') &&
+    kinds.size === 2 &&
+    engine.puzzle.clues.some((c) => c.type === 'sectioned' && c.count === 2)
+  )
+    return 'probe';
+  if (has('meticulous') && has('gemini') && has('areaAffinity') && kinds.size === 3) return 'full';
   if (has('balance') && has('watchtower')) return engine.grid.activeCount <= 64 ? 'probe' : 'full';
   if (has('loopy') && has('calipers') && has('bricky')) return 'probe';
   if (has('bricky') && has('sizeSeparation') && has('areaNumber')) return 'growth';
@@ -33,11 +44,12 @@ export function proofOrder(engine: Engine): Order | undefined {
 // original search intact. Witness labels affect only the order of the two values.
 /** `accept` must deduplicate partitions because probing can revisit the same solution. */
 export function proofSearch(engine: Engine, root: State, order: Order, end: number, budget: number,
-  prefer: Labels | undefined, accept: (labels: Labels) => boolean) {
+  prefer: Labels | undefined, accept: (labels: Labels) => boolean, afterWitness?:number) {
   const g = engine.grid, stack = [root.clone()];
-  const probe = order === 'probe' || order === 'deep';
+  const probe = order === 'sample' || order === 'probe' || order === 'deep';
   const small = order !== 'scan' && order !== 'full' && order !== 'deep';
   const degree = new Int32Array(g.cells);
+  const activity=new Float64Array(g.edges)
   let nodes = 0;
   const stopped = () => nodes >= budget || Date.now() >= end;
   function child(s: State, edge: number, value: typeof JOIN | typeof WALL) {
@@ -47,6 +59,9 @@ export function proofSearch(engine: Engine, root: State, order: Order, end: numb
     if (c.isComplete()) {
       const labels = c.labels();
       if (!verify(engine, labels)) return;
+      // Once a verified partition is retained, the discovery reserve
+      // can be spent finishing the current proof without a restart.
+      if(afterWitness!==undefined) end=afterWitness;
       prefer ??= labels;
       done = accept(labels);
     }
@@ -76,9 +91,18 @@ export function proofSearch(engine: Engine, root: State, order: Order, end: numb
         if (score > best) { best = score; pivot = i; }
       }
     }
+    // A bounded shortlist still branches on both values. Scores
+    // affect only the order of future trials, never feasibility.
+    let tried = 0;
+    const candidates: number[] = [];
+    if (order === 'sample') {
+      for (let i = 0; i < g.edges; i++) if (!s.edge[i]) candidates.push(i);
+      candidates.sort((a, b) => activity[b] - activity[a]);
+    }
     let changed = false;
     let pair: [State, State] | undefined;
-    for (let i = 0; i < g.edges; i++) {
+    for (let k = 0; k < (candidates.length||g.edges); k++) {
+      const i=candidates[k]??k
       if (s.edge[i] || (!probe && i !== pivot)) continue;
       if (stopped()) return { nodes, exhausted: false };
       // LIFO pops b first when both children are pushed in [a, b] order.
@@ -89,6 +113,7 @@ export function proofSearch(engine: Engine, root: State, order: Order, end: numb
       const b = child(s, i, wallFirst ? WALL : JOIN);
       if (done) break search;
       if (!a || !b) {
+        activity[i]+=64
         const only = a ?? b;
         if (!only) continue search;
         s = only;
@@ -110,11 +135,15 @@ export function proofSearch(engine: Engine, root: State, order: Order, end: numb
       }
       const score = (n - a.unknownCount) * (n - b.unknownCount);
       if (score > best) { best = score; pair = [a, b]; }
+      if (order === 'sample') {
+        activity[i] = 0.8 * activity[i] + 0.2 * score;
+        if (++tried >= 12) break;
+      }
     }
     if (changed) stack.push(s);
     else if (pair) {
       for (const c of pair) if (!c.isComplete()) stack.push(c);
     } else throw Error('Incomplete state without a pivot');
   }
-  return { nodes, exhausted: !done };
+  return { nodes, exhausted: !done && Date.now()<end };
 }
