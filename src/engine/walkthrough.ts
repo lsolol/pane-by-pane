@@ -154,6 +154,7 @@ export const TECHNIQUE_TO_LESSON: Record<string, string> = {
   'tower-path': 'towerMid',
   'match-cases': 'matchDivisorParity',
   'region-cases': 'shapeFilter',
+  'boundary-table': 'sealContradiction',
   'junction-cases': 'sealContradiction',
   'difference-path': 'diffParityBounds',
   'difference-reach': 'diffParityBounds',

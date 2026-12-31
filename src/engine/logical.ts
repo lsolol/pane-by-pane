@@ -1,3 +1,5 @@
+import { boundaryTable } from './boundaryTable.ts';
+import { ReplicasRule } from './rules/dlc.ts';
 import { boundaryCases } from './boundaryCases.ts';
 import { outlineLinks } from './outlineLinks.ts';
 import { outlineSupport } from './outlineSupport.ts';
@@ -115,6 +117,7 @@ export const SKILL_WEIGHT: Record<string, number> = {
   'tower-path': 1.1,
   'match-cases': 2.8,
   'region-cases': 2.8,
+  'boundary-table': 3.0,
   'junction-cases': 2.8,
   'difference-path': 1.10,
   'difference-reach': 1.15,
@@ -247,7 +250,12 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
   const namedSweep = localFirst && (compassPair(engine, state) || preferOwnerCases(engine) ||
     engine.rules.some(r => r.kind === 'rose') &&
       engine.rules.some(r => r.kind === 'watchtower' || r.kind === 'areaNumber' || r.kind === 'difference' || r.kind === 'bricky'));
-  let triedLinks = false;
+  // Bounded outlines and marker relations already have dedicated
+  // tables. Crossings can make a local boundary cover distant cells.
+  const shapeClues = engine.puzzle.clues.filter(c => c.type === 'polyominoAffinity').length;
+  const preferCatalog = dlc && engine.rules.some(r =>
+    ['delta', 'range', 'sizeSeparation', 'shapeBank', 'crossbridge', 'bricky', 'inequality'].includes(r.kind));
+  let linksAt = Infinity, linkAttempts = 0, boundaryAt = Infinity;
   let lastTableUnknowns = 0;
   let retried = false;
   for (;;) {
@@ -302,15 +310,32 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
     if (deadlineMs !== undefined && Date.now() >= deadlineMs) return finish(state);
     if (!earlyTable && allowLook && !skipScan) telemetry.look ??= patch(state);
     const tryStrip: boolean = !triedStrip;
-    // Single-layer table comparison, subject to the same hypothetical
-    // budget as other tables. Keep small positions on the local path.
+    // Timed DLC tables are solver-only. Apply a unanimous projection as
+    // one comparison, without exposing a row as a walkthrough hint.
     let table: Deduction[] = [];
-    if (dlc && !triedLinks && cache && deadlineMs !== undefined && state.unknownCount >= 44) {
-      triedLinks = true;
+    // A bounded region inventory is often cheaper than comparing contacts.
+    if (dlc && cache && deadlineMs !== undefined && !linkAttempts && state.unknownCount >= 44 &&
+        engine.rules.some(r => r.kind === 'submatch' || r.kind === 'boxy')) {
+      linkAttempts++;
+      linksAt = state.unknownCount;
+      table = outlineLinks(engine, state, Math.min(deadlineMs, Date.now() + 145));
+    }
+    if (!table.length && dlc && cache && deadlineMs !== undefined && state.unknownCount >= 8 && state.unknownCount <= 200 &&
+        state.unknownCount < boundaryAt && !earlyTable && shapeClues * state.unknownCount <= 1200 && (!preferCatalog || state.unknownCount <= 48)) {
+      boundaryAt = state.unknownCount;
+      const remaining = deadlineMs - Date.now();
+      const slice = state.unknownCount < 65 ? 615 : 385;
+      table = boundaryTable(engine, state, Date.now() + Math.min(remaining - 15, slice), implications);
+      if (!table.length) boundaryAt *= 0.56;
+    }
+    if (!table.length && dlc && cache && deadlineMs !== undefined && state.unknownCount >= 32 && linkAttempts < 3 &&
+        state.unknownCount <= linksAt * 0.78) {
+      linkAttempts++;
+      linksAt = state.unknownCount;
       table = outlineLinks(engine, state, Math.min(deadlineMs, Date.now() + 205));
     }
     const outlines = table.length ? table : dlc && cache && deadlineMs !== undefined && tryStrip
-      ? outlineSupport(engine, state, Math.min(deadlineMs ?? Infinity, Date.now() + 12)) : [];
+      ? outlineSupport(engine, state, Math.min(deadlineMs ?? Infinity, Date.now() + 24), implications) : [];
     const tableEnd = localFirst && deadlineMs !== undefined
       ? Math.min(deadlineMs, Date.now() + (namedSweep ? 550 : 195)) : deadlineMs;
     const strip = outlines.length ? outlines : tryStrip ? tableDeductions(engine, state, tableEnd) : [];
@@ -320,7 +345,7 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
       lastTableUnknowns = state.unknownCount;
     }
     if (earlyTable && !strip.length) continue;
-    let found = !strip.length || preferLocal(engine, state, strip)
+    let found = !strip.length || (strip[0].technique !== 'boundary-table' && preferLocal(engine, state, strip))
       ? bifurcate(engine, state, deadlineMs, cache) : null;
     if (!found && strip.length) found = { deductions: strip };
     // Keep the retry across the early-table continue, then spend it once on a local stall.
@@ -336,6 +361,12 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
       const deductions = tableDeductions(engine, state, deadlineMs, 1500);
       if (deductions.length) found = { deductions };
     }
+    if (!found && dlc && cache && deadlineMs !== undefined && Date.now() < deadlineMs) {
+      const replica = engine.rules.find(r => r instanceof ReplicasRule);
+      const deductions: Deduction[] = [];
+      if (replica && replica.retryTranslations(state, deductions, Math.min(deadlineMs, Date.now() + 70)) &&
+          deductions.length) found = { deductions };
+    }
     if (!found && allowLook && cache?.implications && deadlineMs !== undefined && Date.now() < deadlineMs &&
         engine.rules.some(r => r.kind === 'replicas')) {
       // A small trial skips translation domains. Retry from a fresh clone
@@ -344,7 +375,17 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
       if (deductions.length) found = { deductions };
     }
     if (!found && dlc && cache && deadlineMs !== undefined && Date.now() < deadlineMs) {
-      const deductions = boundaryCases(engine, state, Math.min(deadlineMs, Date.now() + 85), implications);
+      const deductions = boundaryCases(engine, state, Math.min(deadlineMs, Date.now() + 125), implications);
+      if (deductions.length) found = { deductions };
+    }
+    if (!found && dlc && cache && deadlineMs !== undefined && deadlineMs - Date.now() > 100 &&
+        state.unknownCount < boundaryAt) {
+      boundaryAt = state.unknownCount;
+      const deductions = boundaryTable(engine, state, deadlineMs - 45, implications);
+      if (deductions.length) found = { deductions };
+    }
+    if (!found && dlc && cache && deadlineMs !== undefined && deadlineMs - Date.now() > 100) {
+      const deductions = tableDeductions(engine, state, deadlineMs, 1800);
       if (deductions.length) found = { deductions };
     }
     if (!found && dlc && cache && (deadlineMs === undefined || Date.now() < deadlineMs)) {
@@ -412,6 +453,7 @@ export const TECHNIQUE_LABELS: Record<string, string> = {
   'cover-table': '겹치지 않는 배치들의 공통 경계만 표시합니다.',
   'match-cases': '전체 넓이의 약수인 후보를 각각 적용하면 남은 모든 경우에서 이 변이 정해집니다.',
   'region-cases': '각 윤곽을 닫고 주변 단서를 적용해 남은 모든 경우에 공통인 결론을 사용합니다.',
+  'boundary-table': '구성 요소별 경계 조합을 표로 합쳐 남은 모든 행에서 일치하는 변을 표시합니다.',
   'junction-cases': '인접한 꼭짓점 한두 곳의 경계 배치를 모두 비교합니다. 모순이 없는 모든 경우에서 결과가 같습니다.',
   'difference-path': '경로를 따라 넓이 차이를 더하거나 빼도 모든 경로에서 차이가 0이 될 수 없으므로 두 칸을 나눕니다.',
   'difference-reach': '가능한 넓이마다 그 넓이를 허용하는 연결된 칸을 세어 보면 모두 이 변 너머의 칸이 필요합니다.',
@@ -539,6 +581,7 @@ function tableDeductions(engine: Engine, state: State, deadline?: number, budget
     if (!engine.puzzle.clues.some(c => tableClues.has(c.type))) return [];
     const now = Date.now();
     budget = deadline === undefined ? Math.min(budget, 400)
+      : budget === 1800 && !explain ? Math.min(355, Math.max(0, deadline - now - 60))
       : Math.min(120, Math.max(0, Math.floor((deadline - now) * 0.2)));
     if (!budget) return [];
     // Bound every path, including compass/rose and the longer retry sweeps.

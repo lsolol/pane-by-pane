@@ -1,3 +1,4 @@
+import { conflictList, hookConflict } from './rule.ts';
 import { JOIN, WALL, type State } from '../state.ts';
 import type { Rule, Deduction } from './rule.ts';
 import { regionKey } from '../shape.ts';
@@ -32,7 +33,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
   const g = state.grid;
   const hooks = rules.filter(r => r.placementConflict);
   const compass = rules.find(r => r.kind === 'compass') as CompassRule | undefined;
-  const conflicts = rules.filter(r => r.mergeConflict);
+  const conflicts = conflictList(rules);
   const sc = roScratchFor(g);
   const inside = sc.inside;
   const status = sc.status;
@@ -84,8 +85,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
       if (lo > hi || cells.length + comp.cells.length > hi) return;
       if (id !== base.id) {
         if (!conflict[id]) {
-          let bad = state.mergeConflict(base, comp);
-          for (let k = 0; !bad && k < conflicts.length; k++) bad = conflicts[k].mergeConflict!(state, base, comp);
+          const bad = state.mergeConflict(base, comp) || hookConflict(state, base, comp, conflicts);
           conflict[id] = bad ? -1 : 1;
         }
         if (conflict[id] < 0) return;
@@ -96,10 +96,12 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
           if (state.edge[g.adjEdge[c][j]] === WALL && inside[g.adj[c][j]]) return;
         }
       }
-      const len = frontier.length;
+      const len = frontier.length, previous = cells.length;
+      const canGrow = cells.length + comp.cells.length < hi;
       for (const c of comp.cells) {
         cells.push(c);
         inside[c] = 1;
+        if (!canGrow) continue;
         for (let j = 0; j < g.adj[c].length; j++) {
           if (state.edge[g.adjEdge[c][j]]) continue;
           const other = state.compOf[g.adj[c][j]];
@@ -130,7 +132,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
           if (++count > limit && catalog?.maxOptions) budget = -1;
           min = Math.min(min, cells.length);
           max = Math.max(max, cells.length);
-          for (const c of cells) possible[c]++;
+          if (!lists) for (const c of cells) possible[c]++;
         }
       }
       if (!excess && cells.length < hi) for (let i = index; i < frontier.length && budget >= 0; i++) {
@@ -138,7 +140,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
       }
       while (frontier.length > len) status[frontier.pop()!] = 0;
       for (const c of comp.cells) inside[c] = 0;
-      for (let k = 0; k < comp.cells.length; k++) cells.pop();
+      cells.length = previous;
     };
     status[base.id] = 1;
     visit(base.id, 0, catalog?.target ?? base.lo, catalog?.target ?? base.hi);

@@ -6,15 +6,23 @@ import { JOIN, WALL, type State } from './state.ts';
 // Each component belongs to exactly one final region. Its outline and
 // another component's outline must be identical or disjoint. Ignore any
 // incomplete catalog entirely, even when it contains promising placements.
-export function outlineSupport(engine: Engine, state: State, end: number): Deduction[] {
+export function outlineSupport(engine: Engine, state: State, end: number, links?: Set<number>[]): Deduction[] {
   const g = engine.grid;
   const bit = Array.from({length: g.cells}, (_, i) => 1n << BigInt(i));
   const lists: { anchor: number; masks: bigint[] }[] = [];
-  const comps = [...state.comps.values()].sort((a,b) => (a.hi - a.cells.length) - (b.hi - b.cells.length));
+  const clues = new Uint8Array(g.cells);
+  for (const c of engine.puzzle.clues) if ('cell' in c) clues[c.cell] = 1;
+  const comps = [...state.comps.values()];
+  const priority = new Float64Array(g.cells);
+  for (const c of comps) {
+    priority[c.id] = 4 * Number(c.cells.some(x => clues[x])) - (c.hi - c.cells.length);
+    if (links) for (const e of state.openEdges(c)) priority[c.id] += (links[2*e]?.size ?? 0) + (links[2*e+1]?.size ?? 0);
+  }
+  comps.sort((a,b) => priority[b.id] - priority[a.id]);
   for (const c of comps) {
     if (Date.now() >= end || lists.length >= 24) break;
     if (!state.openEdges(c).length) continue;
-    const options = completeRegions(state, engine.rules, c.id, end, 24, 120);
+    const options = completeRegions(state, engine.rules, c.id, end, 48, 340);
     if (!options?.length) continue;
     const masks = options.map(cells => cells.reduce((m,i) => m | bit[i], 0n));
     lists.push({ anchor: c.cells[0], masks });

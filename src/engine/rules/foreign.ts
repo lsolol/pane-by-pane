@@ -287,17 +287,21 @@ interface PreparedCompass {
 /** Original Glimmith compass counts cells of its region anywhere on each side. */
 export class CompassRule implements Rule {
   /** A partial region may undershoot a compass but can never undo an excess. */
-  overQuota(cells: number[], w: number): boolean {
-    for (const cell of cells) {
-      const clue = this.prepared[this.clueAtCell[cell]];
+  overQuota(cells: number[], w: number, extra?: number[]): boolean {
+    const n = cells.length, end = n + (extra?.length ?? 0);
+    for (let i = 0; i < end; i++) {
+      const id = this.clueAtCell[i < n ? cells[i] : extra![i - n]];
+      if (id < 0) continue;
+      const clue = this.prepared[id];
       if (!clue) continue;
       let u = 0, d = 0, l = 0, r = 0;
-      for (const c of cells) {
-        const x = c % w, y = Math.floor(c / w);
-        if (y < clue.y) u++;
-        if (y > clue.y) d++;
+      const row = clue.y * w;
+      for (let j = 0; j < end; j++) {
+        const c = j < n ? cells[j] : extra![j - n], x = c % w;
+        if (c < row) u++;
+        else if (c >= row + w) d++;
         if (x < clue.x) l++;
-        if (x > clue.x) r++;
+        else if (x > clue.x) r++;
       }
       if ((clue.up >= 0 && u > clue.up) || (clue.down >= 0 && d > clue.down) ||
         (clue.left >= 0 && l > clue.left) || (clue.right >= 0 && r > clue.right)) return true;

@@ -1,3 +1,4 @@
+import { conflictList, hookConflict } from './rule.ts';
 import type { Grid } from '../grid.ts';
 import { edgeBetween, otherCell } from '../grid.ts';
 import { JOIN, UNKNOWN, WALL, type Comp, type State } from '../state.ts';
@@ -29,6 +30,10 @@ export class RoseRule implements Rule {
   private adj: number[][];
   private subSym: Int32Array;
   private disc: Int32Array;
+  private dfsSeen: Int32Array;
+  private bfsSeen: Int32Array;
+  private dfsStamp = 0;
+  private bfsStamp = 0;
   private low: Int32Array;
   private parentEdge: Int32Array;
   private nextEdge: Int32Array;
@@ -37,12 +42,13 @@ export class RoseRule implements Rule {
   private subNeutral: Int32Array;
   private bridges: number[] = [];
   private certificates: number[][][] = [];
+  private endpoints: Int32Array;
   private flow: Int8Array;
   private queue: Int32Array;
   private conflictRules: Rule[] = [];
 
   setConflictRules(rules: Rule[]): void {
-    this.conflictRules = rules.filter((r) => r.mergeConflict !== undefined && r !== this);
+    this.conflictRules = conflictList(rules.filter(r => r !== this));
   }
 
   private resetConflicts(): void {
@@ -53,15 +59,13 @@ export class RoseRule implements Rule {
   }
 
   private hasConflict(state: State, A: Comp, B: Comp): boolean {
+    if (A.cells.length + B.cells.length > Math.min(A.hi, B.hi)) return true;
     const n = state.grid.cells;
     const key = A.id < B.id ? A.id * n + B.id : B.id * n + A.id;
     const cached = this.conflictStamp[key];
     if (cached === this.cStamp) return true;
     if (cached === -this.cStamp) return false;
-    let conflict = state.mergeConflict(A, B);
-    for (let i = 0; !conflict && i < this.conflictRules.length; i++) {
-      conflict = this.conflictRules[i].mergeConflict!(state, A, B);
-    }
+    const conflict = state.mergeConflict(A, B) || hookConflict(state, A, B, this.conflictRules);
     this.conflictStamp[key] = conflict ? this.cStamp : -this.cStamp;
     return conflict;
   }
@@ -69,12 +73,15 @@ export class RoseRule implements Rule {
   constructor(clue: RoseClue, grid: Grid) {
     this.k = clue.symbolCount;
     const n = grid.cells;
+    this.endpoints = new Int32Array(grid.edges);
     this.flow = new Int8Array(grid.edges);
     this.queue = new Int32Array(n);
     this.conflictStamp = new Int32Array(n * n);
     this.adj = Array.from({ length: n }, () => []);
     this.subSym = new Int32Array(n * this.k);
     this.disc = new Int32Array(n);
+    this.dfsSeen = new Int32Array(n);
+    this.bfsSeen = new Int32Array(n);
     this.low = new Int32Array(n);
     this.parentEdge = new Int32Array(n);
     this.nextEdge = new Int32Array(n);
@@ -151,17 +158,18 @@ export class RoseRule implements Rule {
         // A wall can exclude a vertex even if another path reaches it.
         neutral[a] = neutral[b] = 0;
       } else {
+        this.endpoints[e] = a ^ b;
         adj[a].push(e);
         adj[b].push(e);
       }
     }
     for (const id of ids) {
       if (heldCache[id] === full || shared[id]) continue;
-      if (this.fastSolitude && !neutral[id]) {
+      if (this.k === 1 && !neutral[id]) {
         const root = compById[id]!;
         // The sole exit is already mandatory. For larger degrees, two
         // edge-disjoint paths to symbols rule out every compulsory bridge.
-        if (root.cells.length === 1 && adj[id].length === 1) {
+        if (this.fastSolitude && root.cells.length === 1 && adj[id].length === 1) {
           out.push({ edge: adj[id][0], value: JOIN, technique: 'rose-bridge', tier: 3, source: root.cells[0], symbol: 0 });
           continue;
         }
@@ -197,15 +205,15 @@ export class RoseRule implements Rule {
   }
 
   private twoShortPaths(state: State, root: Comp, target = 1): boolean {
-    const { grid: g, compOf, compById } = state;
+    const { compById } = state;
     const have = this.heldCache[root.id];
     let first = -1;
     for (const edge of this.adj[root.id]) {
-      const v = compOf[g.edgeA[edge]] === root.id ? compOf[g.edgeB[edge]] : compOf[g.edgeA[edge]];
+      const v = this.endpoints[edge] ^ root.id;
       if (v === first || (this.heldCache[v] & have) || this.hasConflict(state, root, compById[v]!)) continue;
       let found = !!(this.heldCache[v] & target);
       if (!found) for (const next of this.adj[v]) {
-        const w = compOf[g.edgeA[next]] === v ? compOf[g.edgeB[next]] : compOf[g.edgeA[next]];
+        const w = this.endpoints[next] ^ v;
         if ((this.heldCache[w] & target) && !(this.heldCache[w] & have) && !this.hasConflict(state, root, compById[w]!)) {
           found = true;
           break;
@@ -215,7 +223,7 @@ export class RoseRule implements Rule {
       if (first >= 0) return true;
       first = v;
     }
-    return (this.k > 1 || this.fastSolitude) && this.disjointPaths(state, root, target);
+    return this.disjointPaths(state, root, target);
   }
 
   // A certificate stores original edges, never component IDs. Replaying
@@ -224,7 +232,7 @@ export class RoseRule implements Rule {
     const { grid: g, compOf, compById } = state;
     const { flow, queue, parentEdge, heldCache, adj } = this;
     const source = root.id, have = heldCache[source];
-    if (this.neutral[source]) return false;
+    if (this.neutral[source] || adj[source].length < 2) return false;
     const index = source * this.k + 31 - Math.clz32(target);
     const cached = this.certificates[index];
     flow.fill(0);
@@ -252,7 +260,9 @@ export class RoseRule implements Rule {
     const paths: number[][] = [];
     for (let pass = 0; pass < 4; pass++) {
       const extract = pass >= 2;
-      parentEdge.fill(-1);
+      if (++this.bfsStamp >= 0x7fffffff) { this.bfsSeen.fill(0); this.bfsStamp = 1; }
+      const seen = this.bfsSeen, stamp = this.bfsStamp;
+      seen[source] = stamp;
       parentEdge[source] = -2;
       queue[0] = source;
       let end = -1, tail = 1;
@@ -262,7 +272,8 @@ export class RoseRule implements Rule {
           const a = compOf[g.edgeA[e]], dir = u === a ? 1 : -1;
           if (extract ? flow[e] !== dir : flow[e] === dir) continue;
           const v = dir === 1 ? compOf[g.edgeB[e]] : a;
-          if (parentEdge[v] !== -1) continue;
+          if (seen[v] === stamp) continue;
+          seen[v] = stamp;
           if (!extract && ((heldCache[v] & have) || this.hasConflict(state, root, compById[v]!))) {
             parentEdge[v] = -2;
             continue;
@@ -288,9 +299,11 @@ export class RoseRule implements Rule {
 
   private symbolBridges(state: State, root: Comp, need: number, out: Deduction[], failure?: {cell?: number; missing?: number}): boolean {
     const { adj, disc, low, nextEdge, parentEdge, stack, bridges, subSym, subNeutral, k, heldCache } = this;
-    const { grid: g, compOf, compById } = state;
+    const { compById } = state;
     const have = heldCache[root.id];
-    disc.fill(0);
+    if (++this.dfsStamp >= 0x7fffffff) { this.dfsSeen.fill(0); this.dfsStamp = 1; }
+    const seen = this.dfsSeen, stamp = this.dfsStamp;
+    seen[root.id] = stamp;
     bridges.length = stack.length = 0;
     let time = 0;
     const enter = (u: number, e: number) => {
@@ -312,10 +325,11 @@ export class RoseRule implements Rule {
       if (nextEdge[u] < adj[u].length) {
         const e = adj[u][nextEdge[u]++];
         if (e === parentEdge[u]) continue; // Parallel edges are back edges.
-        const a = compOf[g.edgeA[e]];
-        const v = a === u ? compOf[g.edgeB[e]] : a;
-        if (disc[v] > 0) low[u] = Math.min(low[u], disc[v]);
-        else if (!disc[v]) {
+        const v = this.endpoints[e] ^ u;
+        if (seen[v] === stamp) {
+          if (disc[v] > 0) low[u] = Math.min(low[u], disc[v]);
+        } else {
+          seen[v] = stamp;
           if ((heldCache[v] & have) || this.hasConflict(state, root, compById[v]!)) disc[v] = -1;
           else enter(v, e);
         }
@@ -517,6 +531,8 @@ export class RoseRule implements Rule {
     const symCounts = new Int32Array(this.k);
     const seenEdges = new Set<number>();
 
+    const inPocket = new Int32Array(g.cells);
+    let pocketStamp = 0;
     const checkPocketCells = (e1: number, e2: number, pocketCells: number[]): void => {
       symCounts.fill(0);
       for (let idx = 0; idx < pocketCells.length; idx++) {
@@ -532,17 +548,17 @@ export class RoseRule implements Rule {
       if (!hasPair || !hasZero) return;
       if (state.edge[e1] === UNKNOWN) out.push({ edge: e1, value: JOIN, technique: 'rose-narrow-exit', tier: 3 });
       if (state.edge[e2] === UNKNOWN) out.push({ edge: e2, value: JOIN, technique: 'rose-narrow-exit', tier: 3 });
-      const inPocket = new Uint8Array(g.cells);
-      for (let idx = 0; idx < pocketCells.length; idx++) inPocket[pocketCells[idx]] = 1;
-      const o1 = inPocket[g.edgeA[e1]] ? g.edgeB[e1] : g.edgeA[e1];
-      const o2 = inPocket[g.edgeA[e2]] ? g.edgeB[e2] : g.edgeA[e2];
+      pocketStamp++;
+      for (let idx = 0; idx < pocketCells.length; idx++) inPocket[pocketCells[idx]] = pocketStamp;
+      const o1 = inPocket[g.edgeA[e1]] === pocketStamp ? g.edgeB[e1] : g.edgeA[e1];
+      const o2 = inPocket[g.edgeA[e2]] === pocketStamp ? g.edgeB[e2] : g.edgeA[e2];
       const between = edgeBetween(g, o1, o2);
       if (between >= 0 && state.edge[between] === UNKNOWN) {
         out.push({ edge: between, value: WALL, technique: 'rose-narrow-exit', tier: 3 });
       }
     };
 
-    const inSub = new Uint8Array(g.cells);
+    // DFS preorder makes each subtree a contiguous interval.
 
     for (let ci = 0; ci < candidates.length; ci++) {
       if (deadline !== Infinity && Date.now() >= deadline) break;
@@ -613,10 +629,8 @@ export class RoseRule implements Rule {
               checkPocketCells(e1, e2, cells1);
             }
             if (s2 >= 2 && s2 <= 14) {
-              for (let k = disc[u]; k < disc[u] + s1; k++) inSub[dfsOrder[k]] = 1;
               const cells2: number[] = [];
-              for (let k = 0; k < time; k++) if (!inSub[dfsOrder[k]]) cells2.push(dfsOrder[k]);
-              for (let k = disc[u]; k < disc[u] + s1; k++) inSub[dfsOrder[k]] = 0;
+              for (let k = 0; k < time; k++) if (k < disc[u] || k >= disc[u] + s1) cells2.push(dfsOrder[k]);
               checkPocketCells(e1, e2, cells2);
             }
           }

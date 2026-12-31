@@ -23,7 +23,8 @@ export function boundaryCases(engine: Engine, state: State, end: number, links?:
     }
     if (contacts.size < 2 || contacts.size > 4) continue;
     const edges = [...contacts.values()];
-    const score = 4 * comp.cells.length + 4 * Number(comp.cells.some(c => clues[c])) +
+    const score = 4 * comp.cells.length + 8 * Number(comp.cells.some(c => clues[c])) +
+      16 / (1 + comp.hi - comp.cells.length) +
       edges.reduce((sum, e) => sum + (links?.[2*e]?.size ?? 0) + (links?.[2*e+1]?.size ?? 0), 0) - edges.length;
     groups.push({ edges, score });
   }

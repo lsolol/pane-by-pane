@@ -84,7 +84,31 @@ class ComponentView implements CompMapView {
   }
 }
 
+// One scratch index per grid. Every edge write decreases unknownCount,
+// including JOINs which change endpoint ownership. Clones never share a key.
+const wallIndices = new WeakMap<Grid, Int32Array>();
 export class State {
+  private wallIndex?: Int32Array;
+  private indexedUnknown = -1;
+
+  indexWalls(): void {
+    const g = this.grid, n = g.cells;
+    if (n > 512) return;
+    let index = wallIndices.get(g);
+    if (!index) wallIndices.set(g, index = new Int32Array(n * n + 1));
+    // A new stamp is needed even when revisiting an older state after a trial.
+    if (this.wallIndex === index && this.indexedUnknown === this.unknownCount && index[0] === this.wallStamp) return;
+    if (index[0] === 0x7fffffff) { index = new Int32Array(n * n + 1); wallIndices.set(g, index); }
+    const stamp = ++index[0];
+    this.wallStamp = stamp;
+    this.wallIndex = index;
+    this.indexedUnknown = this.unknownCount;
+    for (let e = 0; e < g.edges; e++) if (this.edge[e] === WALL) {
+      const a = this.compOf[g.edgeA[e]], b = this.compOf[g.edgeB[e]];
+      index[1 + a * n + b] = index[1 + b * n + a] = stamp;
+    }
+  }
+  private wallStamp = 0;
   readonly grid: Grid;
   readonly ownerId: number;
   edge: Uint8Array;
@@ -391,6 +415,9 @@ export class State {
 
   /** Is there a WALL edge directly between the two components? */
   wallBetween(A: Comp, B: Comp): boolean {
+    if (this.indexedUnknown === this.unknownCount && this.wallIndex?.[0] === this.wallStamp) {
+      return this.wallIndex[1 + A.id * this.grid.cells + B.id] === this.wallStamp;
+    }
     if (A.cells.length < B.cells.length) [A, B] = [B, A];
     const g = this.grid;
     for (const cell of B.cells) {

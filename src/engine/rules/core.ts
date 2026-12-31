@@ -1,8 +1,15 @@
+import { conflictList, hookConflict } from './rule.ts';
 import type { Grid } from '../grid.ts';
 import { otherCell } from '../grid.ts';
 import { JOIN, UNKNOWN, WALL, type Comp, type Placement, type State } from '../state.ts';
 import { keyOrientations, shapeSize, type ShapeKey } from '../shape.ts';
 import type { Deduction, Rule } from './rule.ts';
+
+interface PlacementWitness {
+  parts: Pick<Comp, 'id' | 'cells' | 'lo' | 'hi' | 'shapes' | 'notShapes' | 'areaMask'>[];
+  edges: number[];
+  values: number[];
+}
 
 /**
  * Deductions shared by every rule. They only look at component facts
@@ -25,11 +32,16 @@ import type { Deduction, Rule } from './rule.ts';
  *                      Precision boards.
  */
 export class CoreRule implements Rule {
+  private witnesses = new WeakMap<readonly Placement[], PlacementWitness>();
+  private localPlacements = false;
+  private requireUnpinned = false;
+  private witnessVersion = -1;
   readonly kind = 'core';
   // Non-reentrant work space. No buffer escapes into a State.
   private scratchCache = new WeakMap<Grid, Scratch>();
   private rules: Rule[];
   private conflictRules: Rule[] | null = null;
+  private exactRules: (Rule & { currentExactSize(): number | null })[] = [];
   private placementRules: Rule[] | null = null;
   /** Temporary flag set by logical.ts during JOIN lookahead (pockets only reads WALL edges). */
   skipPocketsOnce = false;
@@ -98,8 +110,13 @@ export class CoreRule implements Rule {
 
   private ensureRuleHooks(): void {
     if (this.conflictRules === null) {
-      this.conflictRules = this.rules.filter((r) => r.mergeConflict !== undefined);
+      this.conflictRules = conflictList(this.rules);
+      this.exactRules = this.rules.filter((r): r is typeof this.exactRules[number] => 'currentExactSize' in r);
       this.placementRules = this.rules.filter((r) => r.placementConflict !== undefined);
+      this.localPlacements = this.conflictRules.every(r => r.kind === 'replicas' || r.kind === 'shapeBank' ||
+        r.kind === 'meticulous') && this.placementRules.every(r => r.kind === 'replicas' ||
+          r.kind === 'mismatch' || (r.kind === 'meticulous' && (r as Rule & { localPlacement?: boolean }).localPlacement));
+      this.requireUnpinned = this.placementRules.some(r => r.kind === 'mismatch');
     }
   }
 
@@ -194,9 +211,8 @@ export class CoreRule implements Rule {
     let canSplit = this.canSplit;
     let globalMin = this.globalMinSize;
     let tier = this.singleSize ? 1 : 2;
-    for (let i = 0; i < this.rules.length; i++) {
-      const r = this.rules[i] as Rule & { currentExactSize?: () => number | null };
-      const exact = r.currentExactSize?.();
+    for (const rule of this.exactRules) {
+      const exact = rule.currentExactSize();
       if (exact && exact > 1) {
         const modOk = this.exactModTable(state.grid.cells, exact);
         if (!ok) {
@@ -418,13 +434,7 @@ export class CoreRule implements Rule {
     const key = A.id < B.id ? A.id * cells + B.id : B.id * cells + A.id;
     const cached = scratch.conflictStamp[key];
     if ((cached >>> 1) === cStamp) return (cached & 1) === 1;
-    let c = state.mergeConflict(A, B, knownOpenEdge);
-    if (!c) {
-      const hooks = this.conflictRules!;
-      for (let i = 0; i < hooks.length; i++) {
-        if (hooks[i].mergeConflict!(state, A, B)) { c = true; break; }
-      }
-    }
+    const c = state.mergeConflict(A, B, knownOpenEdge) || hookConflict(state, A, B, this.conflictRules!);
     scratch.conflictStamp[key] = (cStamp << 1) | (c ? 1 : 0);
     return c;
   }
@@ -447,6 +457,14 @@ export class CoreRule implements Rule {
       scratch.seenStamp = 0;
     }
     scratch.incidentReady = false;
+    // In the absence of closed templates or pinned Mismatch shapes, these
+    // hooks only inspect the placement itself. Recheck on any fact change.
+    this.witnessVersion = -1;
+    if (this.localPlacements && state.compIds.some(id => (state.compById[id]!.plc?.length ?? 0) >= 8) &&
+        !state.compIds.some(id => {
+          const c = state.compById[id]!;
+          return (this.requireUnpinned && c.shapes?.size === 1) || state.isClosed(c);
+        })) this.witnessVersion = state.version;
     const sStamp = ++scratch.seenStamp;
     const seenStampArr = scratch.seenStampArr;
     const seenIdx = scratch.seenIdx;
@@ -857,6 +875,16 @@ export class CoreRule implements Rule {
    * region of `comp`. Deduce joins/walls from the intersection/union.
    * The viable list is cached on the component and only filtered afterwards.
    */
+  private unchanged(state: State, witness: PlacementWitness): boolean {
+    for (const f of witness.parts) {
+      const c = state.compById[f.id];
+      if (!c || c.cells !== f.cells || c.lo !== f.lo || c.hi !== f.hi || c.shapes !== f.shapes ||
+          c.notShapes !== f.notShapes || c.areaMask !== f.areaMask) return false;
+    }
+    for (let i = 0; i < witness.edges.length; i++) if (state.edge[witness.edges[i]] !== witness.values[i]) return false;
+    return true;
+  }
+
   private placements(
     state: State,
     comp: Comp,
@@ -865,6 +893,9 @@ export class CoreRule implements Rule {
     cStamp: number,
   ): boolean {
     const g = state.grid;
+    const cacheable = this.witnessVersion === state.version && (comp.plc?.length ?? 0) >= 8;
+    const witness = cacheable ? this.witnesses.get(comp.plc!) : undefined;
+    if (witness && this.unchanged(state, witness)) return true;
     if (scratch.plcStamp >= 0x7fffffff) {
       scratch.inCompStamp.fill(0);
       scratch.unionStamp.fill(0);
@@ -886,8 +917,9 @@ export class CoreRule implements Rule {
         scratch.incident[g.edgeA[e]] = scratch.incident[g.edgeB[e]] = 1;
       }
     }
-    const viableShapes = new Set<ShapeKey>();
-    const viable: Placement[] = [];
+    const prior = comp.plc;
+    let viable: Placement[] | undefined;
+    let count = 0;
     const candBuf = scratch.candBuf;
 
     const acceptPlacement = (key: ShapeKey, cells: readonly number[], existing?: Placement) => {
@@ -896,9 +928,12 @@ export class CoreRule implements Rule {
         scratch.stamp = 0;
       }
       const stamp = ++scratch.stamp;
-      if (!this.placementOk(state, comp, cells, key, inCompStamp, pStamp, inside, stamp, scratch, cStamp)) return;
-      viable.push(existing ?? { key, cells: cells.slice() });
-      viableShapes.add(key);
+      if (!this.placementOk(state, comp, cells, key, inCompStamp, pStamp, inside, stamp, scratch, cStamp, existing)) return;
+      if (!prior || prior[count] !== existing) {
+        viable ??= prior?.slice(0, count) ?? [];
+        viable.push(existing ?? { key, cells: cells.slice() });
+      }
+      count++;
       for (let i = 0; i < cells.length; i++) {
         const c = cells[i];
         if (unionStamp[c] !== pStamp) {
@@ -937,12 +972,15 @@ export class CoreRule implements Rule {
         }
       }
     }
-    const count = viable.length;
+    let marked = false;
     if (count === 0) return false;
-    if (!comp.plc || count !== comp.plc.length) {
+    if (!prior || count !== prior.length) {
+      viable ??= prior!.slice(0, count);
       comp = state.setCompPlc(comp, viable);
+      const viableShapes = new Set<ShapeKey>();
+      for (const p of viable) viableShapes.add(p.key);
+      if (viableShapes.size !== comp.shapes!.size && !state.restrictShapes(comp, viableShapes)) return false;
     }
-    if (viableShapes.size !== comp.shapes!.size && !state.restrictShapes(comp, viableShapes)) return false;
 
     for (let ci = 0; ci < comp.cells.length; ci++) {
       const c = comp.cells[ci];
@@ -951,12 +989,12 @@ export class CoreRule implements Rule {
         const e = es[i];
         if (state.edge[e] !== UNKNOWN) continue;
         const o = otherCell(g, e, c);
-        if (unionStamp[o] !== pStamp) push(e, WALL, 'shape-place', 3, count);
-        else if (interCount[o] === count) push(e, JOIN, 'shape-place', 3, count);
+        if (unionStamp[o] !== pStamp) { marked = true; push(e, WALL, 'shape-place', 3, count); }
+        else if (interCount[o] === count) { marked = true; push(e, JOIN, 'shape-place', 3, count); }
       }
     }
     // Cells in every placement must be inside viable[0].cells: check only their edges.
-    const firstCells = viable[0].cells;
+    const firstCells = comp.plc![0].cells;
     for (let i = 0; i < firstCells.length; i++) {
       const c = firstCells[i];
       if (unionStamp[c] !== pStamp || interCount[c] !== count) continue;
@@ -965,8 +1003,21 @@ export class CoreRule implements Rule {
         const e = es[ei];
         if (state.edge[e] !== UNKNOWN) continue;
         const o = otherCell(g, e, c);
-        if (unionStamp[o] === pStamp && interCount[o] === count) push(e, JOIN, 'shape-place', 3, count);
+        if (unionStamp[o] === pStamp && interCount[o] === count) { marked = true; push(e, JOIN, 'shape-place', 3, count); }
       }
+    }
+    // Record a no-op only for an already filtered immutable list. Every
+    // covered component lies entirely in the union (JOIN closure), so
+    // incident edges include every possible wall between these components.
+    if (!marked && cacheable && !witness && prior === comp.plc && state.version === this.witnessVersion) {
+      const parts: PlacementWitness['parts'] = [], edges: number[] = [], values: number[] = [];
+      for (let c = 0; c < g.cells; c++) if (unionStamp[c] === pStamp) {
+        const f = state.comp(c);
+        if (c === f.cells[0]) parts.push({ id: f.id, cells: f.cells, lo: f.lo, hi: f.hi,
+          shapes: f.shapes, notShapes: f.notShapes, areaMask: f.areaMask });
+        for (const e of g.adjEdge[c]) { edges.push(e); values.push(state.edge[e]); }
+      }
+      this.witnesses.set(prior!, { parts, edges, values });
     }
     return true;
   }
@@ -982,6 +1033,7 @@ export class CoreRule implements Rule {
     stamp: number,
     scratch: Scratch,
     cStamp: number,
+    existing?: Placement,
   ): boolean {
     const g = state.grid;
     const n = cells.length;
@@ -1020,7 +1072,7 @@ export class CoreRule implements Rule {
     }
     const pHooks = this.placementRules!;
     for (let i = 0; i < pHooks.length; i++) {
-      if (pHooks[i].placementConflict!(state, comp, cells, inside, stamp, key)) return false;
+      if (pHooks[i].placementConflict!(state, comp, cells, inside, stamp, key, existing)) return false;
     }
     return true;
   }

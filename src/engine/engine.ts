@@ -143,6 +143,7 @@ function apply(state: State, ds: Deduction[], opts: PropagateOptions): boolean {
 
 /** Run another direct pass if only facts changed. Returns the first failing rule. */
 export function directRound(engine: Engine, state: State, out: Deduction[], small = false, failure?: { cell?: number }): string | null {
+  state.indexWalls();
   for (;;) {
     const version = state.version;
     for (const r of engine.rules) {

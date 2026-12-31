@@ -50,7 +50,7 @@ export function runOwnerQuotas(state: State, rules: readonly Rule[], owners: Com
           seen[other.id] = 2;
           if (masks[other.id] !== bit && (cells.length + other.cells.length > Math.min(max, other.hi) ||
             (useManhattan && other.cells.some(tooFar)) ||
-            fixed.some(m => state.mergeConflict(m, other)) || compass?.overQuota(cells.concat(other.cells), g.w))) continue;
+            fixed.some(m => state.mergeConflict(m, other)) || compass?.overQuota(cells, g.w, other.cells))) continue;
           seen[other.id] = 1;
           queue.push(other.id);
         }

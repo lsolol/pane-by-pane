@@ -1,6 +1,6 @@
 import type { Grid } from '../grid.ts';
 import type { ShapeKey } from '../shape.ts';
-import type { Comp, EdgeValue, State } from '../state.ts';
+import type { Comp, EdgeValue, Placement, State } from '../state.ts';
 import type { Labels } from '../types.ts';
 
 /**
@@ -56,9 +56,10 @@ export interface Rule {
   /**
    * Would a region consisting of exactly `cells` (a candidate final region for
    * component `base`) break this rule? A cell c is inside iff inside[c] === stamp.
+   * Only `existing` certifies immutable placement membership.
    * `key` is the canonical shape key of `cells` when already known by the caller.
    */
-  placementConflict?(state: State, base: Comp, cells: readonly number[], inside: Int32Array, stamp: number, key?: ShapeKey): boolean;
+  placementConflict?(state: State, base: Comp, cells: readonly number[], inside: Int32Array, stamp: number, key?: ShapeKey, existing?: Placement): boolean;
 
   /** Final check of a complete partition. */
   check(grid: Grid, labels: Labels, regions: number[][]): boolean;
@@ -77,4 +78,45 @@ export interface RegionSizes {
   hi?: number;
   /** an explicit set of allowed areas (Shape Bank) */
   sizes?: number[];
+}
+
+// These symmetric hooks read only immutable membership, the grid, static
+// clues and min(hi). In particular Boxy and marker graphs are stateful
+// and must be evaluated again, as must State.mergeConflict itself.
+const localHooks = new Set(['crossbridge', 'shapeBank', 'replicas', 'calipers', 'anchor', 'balloon', 'balance',
+  'sectioned', 'submatch', 'areaAffinity', 'polyominoAffinity', 'etchedPrecision',
+  'etchedRange', 'pristineRange', 'meticulous', 'rose', 'solitude', 'compass']);
+type Pair = { a: number[]; b: number[]; hi: number; conflict: boolean };
+export type ConflictList = Rule[] & { pairs?: Pair[] };
+const byRules = new WeakMap<readonly Rule[], ConflictList>();
+export function conflictList(rules: readonly Rule[]): ConflictList {
+  let list = byRules.get(rules);
+  if (!list) {
+    list = rules.filter(r => r.mergeConflict);
+    if (list.length && list.every(r => localHooks.has(r.kind))) list.pairs = [];
+    byRules.set(rules, list);
+  }
+  return list;
+}
+
+export function hookConflict(state: State, a: Comp, b: Comp, rules: readonly Rule[]): boolean {
+  const pairs = (rules as ConflictList).pairs;
+  if (!pairs || state.grid.cells > 512) {
+    for (let i = 0; i < rules.length; i++) if (rules[i].mergeConflict?.(state, a, b)) return true;
+    return false;
+  }
+  if (!pairs.length) pairs.length = state.grid.cells * state.grid.cells;
+  const first = a.id < b.id ? a : b, second = first === a ? b : a;
+  const index = first.id * state.grid.cells + second.id;
+  const prior = pairs[index], hi = Math.min(a.hi, b.hi);
+  if (prior && prior.a === first.cells && prior.b === second.cells && prior.hi === hi) return prior.conflict;
+  let conflict = false;
+  for (let i = 0; i < rules.length; i++) if (rules[i].mergeConflict!(state, a, b)) { conflict = true; break; }
+  if (prior) {
+    prior.a = first.cells;
+    prior.b = second.cells;
+    prior.hi = hi;
+    prior.conflict = conflict;
+  } else pairs[index] = { a: first.cells, b: second.cells, hi, conflict };
+  return conflict;
 }
