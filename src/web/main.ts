@@ -16,7 +16,7 @@ import { readLevelProgress, saveLevelProgress, completeLevel, chapterProgress } 
 import { encodeBoard, decodeBoard } from './sharedBoard.ts';
 import { restoredPuzzleArgs, type LastPuzzle } from './lastPuzzle.ts';
 import { formatDifficultyBadge, formatStars } from './difficultyStars.ts';
-import { buildDlcRandomOptions, buildTrueRandomOptions, RandomRuleCycle, type RandomSize } from './randomGenerator.ts';
+import { buildDlcRandomOptions, retryDlc, buildTrueRandomOptions, RandomRuleCycle, type RandomSize } from './randomGenerator.ts';
 import { uniqueRuleClues } from './ruleHelp.ts';
 import { renderBeginnerTips } from './beginnerTips.ts';
 import { createWalkthroughController } from './walkthroughUi.ts';
@@ -583,7 +583,7 @@ function startGenerate(
   const randomOptions = randomMode === 'dlc' ? buildDlcRandomOptions : buildTrueRandomOptions;
   const raceManualSeeds = !explicitSeed && !raceTrueRandom && (starLo >= 4 || opts.width * opts.height >= 64);
   // Give the selected family the full first race, even on a 6–7 range.
-  const raceSameRules = raceTrueRandom && (starLo >= 6 || (opts.preferStar ?? 0) >= 6);
+  const raceSameRules = raceTrueRandom && (randomMode === 'dlc' || starLo >= 6 || (opts.preferStar ?? 0) >= 6);
   const lanes = raceTrueRandom
     ? Math.min(pool, trueRandomRetries)
     : raceManualSeeds
@@ -629,7 +629,7 @@ function startGenerate(
       if (runId !== genRunId) return;
       if (remainingRandom > 0) {
         remainingRandom--;
-        launchLane(randomOptions(opts.stars ?? [1, 7], Math.random, size, remainingRandom === 0));
+        launchLane(randomMode === 'dlc' ? retryDlc(opts, Math.random) : randomOptions(opts.stars ?? [1, 7], Math.random, size, remainingRandom === 0));
         return;
       }
       pending--;

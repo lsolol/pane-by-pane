@@ -6,7 +6,7 @@ import { Rng } from '../random.ts';
 import { buildRules } from '../rules/index.ts';
 import type { ShapeKey } from '../shape.ts';
 import { solve } from '../solver.ts';
-import { ETCHED_RULE_KINDS, type Clue, type EdgeRef, type Labels, type Puzzle, type RuleKind } from '../types.ts';
+import { DLC_RULE_KINDS, ETCHED_RULE_KINDS, type Clue, type EdgeRef, type Labels, type Puzzle, type RuleKind } from '../types.ts';
 import { crossStrips, dealGlass } from './glass.ts';
 import { deriveClueUnits, flatten, frameCandidates, sampleClues, type ClueUnit } from './clues.ts';
 import { isNice, punchToAtMost, punchToMultiple, randomMask, type Symmetry } from './mask.ts';
@@ -445,6 +445,12 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
   const sizeBand = (): [number, number] => {
     let lo = opt.minSize ?? autoLo;
     let hi = opt.maxSize ?? autoHi;
+    // Keep the common glass quota feasible without overriding explicit sizes.
+    if (opt.autoDimensions && !explicitSize && opt.rules.includes('etchedPrecision') &&
+        opt.rules.length === 2 && !roseK && !nonBoxy) {
+      const min = opt.rules.includes('etchedNonBoxy') ? 3 : 2;
+      return [min, min + 2];
+    }
     if (soloNumbers) return [2, freeAuto && starLo === 7 ? 4 : 6];
     // Adjacent areas must differ. Offer enough sizes to finish the last pockets.
     if (starLo === 7 && opt.autoDimensions && !explicitSize && sizeSep && numbersOutline && !roseK && !nonBoxy) return [2, 9];
@@ -1105,23 +1111,31 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
       // On an irregular Shape Bank board we may carve the board instead of
       // giving up: removing a whole region keeps the solution valid and often
       // kills the alternative tilings.
-      const sparse = !oneNumber && starLo >= 5 && !solitude && !roseK && numbersOutline && !wallMode
+      // Keep the entire backbone when selecting a distinguishing local clue.
+      // A later sparse refill could otherwise occupy the same frame cell.
+      const local = opt.rules.find(k => k === 'anchor' || k === 'balloon' || k === 'calipers' ||
+        k === 'balance' || k === 'areaAffinity' || k === 'polyominoAffinity');
+      const reserveLocal = opt.autoDimensions && opt.walls === true && !opt.partition && local &&
+        opt.rules.length === 2 && attempt % 4 !== 0 &&
+        opt.rules.some(k => k === 'areaNumber' || k === 'compass' || k === 'fenceShape' || k === 'range');
+      const sparse = !reserveLocal && !oneNumber && starLo >= 5 && !solitude && !roseK && numbersOutline && !wallMode
         ? sampleClues(units, solution, rng) : undefined;
       if (sparse) units = sparse.main;
       // Try the outlines alone first. With a weak local companion, pick
       // a truthful clue that demonstrably excludes a competing tiling.
-      const companions = ['anchor', 'balloon', 'calipers', 'balance', 'areaAffinity', 'polyominoAffinity'];
-      if (starLo === 7) companions.push('areaNumber');
-      const targeted = opt.walls === true && opt.rules.includes('polyomino') && opt.rules.length === 2 &&
-        opt.rules.some(k => companions.includes(k)) && !opt.partition && attempt % 4 !== 0;
+      const targeted = reserveLocal || (opt.walls === true && opt.rules.includes('polyomino') && opt.rules.length === 2 &&
+        (local || (starLo === 7 && opt.rules.includes('areaNumber'))) && !opt.partition && attempt % 4 !== 0);
       const compare = opt.walls === true && starLo >= 5 && opt.rules.includes('polyomino') &&
         opt.rules.some(k => k === 'inequality' || k === 'difference') && !opt.partition;
-      const reserve = (u: ClueUnit) => (sparseCompanion && u.kind === sparseCompanion) || (targeted && u.kind !== 'polyomino') ||
+      const reserve = (u: ClueUnit) => (sparseCompanion && u.kind === sparseCompanion) || (targeted && u.kind === (local ?? 'areaNumber')) ||
         (compare && (u.kind === 'inequality' || u.kind === 'difference'));
       let pool = targeted || compare || sparseCompanion ? rng.shuffle(units.filter(reserve)) : [];
       if (pool.length) units = units.filter(u => !reserve(u));
       const frame = opt.rules.find(k => k === 'anchor' || k === 'balloon');
-      if (targeted && frame && starLo >= 7) pool = rng.shuffle(frameCandidates(g, solution, units, frame));
+      if (targeted && frame && (reserveLocal || starLo >= 7)) pool = rng.shuffle(frameCandidates(g, solution, units, frame));
+      // Range starts fully bordered. Open a few real borders so a local
+      // clue can distinguish a competing tiling before restoring walls.
+      if (reserveLocal && wallMode) walls = rng.shuffle(walls).slice(Math.min(4, walls.length));
       let full = mkPuzzle(flatten(units));
       const checkPinned = (puz: Puzzle): { unique: boolean; other?: Labels; analysis?: LogicalResult } => {
         const stepMs = callDeadline(starLo >= 5 ? 300 : 1000);
@@ -1194,7 +1208,7 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
       }
       // A demonstrated alternative tells us exactly which joins must be
       // separated. Only a true border of the intended solution is eligible.
-      if (opt.walls === true && !wallMode && !opt.partition) {
+      if (opt.walls === true && (!wallMode || reserveLocal) && !opt.partition) {
         // One area number determines every Match tile. Several independent
         // swaps may need a separating wall before a deal is pinned.
         const repairLimit = freeAuto && match && starLo >= 6 ? 18 : oneNumber ? 14 : 8;
@@ -1376,9 +1390,10 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
           stats.detail?.includes('last-kind-removable')) prepared = null;
       continue;
     }
-    // A time-limited table deduction can change the rating of a short
-    // outline, including after mark relocation. Replay the final deal.
-    if (analysis.stars === 7 && opt.autoDimensions && opt.rules.includes('polyomino')) {
+    // Time-limited deductions can change the rating of short outlines
+    // and DLC boards, including after mark relocation. Replay the final deal.
+    if (analysis.stars === 7 && opt.autoDimensions &&
+        (opt.rules.includes('polyomino') || DLC_RULE_KINDS.some(k => opt.rules.includes(k)))) {
       const largeBand = opt.dimensionBounds && opt.dimensionBounds[0] >= 12;
       const rated = analysis;
       const stableReplay = (ms: number) => {

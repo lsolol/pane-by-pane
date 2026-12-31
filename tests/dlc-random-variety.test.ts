@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { ruleConflict } from '../src/engine/generator/generate.ts';
+import { Rng } from '../src/engine/random.ts';
+import { DLC_RULE_KINDS } from '../src/engine/types.ts';
+import { buildDlcRandomOptions, retryDlc, RandomRuleCycle, type RandomSize } from '../src/web/randomGenerator.ts';
+
+const sizes: RandomSize[] = ['auto', 'small', 'medium', 'large'];
+for (let side = 4; side <= 20; side++) sizes.push(`${side}`);
+
+test('DLC cycles cover every primary rule once and respect size and backbone limits', () => {
+  const rng = new Rng(487);
+  const rand = () => rng.next();
+  const cycle = new RandomRuleCycle();
+  for (const size of sizes) for (let target = 1; target <= 7; target++) {
+    const seen = new Set<string>();
+    let numbers = 0, outlines = 0;
+    for (let i = 0; i < DLC_RULE_KINDS.length; i++) {
+      const o = buildDlcRandomOptions([target, target], rand, size, false, cycle);
+      assert.equal(ruleConflict(o.rules), null);
+      assert.deepEqual(o.stars, [target, target]);
+      assert.equal(o.preferStar, undefined);
+      assert.equal(o.seed, undefined);
+      const features = DLC_RULE_KINDS.filter(k => o.rules.includes(k));
+      if (features.includes('meticulous')) assert.deepEqual(features, ['replicas', 'meticulous']);
+      else assert.equal(features.length, 1);
+      seen.add(features.at(-1)!);
+      const retry = retryDlc(o, rand);
+      assert.equal(ruleConflict(retry.rules), null);
+      assert.deepEqual(DLC_RULE_KINDS.filter(k => retry.rules.includes(k)), features);
+      assert.notEqual(retry.rules[0], o.rules[0]);
+      assert.deepEqual(retry.dimensionBounds, o.dimensionBounds);
+      if (size !== 'auto') assert.deepEqual([retry.width, retry.height], [o.width, o.height]);
+      numbers += Number(o.rules.includes('areaNumber'));
+      outlines += Number(o.rules.includes('polyomino'));
+      if ((i + 1) % 6 === 0) assert.equal(outlines, (i + 1) / 6);
+      const exact = Number.isInteger(Number(size));
+      const bounds = exact ? [Number(size), Number(size)] : size === 'medium' ? [7, 11]
+        : size === 'large' ? [12, 20] : size === 'small' ? [4, 6] : [4, 20];
+      assert.equal(o.autoDimensions, !exact);
+      assert.deepEqual(o.dimensionBounds, exact || size === 'auto' ? undefined : bounds);
+      assert.ok([o.width, o.height].every(n => n >= bounds[0] && n <= bounds[1]));
+    }
+    assert.deepEqual(seen, new Set(DLC_RULE_KINDS));
+    if (target <= 3) assert.ok(numbers <= 6);
+  }
+});
+
+test('DLC wide ranges shuffle preferred stars independently and retries leave both bags intact', () => {
+  const control = new RandomRuleCycle(), cycle = new RandomRuleCycle();
+  const rand = () => 0.43;
+  for (const size of sizes) {
+    const stars = new Set<number>();
+    for (let i = 0; i < 7; i++) {
+      const retry = buildDlcRandomOptions([7, 1], rand, size, true, cycle);
+      assert.equal(ruleConflict(retry.rules), null);
+      const o = buildDlcRandomOptions([7, 1], rand, size, false, cycle);
+      assert.deepEqual(o, buildDlcRandomOptions([1, 7], rand, size, false, control));
+      assert.deepEqual(o.stars, [1, 7]);
+      stars.add(o.preferStar!);
+    }
+    assert.deepEqual(stars, new Set([1, 2, 3, 4, 5, 6, 7]));
+  }
+});

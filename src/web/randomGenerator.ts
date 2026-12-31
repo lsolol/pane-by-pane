@@ -29,65 +29,54 @@ export const RANDOM_GENERATOR_RULES: readonly RuleKind[] = [
 /** Lunar Lights DLC rule kinds supported by the interactive puzzle generator. */
 export const DLC_GENERATOR_RULES: readonly RuleKind[] = DLC_RULE_KINDS;
 
+// Standalone lastRetry callers have no previous draw to adapt. The worker
+// race uses retryDlc below and never consumes another bag slot.
 const dlcFallback: readonly (readonly RuleKind[])[] = [
   ['areaNumber', 'anchor'], ['areaNumber', 'balance'], ['areaNumber', 'sectioned'],
 ];
 const dlcLargeFallback: readonly (readonly RuleKind[])[] = [
   ['polyomino', 'sectioned'], ['polyomino', 'anchor'],
 ];
-const dlcFamilies: readonly (readonly RuleKind[])[] = [
-  ...dlcFallback,
-  ['areaNumber', 'calipers'], ['areaNumber', 'balloon'], ['areaNumber', 'areaAffinity'],
-  ['areaNumber', 'etchedPrecision'], ['areaNumber', 'etchedBoxy'], ['areaNumber', 'etchedNonBoxy'],
-  ['areaNumber', 'polyominoAffinity'], ['areaNumber', 'submatch'],
-  ['areaNumber', 'etchedRange'], ['areaNumber', 'pristineRange'],
-  ['areaNumber', 'pristineBoxy'], ['areaNumber', 'pristineNonBoxy'], ['areaNumber', 'crossbridge'],
-  ['areaNumber', 'replicas'], ['areaNumber', 'replicas', 'meticulous'],
-];
-const dlcMediumFamilies: readonly (readonly RuleKind[])[] = [
-  ['polyomino', 'anchor'], ['polyomino', 'sectioned'], ['range', 'anchor'], ['range', 'balance'],
-  ['polyomino', 'balloon'], ['polyomino', 'calipers'], ['polyomino', 'etchedBoxy'], ['polyomino', 'etchedNonBoxy'],
-  ['polyomino', 'areaAffinity'], ['polyomino', 'replicas'], ['polyomino', 'replicas', 'meticulous'],
-];
-const dlcLargeFamilies: readonly (readonly RuleKind[])[] = [
-  ['polyomino', 'sectioned'], ['polyomino', 'anchor'], ['polyomino', 'balloon'], ['polyomino', 'calipers'],
-  ['polyomino', 'etchedBoxy'], ['polyomino', 'etchedNonBoxy'], ['polyomino', 'replicas'],
-];
 
-// Keep retries separate from the shuffle bag. These are generation
-// preferences only. Every returned board still receives the same rating.
-const autoFamilies: Record<number, readonly (readonly RuleKind[])[]> = {
-  1: ['anchor', 'balloon', 'balance', 'sectioned', 'etchedRange', 'pristineBoxy',
-      'areaAffinity', 'crossbridge'].map(rule => ['areaNumber', 'watchtower', rule as RuleKind]),
-  2: dlcFamilies,
-  3: dlcFamilies,
-  4: [
-    ['polyomino', 'areaAffinity'], ['polyomino', 'etchedRange'], ['polyomino', 'pristineRange'],
-    ['polyomino', 'etchedBoxy'], ['polyomino', 'pristineBoxy'], ['polyomino', 'polyominoAffinity'],
-    ['polyomino', 'bricky', 'etchedNonBoxy'], ['polyomino', 'bricky', 'pristineNonBoxy'],
-    ['polyomino', 'bricky', 'balance'], ['polyomino', 'replicas', 'meticulous'],
-  ],
-  5: [
-    ['polyomino', 'etchedRange'], ['polyomino', 'pristineRange'], ['polyomino', 'balance'],
-    ['polyomino', 'areaAffinity'], ['polyomino', 'polyominoAffinity'], ['polyomino', 'etchedBoxy'],
-    ['polyomino', 'pristineBoxy'], ['polyomino', 'pristineNonBoxy'], ['polyomino', 'etchedNonBoxy'],
-    ['polyomino', 'bricky', 'balance'], ['polyomino', 'sizeSeparation', 'etchedRange'],
-  ],
-  6: [
-    ['polyomino', 'balance'], ['polyomino', 'areaAffinity'], ['polyomino', 'polyominoAffinity'],
-    ['polyomino', 'etchedBoxy'], ['polyomino', 'pristineBoxy'], ['polyomino', 'pristineRange'],
-    ['polyomino', 'etchedRange'], ['polyomino', 'bricky', 'balance'],
-    ['polyomino', 'bricky', 'etchedBoxy'], ['polyomino', 'bricky', 'pristineBoxy'],
-  ],
-  7: [
-    ['polyomino', 'bricky', 'pristineNonBoxy'], ['polyomino', 'bricky', 'etchedNonBoxy'],
-    ['polyomino', 'bricky', 'etchedRange'], ['polyomino', 'bricky', 'calipers'],
-    ['polyomino', 'pristineNonBoxy'], ['polyomino', 'etchedNonBoxy'],
-    ['polyomino', 'bricky', 'polyominoAffinity'], ['polyomino', 'replicas'],
-    ['polyomino', 'balance'], ['polyomino', 'areaAffinity'], ['polyomino', 'crossbridge'],
-    ['polyomino', 'etchedBoxy'], ['polyomino', 'pristineBoxy'], ['polyomino', 'pristineRange'],
-  ],
-};
+// Reserve a random position in each group of six for an outline. Shuffle
+// the two lists separately so every primary rule still appears exactly once.
+const outlined: readonly RuleKind[] = ['crossbridge', 'sectioned', 'balloon'];
+const other = DLC_RULE_KINDS.filter(k => !outlined.includes(k));
+
+function drawRule(key: string, rand: () => number, cycle?: RandomRuleCycle): RuleKind {
+  if (!cycle) return DLC_RULE_KINDS[randInt(rand, 0, DLC_RULE_KINDS.length - 1)];
+  const useOutline = cycle.draw(key + '/position', 6, rand) === 0;
+  const pool = useOutline ? outlined : other;
+  return pool[cycle.draw(key + (useOutline ? '/outline' : '/other'), pool.length, rand)];
+}
+
+function recipe(target: number, size: RandomSize, rule: RuleKind): RuleKind[] {
+  const local = ['anchor', 'calipers', 'areaAffinity', 'polyominoAffinity', 'balance'].includes(rule);
+  const replicas = rule === 'replicas' || rule === 'meticulous';
+  const base: RuleKind[] = [];
+  if (outlined.includes(rule)) base.push('polyomino');
+  else if (size !== 'auto') {
+    if (replicas || (local && (target > 3 || rule !== 'balance'))) base.push('areaNumber');
+    else base.push('range');
+    if (target >= 5 && target < 7 && !local && !replicas) base.push('rose');
+  } else if (target <= 3) {
+    if (replicas || rule === 'calipers' || rule === 'areaAffinity') base.push('areaNumber');
+    else if (rule === 'anchor') base.push('areaNumber', 'watchtower');
+    else if (local || rule === 'submatch') base.push('compass');
+    else if (target <= 2 && rule.endsWith('Boxy')) base.push('fenceShape');
+    else base.push('range');
+  } else if (target <= 5) {
+    if (replicas || rule === 'anchor' || rule === 'calipers') base.push('areaNumber');
+    else if (local || rule === 'submatch') base.push('compass');
+    else if (rule.endsWith('Boxy')) base.push('rose');
+    else base.push('range');
+  } else if (target === 7 && rule === 'calipers') base.push('areaNumber', 'bricky');
+  else if (replicas || local) base.push('areaNumber');
+  else if (target === 7 || rule === 'etchedPrecision') base.push('range');
+  else base.push('rose', 'range');
+  if (rule === 'meticulous') base.push('replicas');
+  return [...base, rule];
+}
 
 /** Build True Random generation options for Lunar Lights DLC rules. */
 export function buildDlcRandomOptions(
@@ -101,55 +90,65 @@ export function buildDlcRandomOptions(
   const b = Math.min(7, Math.max(1, Math.round(stars[1])));
   const lo = Math.min(a, b);
   const hi = Math.max(a, b);
-  // Auto can change dimensions to reach a star band. Explicit size
-  // selections still use the player's original limits.
-  const target = randInt(rand, lo, hi);
-  if (size === 'auto') {
-    const choices = autoFamilies[target];
-    const pick = cycle && !lastRetry ? cycle.draw('dlc/auto/' + target, choices.length, rand)
-      : randInt(rand, 0, choices.length-1);
-    // A fixed final draw would dominate the actual winners whenever
-    // the first family has an expensive tiling. Keep retries diverse.
-    const rules: RuleKind[] = [...choices[pick]];
-    return { ...autoDimensions(target, rules, rand), autoDimensions: true, rules, stars: [lo, hi],
-      ...(lo < hi ? { preferStar: target } : {}), walls: target >= 3, mask: 'rect',
-      attempts: 120, maxMs: target === 7 ? 12000 : 8000 };
-  }
+  const target = cycle && !lastRetry && lo < hi
+    ? lo + cycle.draw('dlc/star/' + lo + '-' + hi, hi - lo + 1, rand) : randInt(rand, lo, hi);
   const side = Number(size);
   const exact = Number.isInteger(side) && side >= 4 && side <= 20;
   const band = exact ? [side, side] as const
-    : size === 'medium' || size === 'small' || size === 'large' ? bands[size] : bands.small;
-  const [min, max] = exact ? band
-    : size === 'medium' ? (target >= 7 ? [10, 11] : target === 6 ? [9, 11] : target === 5 ? [8, 10] : [7, 9])
-    : size === 'large' ? (target >= 7 ? [14, 17] : target === 6 ? [12, 16] : [12, 13])
-    : band;
-  const width = randInt(rand, min, max);
-  const height = randInt(rand, Math.max(min, width - 1), Math.min(max, width + 1));
-  const isLarge = size === 'large' || (exact && width >= 10);
-  const isMedium = !isLarge && (size === 'medium' || (exact && width >= 7));
-  const families = lastRetry
-    ? (isLarge || isMedium ? dlcLargeFallback : dlcFallback)
-    : (isLarge ? dlcLargeFamilies : isMedium ? dlcMediumFamilies : dlcFamilies);
-  const index = cycle && !lastRetry
-    ? cycle.draw('dlc/' + size + '/' + families.length + '/' + lo + '-' + hi, families.length, rand)
-    : randInt(rand, 0, families.length - 1);
-  const rules = [...families[index]];
-  // Leave time for quota and outline deletion proofs at the bottom
-  // of the Large band, especially on the last independent draw.
-  const expensive = lastRetry || rules.includes('balloon') || (target === 5 && rules.includes('sectioned'));
-  const sideLimit = size === 'large' && expensive && (target === 5 || target === 6) ? (target === 5 ? 12 : 13) : max;
+    : size === 'medium' || size === 'large' ? bands[size] : bands.small;
+  const large = size === 'large' || (exact && side >= 10);
+  const medium = size === 'medium' || (exact && side >= 7 && !large);
+  const fallback = large || medium ? dlcLargeFallback : dlcFallback;
+  const rules = lastRetry && size !== 'auto' ? [...fallback[randInt(rand, 0, fallback.length - 1)]]
+    : recipe(target, size, drawRule('dlc/' + size + '/' + lo + '-' + hi, rand, lastRetry ? undefined : cycle));
+  // Use the bottom of the chosen band on easy boards. Explicit sides
+  // remain exact, including on the fourth lane.
+  const initial = exact ? side : size === 'large' ? (target === 7 ? 15 : 12)
+    : size === 'medium' ? (target <= 4 ? 7 : target === 5 ? 9 : 11) : target <= 3 ? 4 : 6;
+  const dims = size === 'auto' ? autoDimensions(target, rules, rand) : { width: initial, height: initial };
+  if (size === 'auto' && target >= 4 && !rules.includes('polyomino')) {
+    const start = [0, 4, 4, 5, 6, 8, 10, 15][target];
+    const limited = rules.includes('submatch') || rules.includes('etchedPrecision');
+    dims.width = dims.height = limited ? Math.min(11, start)
+      : rules.includes('rose') && target >= 6 ? start + 2 : start;
+  }
+  const sparse = target >= 5 && rules.includes('areaNumber') && !rules.includes('bricky');
+  const preciseRange = target >= 6 && rules.includes('range') && !rules.includes('rose') && !rules.includes('etchedPrecision');
   return {
-    width: Math.min(width, sideLimit),
-    height: Math.min(height, sideLimit),
-    autoDimensions: !exact,
-    ...(exact ? {} : { dimensionBounds: band }),
+    ...(sparse ? { numbersPerRegion: 1, minSize: 2, maxSize: 4 } : {}),
+    ...(preciseRange ? { minSize: 3, maxSize: 3 } : {}),
+    ...dims, autoDimensions: !exact, rules, stars: [lo, hi],
+    ...(size === 'auto' || exact ? {} : { dimensionBounds: band }),
     ...(lo < hi ? { preferStar: target } : {}),
-    rules,
-    stars: [lo, hi],
-    mask: 'rect',
-    walls: isLarge || isMedium,
-    attempts: 120,
-    maxMs: isLarge || target >= 7 ? 12_000 : 8_000,
+    ...(target < 5 && (rules.includes('polyomino') || rules.includes('polyominoAffinity')) ? { maxSize: 6 } : {}),
+    walls: large || medium || target >= 3, mask: 'rect',
+    attempts: 120, maxMs: target === 7 ? 5_500 : target === 6 ? 5_000 : 4_000,
+  };
+}
+
+/** Retry only the backbone. The same DLC feature, size limits and target survive. */
+export function retryDlc(first: GenerateOptions, rand: () => number = Math.random): GenerateOptions {
+  const target = first.preferStar ?? first.stars?.[0] ?? 1;
+  const features = first.rules.filter(k => DLC_GENERATOR_RULES.includes(k));
+  const outline = first.rules.includes('polyomino');
+  const base: RuleKind = outline ? (target >= 5 && features.includes('sectioned') ? 'rose' : 'areaNumber')
+    : target >= 5 ? 'polyomino'
+    : first.rules.includes('areaNumber') ? 'compass' : 'areaNumber';
+  const rules: RuleKind[] = [base];
+  if (target === 7 && base === 'polyomino' && features.some(k =>
+    k === 'polyominoAffinity' || k === 'etchedRange' || k === 'pristineNonBoxy' || k === 'etchedNonBoxy')) {
+    rules.push('bricky');
+  }
+  rules.push(...features);
+  const { minSize, maxSize, numbersPerRegion, ...options } = first;
+  const dims: Partial<GenerateOptions> = first.autoDimensions && !first.dimensionBounds ? autoDimensions(target, rules, rand) : {};
+  if (base === 'rose' && first.autoDimensions && !first.dimensionBounds) {
+    dims.width = dims.height = target === 7 ? 15 : target === 6 ? 12 : 8;
+  }
+  return {
+    ...options, ...dims, rules, walls: true,
+    ...(target < 5 && (base === 'polyomino' || features.includes('polyominoAffinity')) ? { maxSize: 6 } : {}),
+    maxMs: target === 7 ? 10_000 : 6_000,
   };
 }
 
