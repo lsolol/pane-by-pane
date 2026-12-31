@@ -1,4 +1,4 @@
-import type { DifficultyTelemetry, Step } from './engine.ts';
+import type { DifficultyTelemetry, InnerComplexity, Step } from './engine.ts';
 import type { State } from './state.ts';
 import type { Labels, Puzzle } from './types.ts';
 
@@ -295,23 +295,50 @@ export function starsFor(score: number): number {
   return s;
 }
 
+export function branchScore(k: string, c: InnerComplexity): number {
+  const { cogRounds: rounds, cogEvents: events, cogDistinct: distinct, innerPeak } = c;
+  if (k === 'both-ways') {
+    if (!rounds) return 4.10;
+    const min = c.minCogRounds ?? 0;
+    return min >= 2 ? 5.80 : min ? 5.10 : 4.90;
+  }
+  if (!rounds) return c.lightRounds >= 3 ? 4.20 : 3.75;
+  if (rounds === 1 && events === 1) return 4.30;
+  if ((rounds >= 4 && distinct >= 2 && events >= 5 && innerPeak >= 0.75) ||
+      (rounds >= 5 && distinct >= 3)) return 6.65;
+  if (rounds >= 3 && events >= 3)
+    return 5.60 + 0.30 * Math.min(1, (rounds - 3) / 3) + 0.20 * Math.min(1, Math.max(0, distinct - 1) / 2);
+  return 4.65 + 0.25 * Math.min(1, (events - 1) / 3) + 0.15 * Math.min(1, Math.max(0, innerPeak - 0.60) / 0.60);
+}
+
+export function linkScore(depth: number, passes = 1): number {
+  if (depth >= 6 && passes >= 2) return 6.60;
+  if (depth <= 2 && passes < 2) return 4.95;
+  return 5.65 + 0.40 * Math.min(1, Math.max(0, depth - 3) / 3);
+}
+
 function skillScore(k: string, t: DifficultyTelemetry | undefined, weights: Features, legacyTier: number) {
-  const width = t?.width ?? 0, cases = t?.caseBranches ?? t?.cases ?? 0;
+  const item = t?.byTechnique?.[k];
+  const width = t?.byTechnique ? item?.width ?? 0 : t?.width ?? 0;
+  const cases = t?.byTechnique ? item?.cases ?? 0 : t?.caseBranches ?? t?.cases ?? 0;
+  const legacy = legacyTier >= 6 ? 5.80 : legacyTier === 5 ? 4.85 : 3.95;
   switch (k) {
-    case 'lookahead': return 3.85;
+    case 'lookahead': return t?.lookSubstantive ? 3.65 : 3.40;
     case 'both-ways':
     case 'bifurcation': {
-      if ((t?.maxNestedDepth ?? 0) >= 2) return 6.80;
-      if (k === 'both-ways') return 4.95;
-      const inner = t ? t.maxInner ?? 0 : legacyTier >= 6 ? 11 : legacyTier === 5 ? 4 : 0;
-      return inner > 10 ? 6.65 : inner > 3 ? 5.80 : 4.75;
+      const depth = t?.byTechnique ? item?.depth : t?.maxNestedDepth;
+      if ((depth ?? 0) >= 2) return 6.80;
+      const c = k === 'both-ways' ? t?.bothCog : t?.bifCog;
+      return c ? branchScore(k, c) : legacy;
     }
-    case 'edge-links': return 5.95;
+    case 'edge-links': return t?.linkDepth === undefined ? legacy : linkScore(t.linkDepth, t.linkPasses);
     case 'region-cases':
     case 'junction-cases':
     case 'match-cases':
-      if (k !== 'match-cases' && cases <= 4) return 4.10;
-      return 4.85 + 0.40 * Math.min(1, cases / 16);
+      if (cases >= 64) return 6.55;
+      if (cases >= 17) return 5.60 + 0.55 * (cases - 17) / 46;
+      if (k === 'match-cases' ? cases <= 2 : cases <= 4) return k === 'match-cases' ? 4.20 : 3.90;
+      return 4.70 + 0.50 * Math.max(0, cases - 5) / 11;
     case 'strip-support':
     case 'cover-table':
     case 'owner-cases':
@@ -319,8 +346,8 @@ function skillScore(k: string, t: DifficultyTelemetry | undefined, weights: Feat
     case 'compass-paths':
     case 'rose-paths':
       if (width >= 64) return 6.60;
-      if (width >= 17) return 5.75 + 0.45 * (width - 17) / 46;
-      return 4.85 + 0.40 * width / 16;
+      if (width >= 25) return 5.55 + 0.55 * (width - 25) / 38;
+      return 4.65 + 0.50 * width / 24;
     default: {
       const w = weight(weights, k);
       if (w < 0.35) return Math.min(1.45, 1 + 1.5 * w);
@@ -334,12 +361,12 @@ function skillScore(k: string, t: DifficultyTelemetry | undefined, weights: Feat
  * geometry cannot raise the peak, and breadth never crosses a star cutoff. */
 export function rate(r: Evidence, _p: Puzzle, weights: Features): number {
   if (!r.solved && !r.broken && !r.telemetry?.timedOut) return 7;
-  let legacyTier = 0;
-  if (!r.telemetry) for (const s of r.steps)
-    if (s.techniques.bifurcation > 0) legacyTier = Math.max(legacyTier, s.tier);
+  const tiers = new Map<string, number>();
+  for (const s of r.steps) for (const k of ['bifurcation', 'both-ways', 'edge-links'])
+    if (s.techniques[k] > 0) tiers.set(k, Math.max(tiers.get(k) ?? 0, s.tier));
   let peak = 1, high = 0;
   for (const k of techniques(r.steps)) {
-    const score = skillScore(k, r.telemetry, weights, legacyTier);
+    const score = skillScore(k, r.telemetry, weights, tiers.get(k) ?? 0);
     peak = Math.max(peak, score);
     if (score >= 3.5) high++;
   }

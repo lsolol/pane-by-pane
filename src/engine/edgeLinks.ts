@@ -70,6 +70,10 @@ export class EdgeLinks {
           }
         }
         if (!conflict && !extra) continue;
+        const evidence = () => ({
+          linkDepth: Math.max(0, ...(links ?? queue.filter(m => !old[m >> 1]).map(path)).map(chain => chain.length)),
+          linkPasses: pass + 1,
+        });
         if (!conflict) {
           const s = this.base.clone();
           for (const mark of queue)
@@ -81,17 +85,20 @@ export class EdgeLinks {
             this.record(e, (key & 1) + 1, s);
             changed = true;
             const opposite = this.snapshots.get(key ^ 1);
-            if (opposite)
+            if (opposite) {
+              const stats = evidence();
               for (let i = 0; i < s.edge.length; i++) {
                 if (s.edge[i] && !this.base.edge[i] && s.edge[i] === opposite[i]) {
-                  forced.set(i, { edge: i, value: s.edge[i] as 1 | 2, technique: 'edge-links', tier: 6, pivot: e });
+                  forced.set(i, { edge: i, value: s.edge[i] as 1 | 2, technique: 'edge-links', tier: 6, ...stats, pivot: e });
                 }
               }
+            }
             continue;
           }
         }
+        const stats = evidence();
         if (!links) links = queue.filter(m => !old[m >> 1]).slice(0, 3).map(path);
-        forced.set(e, { edge: e, value: key & 1 ? JOIN : WALL, technique: 'edge-links', tier: 6, pivot: e, links, linkFailure: conflict && links.length === 2 && (links[0].at(-1)! ^ 1) === links[1].at(-1) ? undefined : failure.rule ?? "conflict-edge" });
+        forced.set(e, { edge: e, value: key & 1 ? JOIN : WALL, technique: 'edge-links', tier: 6, ...stats, pivot: e, links, linkFailure: conflict && links.length === 2 && (links[0].at(-1)! ^ 1) === links[1].at(-1) ? undefined : failure.rule ?? "conflict-edge" });
       }
       if (!changed || forced.size) break;
     }

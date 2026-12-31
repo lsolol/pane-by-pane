@@ -206,7 +206,9 @@ for (const [roll, family] of [[0.25, 'fenceShape'], [0.65, 'polyomino']] as cons
   test(`seven-star True Random with ${family} survives an independent logical solve`, () => {
     const opts = buildTrueRandomOptions([7, 7], () => roll);
     assert.ok(opts.rules.includes(family));
-    const result = generate({ ...opts, seed: 42, maxMs: 15_000 });
+    // Seed 42's fence chains no longer qualify on settled-edge count alone.
+    const seed = family === 'fenceShape' ? 30 : 42;
+    const result = generate({ ...opts, seed, maxMs: 15_000 });
     assert.ok(result && !result.missed);
     assert.equal(result.analysis.stars, 7);
     const { clues } = result.puzzle;

@@ -1,3 +1,4 @@
+import type { InnerComplexity } from '../engine.ts';
 import type { Grid } from '../grid.ts';
 import type { ShapeKey } from '../shape.ts';
 import type { Comp, EdgeValue, Placement, State } from '../state.ts';
@@ -24,6 +25,9 @@ export interface Deduction {
   links?: number[][];
   /** Summary for rating when explanation details are omitted. */
   inner?: number;
+  innerCog?: InnerComplexity;
+  linkDepth?: number;
+  linkPasses?: number;
   nestedDepth?: number;
   cases?: number;
   tableMaxWidth?: number;

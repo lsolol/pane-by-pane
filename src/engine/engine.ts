@@ -1,3 +1,5 @@
+import { SKILL_WEIGHT } from './skillWeights.ts';
+import { branchScore, linkScore } from './difficultyFeatures.ts';
 import { puzzleGrid, type Grid } from './grid.ts';
 import { buildRules, type Deduction, type Rule } from './rules/index.ts';
 import { State, UNKNOWN } from './state.ts';
@@ -65,7 +67,40 @@ export interface Step {
   edges: number;
 }
 
+export interface InnerComplexity {
+  rawEdges: number;
+  innerPeak: number;
+  cogRounds: number;
+  cogEvents: number;
+  cogDistinct: number;
+  lightRounds: number;
+  minCogRounds?: number;
+  substantive?: string[];
+}
+
+export function newInner(seed?: InnerComplexity): InnerComplexity {
+  return seed ? { ...seed, substantive: seed.substantive?.slice() }
+    : { rawEdges: 0, innerPeak: 0, cogRounds: 0, cogEvents: 0, cogDistinct: 0, lightRounds: 0 };
+}
+
+export function combineInner(a: InnerComplexity, b: InnerComplexity): InnerComplexity {
+  const minCogRounds = Math.min(a.cogRounds, b.cogRounds);
+  const substantive = [...new Set([...(a.substantive ?? []), ...(b.substantive ?? [])])];
+  return {
+    rawEdges: a.rawEdges + b.rawEdges, innerPeak: Math.max(a.innerPeak, b.innerPeak),
+    cogRounds: Math.max(a.cogRounds, b.cogRounds) + Number(minCogRounds > 0), minCogRounds,
+    cogEvents: a.cogEvents + b.cogEvents, cogDistinct: substantive.length, substantive,
+    lightRounds: a.lightRounds + b.lightRounds,
+  };
+}
+
 export interface DifficultyTelemetry {
+  bifCog?: InnerComplexity;
+  bothCog?: InnerComplexity;
+  lookSubstantive?: boolean;
+  linkDepth?: number;
+  linkPasses?: number;
+  byTechnique?: Record<string, { cases?: number; width?: number; depth?: number }>;
   direct?: [area: number, components: number];
   look?: [area: number, components: number];
   width: number;
@@ -78,6 +113,26 @@ export interface DifficultyTelemetry {
 
 /** Only record new marks accepted on the root proof. */
 export function recordDifficulty(t: DifficultyTelemetry, d: Deduction): void {
+  // Keep whole witnesses. Maxima from unrelated branches cannot jointly
+  // qualify as a sustained multi-skill proof or a multi-pass chain.
+  const k = d.technique, c = d.innerCog;
+  if (k === 'lookahead' && c) t.lookSubstantive ||= c.cogRounds > 0 || c.innerPeak >= 0.60;
+  if (c && (k === 'bifurcation' || k === 'both-ways')) {
+    const field = k === 'bifurcation' ? 'bifCog' : 'bothCog';
+    const prev = t[field];
+    if (!prev || branchScore(k, c) > branchScore(k, prev)) t[field] = c;
+  }
+  if (d.linkDepth !== undefined && (t.linkDepth === undefined ||
+      linkScore(d.linkDepth, d.linkPasses) > linkScore(t.linkDepth, t.linkPasses))) {
+    t.linkDepth = d.linkDepth;
+    t.linkPasses = d.linkPasses;
+  }
+  if (d.cases !== undefined || d.nestedDepth !== undefined || d.table || d.tableMaxWidth !== undefined) {
+    const item = (t.byTechnique ??= {})[k] ??= {};
+    item.cases = Math.max(item.cases ?? 0, d.cases ?? 0);
+    item.width = Math.max(item.width ?? 0, d.tableMaxWidth ?? 0, ...(d.table?.widths ?? []));
+    item.depth = Math.max(item.depth ?? 0, d.nestedDepth ?? 0);
+  }
   if (d.inner !== undefined) t.maxInner = Math.max(t.maxInner ?? 0, d.inner);
   if (d.nestedDepth !== undefined) t.maxNestedDepth = Math.max(t.maxNestedDepth ?? 0, d.nestedDepth);
   if (d.cases !== undefined) t.caseBranches = Math.max(t.caseBranches ?? 0, d.cases);
@@ -89,6 +144,7 @@ export function recordDifficulty(t: DifficultyTelemetry, d: Deduction): void {
 }
 
 export interface PropagateOptions {
+  innerRef?: InnerComplexity;
   telemetry?: DifficultyTelemetry;
   failure?: { rule?: string; cell?: number };
   /** Apply only the lowest available tier per round and record each round. */
@@ -116,7 +172,7 @@ export function initialState(engine: Engine, opts: PropagateOptions & { propagat
   return propagate(engine, state, opts) ? state : null;
 }
 
-function apply(state: State, ds: Deduction[], opts: PropagateOptions): boolean {
+export function apply(state: State, ds: Deduction[], opts: PropagateOptions, failure?: { technique?: string }): boolean {
   const len = ds.length;
   if (len === 0) return true;
   let tier = Infinity;
@@ -125,6 +181,9 @@ function apply(state: State, ds: Deduction[], opts: PropagateOptions): boolean {
   }
   const recordSteps = opts.steps !== undefined;
   const settledRef = opts.settledRef;
+  const inner = opts.innerRef;
+  let light = false;
+  let round: Set<string> | undefined;
   let edges = 0;
   let maxTier = opts.stepwise ? tier : 0;
   let techniques: Record<string, number> | undefined;
@@ -133,8 +192,33 @@ function apply(state: State, ds: Deduction[], opts: PropagateOptions): boolean {
     if (opts.stepwise && d.tier !== tier) continue;
     const cur = state.edge[d.edge];
     if (cur === d.value) continue;
-    if (cur !== UNKNOWN) return false;
-    if (!state.setEdge(d.edge, d.value)) return false;
+    if (cur !== UNKNOWN || !state.setEdge(d.edge, d.value)) {
+      if (failure) failure.technique = d.technique;
+      return false;
+    }
+    if (settledRef) settledRef.count++;
+    if (inner) {
+      inner.rawEdges++;
+      const w = SKILL_WEIGHT[d.technique] ?? 0.50;
+      inner.innerPeak = Math.max(inner.innerPeak, w);
+      if (w >= 0.60) {
+        if (!round) {
+          round = new Set();
+          inner.cogRounds++;
+          if (light) inner.lightRounds--;
+        }
+        if (!round.has(d.technique)) {
+          round.add(d.technique);
+          inner.cogEvents++;
+          const names = inner.substantive ??= [];
+          if (!names.includes(d.technique)) names.push(d.technique);
+          inner.cogDistinct = names.length;
+        }
+      } else if (w >= 0.35 && !light && !round) {
+        light = true;
+        inner.lightRounds++;
+      }
+    }
     edges++;
     if (recordSteps) {
       if (opts.telemetry) recordDifficulty(opts.telemetry, d);
@@ -143,7 +227,6 @@ function apply(state: State, ds: Deduction[], opts: PropagateOptions): boolean {
       if (!opts.stepwise && d.tier > maxTier) maxTier = d.tier;
     }
   }
-  if (settledRef) settledRef.count += edges;
   if (edges && recordSteps) opts.steps!.push({ tier: maxTier, techniques: techniques!, edges });
   return true;
 }
