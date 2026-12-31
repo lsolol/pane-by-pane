@@ -1,8 +1,9 @@
+import { sectionDomains } from './sectionDomains.ts';
 import { neighbourInDirection } from './grid.ts';
 import { fenceRotations } from './rules/foreign.ts';
 import { propagate, verify, type Engine } from './engine.ts';
 import { JOIN, WALL, type State } from './state.ts';
-import { buildEtchedMask, materialContacts } from './rules/dlc.ts';
+import { buildEtchedMask, materialContacts, touchesFrameSide } from './rules/dlc.ts';
 import { keyOrientations, canonical, parseKey } from './shape.ts';
 import { proofSearch } from './proofSearch.ts';
 import { cutoff } from './sectionCover.ts';
@@ -55,9 +56,39 @@ export function seedProof(
     : [];
   if (rose && new Set(rose.symbols.map((c) => c.cell)).size !== rose.symbols.length) return;
   if (((tiles || tight) && rose) || (tiles && tight)) return;
-  const seeds = tight ? numbers.map((c) => c.cell) : tiles ? shapes.map((c) => c.cell) : groups[0];
+  // Precision one gives exactly one named seed in every region.
+  const single = !rose && !tight && !tiles && cs.some(c => c.type === 'etchedPrecision' && c.count === 1);
+  const anchors = cs.filter(c => c.type === 'anchor');
+  const exits = new Map<number, number>();
+  if (anchors.length && cs.every(c => c.type === 'anchor')) {
+    // A frame reachable in just one component forces the identity of
+    // that anchor. Use distinct colors only when the exits conflict.
+    for (const c of anchors) {
+      const seen = new Set([c.cell]);
+      let exit = -1;
+      for (const a of seen) {
+        if (touchesFrameSide(g, a, c.side)) {
+          if (exit >= 0 && exit !== s.compOf[a]) return;
+          exit = s.compOf[a];
+        }
+        for (let i = 0; i < g.adj[a].length; i++)
+          if (s.edge[g.adjEdge[a][i]] !== WALL) seen.add(g.adj[a][i]);
+      }
+      if (exit < 0) return;
+      exits.set(c.cell, exit);
+    }
+    const chosen = [...new Set(exits.values())];
+    if (chosen.length !== 2) return;
+    const owners = new Map(exits);
+    for (const a of chosen) for (const i of s.compById[a]!.cells) owners.set(i, a);
+    if (!g.edgeA.some((a, i) => s.edge[i] === WALL && owners.has(a) &&
+        owners.has(g.edgeB[i]) && owners.get(a) !== owners.get(g.edgeB[i]))) return;
+  }
+  const seeds = exits.size ? [...new Set(exits.values())] :
+    single ? Array.from(g.active.keys()).filter(i => g.active[i] && etched[i]) :
+    tight ? numbers.map((c) => c.cell) : tiles ? shapes.map((c) => c.cell) : groups[0];
   if (!seeds || seeds.length < 2 || seeds.length > 16 || new Set(seeds).size !== seeds.length) return;
-  const extra = tiles && !solitude ? 1 << seeds.length : 0;
+  const extra = exits.size || (tiles && !solitude) ? 1 << seeds.length : 0;
   const root = s.clone();
   let nodes = 0;
   function tick() {
@@ -101,6 +132,10 @@ export function seedProof(
       low = disc.slice(),
       required = disc.slice();
     for (let j = 0; j < seeds.length; j++) if (!(d[idx[seeds[j]]] &= 1 << j)) return;
+    for (const [a, exit] of exits) if (!(d[idx[a]] &= 1 << seeds.indexOf(exit))) return;
+    const calipers = cs.filter(c => c.type === 'calipers');
+    const frames = anchors.map(c => ids.filter(a =>
+      root.compById[a]!.cells.some(v => touchesFrameSide(g, v, c.side))));
     const unit = (m: number) => (m & (m - 1)) === 0;
     const balances = cs.filter((c) => c.type === 'balance');
     const fences = cs
@@ -134,6 +169,25 @@ export function seedProof(
     const mark = new Uint8Array(n);
     for (const c of balances) mark[idx[c.cell]] = 1;
     const pinned = groups.slice(1).map((a) => a.map((i) => idx[i]));
+    const match = cs.some(c => c.type === 'submatch');
+    const ports = !match && rose && cs.some(c => c.type === 'etchedBoxy') &&
+      groups.some(row => row.every(a => !etched[a])) && ids.length === g.activeCount
+      ? adj.map(() => [] as number[]) : undefined;
+    const symbols = new Int32Array(n);
+    groups.forEach((row, i) => row.forEach(a => symbols[a] = 1 << i));
+    const sections = rose && (match || cs.some(c => c.type === 'etchedBoxy'))
+      ? sectionDomains(root, seeds, etched, match, tick, ports, symbols) : undefined;
+    const cross = adj.map(() => [] as number[]);
+    // With singleton sections, same-material edges cannot be used
+    // even as intermediate steps on a route to a seed.
+    if (match) for (let i = 0; i < g.edges; i++) {
+      const a = g.edgeA[i], b = g.edgeB[i];
+      if (etched[a] === etched[b] || idx[a] === idx[b] || root.edge[i] === WALL) continue;
+      cross[idx[a]].push(idx[b]);
+      cross[idx[b]].push(idx[a]);
+    }
+    const symbol = new Uint8Array(n);
+    for (const group of pinned) for (const a of group) symbol[a] = 1;
     function paint(d: Int32Array) {
       tick();
       let changed = true;
@@ -180,6 +234,47 @@ export function seedProof(
         for (let j = 0; j < seeds.length; j++) {
           const bit = 1 << j,
             seed = idx[seeds[j]];
+          if (single) {
+            for (let h = 0; h < anchors.length; h++) if (d[idx[anchors[h].cell]] === bit) {
+              let last = -1;
+              for (const a of frames[h]) if (d[a] & bit) {
+                if (last >= 0) { last = -2; break; }
+                last = a;
+              }
+              if (last === -1) return;
+              if (last >= 0 && d[last] !== bit) { d[last] = bit; changed = true; }
+            }
+            let aspect;
+            for (const c of calipers) if (d[idx[c.cell]] === bit) {
+              if (aspect && aspect !== c.aspect) return;
+              aspect = c.aspect;
+            }
+            if (aspect) {
+              for (const c of calipers) if (c.aspect !== aspect && d[idx[c.cell]] & bit) {
+                if (!(d[idx[c.cell]] &= ~bit)) return;
+                changed = true;
+              }
+              let x0 = n, y0 = n, x1 = 0, y1 = 0, u0 = n, v0 = n, u1 = 0, v1 = 0;
+              for (const a of ids) if (d[a] & bit) for (const i of root.compById[a]!.cells) {
+                const x = i % g.w, y = Math.floor(i / g.w);
+                u0 = Math.min(u0, x); v0 = Math.min(v0, y);
+                u1 = Math.max(u1, x); v1 = Math.max(v1, y);
+                if (d[a] === bit) {
+                  x0 = Math.min(x0, x); y0 = Math.min(y0, y);
+                  x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+                }
+              }
+              if (aspect === 'wide' ? u1 - u0 <= y1 - y0 :
+                aspect === 'tall' ? v1 - v0 <= x1 - x0 : u1 - u0 < y1 - y0 || v1 - v0 < x1 - x0) return;
+            }
+          }
+          let graph = ports ?? adj;
+          if (sections) {
+            const result = sections(d, j);
+            if (result < 0) return;
+            if (result & 1) changed = true;
+            if (result & 2) graph = cross;
+          }
           for (const domain of pinned) {
             let fixed = 0,
               count = 0,
@@ -297,7 +392,7 @@ export function seedProof(
           function visit(a: number, parent: number) {
             disc[a] = low[a] = ++clock;
             required[a] = +(d[a] === bit);
-            for (const b of adj[a])
+            for (const b of graph[a])
               if (b !== parent && d[b] & bit) {
                 if (disc[b]) {
                   if (disc[b] < low[a]) low[a] = disc[b];
@@ -329,6 +424,8 @@ export function seedProof(
           for (let m = d[a]; m; m &= m - 1) size++;
           for (const v of adj[a]) if (unit(d[v]) && d[v] & d[a] && d[v] !== extra) near++;
           const score =
+            (match ? -200 * size : 0) +
+            (rose && !balances.length && symbol[a] ? 300 : 0) +
             (sparse && mark[a] ? 500 : 0) +
             (sparse && dark[a] ? 20 : 0) +
             (near ? 100 : 0) -

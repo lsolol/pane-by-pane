@@ -2,12 +2,13 @@ import { verify, type Engine } from './engine.ts';
 import { JOIN, WALL, type State } from './state.ts';
 import type { Labels } from './types.ts';
 
-// Witnesses only. Each region needs k-1 contacts, so a tight three-region
-// partition spends exactly that weight in each bin of JOIN components.
+// Each region needs at least k-1 material contacts. In a tight branch
+// every contact joins, and each color spends exactly k-1 of them.
+// Enumerate the whole branch when an acceptance callback is supplied.
 export function sectionTrees(branch: Engine, state: State, contacts: number[], k: number,
-  deadline: number, nodeLimit: number): { nodes: number; labels?: Labels } {
+  deadline: number, nodeLimit: number, accept?: (l: Labels) => boolean): { nodes: number; labels?: Labels; exhausted?: boolean } {
   const g = state.grid, target = k - 1;
-  const result: { nodes: number; labels?: Labels } = { nodes: 0 };
+  const result: { nodes: number; labels?: Labels; exhausted?: boolean } = { nodes: 0 };
   if (target <= 0 || contacts.length !== 3 * target || g.extraEdges?.length ||
       branch.puzzle.clues.length !== 1) return result;
   const wt = new Int32Array(g.cells);
@@ -122,7 +123,7 @@ export function sectionTrees(branch: Engine, state: State, contacts: number[], k
         if (!ids.has(x)) ids.set(x, ids.size);
         return ids.get(x)!;
       });
-      return true;
+      return !accept || accept(result.labels);
     }
     for (const bit of [2,1,4]) if (d[best] & bit) {
       const child = d.slice();
@@ -131,6 +132,7 @@ export function sectionTrees(branch: Engine, state: State, contacts: number[], k
     }
     return false;
   }
-  assign(0);
+  const done = assign(0);
+  if (accept) result.exhausted = !done && result.nodes < nodeLimit && Date.now() < deadline;
   return result;
 }

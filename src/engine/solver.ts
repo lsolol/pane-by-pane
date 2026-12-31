@@ -1,3 +1,6 @@
+import { seamProof } from './seamProof.ts';
+import { terminalProof } from './terminalProof.ts';
+import { twinProof } from './twinProof.ts';
 import { pairedFrontier } from './pairedFrontier.ts';
 import { tileProof, rectangleProof } from './materialProof.ts';
 import { seedProof } from './seedProof.ts';
@@ -7,7 +10,7 @@ import { RoseRule } from './rules/rose.ts';
 import type { Deduction } from './rules/rule.ts';
 import { completeRegions } from './rules/regionOptions.ts';
 import { selectiveRoot } from './rootDeductions.ts';
-import { dlcCover, completeSections } from './dlcCover.ts';
+import { dlcCover, completeSections, namedQuotaProof } from './dlcCover.ts';
 import { sectionTrees } from './sectionTrees.ts';
 import { replicaCaliperWitnesses } from './replicaCaliperWitnesses.ts';
 import { finalWitness } from './finalWitnesses.ts';
@@ -15,7 +18,7 @@ import { affinityPaths } from './affinityPaths.ts';
 import { replicaPaths } from './replicaPaths.ts';
 import { anchorPaths } from './anchorPaths.ts';
 import { TwoRegionRule } from './rules/twoRegion.ts';
-import { connected, cutoff } from './sectionCover.ts';
+import { compassSections, connected, cutoff } from './sectionCover.ts';
 import { regionKey } from './shape.ts';
 import { SectionedRule, buildEtchedMask, materialContacts, materialSections, touchesFrameSide } from './rules/dlc.ts';
 import { createEngine, initialState, propagate, verify, type Engine } from './engine.ts';
@@ -98,11 +101,18 @@ function solveWithinBudget(puzzle: Puzzle | Engine, opts: SolveOptions): SolveRe
         const remaining = (deadlineMs ?? Infinity) - now;
         const budget = (opts.nodeLimit ?? 500_000) - result.nodes;
         const seeds: Labels[] = [];
-        if (tight && !opts.prefer && remaining >= 200 && budget >= 1000) {
+        if (tight && remaining >= 200 && budget >= 1000) {
           const route = sectionTrees(branch, state, contacts, k, now + Math.min(750, remaining / 2),
-            Math.min(12_000, Math.floor(budget / 2)));
+            Math.min(12_000, Math.floor(budget / 2)), labels => {
+              seeds.push(labels);
+              return result.solutions.length + seeds.length >= limit;
+            });
           result.nodes += route.nodes;
-          if (route.labels) seeds.push(route.labels);
+          if (route.exhausted || result.solutions.length + seeds.length >= limit) {
+            result.solutions.push(...seeds);
+            if (result.solutions.length >= limit) { result.aborted = false; break; }
+            continue;
+          }
         }
         const part = searchFrom(branch, state, { ...opts, deadlineMs, limit: limit - result.solutions.length,
           nodeLimit: (opts.nodeLimit ?? 500_000) - result.nodes }, true, seeds);
@@ -175,6 +185,30 @@ function searchFrom(engine: Engine, start: State, opts: SolveOptions, sectionBra
       const stop = now + Math.min(3200, remaining * 0.65),
         cap = Math.floor(nodeLimit / 2);
       function structural() {
+        const only = (...kinds: string[]) => engine.puzzle.clues.every(c => kinds.includes(c.type));
+        const proofEnd = now + Math.min(4200, remaining * 0.85);
+        if (has('sectioned') && has('compass') && only('sectioned', 'compass') &&
+            engine.puzzle.clues.some(c => c.type === 'sectioned' && c.count === 3))
+          return compassSections(engine, start, stop, cap, opts.prefer, accept);
+        if (has('etchedBoxy') && only('etchedBoxy', 'rose') &&
+            engine.puzzle.clues.some(c => c.type === 'rose' && c.symbolCount > 1))
+          return seedProof(engine, start, stop, cap, opts.prefer, accept);
+        if (has('gemini') && (
+            only('gemini', 'anchor') ||
+            only('gemini', 'replicas', 'crossbridge') ||
+            only('gemini', 'delta', 'etchedRange', 'crossbridge') ||
+            only('gemini', 'meticulous', 'areaAffinity')))
+          return twinProof(engine, start, proofEnd, cap, opts.prefer, accept);
+        if (has('etchedPrecision') && has('areaNumber') && has('compass'))
+          return namedQuotaProof(engine, start, proofEnd, cap, opts.prefer, accept);
+        if (has('watchtower') && has('areaAffinity') && only('areaAffinity', 'watchtower'))
+          return seamProof(engine, start, stop, cap, opts.prefer, accept);
+        if ((has('rose') && has('crossbridge') && only('rose', 'crossbridge')) ||
+            (has('polyominoAffinity') && has('areaAffinity') && only('polyominoAffinity', 'areaAffinity')))
+          return terminalProof(engine, start, proofEnd, cap, opts.prefer, accept);
+        if (only('anchor') || (has('etchedPrecision') && has('anchor') && has('calipers')) ||
+            (has('rose') && has('submatch') && only('rose', 'submatch')))
+          return seedProof(engine, start, now + Math.min(1500, remaining / 3), cap, opts.prefer, accept);
         if (
           has('sectioned') &&
           ((has('meticulous') && has('gemini')) ||

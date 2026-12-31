@@ -1,6 +1,7 @@
-import type { Engine } from './engine.ts';
-import { WALL, type State } from './state.ts';
-import { touchesFrameSide } from './rules/dlc.ts';
+import type { Labels } from './types.ts';
+import { verify, type Engine } from './engine.ts';
+import { JOIN, WALL, type State } from './state.ts';
+import { touchesFrameSide, buildEtchedMask, materialSections } from './rules/dlc.ts';
 
 export const cutoff = Symbol('incomplete catalog');
 
@@ -340,5 +341,141 @@ function filterOverlaps(
     const cells: number[] = [];
     each(m, (c) => cells.push(c));
     emit(cells);
+  }
+}
+
+// Enumerate complete rows from each compass in turn. A row with several
+// clues belongs to its earliest clue, while an unmarked row is generated
+// only after the named rows are chosen.
+export function compassSections(e: Engine, s: State, end: number, budget: number,
+  _pref: Labels | undefined, accept: (l: Labels) => boolean) {
+  const g = e.grid, cs = e.puzzle.clues, k = cs.find(c => c.type === 'sectioned')?.count;
+  const clues = cs.filter(c => c.type === 'compass');
+  if (k !== 3 || g.cells > 64 || !clues.length) return;
+  const m = buildEtchedMask(g, e.puzzle.etched);
+  const bits = Array.from(g.active.keys(), i => 1n << BigInt(i));
+  const adj = g.adj.map((row, i) => row.filter((_, j) => s.edge[g.adjEdge[i][j]] !== WALL));
+  const tests = clues.flatMap(c => {
+    const x = c.cell % g.w, y = Math.floor(c.cell / g.w);
+    return (['left', 'right', 'up', 'down'] as const).filter(d => c[d] >= 0).map(d => ({
+      cell: c.cell, value: c[d],
+      side: g.active.map((_, i) => +(d === 'left' ? i % g.w < x : d === 'right' ?
+        i % g.w > x : d === 'up' ? Math.floor(i / g.w) < y : Math.floor(i / g.w) > y)),
+    }));
+  });
+  let nodes = 0, work = 0;
+  const rows: number[][] = [];
+  const masks: bigint[] = [];
+  const marks = [...new Set(clues.map(c => c.cell))];
+  const labels = new Int32Array(g.cells).fill(-1);
+  const seen = new Int32Array(g.cells), queue = seen.slice();
+  let stamp = 0;
+  function tick() {
+    if (nodes >= budget || Date.now() >= end) throw cutoff;
+    nodes++;
+  }
+  function valid(cells: number[]) {
+    if (materialSections(g, cells, m).length !== k) return false;
+    for (const a of cells) for (let j = 0; j < g.adj[a].length; j++) {
+      const v = s.edge[g.adjEdge[a][j]];
+      if (v && (v === JOIN) !== cells.includes(g.adj[a][j])) return false;
+    }
+    return true;
+  }
+  // A remaining connected pocket must supply at least two material
+  // contacts and enough cells on every outstanding compass side.
+  function possible() {
+    stamp++;
+    for (let x = 0; x < g.cells; x++) if (g.active[x] && labels[x] < 0 && seen[x] !== stamp) {
+      let q = 1, contacts = 0;
+      seen[x] = stamp;
+      queue[0] = x;
+      for (let h = 0; h < q; h++) {
+        const a = queue[h];
+        for (const b of adj[a]) if (labels[b] < 0) {
+          if (a < b && m[a] !== m[b]) contacts++;
+          if (seen[b] !== stamp) { seen[b] = stamp; queue[q++] = b; }
+        }
+      }
+      if (contacts < 2) return false;
+      for (const t of tests) {
+        let total = 0, present = false;
+        for (let h = 0; h < q; h++) {
+          if (queue[h] === t.cell) present = true;
+          total += t.side[queue[h]];
+        }
+        if (present && total < t.value) return false;
+      }
+    }
+    return true;
+  }
+  const columns = Array.from(g.active.keys(), () => [] as number[]);
+  function cover(h: number, used: bigint) {
+    tick();
+    let best: number[] | undefined;
+    for (const a of marks) if (labels[a] < 0) {
+      const list: number[] = [];
+      for (const i of columns[a]) {
+        if (!(work++ & 255)) tick();
+        if (!(masks[i] & used)) list.push(i);
+        if (best && list.length >= best.length) break;
+      }
+      if (!list.length) return;
+      if (!best || list.length < best.length) best = list;
+    }
+    function add(cells: number[], mask: bigint) {
+      for (const i of cells) labels[i] = h;
+      if (possible()) cover(h + 1, used | mask);
+      for (const i of cells) labels[i] = -1;
+    }
+    if (best) {
+      for (const i of best) add(rows[i], masks[i]);
+      return;
+    }
+    const available = g.active.map((v, i) => labels[i] < 0 ? v : 0);
+    const first = available.indexOf(1);
+    if (first < 0) {
+      if (verify(e, labels) && accept(labels.slice())) throw cutoff;
+      return;
+    }
+    connected([first], adj, available, cells => {
+      if (!(work++ & 255)) tick();
+      if (valid(cells)) add(cells, 0n);
+      return true;
+    });
+  }
+  try {
+    tick();
+    const available = g.active.slice();
+    for (const a of marks) {
+      connected([a], adj, available, cells => {
+        if (!(work++ & 255)) tick();
+        let exact = true;
+        for (const t of tests) if (cells.includes(t.cell)) {
+          let sum = 0;
+          for (const v of cells) sum += t.side[v];
+          if (sum > t.value) return false;
+          if (sum < t.value) exact = false;
+        }
+        if (exact && valid(cells)) {
+          for (const v of cells) labels[v] = 0;
+          if (possible()) {
+            if (rows.length >= 50000) throw cutoff;
+            let mask = 0n;
+            for (const v of cells) { columns[v].push(rows.length); mask |= bits[v]; }
+            masks.push(mask);
+            rows.push(cells.slice());
+          }
+          for (const v of cells) labels[v] = -1;
+        }
+        return true;
+      });
+      available[a] = 0;
+    }
+    cover(0, 0n);
+    return { nodes, exhausted: Date.now() < end };
+  } catch (err) {
+    if (err !== cutoff) throw err;
+    return { nodes, exhausted: false };
   }
 }

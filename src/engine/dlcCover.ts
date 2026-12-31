@@ -1,10 +1,12 @@
+import type { Labels } from './types.ts';
+import { proofSearch } from './proofSearch.ts';
 import { symbolCells } from './rules/solitude.ts';
 import { touchesFrameSide } from './rules/dlc.ts';
 import { vertexCells } from './grid.ts';
 import { connected, cutoff, sectionRows } from './sectionCover.ts';
-import { verify, type Engine } from './engine.ts';
+import { propagate, verify, type Engine } from './engine.ts';
 import { regionKey } from './shape.ts';
-import { WALL, type State } from './state.ts';
+import { JOIN, WALL, type State } from './state.ts';
 import { buildEtchedMask, meticulousFreeKey, meticulousTranslationKey, translationKey } from './rules/dlc.ts';
 import type { SolveResult } from './solver.ts';
 
@@ -799,4 +801,77 @@ function runCover(
   }
 }
 
-
+// Area clues may share their region. Cover a still-uncovered clue
+// with a complete connected row and only then charge one quota slot.
+// This entry point is deliberately separate from the logical catalog.
+export function namedQuotaProof(e: Engine, s: State, end: number, budget: number,
+  pref: Labels | undefined, accept: (l: Labels) => boolean) {
+  const cs = e.puzzle.clues, g = e.grid;
+  const q = cs.find(c => c.type === 'etchedPrecision')?.count ?? 0;
+  const nums = cs.filter(c => c.type === 'areaNumber');
+  if (!q || q < 1 || !nums.length || nums.some(c => c.value > 14) || g.cells > 200) return;
+  const dark = buildEtchedMask(g, e.puzzle.etched);
+  const slots = g.active.reduce((sum, v, i) => sum + v * dark[i], 0) / q;
+  if (!Number.isInteger(slots) || slots < 2) return;
+  const adj = g.adj.map((row, i) => row.filter((_, j) => s.edge[g.adjEdge[i][j]] !== WALL));
+  const compass = e.rules.find(r => r.kind === 'compass');
+  const labels = new Int32Array(g.cells).fill(-1), inside = new Int32Array(g.cells);
+  let nodes = 0, work = 0;
+  function tick() {
+    if (Date.now() >= end || nodes >= budget) throw cutoff;
+    nodes++;
+  }
+  function cover(k: number) {
+    tick();
+    if (k >= slots - 1) {
+      const l = labels.map((x, i) => g.active[i] && x < 0 ? k : x);
+      for (let j = 0; j < g.edges; j++) if (s.edge[j] &&
+          (s.edge[j] === JOIN) !== (l[g.edgeA[j]] === l[g.edgeB[j]])) return;
+      if (verify(e, l) && accept(l)) throw cutoff;
+      return;
+    }
+    const clue = nums.find(c => labels[c.cell] < 0);
+    if (!clue) {
+      const child = s.clone();
+      for (let j = 0; j < g.edges; j++) {
+        const a = labels[g.edgeA[j]], b = labels[g.edgeB[j]];
+        if ((a >= 0 || b >= 0) && !child.setEdge(j, a === b ? JOIN : WALL)) return;
+      }
+      if (!propagate(e, child)) return;
+      const r = proofSearch(e, child, 'growth', end, budget - nodes, pref, accept);
+      nodes += r.nodes;
+      if (!r.exhausted) throw cutoff;
+      return;
+    }
+    const available = g.active.map((v, i) => labels[i] < 0 ? v : 0);
+    connected([clue.cell], adj, available, cells => {
+      if (!(work++ & 63)) tick();
+      let count = 0;
+      for (const a of cells) {
+        const comp = s.comp(a);
+        if (comp.hi < clue.value || comp.lo > clue.value) return false;
+        count += dark[a];
+      }
+      if (count > q || cells.length + q - count > clue.value) return false;
+      if (cells.length < clue.value) return true;
+      for (const a of cells) inside[a] = 1;
+      const ok = !compass?.placementConflict?.(s, s.comp(clue.cell), cells, inside, 1) &&
+        cells.every(a => g.adj[a].every((b, i) => !s.edge[g.adjEdge[a][i]] ||
+          (s.edge[g.adjEdge[a][i]] === JOIN) === !!inside[b]));
+      for (const a of cells) inside[a] = 0;
+      if (ok) {
+        for (const a of cells) labels[a] = k;
+        cover(k + 1);
+        for (const a of cells) labels[a] = -1;
+      }
+      return false;
+    });
+  }
+  try {
+    cover(0);
+    return { nodes, exhausted: Date.now() < end };
+  } catch (err) {
+    if (err !== cutoff) throw err;
+    return { nodes, exhausted: false };
+  }
+}
