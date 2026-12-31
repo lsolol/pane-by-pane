@@ -23,6 +23,9 @@ export interface Deduction {
   linkFailure?: string;
   links?: number[][];
   /** Summary for rating when explanation details are omitted. */
+  inner?: number;
+  nestedDepth?: number;
+  cases?: number;
   tableMaxWidth?: number;
   tableSurvivors?: number;
   table?: { start: number; widths: number[]; samples?: number[][]; rejected?: number[]; blocked?: number; forced?: number[][]; failures?: number[]; survivors?: number };

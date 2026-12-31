@@ -70,13 +70,20 @@ export interface DifficultyTelemetry {
   look?: [area: number, components: number];
   width: number;
   cases: number;
+  caseBranches?: number;
+  maxInner?: number;
+  maxNestedDepth?: number;
+  timedOut?: boolean;
 }
 
 /** Only record new marks accepted on the root proof. */
 export function recordDifficulty(t: DifficultyTelemetry, d: Deduction): void {
+  if (d.inner !== undefined) t.maxInner = Math.max(t.maxInner ?? 0, d.inner);
+  if (d.nestedDepth !== undefined) t.maxNestedDepth = Math.max(t.maxNestedDepth ?? 0, d.nestedDepth);
+  if (d.cases !== undefined) t.caseBranches = Math.max(t.caseBranches ?? 0, d.cases);
   if (d.table) for (const width of d.table.widths) t.width = Math.max(t.width, width);
   t.width = Math.max(t.width, d.tableMaxWidth ?? 0);
-  t.cases = Math.max(t.cases, d.outline?.count ?? 0, d.areaCases?.length ?? 0,
+  t.cases = Math.max(t.cases, d.cases ?? 0, d.outline?.count ?? 0, d.areaCases?.length ?? 0,
     d.table?.survivors ?? 0, d.tableSurvivors ?? 0,
     d.technique === 'bifurcation' || d.technique === 'both-ways' ? 2 : 0);
 }

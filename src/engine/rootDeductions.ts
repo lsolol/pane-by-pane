@@ -90,7 +90,7 @@ export function regionCases(engine: Engine, state: State, deadline?: number, sco
     }
     const result: Deduction[] = [];
     if (common) for (let i = 0; i < g.edges; i++) if (common[i] && !state.edge[i]) {
-      result.push({ edge: i, value: common[i] as 1 | 2, tier: 6, technique, ...(areaCases.length ? { areaCases } : {}) });
+      result.push({ edge: i, value: common[i] as 1 | 2, tier: 6, technique, cases: choices.length, ...(areaCases.length ? { areaCases } : {}) });
     }
     return result;
   }

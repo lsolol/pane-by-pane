@@ -1,12 +1,12 @@
 import type { DifficultyTelemetry, Step } from './engine.ts';
 import type { State } from './state.ts';
 import type { Labels, Puzzle } from './types.ts';
-import { infer } from './difficultyModel.ts';
 
 type Features = Record<string, number>;
 interface Evidence {
   steps: Step[];
   solved: boolean;
+  broken?: boolean;
   labels?: Labels;
   telemetry?: DifficultyTelemetry;
 }
@@ -268,7 +268,7 @@ export function vector(r: Evidence, p: Puzzle, weights: Features): Features {
   f.short = Math.min(p.width, p.height);
   f.long = Math.max(p.width, p.height);
   const keys = techniques(r.steps);
-  // Bifurcation has its own fixed increment outside the trees.
+  // Preserve the historical diagnostic vector for offline comparisons.
   f.bif = keys.delete('bifurcation') ? 1 : 0;
   for (const k of keys) {
     f['skill.' + k] = 1;
@@ -287,12 +287,63 @@ export function vector(r: Evidence, p: Puzzle, weights: Features): Features {
   return f;
 }
 
-export function rate(r: Evidence, p: Puzzle, weights: Features): number {
-  if (r.telemetry) return infer(vector(r, p, weights));
-  // Legacy traces lack root snapshots, so estimate from skill presence alone.
-  const keys = techniques(r.steps);
-  const bif = keys.delete('bifurcation');
-  let peak = 0;
-  for (const k of keys) peak = Math.max(peak, weight(weights, k));
-  return 1 + Math.min(4.4, 1.8 * peak) + (bif ? 4.5 : 0);
+const STAR_THRESHOLDS = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5];
+
+export function starsFor(score: number): number {
+  let s = 1;
+  for (const t of STAR_THRESHOLDS) if (score >= t) s++;
+  return s;
+}
+
+function skillScore(k: string, t: DifficultyTelemetry | undefined, weights: Features, legacyTier: number) {
+  const width = t?.width ?? 0, cases = t?.caseBranches ?? t?.cases ?? 0;
+  switch (k) {
+    case 'lookahead': return 3.85;
+    case 'both-ways':
+    case 'bifurcation': {
+      if ((t?.maxNestedDepth ?? 0) >= 2) return 6.80;
+      if (k === 'both-ways') return 4.95;
+      const inner = t ? t.maxInner ?? 0 : legacyTier >= 6 ? 11 : legacyTier === 5 ? 4 : 0;
+      return inner > 10 ? 6.65 : inner > 3 ? 5.80 : 4.75;
+    }
+    case 'edge-links': return 5.95;
+    case 'region-cases':
+    case 'junction-cases':
+    case 'match-cases':
+      if (k !== 'match-cases' && cases <= 4) return 4.10;
+      return 4.85 + 0.40 * Math.min(1, cases / 16);
+    case 'strip-support':
+    case 'cover-table':
+    case 'owner-cases':
+    case 'boundary-table':
+    case 'compass-paths':
+    case 'rose-paths':
+      if (width >= 64) return 6.60;
+      if (width >= 17) return 5.75 + 0.45 * (width - 17) / 46;
+      return 4.85 + 0.40 * width / 16;
+    default: {
+      const w = weight(weights, k);
+      if (w < 0.35) return Math.min(1.45, 1 + 1.5 * w);
+      if (w < 0.75) return 1.60 + 2 * (w - 0.35);
+      return 2.55 + 0.80 * Math.min(1, (w - 0.75) / 0.60);
+    }
+  }
+}
+
+/** Score only skills demonstrated by accepted root marks. Repetition and
+ * geometry cannot raise the peak, and breadth never crosses a star cutoff. */
+export function rate(r: Evidence, _p: Puzzle, weights: Features): number {
+  if (!r.solved && !r.broken && !r.telemetry?.timedOut) return 7;
+  let legacyTier = 0;
+  if (!r.telemetry) for (const s of r.steps)
+    if (s.techniques.bifurcation > 0) legacyTier = Math.max(legacyTier, s.tier);
+  let peak = 1, high = 0;
+  for (const k of techniques(r.steps)) {
+    const score = skillScore(k, r.telemetry, weights, legacyTier);
+    peak = Math.max(peak, score);
+    if (score >= 3.5) high++;
+  }
+  const band = starsFor(peak);
+  const bonus = Math.min(0.25, 0.08 * Math.max(0, high - 1));
+  return Math.min(7, band + 0.45, peak + bonus);
 }

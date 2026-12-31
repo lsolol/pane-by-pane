@@ -117,6 +117,8 @@ function flow(s: State, rose: RoseClue): Deduction[] | null {
 }
 
 export function rosePathSupport(engine: Engine, state: State, rose: RoseClue, deadline: number): Deduction[] {
+  // Each pair of symbol types requires one simultaneous route per region.
+  const routes = rose.symbols.length / rose.symbolCount;
   const s = state.clone(),
     g = s.grid;
   function settle(z: State, trial: boolean) {
@@ -153,6 +155,6 @@ export function rosePathSupport(engine: Engine, state: State, rose: RoseClue, de
   const out: Deduction[] = [];
   for (let edge = 0; edge < g.edges; edge++)
     if (!state.edge[edge] && s.edge[edge])
-      out.push({ edge, value: s.edge[edge] as 1 | 2, technique: 'rose-paths', tier: 6 });
+      out.push({ edge, value: s.edge[edge] as 1 | 2, technique: 'rose-paths', tier: 6, tableMaxWidth: routes });
   return out.concat(componentSweep(s, engine.puzzle.clues, deadline, true));
 }

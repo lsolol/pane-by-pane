@@ -4,7 +4,8 @@ import { boundaryCases } from './boundaryCases.ts';
 import { outlineLinks } from './outlineLinks.ts';
 import { outlineSupport } from './outlineSupport.ts';
 import { nestedCases } from './nestedCases.ts';
-import { patch, rate } from './difficultyFeatures.ts';
+export { starsFor } from './difficultyFeatures.ts';
+import { patch, rate, starsFor } from './difficultyFeatures.ts';
 import { recordDifficulty, type DifficultyTelemetry } from './engine.ts';
 import { regionCases } from './rootDeductions.ts';
 import { DLC_RULE_KINDS } from './types.ts';
@@ -132,37 +133,37 @@ export const SKILL_WEIGHT: Record<string, number> = {
   'area-budget': 1.25,
   'rose-narrow-exit': 1.35,
   // Lunar Lights DLC skills
-  'anchor-distance': 0.55,
-  'balance-reach': 0.55,
+  'anchor-distance': 0.45,
+  'balance-reach': 0.88,
   'mat-boxy-fill': 0.18,
   'mat-nonboxy-exit': 0.55,
-  'poly-affinity-place': 0.55,
-  'replicas-place': 0.55,
-  'replicas-shift': 0.55,
-  'sectioned-full': 0.55,
-  'sectioned-reach': 0.55,
+  'poly-affinity-place': 1.00,
+  'replicas-place': 1.00,
+  'replicas-shift': 1.12,
+  'sectioned-full': 0.25,
+  'sectioned-reach': 0.88,
   'replicas-fuse': 0.35,
-  'sectioned-singles': 0.3,
+  'sectioned-singles': 0.28,
   'sectioned-budget': 0.75,
   'quota-island': 0.85,
   'sectioned-cycle': 0.82,
-  'sectioned-sealed-full': 0.55,
-  'submatch-diff': 0.55,
-  'submatch-full': 0.55,
-  'submatch-place': 0.55,
-  'meticulous-duplicate': 0.55,
+  'sectioned-sealed-full': 0.26,
+  'submatch-diff': 0.42,
+  'submatch-full': 0.28,
+  'submatch-place': 1.00,
+  'meticulous-duplicate': 0.50,
   'replicas-diff': 0.18,
   'replicas-match': 0.45,
-  'calipers-bounds': 0.55,
-  'anchor-reach': 0.60,
+  'calipers-bounds': 0.45,
+  'anchor-reach': 0.92,
   'balloon-edge': 0.22,
   'balance-count': 0.48,
   'sectioned-single': 0.15,
   'affinity-full': 0.20,
-  'affinity-reach': 0.58,
+  'affinity-reach': 0.88,
   'poly-affinity-full': 0.28,
   'etched-quota-full': 0.20,
-  'etched-quota-reach': 0.58,
+  'etched-quota-reach': 0.88,
   'crossbridge-split': 0.16,
   lookahead: 1.50,
   // Tiers 4-6: Hypothetical chains
@@ -185,8 +186,10 @@ export interface LogicalOptions {
   allowBifurcation?: boolean;
   /** max hypotheticals before giving up (default 40) */
   maxBifurcations?: number;
-  /** Compatibility hint only. Partial proofs have no safe lower bound for the learned rating. */
+  /** Compatibility hint only. Always finish the proof for replay parity. */
   maxStars?: number;
+  /** Keep the ordinary proof order even with a short generation deadline. */
+  consistentProof?: boolean;
   /** optional wall-clock deadline (Date.now() ms) */
   deadlineMs?: number;
   /** Probe for a second solution only after ordinary deduction stalls. */
@@ -232,6 +235,11 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
     return finish(null);
   }
 
+  const expired = () => {
+    if (deadlineMs === undefined || Date.now() < deadlineMs) return false;
+    telemetry.timedOut = true;
+    return true;
+  };
   const started = Date.now();
   // Local to this monotone root. Every subsequent position entails every
   // earlier implication. Never share conditional state objects across rounds.
@@ -244,9 +252,10 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
   // Keep the original table order and budget on these boards.
   const inequalitySweep = engine.rules.some(r => r.kind === 'inequality') &&
     engine.puzzle.clues.every(c => c.type === 'inequality' || c.type === 'areaNumber');
-  // Reserve a local slice only on short calls. With a longer budget a
-  // finished table can settle the whole board, even after a local stall.
-  const localFirst = !dlc && !inequalitySweep && deadlineMs !== undefined && deadlineMs - started <= 1000;
+  // A timed frontier can bypass a one-step contradiction and substitute a
+  // solver-only table. Restrict that shortcut to short non-rating calls.
+  const sprint = !opts.consistentProof && deadlineMs !== undefined && deadlineMs - started <= 1000;
+  const localFirst = !dlc && !inequalitySweep && sprint;
   const namedSweep = localFirst && (compassPair(engine, state) || preferOwnerCases(engine) ||
     engine.rules.some(r => r.kind === 'rose') &&
       engine.rules.some(r => r.kind === 'watchtower' || r.kind === 'areaNumber' || r.kind === 'difference' || r.kind === 'bricky'));
@@ -259,7 +268,7 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
   let lastTableUnknowns = 0;
   let retried = false;
   for (;;) {
-    if (deadlineMs !== undefined && Date.now() >= deadlineMs) return finish(state);
+    if (expired()) return finish(state);
     if (!initial && !propagate(engine, state, { stepwise: true, steps, telemetry })) {
       result.broken = true;
       return finish(state);
@@ -275,18 +284,17 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
       result.labels = labels;
       return finish(state);
     }
-    if (deadlineMs !== undefined && Date.now() >= deadlineMs) return finish(state);
+    if (expired()) return finish(state);
     // One look ahead: every edge whose other value breaks a rule at once.
     // Each is sound on its own, and adding facts only makes the others more
     // certain, so they are applied together as one round.
     telemetry.direct ??= patch(state);
-    const cache = roundCache(engine, state, allowBif && result.bifurcations < maxBif && deadlineMs !== undefined, localFirst);
-    if (cache && deadlineMs !== undefined && allowBif) cache.implications = implications;
-    const earlyTable = !triedStrip && allowBif && result.bifurcations<maxBif && preferTable(engine,state);
+    const cache = roundCache(engine, state, allowBif && result.bifurcations < maxBif && sprint, localFirst);
+    if (cache && sprint && allowBif) cache.implications = implications;
     // A full two-sided propagation also tests immediate contradictions.
     // Avoid rescanning the entire frontier at tier 3 on slow rounds.
-    const skipScan = cache && deadlineMs !== undefined && result.bifurcations && Date.now() - started >= 40;
-    if (!earlyTable && allowLook && !skipScan) {
+    const skipScan = cache && sprint && result.bifurcations && Date.now() - started >= 40;
+    if (allowLook && !skipScan) {
       const looks = lookahead(engine, state, deadlineMs, cache);
       if (cache?.order && cache.complete) {
         cache.order = undefined;
@@ -306,35 +314,34 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
         continue;
       }
     }
-    if (!allowBif || result.bifurcations >= maxBif) return finish(state);
-    if (deadlineMs !== undefined && Date.now() >= deadlineMs) return finish(state);
-    if (!earlyTable && allowLook && !skipScan) telemetry.look ??= patch(state);
+    if (expired() || !allowBif || result.bifurcations >= maxBif) return finish(state);
+    if (allowLook && !skipScan) telemetry.look ??= patch(state);
     const tryStrip: boolean = !triedStrip;
     // Timed DLC tables are solver-only. Apply a unanimous projection as
     // one comparison, without exposing a row as a walkthrough hint.
     let table: Deduction[] = [];
     // A bounded region inventory is often cheaper than comparing contacts.
-    if (dlc && cache && deadlineMs !== undefined && !linkAttempts && state.unknownCount >= 44 &&
+    if (dlc && cache && sprint && deadlineMs !== undefined && !linkAttempts && state.unknownCount >= 44 &&
         engine.rules.some(r => r.kind === 'submatch' || r.kind === 'boxy')) {
       linkAttempts++;
       linksAt = state.unknownCount;
       table = outlineLinks(engine, state, Math.min(deadlineMs, Date.now() + 145));
     }
-    if (!table.length && dlc && cache && deadlineMs !== undefined && state.unknownCount >= 8 && state.unknownCount <= 200 &&
-        state.unknownCount < boundaryAt && !earlyTable && shapeClues * state.unknownCount <= 1200 && (!preferCatalog || state.unknownCount <= 48)) {
+    if (!table.length && dlc && cache && sprint && deadlineMs !== undefined && state.unknownCount >= 8 && state.unknownCount <= 200 &&
+        state.unknownCount < boundaryAt && shapeClues * state.unknownCount <= 1200 && (!preferCatalog || state.unknownCount <= 48)) {
       boundaryAt = state.unknownCount;
       const remaining = deadlineMs - Date.now();
       const slice = state.unknownCount < 65 ? 615 : 385;
       table = boundaryTable(engine, state, Date.now() + Math.min(remaining - 15, slice), implications);
       if (!table.length) boundaryAt *= 0.56;
     }
-    if (!table.length && dlc && cache && deadlineMs !== undefined && state.unknownCount >= 32 && linkAttempts < 3 &&
+    if (!table.length && dlc && cache && sprint && deadlineMs !== undefined && state.unknownCount >= 32 && linkAttempts < 3 &&
         state.unknownCount <= linksAt * 0.78) {
       linkAttempts++;
       linksAt = state.unknownCount;
       table = outlineLinks(engine, state, Math.min(deadlineMs, Date.now() + 205));
     }
-    const outlines = table.length ? table : dlc && cache && deadlineMs !== undefined && tryStrip
+    const outlines = table.length ? table : dlc && cache && sprint && deadlineMs !== undefined && tryStrip
       ? outlineSupport(engine, state, Math.min(deadlineMs ?? Infinity, Date.now() + 24), implications) : [];
     const tableEnd = localFirst && deadlineMs !== undefined
       ? Math.min(deadlineMs, Date.now() + (namedSweep ? 550 : 195)) : deadlineMs;
@@ -344,11 +351,10 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
       truncatedTable = !strip.length && tableEnd !== undefined && deadlineMs !== undefined && tableEnd < deadlineMs;
       lastTableUnknowns = state.unknownCount;
     }
-    if (earlyTable && !strip.length) continue;
     let found = !strip.length || (strip[0].technique !== 'boundary-table' && preferLocal(engine, state, strip))
       ? bifurcate(engine, state, deadlineMs, cache) : null;
     if (!found && strip.length) found = { deductions: strip };
-    // Keep the retry across the early-table continue, then spend it once on a local stall.
+    // Spend the retry once on a local stall.
     if (!found && truncatedTable && deadlineMs !== undefined && Date.now() < deadlineMs) {
       truncatedTable = false;
       lastTableUnknowns = state.unknownCount;
@@ -393,6 +399,7 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
       if (deductions.length) found = { deductions };
     }
     if (!found) {
+      if (expired()) return finish(state);
       if (opts.knownSolution) {
         const alt = probeAltSolution(engine, state, opts.knownSolution, 40, deadlineMs);
         if (alt) result.altSolution = alt;
@@ -539,17 +546,6 @@ function largeRose(engine: Engine) {
     clue.type === 'rose' && clue.symbolCount > 1 && clue.symbolCount <= 15 ? clue : undefined;
 }
 
-function preferTable(engine: Engine, state: State): boolean {
-  const has = (kind:string)=>engine.rules.some(r=>r.kind===kind);
-  if(state.unknownCount < 40 || has('match')) return false;
-  if (compassPair(engine, state) || largeRose(engine) || majoritySizes(engine) || preferOwnerCases(engine)) return true;
-  if (has('mismatch') && has('difference') && engine.puzzle.clues.some(c =>
-    c.type === 'range' && (c.max ?? Infinity) <= 7)) return true;
-  return (has('boxy') && has('solitude')) || (has('watchtower') && has('twoRegion')) ||
-    (has('compass') && !has('gemini') && engine.puzzle.clues.some(c=>c.type==='rose' && c.symbolCount===1 ||
-      c.type==='solitude' && engine.puzzle.clues.filter(u=>u.type==='compass').length<=8));
-}
-
 // In a small endgame prefer a local proof over revealing every remaining
 // edge by a full sweep or a cover of a mostly settled board.
 function preferLocal(engine: Engine, state: State, marks: Deduction[]): boolean {
@@ -666,12 +662,16 @@ export function allDeductions(engine: Engine, state: State, capture?: (work: Sta
     return fresh.filter(d => !d.outline || d.value === JOIN || !defer.has(d.edge));
   }
   if (fresh.length) return fresh;
-  const cache = roundCache(engine, work);
-  const earlyTable = preferTable(engine,work);
-  if(!earlyTable) {
-    const looks = lookahead(engine, work, deadline, cache);
-    if (looks.length) return looks;
+  // A walkthrough presents one proved table in several steps. Once the
+  // initial lookahead scan failed, reuse its pending marks on broad boards
+  // instead of scanning every hypothetical again for each displayed mark.
+  if (memo?.computed && work.unknownCount >= 40) {
+    const remaining = memo.marks.filter(d => !work.edge[d.edge]);
+    if (remaining.length) return remaining;
   }
+  const cache = roundCache(engine, work);
+  const looks = lookahead(engine, work, deadline, cache);
+  if (looks.length) return looks;
   const pending = memo?.computed ? memo.marks.filter(d => !work.edge[d.edge]) : tableDeductions(engine, work, deadline, 900, true);
   if (memo && !memo.computed) {
     memo.lastTableUnknowns = work.unknownCount;
@@ -684,10 +684,6 @@ export function allDeductions(engine: Engine, state: State, capture?: (work: Sta
       if (local?.deductions.length) return local.deductions;
     }
     return pending;
-  }
-  if(earlyTable) {
-    const looks = lookahead(engine, work, deadline, cache);
-    if (looks.length) return looks;
   }
   const b = bifurcate(engine, work, deadline, cache);
   if (!b && memo && (!memo.retried || compassPlacements(engine)) && retryTable(work, memo.lastTableUnknowns ?? 0)) {
@@ -1007,7 +1003,7 @@ function bifurcate(
       if (cached === null || (!cached && !next.setEdge(e, v)) ||
           !forward(next, 2 * e + v - 1) || !propagate(engine, next, { settledRef }) ||
           (cache?.order && next.isComplete() && !verify(engine, next.labels()))) {
-        forced.set(e, { edge: e, value: v === JOIN ? WALL : JOIN, tier: hypotheticalTier(settledRef.count), technique: 'bifurcation' });
+        forced.set(e, { edge: e, value: v === JOIN ? WALL : JOIN, tier: hypotheticalTier(settledRef.count), inner: settledRef.count, technique: 'bifurcation' });
         break;
       }
       if (rows) {
@@ -1110,16 +1106,8 @@ function probeAltSolution(
 
 /** Reuse the accepted proof and its root snapshots without replaying the solve. */
 export function difficultyScore(
-  r: Pick<LogicalResult, 'steps' | 'maxTier' | 'solved' | 'labels' | 'telemetry'>,
+  r: Pick<LogicalResult, 'steps' | 'maxTier' | 'solved' | 'labels' | 'telemetry'> & { broken?: boolean },
   engine: Engine,
 ): number {
   return rate(r, engine.puzzle, SKILL_WEIGHT);
-}
-
-const STAR_THRESHOLDS = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5];
-
-export function starsFor(score: number): number {
-  let s = 1;
-  for (const t of STAR_THRESHOLDS) if (score >= t) s++;
-  return s;
 }

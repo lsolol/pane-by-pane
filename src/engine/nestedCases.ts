@@ -50,7 +50,7 @@ export function nestedCases(engine: Engine, root: State, end: number, budget = 8
     if (!a || !b) {
       if (!a && !b) return null;
       if (proof) {
-        proof.push({ edge: pivot, value: a ? JOIN : WALL, tier: 6, technique: 'bifurcation' });
+        proof.push({ edge: pivot, value: a ? JOIN : WALL, tier: 6, nestedDepth: depth - left + 1, technique: 'bifurcation' });
         proof.push(...(a ? yes! : no!));
       }
       return a ?? b;
@@ -59,7 +59,7 @@ export function nestedCases(engine: Engine, root: State, end: number, budget = 8
     for (let i = 0; i < common.length; i++) {
       if (!common[i] && a[i] && a[i] === b[i]) {
         common[i] = a[i];
-        proof?.push({ edge: i, value: a[i] as 1 | 2, pivot, tier: 6, technique: 'both-ways' });
+        proof?.push({ edge: i, value: a[i] as 1 | 2, pivot, tier: 6, nestedDepth: depth - left + 1, technique: 'both-ways' });
       }
     }
     return common;

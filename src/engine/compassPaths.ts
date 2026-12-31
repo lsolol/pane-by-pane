@@ -193,6 +193,7 @@ export function compassPaths(engine: Engine, state: State, deadline: number): De
   const base = m.slice(),
     nexts = adj.map((ns) => ns.filter((b) => base[b] !== -1));
   const dist = new Int32Array(n);
+  let width = 1, survivors = 0;
   let rows = [[start]],
     common: Uint8Array | undefined,
     work = 0;
@@ -239,16 +240,18 @@ export function compassPaths(engine: Engine, state: State, deadline: number): De
           }
         }
         if (!valid || !propagate(engine, trial) || (trial.isComplete() && !verify(engine, trial.labels()))) continue;
+        survivors++;
         if (!common) common = trial.edge.slice();
         else for (let e = 0; e < g.edges; e++) if (common[e] !== trial.edge[e]) common[e] = 0;
       }
     }
+    width = Math.max(width, next.length, survivors);
     rows = next;
   }
   const out: Deduction[] = [];
   if (common && Date.now() < deadline)
     for (let edge = 0; edge < g.edges; edge++)
       if (!state.edge[edge] && common[edge])
-        out.push({ edge, value: common[edge] as 1 | 2, technique: 'compass-paths', tier: 6 });
+        out.push({ edge, value: common[edge] as 1 | 2, technique: 'compass-paths', tier: 6, tableMaxWidth: width, cases: survivors });
   return out;
 }

@@ -69,7 +69,7 @@ export function boundaryCases(engine: Engine, state: State, end: number, links?:
     }
     const out: Deduction[] = [];
     if (common) for (let e = 0; e < g.edges; e++) {
-      if (common[e] && !state.edge[e]) out.push({ edge: e, value: common[e] as 1 | 2, tier: 6, technique: 'junction-cases' });
+      if (common[e] && !state.edge[e]) out.push({ edge: e, value: common[e] as 1 | 2, tier: 6, technique: 'junction-cases', cases: count });
     }
     if (out.length) return out;
   }

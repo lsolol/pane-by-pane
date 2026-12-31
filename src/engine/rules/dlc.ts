@@ -3296,7 +3296,7 @@ export class MeticulousRule extends DlcReachRule implements Rule {
     }
     if (!common) return false;
     for (let edge = 0; edge < g.edges; edge++) if (common[edge] && !state.edge[edge])
-      out.push({ edge, value: common[edge] as 1 | 2, technique: 'region-cases', tier: 6 });
+      out.push({ edge, value: common[edge] as 1 | 2, technique: 'region-cases', tier: 6, cases: pairs.length });
     return true;
   }
 

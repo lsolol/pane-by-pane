@@ -107,21 +107,29 @@ export function buildDlcRandomOptions(
     : size === 'medium' ? (target <= 4 ? 7 : target === 5 ? 9 : 11) : target <= 3 ? 4 : 6;
   const dims = size === 'auto' ? autoDimensions(target, rules, rand) : { width: initial, height: initial };
   if (size === 'auto' && target >= 4 && !rules.includes('polyomino')) {
-    const start = [0, 4, 4, 5, 6, 8, 10, 15][target];
+    const start = [0, 4, 4, 5, 6, 7, 8, 10][target];
     const limited = rules.includes('submatch') || rules.includes('etchedPrecision');
     dims.width = dims.height = limited ? Math.min(11, start)
       : rules.includes('rose') && target >= 6 ? start + 2 : start;
   }
+  // Exact areas let the player join indivisible pockets without a placement search.
+  const pockets = size === 'auto' && hi <= 2 && !rules.includes('replicas');
+  if (pockets) {
+    if (rules.includes('polyomino')) rules.splice(1, 0, 'range');
+    else rules.splice(0, rules.findIndex(k => DLC_GENERATOR_RULES.includes(k)), 'range');
+    dims.width = dims.height = 4;
+  }
   const sparse = target >= 5 && rules.includes('areaNumber') && !rules.includes('bricky');
   const preciseRange = target >= 6 && rules.includes('range') && !rules.includes('rose') && !rules.includes('etchedPrecision');
   return {
+    ...(pockets ? { minSize: 4, maxSize: 4 } : {}),
     ...(sparse ? { numbersPerRegion: 1, minSize: 2, maxSize: 4 } : {}),
     ...(preciseRange ? { minSize: 3, maxSize: 3 } : {}),
     ...dims, autoDimensions: !exact, rules, stars: [lo, hi],
     ...(size === 'auto' || exact ? {} : { dimensionBounds: band }),
     ...(lo < hi ? { preferStar: target } : {}),
-    ...(target < 5 && (rules.includes('polyomino') || rules.includes('polyominoAffinity')) ? { maxSize: 6 } : {}),
-    walls: large || medium || target >= 3, mask: 'rect',
+    ...(!pockets && target < 5 && (rules.includes('polyomino') || rules.includes('polyominoAffinity')) ? { maxSize: 6 } : {}),
+    walls: pockets || large || medium || target >= 3, mask: 'rect',
     attempts: 120, maxMs: target === 7 ? 5_500 : target === 6 ? 5_000 : 4_000,
   };
 }
@@ -131,6 +139,32 @@ export function retryDlc(first: GenerateOptions, rand: () => number = Math.rando
   const target = first.preferStar ?? first.stars?.[0] ?? 1;
   const features = first.rules.filter(k => DLC_GENERATOR_RULES.includes(k));
   const outline = first.rules.includes('polyomino');
+  const auto = first.autoDimensions && !first.dimensionBounds;
+  if (auto && (first.stars?.[1] ?? 7) <= 2) {
+    if (features.includes('replicas')) return { ...first, rules: ['watchtower', ...features], walls: true };
+    return { ...first, rules: [outline ? 'watchtower' : 'fenceShape', 'range', ...features],
+      minSize: 2, maxSize: 2, walls: true };
+  }
+  if (auto && target >= 6 && features.includes('replicas')) {
+    const { minSize, maxSize, numbersPerRegion, ...options } = first;
+    return { ...options, width: 10, height: 10, walls: true, rules: ['loopy', 'range', ...features],
+      maxMs: target === 7 ? 10_000 : 6_000 };
+  }
+  if (auto && target === 5) {
+    const side = outline ? 7 : 9;
+    return { ...first, width: side, height: side, walls: true, maxMs: 6000,
+      rules: [outline ? 'range' : 'polyomino', ...features],
+      minSize: outline ? 3 : undefined, maxSize: outline ? 3 : undefined };
+  }
+  // For narrow skill targets, retry with a different source of ambiguity.
+  // Small number regions support short contradictions, loops allow deep ones.
+  if (auto && target >= 6 && !first.rules.includes('areaNumber')) {
+    const loop = target === 7 && (outline || features.includes('etchedRange'));
+    const side = target === 7 ? 10 : 8;
+    return { ...first, width: side, height: side, walls: true,
+      rules: loop ? ['loopy', 'range', ...features] : ['areaNumber', ...features],
+      minSize: 2, maxSize: loop ? 6 : 4, maxMs: target === 7 ? 10000 : 6000 };
+  }
   const base: RuleKind = outline ? (target >= 5 && features.includes('sectioned') ? 'rose' : 'areaNumber')
     : target >= 5 ? 'polyomino'
     : first.rules.includes('areaNumber') ? 'compass' : 'areaNumber';
@@ -266,6 +300,10 @@ function hardOptions(lo: number, hi: number, target: number, size: RandomSize, b
   let width = randInt(rand, min, max);
   let height = randInt(rand, Math.max(min, width - 2), Math.min(max, width + 2));
   if (!band) ({ width, height } = autoDimensions(target, rules, rand));
+  if (!band && retry && target >= 6 && (rules.includes('rose') || rules.includes('fenceShape'))) {
+    rules.splice(0, rules.length, 'fenceShape', 'range', 'loopy');
+    width = height = target === 7 ? 12 : 9;
+  }
   if (Math.min(width, height) < 5 && rules.includes('loopy')) rules.splice(0, rules.length, 'fenceShape', 'range');
   return {
     width, height, autoDimensions: !exact,
@@ -273,7 +311,7 @@ function hardOptions(lo: number, hi: number, target: number, size: RandomSize, b
     ...(lo < hi ? { preferStar: target } : {}),
     rules, stars: [lo, hi],
     // A wider choice of rectangle factors leaves more placements to compare.
-    ...(rules.includes('boxy') ? { minSize: 2, maxSize: Math.max(6, Math.min(8, Math.max(width, height) + 1)) } : {}),
+    ...(rules.includes('boxy') && !rules.includes('polyomino') ? { minSize: 2, maxSize: Math.max(6, Math.min(8, Math.max(width, height) + 1)) } : {}),
     mask: rules.includes('match') ? 'symmetric' : 'rect',
     walls: !band || (large && !rules.includes('loopy')) || size === 'medium',
     roseSymbols: rules.includes('rose') ? 3 : 2,
@@ -298,6 +336,11 @@ export function buildTrueRandomOptions(
   const exact = Number.isInteger(side) && side >= 4 && side <= 20;
   const band = exact ? [side, side] as const
     : size === 'medium' || size === 'small' || size === 'large' ? bands[size] : undefined;
+  if (!band && hi === 1) {
+    const rules: RuleKind[] = rand() < 0.5 ? ['range'] : [rand() < 0.5 ? 'watchtower' : 'fenceShape', 'range'];
+    return { width: 4, height: 4, autoDimensions: true, rules, stars: [lo, hi],
+      minSize: 4, maxSize: 4, walls: true, mask: 'rect', attempts: 120, maxMs: 4000 };
+  }
   if (lo >= 6 || target >= 6 || (!band && lo === 5)) return hardOptions(lo, hi, target, size, band, exact, rand, lastRetry, cycle);
   if (band && band[0] >= 10) {
     const hiSide = exact ? band[1] : Math.min(band[1], 16);
@@ -425,6 +468,7 @@ export function buildTrueRandomOptions(
     ...(band && !exact ? { dimensionBounds: band } : {}),
     ...(lo < hi ? { preferStar: target } : {}),
     seed: undefined,
+    ...(rules.includes('polyomino') ? { maxSize: 6 } : {}),
     mask,
     walls,
     roseSymbols,

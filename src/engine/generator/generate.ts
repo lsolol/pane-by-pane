@@ -219,6 +219,7 @@ type AutoOptions = Omit<GenerateOptions, 'width' | 'height'> & { width?: never; 
 /** Pick dimensions after choosing a family. Placement rules often settle
  * whole regions at once, so give them a little more room. */
 export function autoDimensions(target: number, rules: readonly RuleKind[], rand: () => number) {
+  if (target === 7 && rules.includes('fenceShape') && rules.includes('range')) return { width: 13, height: 13 };
   if (target === 4 && rules.includes('polyomino') && rules.includes('sectioned')) return { width: 8, height: 8 };
   if (target === 3 && rules.includes('replicas')) return { width: 5, height: 5 };
   const rigid = rules.some(k => k === 'match' || k === 'boxy' || k === 'loopy');
@@ -1024,8 +1025,9 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
         });
         // Special partitions (e.g. Shape Bank) can bypass sizeBand. Reject
         // the deal intact rather than removing a required Solitude symbol.
-        if (polyLimit && candidates.some(u => u.clues.some(c =>
-          (c.type === 'polyomino' || c.type === 'polyominoAffinity') && shapeSize(c.shape) > polyLimit))) return [];
+        const outlineCap = polyLimit ?? (opt.maxSize === 6 ? 6 : undefined);
+        if (outlineCap && candidates.some(u => u.clues.some(c =>
+          (c.type === 'polyomino' || c.type === 'polyominoAffinity') && shapeSize(c.shape) > outlineCap))) return [];
         if (starLo >= 5 && polyLimit && !explicitSize && opt.rules.includes('range')) {
           for (const u of candidates) {
             const c = u.clues[0];
@@ -1375,7 +1377,7 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
         stats.walls = puzzle.walls?.length ?? 0;
       }
     }
-    if (analysis?.stars === 6 && starLo === 7 && analysis.difficulty >= 6.35 && opt.autoDimensions &&
+    if (analysis?.stars === 6 && starLo === 7 && analysis.difficulty >= 5.80 && opt.autoDimensions &&
         !opt.partition && requireLogical && (endMs === undefined || endMs - Date.now() >= 200)) {
       const moved = moveMark(puzzle, g, solution, walls, opt, rng, endMs, stats, witnessStore);
       if (moved) {
@@ -1399,7 +1401,7 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
       const stableReplay = (ms: number) => {
         const probeEnd = Math.min(endMs ?? Infinity, Date.now() + ms);
         if (Date.now() >= probeEnd) return false;
-        const replay = solveLogically(puzzle, { deadlineMs: probeEnd });
+        const replay = solveLogically(puzzle, { deadlineMs: probeEnd, consistentProof: true });
         return replay.solved && replay.stars === rated.stars && replay.labels &&
           sameLabels(replay.labels, solution) && Date.now() < probeEnd &&
           (!largeBand || replay.difficulty === rated.difficulty);
@@ -1512,7 +1514,7 @@ function openBorders(p: Puzzle, solution: Labels, opt: GenerateOptions, rng: Rng
   const nudge = (lo === 7 || (lo === 6 && !opt.dimensionBounds && opt.rules.includes('match'))) && opt.autoDimensions;
   // Near the target explore sibling deletions as well as a single greedy chain.
   const outlines = nudge && opt.rules.includes('polyomino');
-  const close = nudge && (!outlines || !opt.dimensionBounds) && difficulty >= 6.35;
+  const close = nudge && (!outlines || !opt.dimensionBounds) && difficulty >= 5.80;
   const stop = Math.min(end ?? Infinity, Date.now() + (outlines ? 2900 : nudge ? 2750 : lo === 7 ? 3900 : 1100));
   const seen = new Set<string>();
   let best: { puzzle: Puzzle; analysis: LogicalResult } | undefined;
@@ -1655,7 +1657,7 @@ function canonicalAnalysis(p: Puzzle, solution: Labels, opt: GenerateOptions, en
   const expired = () => end !== undefined && Date.now() >= end;
   if (expired()) return fail('audit-timeout');
   const engine = createEngine(p);
-  if (opt.minSize === undefined && opt.maxSize === undefined && (opt.stars?.[1] ?? 7) >= 5 &&
+  if ((opt.maxSize === 6 || (opt.minSize === undefined && opt.maxSize === undefined && (opt.stars?.[1] ?? 7) >= 5)) &&
       p.clues.some(c => (c.type === 'polyomino' || c.type === 'polyominoAffinity') && shapeSize(c.shape) > 6)) {
     return fail('oversized-outline');
   }
@@ -1675,7 +1677,7 @@ function canonicalAnalysis(p: Puzzle, solution: Labels, opt: GenerateOptions, en
   if (expired() || exact.aborted) return fail('exact-timeout');
   if (exact.solutions.length !== 1 || !sameLabels(exact.solutions[0], solution) ||
       !verify(engine, exact.solutions[0])) return fail('exact-mismatch');
-  const a = solveLogically(p, { deadlineMs: end });
+  const a = solveLogically(p, { deadlineMs: end, consistentProof: true });
   if (expired()) return fail('logical-timeout');
   if (!a.solved) return opt.requireLogical === false ? a : fail('logical-stall');
   if (!a.labels || !sameLabels(a.labels, solution) || !verify(engine, a.labels)) return fail('logical-mismatch');
@@ -1833,9 +1835,7 @@ function generateLarge(g: Grid, rng: Rng, seed: number, opt: GenerateOptions, en
       let selected: GeneratedPuzzle | null = null;
       if (!challenge && lo >= 6 && deadlineMs - Date.now() > 2500) {
         const hard = inner([lo, hi], rose ? 2000 : 500, false);
-        // A larger board increases the base score. A short lookahead
-        // may suffice for six stars; reserve deep contradictions for seven.
-        if (hard && (lo === 7 ? !hard.missed : hard.analysis.maxTier <= 3 && hard.analysis.techniques.lookahead)) {
+        if (hard && !hard.missed) {
           selected = hard;
           challenge = true;
         }
