@@ -62,3 +62,46 @@ test('DLC wide ranges shuffle preferred stars independently and retries leave bo
     assert.deepEqual(stars, new Set([1, 2, 3, 4, 5, 6, 7]));
   }
 });
+
+function autoCycle(target: number) {
+  const cycle = new RandomRuleCycle();
+  return DLC_RULE_KINDS.map(() => buildDlcRandomOptions([target, target], () => 0.43, 'auto', false, cycle));
+}
+
+test('one-star pocket retries preserve four-cell regions', () => {
+  for (const first of autoCycle(1)) {
+    if (first.rules.includes('replicas')) continue;
+    const retry = retryDlc(first);
+    assert.deepEqual([retry.minSize, retry.maxSize], [4, 4]);
+  }
+});
+
+test('easy Auto races bound time spent on structural floors, including retries', () => {
+  for (const target of [1, 2]) for (const first of autoCycle(target)) {
+    const retry = retryDlc(first);
+    assert.ok(first.maxMs! + retry.maxMs! <= (target === 1 ? 1200 : 2600));
+  }
+});
+
+test('five-star glass shape retries use compact numbered regions', () => {
+  const options = autoCycle(5);
+  for (const kind of ['etchedBoxy', 'pristineBoxy', 'polyominoAffinity'] as const) {
+    const first = options.find(o => o.rules.includes(kind))!;
+    if (kind !== 'polyominoAffinity') assert.ok(first.width >= 9);
+    const retry = retryDlc(first);
+    assert.ok(retry.width < first.width && retry.height < first.height);
+    assert.deepEqual(retry.rules, ['areaNumber', kind]);
+    assert.equal(retry.numbersPerRegion, 1);
+  }
+});
+
+test('six-star glass quotas leave room for a smaller retry', () => {
+  const options = autoCycle(6);
+  for (const kind of ['etchedPrecision', 'sectioned'] as const) {
+    const first = options.find(o => o.rules.includes(kind))!;
+    assert.ok(first.width <= (kind === 'sectioned' ? 10 : 7));
+    const retry = retryDlc(first);
+    assert.ok(retry.width <= first.width && retry.height <= first.height);
+    assert.equal(retry.maxSize, 4);
+  }
+});

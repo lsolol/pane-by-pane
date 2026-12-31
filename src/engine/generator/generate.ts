@@ -268,7 +268,12 @@ export function generate(input: GenerateOptions | AutoOptions): GeneratedPuzzle 
   const seed = input.seed ?? Math.floor(Math.random() * 0xffffffff);
   const rng = new Rng(seed);
   const [lo, hi] = input.stars ?? [1, 7];
-  const pref = input.preferStar !== undefined && input.preferStar > lo && input.preferStar <= hi ? input.preferStar : undefined;
+  // A shuffled DLC preference is a target, including the lowest star in
+  // the range. Keep the remaining budget for the full range as a fallback.
+  const focusDlc = lo < hi && !input.dimensionBounds && input.autoDimensions &&
+    DLC_RULE_KINDS.some(k => input.rules.includes(k));
+  const pref = input.preferStar !== undefined && input.preferStar <= hi &&
+    (input.preferStar > lo || (focusDlc && input.preferStar === lo)) ? input.preferStar : undefined;
   const automatic = input.width === undefined || input.autoDimensions;
   let dims = input.width === undefined ? autoDimensions(pref ?? rng.range(lo, hi), input.rules, () => rng.next())
     : { width: input.width, height: input.height };
@@ -283,13 +288,17 @@ export function generate(input: GenerateOptions | AutoOptions): GeneratedPuzzle 
     for (let stage = 0; used - startUsed < phaseBudget && used < attempts && (phaseEnd === undefined || Date.now() < phaseEnd); stage++) {
       const adaptive = automatic && stage < 6 && !input.partition && !(goalLo >= 6 && input.rules.includes('match'));
       const canGrow = dims.width < maxSide || dims.height < maxSide;
-      const canShrink = dims.width > minSide || dims.height > minSide;
+      const narrow = !input.dimensionBounds && goalLo === goalHi && (goalLo === 5 || goalLo === 6);
+      // Small mixed outlines often resolve by subset propagation alone.
+      const floor = narrow && goalLo === 5 && input.rules.includes('polyomino') &&
+        input.rules.includes('difference') && input.rules.includes('range') ? 9 : minSide;
+      const canShrink = dims.width > floor || dims.height > floor;
       let under = 0, over = 0, stalled = 0, count = 0;
       // A single slow deletion can exhaust the remaining retries. When there
       // is no verified result yet, shrink early enough for another full audit.
       const urgent = () => goalLo >= 6 && !best && !under && !over && stalled > 0 &&
         phaseEnd !== undefined && phaseEnd - Date.now() < 4500;
-      const resize = () => !!adaptive && ((under >= 3 && canGrow) || ((over >= 3 || stalled >= 3 || urgent()) && canShrink));
+      const resize = () => !!adaptive && ((under >= 3 && canGrow) || ((over >= (narrow ? 1 : 3) || stalled >= 3 || urgent()) && canShrink));
       const result = generateSized({ ...input, ...dims, stars: [goalLo, goalHi], autoDimensions: automatic, seed, attempts: Math.min(attempts - used, phaseBudget - (used - startUsed)), onAttempt: a => {
         count = a.attempt;
         if (a.reason === 'stars' && a.stars !== undefined) {
@@ -312,7 +321,7 @@ export function generate(input: GenerateOptions | AutoOptions): GeneratedPuzzle 
       // Avoid skipping the usable sizes just below a stalled 6★ deal.
       const divisor = goalLo === 6 && !input.dimensionBounds ? 9 : 5;
       const step = under >= 3 ? 1 : urgent() ? -Math.ceil(Math.min(dims.width, dims.height) / divisor) : -1;
-      const adjust = (n: number) => Math.min(maxSide, Math.max(minSide, n + step));
+      const adjust = (n: number) => Math.min(maxSide, Math.max(floor, n + step));
       dims = { width: adjust(dims.width), height: adjust(dims.height) };
     }
     return null;
@@ -320,7 +329,7 @@ export function generate(input: GenerateOptions | AutoOptions): GeneratedPuzzle 
   if (pref !== undefined) {
     const prefEnd = end === undefined ? undefined : start + Math.floor((end - start) * 0.65);
     const prefAttempts = Math.max(1, Math.floor(attempts * 0.65));
-    const hit = runStages(pref, hi, prefEnd, prefAttempts);
+    const hit = runStages(pref, focusDlc ? pref : hi, prefEnd, prefAttempts);
     if (hit) return hit;
     if (rangeBest) return rangeBest;
   }
@@ -612,7 +621,10 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
     if (deadlineMs !== undefined && Date.now() >= deadlineMs) return null;
     const puzzle = mkPuzzle(clues);
     const engine = createEngine(puzzle, g, true);
-    const stepDeadline = callDeadline(starLo >= 5 ? 180 : largeBoard ? 1200 : 5000);
+    // Match has a large symmetric search space. Keep the cheap deletion
+    // probe there and always use canonical proof order for the final audit.
+    const consistentProof = freeAuto && starLo >= 5 && !match;
+    const stepDeadline = callDeadline(consistentProof ? 240 : starLo >= 5 ? 180 : largeBoard ? 1200 : 5000);
     if (!requireLogical && !isUniqueFast(puzzle, stepDeadline, engine)) return null;
     const active = g.activeCount;
     const maxBifurcations = largeBoard
@@ -620,7 +632,7 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
       : active >= 64
         ? (cap <= 2 ? 1 : cap <= 3 ? 5 : cap <= 4 ? 12 : cap <= 5 ? 20 : 32)
         : undefined;
-    const a = solveLogically(engine, { maxBifurcations, deadlineMs: stepDeadline, knownSolution: currentSolution });
+    const a = solveLogically(engine, { consistentProof, maxBifurcations, deadlineMs: stepDeadline, knownSolution: currentSolution });
     if (a.altSolution && witnessStore) witnessStore.add(a.altSolution);
     if (requireLogical && !a.solved) return null;
     return a.stars <= cap ? a : null;
@@ -1370,14 +1382,14 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
     // of zero solutions for a non-monotone symbol deletion.
     const stable = (!solitude || puzzle.clues.every(c => !('cell' in c) || c.type === 'areaNumber')) && roseK !== 1;
     if (analysis && analysis.stars < starLo && starLo >= 4 && stable && (wallMode || opt.walls === true)) {
-      const opened = openBorders(puzzle, solution, opt, rng, endMs, starLo, starHi, stats, analysis.difficulty);
+      const opened = openBorders(puzzle, solution, opt, rng, endMs, starLo, starHi, stats, analysis);
       if (opened && opened.analysis.difficulty > analysis.difficulty) {
         puzzle = opened.puzzle;
         analysis = opened.analysis;
         stats.walls = puzzle.walls?.length ?? 0;
       }
     }
-    if (analysis?.stars === 6 && starLo === 7 && analysis.difficulty >= 5.80 && opt.autoDimensions &&
+    if (analysis?.stars === 6 && starLo === 7 && analysis.difficulty >= 5.60 && opt.autoDimensions &&
         !opt.partition && requireLogical && (endMs === undefined || endMs - Date.now() >= 200)) {
       const moved = moveMark(puzzle, g, solution, walls, opt, rng, endMs, stats, witnessStore);
       if (moved) {
@@ -1508,14 +1520,16 @@ export function autoSizeBand(width: number, height: number, starLo: number, star
  * opening any ordinary borders. Search these cheaper variants without
  * repeating deletion proofs. Only the final gate may accept a new board. */
 function openBorders(p: Puzzle, solution: Labels, opt: GenerateOptions, rng: Rng,
-  end: number | undefined, lo: number, hi: number, stats: Partial<AttemptInfo>, difficulty: number) {
+  end: number | undefined, lo: number, hi: number, stats: Partial<AttemptInfo>, initial: LogicalResult) {
   const markers = new Set(withMarkerWalls(p.clues, []).map(edgeKey));
   const base = (p.walls ?? []).filter(e => !markers.has(edgeKey(e)));
-  const nudge = (lo === 7 || (lo === 6 && !opt.dimensionBounds && opt.rules.includes('match'))) && opt.autoDimensions;
+  const nearSix = lo === 6 && !opt.dimensionBounds && opt.autoDimensions && !opt.rules.includes('match') &&
+    initial.stars === 5 && initial.difficulty >= 4.65;
+  const nudge = nearSix || (lo === 7 || (lo === 6 && !opt.dimensionBounds && opt.rules.includes('match'))) && opt.autoDimensions;
   // Near the target explore sibling deletions as well as a single greedy chain.
   const outlines = nudge && opt.rules.includes('polyomino');
-  const close = nudge && (!outlines || !opt.dimensionBounds) && difficulty >= 5.80;
-  const stop = Math.min(end ?? Infinity, Date.now() + (outlines ? 2900 : nudge ? 2750 : lo === 7 ? 3900 : 1100));
+  const close = nearSix || (nudge && (!outlines || !opt.dimensionBounds) && initial.difficulty >= 5.60);
+  const stop = Math.min(end ?? Infinity, Date.now() + (nearSix ? 1100 : outlines ? 2900 : nudge ? 2750 : lo === 7 ? 3900 : 1100));
   const seen = new Set<string>();
   let best: { puzzle: Puzzle; analysis: LogicalResult } | undefined;
   let keep = base;
