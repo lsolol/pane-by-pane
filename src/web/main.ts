@@ -798,6 +798,21 @@ const OFFICIAL_CHAPTER_NAMES: Record<string, readonly [string, string, string]> 
   '7-zone3-mixed': ['7 · 第三区综合', '7 · Zone 3 Mixed', '7 · 구역 3 혼합'],
   '7-finalboss': ['★ · 终极首领', '★ · Final Boss', '★ · 최종 보스'],
   '8-endgame': ['8 · 终局谜题', '8 · Endgame', '8 · 엔드게임'],
+  AFF: ['材质亲和力', 'Affinity', '재질 친화력'],
+  ANC: ['铁锚', 'Anchor', '닻'],
+  BAL: ['平衡', 'Balance', '균형'],
+  BLO: ['气球', 'Balloon', '풍선'],
+  CAL: ['卡尺', 'Calipers', '캘리퍼스'],
+  EBX: ['蚀刻方块', 'Etched Boxy', '식각 사각틀'],
+  MET: ['一丝不苟', 'Meticulous', '세심함'],
+  QTA: ['蚀刻配额', 'Etched Quota', '식각 할당'],
+  REP: ['复刻', 'Replicas', '레플리카'],
+  SEC: ['分段', 'Sectioned', '구역 분할'],
+  SUB: ['同构', 'Submatch', '동형 구역'],
+  XB: ['交叉桥', 'Crossbridge', '교차 다리'],
+  TSQ: ['月光综合', 'Lunar Light Mixed', '루나 라이트 혼합'],
+  GRD: ['庭院大师', 'Grand Mastery', '그랜드 마스터'],
+  FIN: ['★ · 终章', '★ · Finale', '★ · 피날레'],
 };
 
 const BUNDLED_TITLES: Record<string, readonly [string, string, string]> = {
