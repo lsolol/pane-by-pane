@@ -49,7 +49,8 @@ function validateClue(c: Record<string, unknown>, cellCount: number, width: numb
     case 'areaAffinity':
       return cell && material && integer(c.value) && c.value >= 0 && c.value <= cellCount;
     case 'polyominoAffinity':
-      return cell && material && validShapeKey(c.shape);
+      return cell && material && validShapeKey(c.shape) &&
+        (c.separate === undefined || typeof c.separate === 'boolean');
     case 'crossbridge':
       return integer(c.x) && c.x > 0 && c.x < width && integer(c.y) && c.y > 0 &&
         c.y < cellCount / width && (c.pair === 'main' || c.pair === 'anti');
@@ -57,17 +58,20 @@ function validateClue(c: Record<string, unknown>, cellCount: number, width: numb
     case 'meticulous':
     case 'etchedBoxy':
     case 'etchedNonBoxy':
+    case 'pristineBoxy':
+    case 'pristineNonBoxy':
       return true;
     case 'areaNumber':
       return integer(c.cell) && integer(c.value) && c.value >= 1;
+    case 'etchedRange':
+    case 'pristineRange':
     case 'range': {
-      const hasMin = c.min !== undefined;
-      const hasMax = c.max !== undefined;
-      if (!hasMin && !hasMax) return false;
-      if (hasMin && (!integer(c.min) || c.min < 1)) return false;
-      if (hasMax && (!integer(c.max) || c.max < 1)) return false;
-      if (hasMin && hasMax && (c.min as number) > (c.max as number)) return false;
-      return true;
+      const floor = c.type === 'range' ? 1 : 0;
+      const { min, max } = c;
+      if (min === undefined && max === undefined) return false;
+      if (min !== undefined && (!integer(min) || min < floor)) return false;
+      if (max !== undefined && (!integer(max) || max < floor)) return false;
+      return min === undefined || max === undefined || min <= max;
     }
     case 'shapeBank':
       return Array.isArray(c.shapes) && c.shapes.length > 0 && c.shapes.every(validShapeKey);
@@ -151,6 +155,14 @@ export function parsePresetPack(
             Math.abs((edge.a % width) - (edge.b % width)) +
               Math.abs(Math.floor(edge.a / width) - Math.floor(edge.b / width)) !== 1))) {
       throw new Error(`Level ${i + 1}: invalid walls`);
+    }
+    if (p.cornerBridges !== undefined && (!Array.isArray(p.cornerBridges) ||
+        p.cornerBridges.some((edge) => !record(edge) ||
+          !integer(edge.a) || edge.a < 0 || edge.a >= cellCount ||
+          !integer(edge.b) || edge.b < 0 || edge.b >= cellCount ||
+          Math.abs((edge.a % width) - (edge.b % width)) !== 1 ||
+          Math.abs(Math.floor(edge.a / width) - Math.floor(edge.b / width)) !== 1))) {
+      throw new Error(`Level ${i + 1}: invalid corner bridges`);
     }
     const id = requiredString(raw.id ?? `local-${i + 1}`, `level ${i + 1} ID`);
     if (ids.has(id)) throw new Error(`Duplicate puzzle ID: ${id}`);

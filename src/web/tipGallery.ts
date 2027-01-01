@@ -121,7 +121,7 @@ function glassCanvas(etched: boolean, clue?: GlassClue, bridge = false) {
   ctx.scale(3, 3);
   if (etched) paintEtching(ctx, 0, 0, 32, false);
   if (clue) paintGlassClue(ctx, 16, 16, 32, clue);
-  if (bridge) crossbridgeVertex(ctx, 16, 16, 32, 'main');
+  if (bridge) crossbridgeVertex(ctx, 16, 16, 32, 'main', '#e6dfd0');
   return canvas;
 }
 

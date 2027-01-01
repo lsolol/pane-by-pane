@@ -740,6 +740,7 @@ function saveMarks(): void {
 
 let bundledPack: PresetPack | null = null;
 let betallerPack: PresetPack | null = null;
+let lunarLightPack: PresetPack | null = null;
 let privatePack: PresetPack | null = null;
 let personalPack: PresetPack | null = null;
 let presetEntries: LevelEntry[] = [];
@@ -816,6 +817,7 @@ function formatZoneName(zone: LevelZone): string {
   if (zone.key === 'Zone1') return presetText('第一区', 'Zone 1', '구역 1');
   if (zone.key === 'Zone2') return presetText('第二区', 'Zone 2', '구역 2');
   if (zone.key === 'Zone3') return presetText('第三区', 'Zone 3', '구역 3');
+  if (zone.key === 'LunarLight') return 'Lunar Light';
   if (zone.key === 'custom:bundled') return presetText('示例关卡', 'Sample Levels', '예시 레벨');
   if (zone.key === 'custom:private') return presetText('本地私有', 'Private Pack', '개인 팩');
   return zone.name;
@@ -829,6 +831,7 @@ function formatChapterName(name: string): string {
 }
 
 function formatLevelShortTitle(entry: LevelEntry): string {
+  if (entry.key.startsWith('lunarLight:')) return entry.level.id;
   if (entry.key.startsWith('betaller:')) {
     const rawId = entry.level.id.split('/').at(-1) ?? entry.level.id;
     const cleaned = rawId.replace(/fix\d*$/i, '*');
@@ -845,7 +848,7 @@ function formatEntryLabel(entry: LevelEntry): string {
   const zoneLabel = zoneObj ? formatZoneName(zoneObj) : loc.zone;
   const chapterLabel = formatChapterName(loc.chapter);
   const titleLabel = formatLevelShortTitle(entry);
-  if (entry.key.startsWith('betaller:')) {
+  if (entry.key.startsWith('betaller:') || entry.key.startsWith('lunarLight:')) {
     return `${zoneLabel} / ${chapterLabel} / ${titleLabel}`;
   }
   return `${zoneLabel} / ${titleLabel}`;
@@ -930,6 +933,7 @@ function refreshCurrentPresetUi(): void {
 function rebuildPresetCatalog(): void {
   const packs: { origin: string; pack: PresetPack }[] = [];
   if (betallerPack) packs.push({ origin: 'betaller', pack: betallerPack });
+  if (lunarLightPack) packs.push({ origin: 'lunarLight', pack: lunarLightPack });
   if (bundledPack) packs.push({ origin: 'bundled', pack: bundledPack });
   if (privatePack) packs.push({ origin: 'private', pack: privatePack });
   if (personalPack) packs.push({ origin: 'personal', pack: personalPack });
@@ -1101,10 +1105,11 @@ function renderLevelBrowser(): void {
         : presetText('○ 未完成', '○ Not done', '○ 미완료');
     const rating = document.createElement('small');
     rating.className = 'level-difficulty';
-    rating.textContent = row.level.stars ? `★ ${row.level.stars}` : '☆ 0';
-    rating.title = row.level.difficulty === row.level.stars
+    const unrated = unratedLabel(row.level.stars, row.key);
+    rating.textContent = unrated ? '☆' : row.level.stars ? `★ ${row.level.stars}` : '☆ 0';
+    rating.title = unrated || (row.level.difficulty === row.level.stars
       ? formatDifficultyBadge(row.level.stars, lang) || `${row.level.stars}★`
-      : M.difficultyLabel(String(row.level.stars), String(row.level.difficulty));
+      : M.difficultyLabel(String(row.level.stars), String(row.level.difficulty)));
     btn.setAttribute('aria-label', `${formatEntryLabel(row)}, ${rating.title}, ${state.textContent}`);
     btn.append(name, rating, state);
     btn.addEventListener('click', () => {
@@ -1210,20 +1215,23 @@ async function initPresets(openOnFirstVisit = false): Promise<void> {
     if (!response.ok) return null;
     return parsePresetPack(await response.json(), fallbackName, { verifySolutions });
   };
-  const [bundledRes, betallerRes, privateRes, personalRes] = await Promise.allSettled([
+  const [bundledRes, betallerRes, lunarLightRes, privateRes, personalRes] = await Promise.allSettled([
     fetchPack('./presets/glimmith.json', 'Sample Levels', false),
     fetchPack('./presets/betaller.json', 'Glimmith', false),
+    fetchPack('./presets/lunar-light.json', 'Lunar Light', false),
     fetchPack('./presets/private.json', 'Private Pack', true),
     readPersonalPack().then((imported) => (imported ? parsePresetPack(imported) : null)),
   ]);
   if (bundledRes.status === 'fulfilled') bundledPack = bundledRes.value;
   if (betallerRes.status === 'fulfilled') betallerPack = betallerRes.value;
+  if (lunarLightRes.status === 'fulfilled') lunarLightPack = lunarLightRes.value;
   if (privateRes.status === 'fulfilled') privatePack = privateRes.value;
   if (personalRes.status === 'fulfilled') personalPack = personalRes.value;
 
   rebuildPresetCatalog();
-  if (betallerPack?.levels.length) {
-    presetStatusState = { kind: 'ready', count: betallerPack.levels.length };
+  const officialCount = (betallerPack?.levels.length ?? 0) + (lunarLightPack?.levels.length ?? 0);
+  if (officialCount) {
+    presetStatusState = { kind: 'ready', count: officialCount };
   } else if (presetEntries.length) {
     presetStatusState = { kind: 'ready', count: presetEntries.length };
   } else {
@@ -1239,9 +1247,14 @@ async function initPresets(openOnFirstVisit = false): Promise<void> {
 
 // -- puzzle screen ----------------------------------------------------------------
 
+function unratedLabel(stars: number, key?: string): string {
+  return stars === 0 && key?.startsWith('lunarLight:') ? presetText('未评级', 'Unrated', '미평가') : '';
+}
+
 function refreshDifficultyDisplay(stars: number, difficulty: number): void {
-  const starsLabel = formatStars(stars);
-  const badge = formatDifficultyBadge(stars, lang);
+  const unrated = unratedLabel(stars, current?.presetKey);
+  const starsLabel = unrated ? '☆' : formatStars(stars);
+  const badge = unrated || formatDifficultyBadge(stars, lang);
   starsEl.textContent = starsLabel;
   starsEl.title = difficulty === stars
     ? (badge || `${stars}★`)
@@ -1407,10 +1420,11 @@ function buildGoalBar(p: Puzzle, stars: number): void {
     goalBar.append(b);
     return b;
   };
-  const mobileDifficulty = formatDifficultyBadge(stars, lang);
+  const unrated = unratedLabel(stars, current?.presetKey);
+  const mobileDifficulty = unrated || formatDifficultyBadge(stars, lang);
   const starGlyphSpan = document.createElement('span');
   starGlyphSpan.className = 'star-glyphs';
-  starGlyphSpan.textContent = formatStars(stars);
+  starGlyphSpan.textContent = unrated ? '☆' : formatStars(stars);
   const starNodes: HTMLElement[] = [starGlyphSpan];
   if (mobileDifficulty) {
     const diffSpan = document.createElement('span');

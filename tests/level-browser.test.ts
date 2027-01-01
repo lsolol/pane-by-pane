@@ -50,3 +50,34 @@ test('completion persists by stable ID across restart and reordered packs', () =
   assert.equal(chapterProgress(['other',key],restored.completed),1);
   assert.equal(readLevelProgress({getItem:()=>'{bad json'}).completed.size,0);
 });
+
+test('Lunar Light follows Zone 3 and groups levels by alphabetical prefix before imports', () => {
+  const prefixes = ['AFF', 'ANC', 'BAL', 'BLO', 'CAL', 'EBX', 'FIN', 'GRD', 'MET', 'QTA', 'REP', 'SEC', 'SUB', 'TSQ', 'XB'];
+  const lunar = prefixes.map(prefix => make(prefix + '-001', 'lunarLight')).reverse();
+  const zones = organizeLevels([
+    make('local', 'personal'), ...lunar, make('Zone3/1-test/001'),
+    make('Zone1/1-test/001'), make('Zone2/1-test/001'), make('AFF-002', 'lunarLight'),
+  ]);
+  assert.deepEqual(zones.map(z => z.key), ['Zone1', 'Zone2', 'Zone3', 'LunarLight', 'custom:personal']);
+  assert.equal(zones[3].name, 'Lunar Light');
+  assert.deepEqual(zones[3].chapters.map(c => c.name), prefixes);
+  assert.equal(zones[3].chapters[0].levels.length, 2);
+  const explicit = make('alternate-id', 'lunarLight');
+  explicit.level.chapter = 'BAL';
+  assert.deepEqual(levelLocation(explicit), { zone: 'LunarLight', chapter: 'BAL' });
+});
+
+test('Lunar Light keeps unrated puzzles in natural ID order while Betaller uses difficulty first', () => {
+  const rated = (entry: LevelEntry, difficulty: number) => {
+    entry.level.difficulty = entry.level.stars = difficulty;
+    return entry;
+  };
+  const zones = organizeLevels([
+    rated(make('XB-010', 'lunarLight'), 0), rated(make('XB-002', 'lunarLight'), 2),
+    rated(make('XB-001', 'lunarLight'), 5), rated(make('XB-11', 'lunarLight'), 0),
+    rated(make('Zone1/1-test/001'), 5), rated(make('Zone1/1-test/002'), 2),
+  ]);
+  assert.deepEqual(flattenedLevels(zones).map(e => e.level.id), [
+    'Zone1/1-test/002', 'Zone1/1-test/001', 'XB-001', 'XB-002', 'XB-010', 'XB-11',
+  ]);
+});

@@ -1113,14 +1113,18 @@ export class Board {
       b.y1 = Math.max(b.y1, y);
       b.cells.push(c);
     }
+    const paneColor = (id: number) => {
+      if (id <= 0) return palette.clearGlass;
+      const base = paintColors[ps.hue[id] ?? 0] ?? paintColors[0];
+      return lit > 0 ? mix(base, deepen(base), lit) : base;
+    };
     for (const [id, b] of panes) {
       const painted = id > 0;
-      const base = painted ? (paintColors[ps.hue[id] ?? 0] ?? paintColors[0]) : palette.clearGlass;
       ctx.save();
       ctx.beginPath();
       for (const c of b.cells) ctx.rect(cellX(c), cellY(c), s, s);
       ctx.clip();
-      ctx.fillStyle = painted && lit > 0 ? mix(base, deepen(base), lit) : base;
+      ctx.fillStyle = paneColor(id);
       ctx.fillRect(pad + b.x0 * s, pad + b.y0 * s, (b.x1 - b.x0 + 1) * s, (b.y1 - b.y0 + 1) * s);
       if (painted) {
         // light behind the pane, centred a little above the middle
@@ -1426,7 +1430,12 @@ export class Board {
     this.strokeLead(lead, leadW);
     // Paint the curved bridge above the four fixed lead segments.
     for (const clue of p.clues) if (clue.type === 'crossbridge') {
-      crossbridgeVertex(ctx, pad + clue.x * s, pad + clue.y * s, s, clue.pair);
+      const main = clue.pair === 'main';
+      const top = (clue.y - 1) * g.w + clue.x - (main ? 1 : 0);
+      const bottom = clue.y * g.w + clue.x - (main ? 0 : 1);
+      const id = ps.paint[top];
+      const channel = id > 0 && id === ps.paint[bottom] ? paneColor(id) : palette.clearGlass;
+      crossbridgeVertex(ctx, pad + clue.x * s, pad + clue.y * s, s, clue.pair, channel);
     }
 
     // edge markers styled after The Artisan of Glimmith:
