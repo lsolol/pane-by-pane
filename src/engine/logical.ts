@@ -311,8 +311,8 @@ export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {
         if (deductions.length) found = { deductions };
       }
     }
-    if (!found && dlc && cache && (deadlineMs === undefined || Date.now() < deadlineMs)) {
-      const deductions = nestedCases(engine, state, Math.min(deadlineMs ?? Infinity, Date.now() + 220), 84, 3, cache.order);
+    if (!found && (!sprint || (dlc && cache)) && (deadlineMs === undefined || Date.now() < deadlineMs)) {
+      const deductions = nestedCases(engine, state, Math.min(deadlineMs ?? Infinity, Date.now() + 220), 84, 3, cache?.order);
       if (deductions.length) found = { deductions };
     }
     if (!found) {

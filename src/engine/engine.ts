@@ -1,4 +1,4 @@
-import { SKILL_WEIGHT } from './skillWeights.ts';
+import { INNER_CLASS, SKILL_WEIGHT } from './skillWeights.ts';
 import { branchScore, linkScore } from './difficultyFeatures.ts';
 import { puzzleGrid, type Grid } from './grid.ts';
 import { buildRules, type Deduction, type Rule } from './rules/index.ts';
@@ -70,23 +70,35 @@ export interface Step {
 export interface InnerComplexity {
   rawEdges: number;
   innerPeak: number;
+  // Round and event counters are retained for diagnostics and lookahead only.
   cogRounds: number;
   cogEvents: number;
   cogDistinct: number;
   lightRounds: number;
   minCogRounds?: number;
   substantive?: string[];
+  innerClass?: 0 | 1 | 2;
+  minClass?: 0 | 1 | 2;
+  globalSkills?: string[];
 }
 
 export function newInner(seed?: InnerComplexity): InnerComplexity {
-  return seed ? { ...seed, substantive: seed.substantive?.slice() }
-    : { rawEdges: 0, innerPeak: 0, cogRounds: 0, cogEvents: 0, cogDistinct: 0, lightRounds: 0 };
+  return seed ? {
+    ...seed, substantive: seed.substantive?.slice(),
+    innerClass: seed.innerClass ?? 0, globalSkills: seed.globalSkills?.slice(),
+  }
+    : { rawEdges: 0, innerClass: 0, innerPeak: 0, cogRounds: 0, cogEvents: 0, cogDistinct: 0, lightRounds: 0 };
 }
 
 export function combineInner(a: InnerComplexity, b: InnerComplexity): InnerComplexity {
+  const aCls = a.innerClass ?? (a.cogRounds > 0 ? 1 : 0);
+  const bCls = b.innerClass ?? (b.cogRounds > 0 ? 1 : 0);
   const minCogRounds = Math.min(a.cogRounds, b.cogRounds);
   const substantive = [...new Set([...(a.substantive ?? []), ...(b.substantive ?? [])])];
   return {
+    innerClass: Math.max(aCls, bCls) as 0 | 1 | 2,
+    minClass: Math.min(aCls, bCls) as 0 | 1 | 2,
+    globalSkills: [...new Set([...(a.globalSkills ?? []), ...(b.globalSkills ?? [])])],
     rawEdges: a.rawEdges + b.rawEdges, innerPeak: Math.max(a.innerPeak, b.innerPeak),
     cogRounds: Math.max(a.cogRounds, b.cogRounds) + Number(minCogRounds > 0), minCogRounds,
     cogEvents: a.cogEvents + b.cogEvents, cogDistinct: substantive.length, substantive,
@@ -199,6 +211,12 @@ export function apply(state: State, ds: Deduction[], opts: PropagateOptions, fai
     if (settledRef) settledRef.count++;
     if (inner) {
       inner.rawEdges++;
+      const cls = INNER_CLASS[d.technique] ?? 0;
+      inner.innerClass = Math.max(inner.innerClass ?? 0, cls) as 0 | 1 | 2;
+      if (cls === 2) {
+        const globals = inner.globalSkills ??= [];
+        if (!globals.includes(d.technique)) globals.push(d.technique);
+      }
       const w = SKILL_WEIGHT[d.technique] ?? 0.50;
       inner.innerPeak = Math.max(inner.innerPeak, w);
       if (w >= 0.60) {

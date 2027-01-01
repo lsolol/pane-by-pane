@@ -54,8 +54,10 @@ function recipe(target: number, size: RandomSize, rule: RuleKind): RuleKind[] {
   const local = ['anchor', 'calipers', 'areaAffinity', 'polyominoAffinity', 'balance'].includes(rule);
   const replicas = rule === 'replicas' || rule === 'meticulous';
   const base: RuleKind[] = [];
-  if (outlined.includes(rule)) base.push('polyomino');
-  else if (size !== 'auto') {
+  if (outlined.includes(rule)) {
+    base.push('polyomino');
+    if (size === 'auto' && target === 7) base.push('range');
+  } else if (size !== 'auto') {
     if (replicas || (local && (target > 3 || rule !== 'balance'))) base.push('areaNumber');
     else base.push('range');
     if (target >= 5 && target < 7 && !local && !replicas) base.push('rose');
@@ -101,10 +103,11 @@ export function buildDlcRandomOptions(
   const fallback = large || medium ? dlcLargeFallback : dlcFallback;
   const rules = lastRetry && size !== 'auto' ? [...fallback[randInt(rand, 0, fallback.length - 1)]]
     : recipe(target, size, drawRule('dlc/' + size + '/' + lo + '-' + hi, rand, lastRetry ? undefined : cycle));
-  // A wide race spends only part of its budget on the preferred star.
-  // Start with short numbered regions when Rose would need a second deal.
-  const compactGlass = size === 'auto' && lo < hi && (target === 5 || target === 6) && rules.includes('rose');
-  if (compactGlass) rules.splice(0, rules.findIndex(k => DLC_GENERATOR_RULES.includes(k)), 'areaNumber');
+  // Short numbered regions leave room for coupled deductions without
+  // a second deal to place all Rose symbols.
+  const compactGlass = size === 'auto' && (target === 6 || (target === 5 && lo < hi)) && rules.includes('rose');
+  const repeated = lo === hi && compactGlass && rules.includes('submatch');
+  if (compactGlass) rules.splice(0, rules.findIndex(k => DLC_GENERATOR_RULES.includes(k)), repeated ? 'range' : 'areaNumber');
   // Use the bottom of the chosen band on easy boards. Explicit sides
   // remain exact, including on the fourth lane.
   const initial = exact ? side : size === 'large' ? (target === 7 ? 15 : 12)
@@ -118,7 +121,9 @@ export function buildDlcRandomOptions(
   }
   if (size === 'auto') {
     if (target === 5 && rules.some(k => k.endsWith('Boxy'))) dims.width = dims.height = compactGlass ? 6 : 9;
-    if (target === 6 && rules.includes('sectioned')) dims.width = dims.height = 9;
+    if (target === 7 && rules.includes('polyomino')) dims.width = dims.height = 10;
+    if (target === 6 && (rules.includes('sectioned') || (compactGlass && lo === hi))) dims.width = dims.height = 9;
+    if (repeated) dims.width = dims.height = 10;
     if (target === 6 && rules.includes('etchedPrecision')) dims.width = dims.height = 7;
   }
   // Exact areas let the player join indivisible pockets without a placement search.
@@ -128,6 +133,10 @@ export function buildDlcRandomOptions(
     else rules.splice(0, rules.findIndex(k => DLC_GENERATOR_RULES.includes(k)), 'range');
     dims.width = dims.height = 4;
   }
+  // Spend more of the budget on the three parallel lanes when
+  // frame clues or repeated shapes need several placement attempts.
+  const longerDeal = size === 'auto' && lo === 7 &&
+    (rules.includes('anchor') || rules.includes('balloon') || rules.includes('replicas'));
   const sparse = target >= 5 && rules.includes('areaNumber') && !rules.includes('bricky');
   const preciseRange = target >= 6 && rules.includes('range') && !rules.includes('rose') && !rules.includes('etchedPrecision');
   return {
@@ -141,7 +150,7 @@ export function buildDlcRandomOptions(
     ...(!pockets && target < 5 && (rules.includes('polyomino') || rules.includes('polyominoAffinity')) ? { maxSize: 6 } : {}),
     walls: pockets || large || medium || target >= 3, mask: 'rect',
     attempts: 120, maxMs: size === 'auto' && hi <= 2 ? (hi === 1 || rules.includes('replicas') ? 430 : 1000)
-      : target === 7 ? 5_500 : target === 6 ? 5_000 : 4_000,
+      : longerDeal ? 7_500 : target === 7 ? 5_500 : target === 6 ? 5_000 : 4_000,
   };
 }
 
@@ -156,29 +165,37 @@ export function retryDlc(first: GenerateOptions, rand: () => number = Math.rando
     return { ...first, rules: [outline ? 'watchtower' : 'fenceShape', 'range', ...features],
       minSize: target === 1 ? 4 : 2, maxSize: target === 1 ? 4 : 2, walls: true };
   }
-  if (auto && target >= 6 && features.includes('replicas')) {
+  if (auto && target === 7) {
+    const precise = first.rules.includes('areaNumber') || outline;
+    return { ...first, width: 10, height: 10, walls: true, maxMs: Math.max(3500, 11_000 - (first.maxMs ?? 5500)),
+      rules: [precise ? 'range' : 'areaNumber', ...features],
+      minSize: precise ? 3 : 2, maxSize: precise ? 3 : 4, numbersPerRegion: 1 };
+  }
+  if (auto && target === 6 && first.rules.includes('areaNumber') && !features.includes('replicas') && !first.preferStar) {
+    return { ...first, width: 10, height: 10, rules: ['range', ...features],
+      minSize: 3, maxSize: 3, maxMs: 6000 };
+  }
+  if (auto && target === 6 && features.includes('replicas')) {
     const { minSize, maxSize, numbersPerRegion, ...options } = first;
-    return { ...options, width: 10, height: 10, walls: true, rules: ['loopy', 'range', ...features],
-      maxMs: target === 7 ? 10_000 : 6_000 };
+    return { ...options, width: 10, height: 10, walls: true, rules: ['loopy', 'range', ...features], maxMs: 6000 };
   }
   if (auto && target === 5) {
     if (!first.rules.includes('areaNumber') && (features.some(k => k.endsWith('Boxy')) || features.includes('polyominoAffinity'))) {
       return { ...first, width: 6, height: 6, rules: ['areaNumber', ...features],
         minSize: 2, maxSize: 4, numbersPerRegion: 1, walls: true };
     }
-    const side = outline ? 7 : 9;
-    return { ...first, width: side, height: side, walls: true, maxMs: 6000,
-      rules: [outline ? 'range' : 'polyomino', ...features],
-      minSize: outline ? 3 : undefined, maxSize: outline ? 3 : undefined };
+    const numbered = first.rules.includes('areaNumber');
+    return { ...first, width: 8, height: 8, walls: true, maxMs: 6000,
+      rules: [numbered ? 'range' : 'areaNumber', ...features], numbersPerRegion: 1,
+      minSize: numbered ? 3 : 2, maxSize: numbered ? 3 : 4 };
   }
   // For narrow skill targets, retry with a different source of ambiguity.
   // Small number regions support short contradictions, loops allow deep ones.
-  if (auto && target >= 6 && !first.rules.includes('areaNumber')) {
-    const loop = target === 7 && (outline || features.includes('etchedRange'));
-    const side = target === 7 ? 10 : features.includes('etchedPrecision') || features.includes('sectioned') ? 7 : 8;
+  if (auto && target === 6 && !first.rules.includes('areaNumber')) {
+    const compact = features.includes('etchedPrecision') || features.includes('sectioned');
+    const side = compact ? 7 : 9;
     return { ...first, width: side, height: side, walls: true,
-      rules: loop ? ['loopy', 'range', ...features] : ['areaNumber', ...features],
-      minSize: 2, maxSize: loop ? 6 : 4, maxMs: target === 7 ? 10000 : 6000 };
+      rules: ['areaNumber', ...features], minSize: 2, maxSize: 4, ...(compact ? {} : { numbersPerRegion: 1 }), maxMs: 6000 };
   }
   const base: RuleKind = outline ? (target >= 5 && features.includes('sectioned') ? 'rose' : 'areaNumber')
     : target >= 5 ? 'polyomino'
@@ -255,6 +272,23 @@ const compact: readonly Family[] = [
   [['rose', 'range'], ['rose', 'sizeSeparation']],
   [['boxy', 'areaNumber'], ['boxy', 'mismatch'], ['boxy', 'range', 'inequality']],
 ];
+const expert: readonly Family[] = [
+  [['loopy', 'range']],
+  [['bricky', 'range', 'sizeSeparation'], ['areaNumber', 'bricky']],
+  [['fenceShape', 'range'], ['fenceShape', 'mismatch'], ['fenceShape', 'solitude']],
+  [['shapeBank', 'delta'], ['gemini', 'range'], ['delta', 'gemini', 'range']],
+  [['areaNumber', 'mismatch'], ['match', 'nonBoxy']],
+  [['compass', 'solitude'], ['areaNumber', 'solitude']],
+  [['mingle', 'polyomino', 'range'], ['polyomino', 'range']],
+  [['areaNumber', 'compass'], ['areaNumber', 'difference'], ['areaNumber', 'inequality']],
+  [['rose', 'watchtower'], ['rose', 'range']],
+  [['delta', 'range'], ['boxy', 'mismatch']],
+];
+const intermediate: readonly Family[] = [
+  [['loopy', 'range']], [['areaNumber', 'bricky']], [['fenceShape', 'range']],
+  [['areaNumber', 'solitude']], [['mismatch', 'range']], [['compass', 'range']],
+  [['polyomino', 'range']], [['range', 'sizeSeparation']], [['mingle', 'range']], [['boxy', 'mismatch']],
+];
 const wide: readonly Family[] = [
   [['loopy', 'range'], ['loopy', 'nonBoxy', 'range'], ['loopy', 'mingle', 'range']],
   [['loopy', 'bricky', 'range']],
@@ -280,7 +314,7 @@ export class RandomRuleCycle {
 function hardOptions(lo: number, hi: number, target: number, size: RandomSize, band: readonly [number, number] | undefined,
   exact: boolean, rand: () => number, retry: boolean, cycle?: RandomRuleCycle): GenerateOptions {
   const large = !!band && band[0] >= 10;
-  const families = large ? wide : compact;
+  const families = large ? wide : lo === 7 ? expert : lo === 5 && hi === 5 ? intermediate : compact;
   const index = cycle && !retry ? cycle.draw(size + '/' + lo + '-' + hi, families.length, rand)
     : randInt(rand, 0, families.length - 1);
   const family = families[index];
@@ -294,9 +328,10 @@ function hardOptions(lo: number, hi: number, target: number, size: RandomSize, b
     ['fenceShape', 'range'], ['rose', 'range'],
   ];
   const retryFamilies: readonly RuleKind[][] = target === 7
-    ? [['rose', 'range'], ['fenceShape', 'range'], ['polyomino', 'range', 'inequality'],
-       size === 'auto' ? ['polyomino', 'range', 'difference'] : ['mismatch', 'range']]
-    : [['polyomino'], ['areaNumber', 'bricky'], ['fenceShape', 'range'], ['polyomino', 'range']];
+    ? [['compass', 'solitude'], ['delta', 'range'], ['gemini', 'range'],
+       ['areaNumber', 'solitude'], ['polyomino', 'range'], ['bricky', 'range']]
+    : target === 5 ? [['areaNumber', 'bricky'], ['compass', 'range'], ['range', 'sizeSeparation'], ['mismatch', 'range']]
+    : [['areaNumber', 'bricky'], ['delta', 'range'], ['gemini', 'range']];
   const rules: RuleKind[] = retry
     ? large ? [...largeRetry[randInt(rand, 0, largeRetry.length - 1)]] : [...retryFamilies[randInt(rand, 0, retryFamilies.length - 1)]]
     : [...family[randInt(rand, 0, family.length - 1)]];
@@ -315,17 +350,17 @@ function hardOptions(lo: number, hi: number, target: number, size: RandomSize, b
   let width = randInt(rand, min, max);
   let height = randInt(rand, Math.max(min, width - 2), Math.min(max, width + 2));
   if (!band) ({ width, height } = autoDimensions(target, rules, rand));
-  if (!band && retry && target >= 6 && (rules.includes('rose') || rules.includes('fenceShape'))) {
-    rules.splice(0, rules.length, 'fenceShape', 'range', 'loopy');
-    width = height = target === 7 ? 12 : 9;
+  // True Random starts seven-star deals at ten cells per side. Smaller
+  // coupled families can still shrink during the adaptive search.
+  if (!band && target === 7) {
+    width = Math.max(10, width);
+    height = Math.max(10, height);
   }
+  const preciseRetry = !band && retry && target === 6 && rules.includes('range');
+  if (preciseRetry) width = height = 9;
   if (!band && lo === hi) {
-    if (target === 5 && retry && rules.includes('polyomino')) width = height = 8;
+    if (target === 5 && rules.includes('polyomino')) width = height = 8;
     if (target === 6 && !retry && (rules.includes('loopy') || rules.includes('fenceShape'))) width = height = 11;
-    if (target === 6 && retry && rules.length === 1 && rules.includes('polyomino')) width = height = 9;
-    // Match cannot resize a symmetric deal during the race.
-    if (target === 7 && rules.includes('match')) { width = 14; height = 12; }
-    if (target === 7 && retry && rules.includes('polyomino')) width = height = 12;
   }
   if (Math.min(width, height) < 5 && rules.includes('loopy')) rules.splice(0, rules.length, 'fenceShape', 'range');
   return {
@@ -333,11 +368,16 @@ function hardOptions(lo: number, hi: number, target: number, size: RandomSize, b
     ...(band && !exact ? { dimensionBounds: band } : {}),
     ...(lo < hi ? { preferStar: target } : {}),
     rules, stars: [lo, hi],
+    ...(preciseRetry || !band && target === 7 && rules.includes('range') && !rules.includes('loopy') &&
+      !rules.includes('sizeSeparation') && !rules.includes('mingle') && !rules.includes('inequality') &&
+      !rules.includes('difference') && !(rules.includes('delta') && rules.includes('gemini')) ? { minSize: 3, maxSize: 3 } : {}),
+    ...(!band && target === 7 && rules.includes('areaNumber') && !rules.includes('solitude') && !rules.includes('bricky') &&
+      !rules.includes('match') ? { minSize: 2, maxSize: 4, numbersPerRegion: 1 } : {}),
     // A wider choice of rectangle factors leaves more placements to compare.
     ...(rules.includes('boxy') && !rules.includes('polyomino') ? { minSize: 2, maxSize: Math.max(6, Math.min(8, Math.max(width, height) + 1)) } : {}),
     mask: rules.includes('match') ? 'symmetric' : 'rect',
     walls: !band || (large && !rules.includes('loopy')) || size === 'medium',
-    roseSymbols: rules.includes('rose') ? 3 : 2,
+    roseSymbols: rules.includes('rose') && (band || target !== 7) ? 3 : 2,
     attempts: 120, maxMs: !band && lo === hi && target >= 5 ? (retry ? 6000 : 5200)
       : large || target >= 7 ? 12_000 : 8_000,
   };

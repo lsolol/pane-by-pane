@@ -5,6 +5,7 @@ import { nestedCases } from '../src/engine/nestedCases.ts';
 import { JOIN, WALL, State } from '../src/engine/state.ts';
 import { apply, combineInner, newInner, recordDifficulty, createEngine, verify, type DifficultyTelemetry, type Step } from '../src/engine/engine.ts';
 import { allDeductions, difficultyScore, SKILL_WEIGHT, TECHNIQUE_LABELS, solveLogically, starsFor } from '../src/engine/logical.ts';
+import { INNER_CLASS } from '../src/engine/skillWeights.ts';
 import { vector, spatial } from '../src/engine/difficultyFeatures.ts';
 import type { Puzzle } from '../src/engine/types.ts';
 
@@ -73,6 +74,7 @@ test('plain, guided and capped solves preserve the entire proof and accepted bra
   assert.deepEqual(full.telemetry.look, [15, 15]);
   assert.equal(full.difficulty, score(full.steps));
   assert.equal(full.stars, starsFor(full.difficulty));
+  assert.equal(full.stars, 6);
   for (const opts of [{ knownSolution: full.labels }, { maxStars: full.stars }, { maxStars: 1 }]) {
     assert.deepEqual(solveLogically(board, opts), full);
   }
@@ -198,21 +200,21 @@ test('only accepted marks count, and substantive techniques deduplicate within a
   for (let i = 0; i < 10; i++) assert.ok(round('forced-exit', 'size-full', 'loopy-parity'));
   assert.equal(innerRef.lightRounds, 10);
   assert.equal(innerRef.cogRounds, 0);
-  assert.equal(rating('bifurcation', { bifCog: innerRef, maxInner: 500 }), 4.20);
+  assert.equal(rating('bifurcation', { bifCog: innerRef, maxInner: 500 }), 3.75);
   assert.equal(rating('both-ways', { bothCog: combineInner(innerRef, innerRef) }), 4.10);
   const cached = newInner(innerRef);
   assert.ok(round('forced-exit', 'region-options', 'region-options'));
   assert.equal(innerRef.lightRounds, 10);
   assert.equal(innerRef.cogEvents, 1);
-  assert.equal(rating('bifurcation', { bifCog: innerRef }), 4.30);
+  assert.equal(rating('bifurcation', { bifCog: innerRef }), 5.00);
   assert.equal(cached.cogEvents, 0);
-  assert.equal(rating('both-ways', { bothCog: combineInner(innerRef, cached) }), 4.90);
-  assert.equal(rating('both-ways', { bothCog: combineInner(innerRef, innerRef) }), 5.10);
+  assert.equal(rating('both-ways', { bothCog: combineInner(innerRef, cached) }), 5.10);
+  assert.equal(rating('both-ways', { bothCog: combineInner(innerRef, innerRef) }), 6.55);
   for (let i = 1; i < 50; i++) assert.ok(round('region-options'));
   assert.equal(innerRef.cogDistinct, 1);
   assert.equal(innerRef.cogEvents, 50);
-  assert.equal(starsFor(rating('bifurcation', { bifCog: innerRef })), 6);
-  assert.equal(rating('both-ways', { bothCog: combineInner(innerRef, innerRef) }), 5.80);
+  assert.equal(starsFor(rating('bifurcation', { bifCog: innerRef })), 5);
+  assert.equal(rating('both-ways', { bothCog: combineInner(innerRef, innerRef) }), 6.55);
   const saved = newInner(innerRef);
   assert.equal(apply(state, ([WALL, JOIN] as const).map(value => ({ edge: 0, value, technique: 'match-cover', tier: 3 })),
     { innerRef, settledRef }), false);
@@ -221,7 +223,9 @@ test('only accepted marks count, and substantive techniques deduplicate within a
   assert.equal(innerRef.cogEvents, 52);
   assert.equal(saved.cogDistinct, 1);
   assert.equal(innerRef.rawEdges, settledRef.count);
-  assert.equal(rating('bifurcation', { bifCog: innerRef }), 6.65);
+  assert.equal(rating('bifurcation', { bifCog: innerRef }), 5.00);
+  assert.deepEqual(saved.globalSkills, ['region-options']);
+  assert.deepEqual(innerRef.globalSkills, ['region-options', 'match-cover']);
 });
 
 test('DLC cache preserves the first substantive round without counting the pivot', () => {
@@ -248,11 +252,15 @@ test('root witnesses cannot pool independent branches, link passes or table widt
   for (const [linkDepth, linkPasses] of [[6, 1], [2, 2]])
     recordDifficulty(t, { ...mark, technique: 'edge-links', linkDepth, linkPasses });
   assert.equal(starsFor(rating('edge-links', t)), 6);
-  for (const [cogRounds, cogDistinct] of [[6, 1], [2, 3]])
-    recordDifficulty(t, { ...mark, technique: 'bifurcation', innerCog: {
-      ...newInner(), cogRounds, cogDistinct, cogEvents: 6, innerPeak: 1,
-    } });
-  assert.equal(starsFor(rating('bifurcation', t)), 6);
+  const routine = { ...newInner(), innerClass: 1 as const, cogRounds: 50 };
+  const global = { ...newInner(), innerClass: 2 as const, cogRounds: 1 };
+  for (const innerCog of [routine, global, routine, { ...global }])
+    recordDifficulty(t, { ...mark, technique: 'bifurcation', innerCog });
+  assert.equal(t.bifCog, global);
+  const mixed = combineInner(global, routine);
+  for (const innerCog of [combineInner(global, newInner()), mixed, combineInner(routine, routine), { ...mixed }])
+    recordDifficulty(t, { ...mark, technique: 'both-ways', innerCog });
+  assert.equal(t.bothCog, mixed);
   assert.equal(rating('lookahead', t), 3.40);
   recordDifficulty(t, { ...mark, technique: 'cover-table', tableMaxWidth: 79 });
   recordDifficulty(t, { ...mark, technique: 'match-cases', cases: 2 });
@@ -285,7 +293,7 @@ test('consistent CAL-040 uses local proofs before the width-79 cover table', () 
 });
 
 test('depth, comparison width, case thresholds and legacy tiers', () => {
-  for (const [linkDepth, linkPasses, band] of [[2, 1, 5], [4, 1, 6], [6, 2, 7]])
+  for (const [linkDepth, linkPasses, band] of [[2, 1, 5], [4, 1, 6], [4, 2, 7], [6, 2, 7]])
     assert.equal(starsFor(rating('edge-links', { linkDepth, linkPasses })), band);
   for (const key of ['region-cases', 'junction-cases', 'match-cases'])
     for (const cases of [2, 3, 4, 5, 16, 17, 63, 64])
@@ -332,4 +340,76 @@ test('immediate Compass contradictions take precedence over an owner table', () 
   assert.deepEqual(solveLogically(puzzle, { consistentProof: true }), immediate);
   assert.deepEqual(solveLogically(puzzle), immediate);
   assert.deepEqual(solveLogically(puzzle, { deadlineMs: Date.now() + 5000 }), immediate);
+});
+
+test('inner classes cover exactly the 96 weighted techniques', () => {
+  assert.equal(Object.keys(INNER_CLASS).length, 96);
+  assert.deepEqual(Object.keys(INNER_CLASS).sort(), Object.keys(SKILL_WEIGHT).sort());
+  assert.deepEqual([0, 1, 2].map(c => Object.values(INNER_CLASS).filter(v => v === c).length), [57, 24, 15]);
+});
+
+test('repeated reach checks stay routine and both branches contribute their own class', () => {
+  const state = new State(createEngine({ width: 10, height: 10, clues: [] }).grid);
+  const routine = newInner();
+  for (let edge = 0; edge < 50; edge++) {
+    const technique = edge % 2 ? 'reach-exact' : 'reach-bridge';
+    assert.ok(apply(state, [{ edge, technique, value: WALL, tier: 3 }], { innerRef: routine }));
+    assert.equal(rating('bifurcation', { bifCog: routine }), 4.30);
+  }
+  assert.equal(routine.cogRounds, 50);
+  assert.equal(routine.cogEvents, 50);
+  const global = { ...newInner(), innerClass: 2 as const };
+  assert.equal(rating('both-ways', { bothCog: combineInner(routine, newInner()) }), 4.40);
+  assert.equal(rating('both-ways', { bothCog: combineInner(routine, routine) }), 5.65);
+  assert.equal(rating('both-ways', { bothCog: combineInner(routine, global) }), 5.95);
+  assert.equal(rating('both-ways', { bothCog: combineInner(global, global) }), 6.55);
+});
+
+test('consistent DLC anchor ratings', () => {
+  const levels = JSON.parse(readFileSync(new URL('../public/presets/lunar-light.json', import.meta.url), 'utf8')).levels;
+  for (const [id, bands] of Object.entries({ 'MET-060': [5], 'AFF-050': [6, 7], 'GRD-006': [6], 'GRD-005': [7] })) {
+    const { puzzle } = levels.find((level: { id: string }) => level.id === id);
+    const r = solveLogically(puzzle, { consistentProof: true });
+    assert.ok(bands.includes(r.stars), id + ' scored ' + r.stars);
+  }
+});
+
+test('playtest #76 has a 4-star reach witness and a stronger region-options witness', () => {
+  const puzzle: Puzzle = {
+    width: 10, height: 10,
+    clues: [
+      ...[
+        [45, 3], [27, 4], [9, 2], [91, 4], [78, 3], [51, 3], [3, 2], [10, 2], [60, 4], [88, 4],
+        [52, 4], [26, 4], [62, 2], [49, 3], [57, 3], [28, 2], [96, 4], [43, 2], [86, 3], [6, 2],
+        [29, 2], [72, 2], [20, 4], [64, 4], [55, 2], [93, 4], [0, 2], [25, 2], [69, 2], [2, 2],
+        [40, 2], [67, 4], [14, 4], [38, 2],
+      ].map(([cell, value]) => ({ type: 'areaNumber' as const, cell, value })),
+      { type: 'areaAffinity', cell: 95, material: 'pristine', value: 1 },
+      { type: 'areaAffinity', cell: 5, material: 'etched', value: 1 },
+    ],
+    walls: [
+      [0, 10], [1, 2], [1, 11], [2, 3], [5, 6], [5, 15], [6, 7], [8, 9], [8, 18], [10, 20], [11, 12],
+      [13, 14], [13, 23], [14, 15], [15, 16], [16, 17], [16, 26], [17, 18], [18, 19], [22, 32],
+      [23, 33], [24, 25], [25, 26], [25, 35], [26, 27], [27, 28], [27, 37], [28, 29], [28, 38],
+      [30, 31], [30, 40], [33, 34], [34, 35], [34, 44], [35, 45], [36, 37], [37, 47], [38, 39],
+      [38, 48], [41, 42], [42, 43], [43, 44], [43, 53], [45, 55], [46, 47], [46, 56], [48, 49],
+      [50, 51], [51, 52], [53, 54], [53, 63], [54, 55], [54, 64], [55, 65], [56, 57], [61, 62],
+      [62, 72], [63, 64], [63, 73], [64, 65], [66, 76], [67, 77], [68, 69], [71, 72], [72, 82],
+      [75, 85], [76, 86], [78, 79], [78, 88], [83, 84], [84, 85], [84, 94], [86, 96], [87, 88],
+      [91, 92], [93, 94], [97, 98], [71, 81],
+    ].map(([a, b]) => ({ a, b })),
+    etched: [
+      1, 3, 4, 6, 7, 8, 11, 12, 14, 15, 18, 19, 20, 21, 22, 24, 26, 27, 29, 34, 36, 38, 40, 41, 42,
+      43, 46, 51, 52, 54, 55, 57, 59, 63, 64, 66, 67, 68, 70, 72, 74, 76, 77, 79, 81, 82, 84, 85, 86,
+      89, 90, 91, 94, 95, 98, 99,
+    ],
+  };
+  const r = solveLogically(puzzle, { consistentProof: true });
+  assert.ok(r.solved);
+  // Replay the witness retained by v2 before checking the maximum across the full solve.
+  const reach = { rawEdges: 23, innerPeak: 0.95, cogRounds: 5, cogEvents: 6, cogDistinct: 2, lightRounds: 2,
+    substantive: ['reach-bridge', 'reach-exact'] };
+  assert.equal(starsFor(rating('bifurcation', { bifCog: reach })), 4);
+  assert.deepEqual(r.telemetry?.bifCog?.globalSkills, ['region-options']);
+  assert.equal(r.stars, 5);
 });

@@ -219,7 +219,16 @@ type AutoOptions = Omit<GenerateOptions, 'width' | 'height'> & { width?: never; 
 /** Pick dimensions after choosing a family. Placement rules often settle
  * whole regions at once, so give them a little more room. */
 export function autoDimensions(target: number, rules: readonly RuleKind[], rand: () => number) {
-  if (target === 7 && rules.includes('fenceShape') && rules.includes('range')) return { width: 13, height: 13 };
+  // Leave time for global deductions and deletion proofs on compact boards.
+  if (target === 7 && !rules.includes('match') && !rules.includes('shapeBank')) {
+    const fence = rules.includes('fenceShape');
+    const small = fence && (rules.includes('mismatch') || rules.includes('mingle'));
+    const min = small ? 6 : rules.includes('solitude') || rules.includes('mismatch') ? 7 : 8;
+    const max = small ? 8 : rules.includes('rose') && rules.includes('range') ? 11
+      : min === 7 && !fence ? 9 : 10;
+    const side = min + Math.floor(rand() * (max - min + 1));
+    return { width: side, height: side };
+  }
   if (target === 4 && rules.includes('polyomino') && rules.includes('sectioned')) return { width: 8, height: 8 };
   if (target === 3 && rules.includes('replicas')) return { width: 5, height: 5 };
   const rigid = rules.some(k => k === 'match' || k === 'boxy' || k === 'loopy');
@@ -228,36 +237,14 @@ export function autoDimensions(target: number, rules: readonly RuleKind[], rand:
     + (rigid ? (target >= 4 ? 2 : Number(target !== 1)) : outlines && target >= 4 ? 1 : 0);
   if (target >= 6 && rules.includes('loopy')) return { width: 14, height: target === 6 ? 13 : 14 };
   if (target === 6 && rules.includes('mismatch')) return { width: 10, height: 9 };
-  // Give number clues room for competing placements before opening borders.
-  if (target === 7 && rules.includes('areaNumber') && rules.length === 2) {
-    if (rules.includes('difference')) return { width: 15, height: 14 };
-    if (rules.includes('shapeBank') || rules.includes('fenceShape')) return { width: 14, height: 14 };
-  }
-  if (target === 7 && rules.includes('solitude')) return { width: 16, height: 15 };
   // Both rectangles admit bent triominoes and tetrominoes.
   if (target >= 6 && rules.includes('match')) return target === 7 ? { width: 18, height: 16 } : { width: 14, height: 12 };
-  // Rectangles propagate quickly. Leave room for another column of placements.
-  if (target === 7 && rules.includes('boxy')) return { width: 15, height: 14 };
-  if (target === 7 && rules.some(k => k === 'delta' || k === 'nonBoxy')) return { width: 14, height: 14 };
   if (target === 5 && rules.includes('mismatch')) return { width: 7, height: 6 };
   if (target === 5 && rules.includes('watchtower')) return { width: 9, height: 9 };
   if (target === 5 && rules.includes('replicas')) return { width: 9, height: 8 };
   if (target === 6 && rules.includes('solitude')) return { width: 13, height: 12 };
   if (target === 6 && rules.some(k => k === 'etchedPrecision' || k === 'nonBoxy')) return { width: 11, height: 11 };
   if (target === 6 && rules.some(k => k === 'difference' || k === 'inequality' || k === 'delta' || k === 'mingle')) return { width: 11, height: 10 };
-  if (target === 7 && rules.includes('mismatch')) return { width: 12, height: 12 };
-  if (target === 7 && !rules.includes('shapeBank')) {
-    if (outlines) {
-      // Give short outlines another column of placements. Restrictive
-      // glass quotas and no-cross boards need time for deletion proofs.
-      const wider = rules.some(k => k === 'areaNumber' || k === 'replicas' || k === 'calipers' ||
-        k === 'areaAffinity' || k === 'sectioned' || k === 'pristineRange' || k === 'pristineBoxy');
-      return { width: wider && !rules.includes('bricky') && !rules.includes('meticulous') ? 15 : 14, height: 14 };
-    }
-    const short = rules.includes('areaNumber') && (rules.length === 1 ||
-      rules.includes('watchtower') || rules.includes('compass')) ? 13 : 12;
-    return { width: 14, height: short + Number(rand() < 0.5) };
-  }
   if (target === 6 && rules.includes('replicas')) return { width: 11, height: 11 };
   const extra = target > 1 && rand() < (target === 4 && !outlines ? 0.8 : 0.45) ? 1 : 0;
   return { width: side + extra, height: side + (extra && rand() < 0.5 ? 1 : 0) };
@@ -280,7 +267,8 @@ export function generate(input: GenerateOptions | AutoOptions): GeneratedPuzzle 
   const start = Date.now();
   const end = input.maxMs === undefined ? undefined : start + input.maxMs;
   const attempts = input.attempts ?? 200;
-  const [minSide, maxSide] = input.dimensionBounds ?? [4, 20];
+  const compactExpert = automatic && !input.dimensionBounds && lo === 7 && dims.width <= 10 && dims.height <= 10;
+  const [minSide, maxSide] = input.dimensionBounds ?? (compactExpert ? [6, 10] : [4, 20]);
   let used = 0, best: GeneratedPuzzle | null = null, rangeBest: GeneratedPuzzle | null = null;
   const distance = (n: number) => Math.max(0, lo - n, n - hi);
   const runStages = (goalLo: number, goalHi: number, phaseEnd: number | undefined, phaseBudget: number): GeneratedPuzzle | null => {
@@ -470,6 +458,7 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
       if (freeAuto && opt.rules.length === 2 && opt.rules.includes('delta')) return [3, 5];
       return [Math.max(3, roseK), 6 + rng.int(2)];
     }
+    if (freeAuto && polyLimit && (starLo === 5 || shortOutlines) && !roseK && !nonBoxy && g.activeCount <= 100) return [2, 5];
     if (shortOutlines) {
       // Short pieces leave more placements, but proving each outline
       // necessary under an exact quota can consume a whole request.
@@ -624,7 +613,8 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
     // Match has a large symmetric search space. Keep the cheap deletion
     // probe there and always use canonical proof order for the final audit.
     const consistentProof = freeAuto && starLo >= 5 && !match;
-    const stepDeadline = callDeadline(consistentProof ? 240 : starLo >= 5 ? 180 : largeBoard ? 1200 : 5000);
+    const compactProbe = consistentProof && starLo >= 6 && g.activeCount <= 100;
+    const stepDeadline = callDeadline(compactProbe ? 360 : consistentProof ? 240 : starLo >= 5 ? 180 : largeBoard ? 1200 : 5000);
     if (!requireLogical && !isUniqueFast(puzzle, stepDeadline, engine)) return null;
     const active = g.activeCount;
     const maxBifurcations = largeBoard
@@ -1391,7 +1381,11 @@ function generateSized(opt: GenerateOptions, rng: Rng, endMs: number | undefined
     }
     if (analysis?.stars === 6 && starLo === 7 && analysis.difficulty >= 5.60 && opt.autoDimensions &&
         !opt.partition && requireLogical && (endMs === undefined || endMs - Date.now() >= 200)) {
-      const moved = moveMark(puzzle, g, solution, walls, opt, rng, endMs, stats, witnessStore);
+      const t = analysis.telemetry;
+      const local = (t?.bothCog?.innerClass ?? 0) <= 1 && (t?.bifCog?.innerClass ?? 0) <= 1 &&
+        (t?.cases ?? 0) < 17 && (t?.width ?? 0) < 25 && !t?.maxNestedDepth;
+      const moveEnd = freeAuto && local ? Math.min(endMs ?? Infinity, Date.now() + 500) : endMs;
+      const moved = moveMark(puzzle, g, solution, walls, opt, rng, moveEnd, stats, witnessStore);
       if (moved) {
         puzzle = moved.puzzle;
         analysis = moved.analysis;
@@ -1528,8 +1522,12 @@ function openBorders(p: Puzzle, solution: Labels, opt: GenerateOptions, rng: Rng
   const nudge = nearSix || (lo === 7 || (lo === 6 && !opt.dimensionBounds && opt.rules.includes('match'))) && opt.autoDimensions;
   // Near the target explore sibling deletions as well as a single greedy chain.
   const outlines = nudge && opt.rules.includes('polyomino');
-  const close = nearSix || (nudge && (!outlines || !opt.dimensionBounds) && initial.difficulty >= 5.60);
-  const stop = Math.min(end ?? Infinity, Date.now() + (nearSix ? 1100 : outlines ? 2900 : nudge ? 2750 : lo === 7 ? 3900 : 1100));
+  const t = initial.telemetry;
+  const global = lo === 7 && t && ((t.maxNestedDepth ?? 0) >= 1 || t.cases >= 17 ||
+    t.width >= 25 || (t.bothCog?.innerClass ?? 0) >= 2);
+  const close = nearSix || (nudge && (!outlines || !opt.dimensionBounds) && (initial.difficulty >= 5.60 || global));
+  const shallow = lo >= 5 && !opt.dimensionBounds && opt.autoDimensions && !global && initial.difficulty <= 4.38;
+  const stop = Math.min(end ?? Infinity, Date.now() + (shallow ? 420 : nearSix ? 1100 : outlines ? 2900 : nudge ? 2750 : lo === 7 ? 3900 : 1100));
   const seen = new Set<string>();
   let best: { puzzle: Puzzle; analysis: LogicalResult } | undefined;
   let keep = base;

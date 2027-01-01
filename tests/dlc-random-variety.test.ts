@@ -105,3 +105,27 @@ test('six-star glass quotas leave room for a smaller retry', () => {
     assert.equal(retry.maxSize, 4);
   }
 });
+
+test('seven-star Auto DLC retries stay compact and preserve the drawn feature', () => {
+  for (const first of autoCycle(7)) {
+    const retry = retryDlc(first);
+    for (const o of [first, retry]) {
+      assert.ok(o.width >= 8 && o.width <= 10 && o.height >= 8 && o.height <= 10);
+      assert.equal(ruleConflict(o.rules), null);
+    }
+    assert.deepEqual(DLC_RULE_KINDS.filter(k => retry.rules.includes(k)),
+      DLC_RULE_KINDS.filter(k => first.rules.includes(k)));
+    assert.ok(first.maxMs! + retry.maxMs! <= 11500);
+  }
+});
+
+test('five-star Auto outline retries use short regions without adding a new outline', () => {
+  for (const first of autoCycle(5).filter(o => o.rules.includes('polyomino'))) {
+    const retry = retryDlc(first);
+    assert.ok(retry.width >= 7 && retry.width <= 8);
+    assert.ok(retry.height >= 7 && retry.height <= 8);
+    assert.ok(retry.rules.includes('range') || retry.rules.includes('areaNumber'));
+    assert.ok(!retry.rules.includes('polyomino'));
+    assert.ok(retry.maxSize! <= 4);
+  }
+});

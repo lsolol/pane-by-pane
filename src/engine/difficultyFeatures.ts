@@ -1,3 +1,4 @@
+import { INNER_CLASS } from './skillWeights.ts';
 import type { DifficultyTelemetry, InnerComplexity, Step } from './engine.ts';
 import type { State } from './state.ts';
 import type { Labels, Puzzle } from './types.ts';
@@ -295,24 +296,34 @@ export function starsFor(score: number): number {
   return s;
 }
 
-export function branchScore(k: string, c: InnerComplexity): number {
-  const { cogRounds: rounds, cogEvents: events, cogDistinct: distinct, innerPeak } = c;
-  if (k === 'both-ways') {
-    if (!rounds) return 4.10;
-    const min = c.minCogRounds ?? 0;
-    return min >= 2 ? 5.80 : min ? 5.10 : 4.90;
+function effectiveMaxClass(c: InnerComplexity): 0 | 1 | 2 {
+  if (c.innerClass !== undefined) return c.innerClass;
+  if (c.globalSkills?.length) return 2;
+  if (c.substantive?.length) {
+    return Math.max(...c.substantive.map((s) => INNER_CLASS[s] ?? 1)) as 0 | 1 | 2;
   }
-  if (!rounds) return c.lightRounds >= 3 ? 4.20 : 3.75;
-  if (rounds === 1 && events === 1) return 4.30;
-  if ((rounds >= 4 && distinct >= 2 && events >= 5 && innerPeak >= 0.75) ||
-      (rounds >= 5 && distinct >= 3)) return 6.65;
-  if (rounds >= 3 && events >= 3)
-    return 5.60 + 0.30 * Math.min(1, (rounds - 3) / 3) + 0.20 * Math.min(1, Math.max(0, distinct - 1) / 2);
-  return 4.65 + 0.25 * Math.min(1, (events - 1) / 3) + 0.15 * Math.min(1, Math.max(0, innerPeak - 0.60) / 0.60);
+  return c.cogRounds > 0 ? 1 : 0;
+}
+
+export function branchScore(k: string, c: InnerComplexity): number {
+  const maxC = effectiveMaxClass(c);
+  if (k === 'both-ways') {
+    const minC = c.minClass ?? 0;
+    if (minC >= 2) return 6.55;
+    if (minC >= 1 && maxC >= 2) return 5.95;
+    if (minC >= 1) return 5.65;
+    if (maxC >= 2) return 5.10;
+    if (maxC >= 1) return 4.40;
+    return 4.10;
+  }
+  // A single split tops out at 5 stars regardless of proof length.
+  if (maxC >= 2) return 5.00;
+  if (maxC >= 1) return 4.30;
+  return 3.75;
 }
 
 export function linkScore(depth: number, passes = 1): number {
-  if (depth >= 6 && passes >= 2) return 6.60;
+  if (depth >= 4 && passes >= 2) return 6.60;
   if (depth <= 2 && passes < 2) return 4.95;
   return 5.65 + 0.40 * Math.min(1, Math.max(0, depth - 3) / 3);
 }
