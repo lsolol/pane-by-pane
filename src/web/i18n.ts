@@ -51,6 +51,20 @@ export function particle(word: string, withBatchim: string, without: string): st
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+function koRangeDesc(material: '식각' | '민유리', lo?: number, hi?: number): string {
+  if (lo !== undefined && lo === hi) return `각 구역의 ${material} 칸 수는 정확히 ${lo}개여야 합니다.`;
+  if (hi === undefined) return `각 구역의 ${material} 칸 수는 최소 ${lo}개여야 합니다.`;
+  if (lo === undefined) return `각 구역의 ${material} 칸 수는 최대 ${hi}개여야 합니다.`;
+  return `각 구역의 ${material} 칸 수는 ${lo}개 이상 ${hi}개 이하여야 합니다.`;
+}
+
+function koRangeChip(material: '식각' | '민유리', lo?: number, hi?: number): string {
+  if (lo !== undefined && lo === hi) return `${material} 정밀 (${lo})`;
+  if (hi === undefined) return `${material} 최소 (${lo})`;
+  if (lo === undefined) return `${material} 최대 (${hi})`;
+  return `${material} 범위 (${lo}-${hi})`;
+}
+
 const ko = {
   // header
   title: 'pane by pane',
@@ -230,8 +244,8 @@ const ko = {
     etchedNonBoxy: '연결된 식각 유리 조각은 직사각형이 될 수 없습니다.',
     pristineBoxy: '각 민유리 조각은 외접 직사각형을 빈틈없이 채워야 합니다.',
     pristineNonBoxy: '각 민유리 조각은 직사각형이 될 수 없습니다.',
-    etchedRange: '구역당 식각 칸',
-    pristineRange: '구역당 민유리 칸',
+    etchedRange: (lo?: number, hi?: number) => koRangeDesc('식각', lo, hi),
+    pristineRange: (lo?: number, hi?: number) => koRangeDesc('민유리', lo, hi),
   },
   difficultyLabel: (stars: string, value: string) => `난이도 ${stars} (${value})`,
   // goal strip above the window: one short chip per rule, tap for the full text
@@ -275,8 +289,8 @@ const ko = {
     etchedNonBoxy: '식각 조각 직사각형 금지',
     pristineBoxy: '민유리 사각틀',
     pristineNonBoxy: '민유리 사각틀 금지',
-    etchedRange: '식각 범위',
-    pristineRange: '민유리 범위',
+    etchedRange: (lo?: number, hi?: number) => koRangeChip('식각', lo, hi),
+    pristineRange: (lo?: number, hi?: number) => koRangeChip('민유리', lo, hi),
     open: '규칙 자세히 보기',
   },
   coachTitle: '이 창의 규칙',
@@ -456,6 +470,20 @@ const ko = {
 
 export type Messages = typeof ko;
 
+function enRangeDesc(material: 'Etched' | 'Pristine', lo?: number, hi?: number): string {
+  if (lo !== undefined && lo === hi) return `The number of ${material.toLowerCase()} cells in each region is exactly ${lo}.`;
+  if (hi === undefined) return `The number of ${material.toLowerCase()} cells in each region is at least ${lo}.`;
+  if (lo === undefined) return `The number of ${material.toLowerCase()} cells in each region is at most ${hi}.`;
+  return `The number of ${material.toLowerCase()} cells in each region is between ${lo} and ${hi}.`;
+}
+
+function enRangeChip(material: 'Etched' | 'Pristine', lo?: number, hi?: number): string {
+  if (lo !== undefined && lo === hi) return `${material} Precision (${lo})`;
+  if (hi === undefined) return `${material} Minimum (${lo})`;
+  if (lo === undefined) return `${material} Maximum (${hi})`;
+  return `${material} Range (${lo}-${hi})`;
+}
+
 const en: Messages = {
   title: 'pane by pane',
   goal: 'Goal',
@@ -572,8 +600,8 @@ const en: Messages = {
     etchedNonBoxy: 'Etched Non-Boxy',
     pristineBoxy: 'Pristine Boxy',
     pristineNonBoxy: 'Pristine Non-Boxy',
-    etchedRange: 'Etched range',
-    pristineRange: 'Pristine range',
+    etchedRange: 'Etched Range',
+    pristineRange: 'Pristine Range',
   },
   roseNames: ['circle', 'triangle', 'square', 'star', 'diamond', 'heart'],
   roseCount: 'Rose Window symbols',
@@ -614,24 +642,24 @@ const en: Messages = {
     bricky: 'No four walls may meet at a point. Count the frame at corners of holes too.',
     loopy: 'At every vertex 0, 2 or 4 borders meet: borders never end, never branch, and never touch the frame.',
     watchtower: 'Around a vertex with a Watchtower, the number of distinct regions equals the number of dots shown.',
-    replicas: 'Identical letters may share a region. Separate copies must match by sliding, without turning or flipping. Different letters must be in separate regions that cannot match by sliding.',
-    calipers: 'Shows whether the outer bounding box of the region is tall, wide, or equal, regardless of exact shape.',
-    anchor: 'The region must touch the outer frame (or a hole edge) on the side the anchor points toward.',
-    balloon: 'The region cannot touch the outer frame (or a hole edge) on the side the balloon points toward.',
-    balance: 'A mostly dark moon requires more etched panes. A mostly light moon requires more plain panes. A half moon requires equal counts.',
-    sectioned: (n: number) => `Each region is made of exactly ${n} connected sections of etched or pristine glass.`,
-    submatch: 'Within each region, all connected material sections must share the same shape.',
-    areaAffinity: 'Counts all cells of the specified material (white = pristine, dark = etched) inside the region.',
-    polyominoAffinity: 'Depicts the shape of all cells of the specified material (white = pristine, dark = etched) inside the region.',
+    replicas: 'Regions with the same symbol match in shape and orientation. Different Replicas do not match.',
+    calipers: 'Show whether the outer dimensions of a region are tall, wide, or equal, regardless of shape.',
+    anchor: 'Indicates that a region touches the edge of the glass from the top, bottom, left, or right.',
+    balloon: 'Indicates a direction where the region cannot touch the edge of the glass.',
+    balance: 'Shows whether a region has more etched glass, more pristine glass, or a perfect balance of both.',
+    sectioned: (n: number) => `Each region is made of exactly ${n} sections of etched or pristine glass.`,
+    submatch: 'Within each region, all sections of etched or pristine glass have the same shape.',
+    areaAffinity: 'Indicates the total number of etched or pristine cells in the region.',
+    polyominoAffinity: 'Depicts the shape of the etched or pristine part of its region.',
     etchedPrecision: (n: number) => `The number of etched cells in each region is exactly ${n}.`,
     meticulous: 'Regions are only considered the same shape if their etched cells also match.',
     crossbridge: 'Each diagonal pair at a bridge is connected. The two routes cross without merging. The four shared sides around the bridge are fixed borders.',
-    etchedBoxy: 'Every connected etched section inside a region must form a filled rectangle.',
-    etchedNonBoxy: 'No connected etched section inside a region may form a rectangle.',
-    pristineBoxy: 'Each connected section of plain glass must fill its bounding rectangle.',
-    pristineNonBoxy: 'No connected section of plain glass may form a rectangle.',
-    etchedRange: 'Etched panes per region',
-    pristineRange: 'Plain panes per region',
+    etchedBoxy: 'All etched sections are rectangular.',
+    etchedNonBoxy: 'No etched sections are rectangular.',
+    pristineBoxy: 'All pristine sections are rectangular.',
+    pristineNonBoxy: 'No pristine sections are rectangular.',
+    etchedRange: (lo?: number, hi?: number) => enRangeDesc('Etched', lo, hi),
+    pristineRange: (lo?: number, hi?: number) => enRangeDesc('Pristine', lo, hi),
   },
   difficultyLabel: (stars: string, value: string) => `Difficulty ${stars} (${value})`,
   chip: {
@@ -658,24 +686,24 @@ const en: Messages = {
     bricky: 'no 4-border vertex',
     loopy: 'borders never end or branch',
     watchtower: 'watchtower = dots',
-    replicas: 'replicas = same orientation',
-    calipers: 'calipers = box aspect',
-    anchor: 'anchor = touch edge',
-    balloon: 'balloon = avoid edge',
-    balance: 'balance = etched vs pristine',
-    sectioned: (n: number) => `${n} material sections`,
-    submatch: 'matching sections',
-    areaAffinity: 'material count',
-    polyominoAffinity: 'material shape',
-    etchedPrecision: (n: number) => `etched = ${n}`,
-    meticulous: 'match etched too',
-    crossbridge: 'bridge links opposite corners',
-    etchedBoxy: 'etched = rectangle',
-    etchedNonBoxy: 'etched ≠ rectangle',
+    replicas: 'Replicas',
+    calipers: 'Calipers',
+    anchor: 'Anchor',
+    balloon: 'Balloon',
+    balance: 'Balance',
+    sectioned: (n: number) => `Sectioned (${n})`,
+    submatch: 'Submatch',
+    areaAffinity: 'Area Affinity',
+    polyominoAffinity: 'Polyomino Affinity',
+    etchedPrecision: (n: number) => `Etched Precision (${n})`,
+    meticulous: 'Meticulous',
+    crossbridge: 'Crossbridges',
+    etchedBoxy: 'Etched Boxy',
+    etchedNonBoxy: 'Etched Non-Boxy',
     pristineBoxy: 'Pristine Boxy',
     pristineNonBoxy: 'Pristine Non-Boxy',
-    etchedRange: 'Etched range',
-    pristineRange: 'Pristine range',
+    etchedRange: (lo?: number, hi?: number) => enRangeChip('Etched', lo, hi),
+    pristineRange: (lo?: number, hi?: number) => enRangeChip('Pristine', lo, hi),
     open: 'Show the rules in full',
   },
   coachTitle: 'The rules of this window',
