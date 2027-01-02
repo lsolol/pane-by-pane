@@ -1,5 +1,8 @@
 /** Technique complexity weights shared with walkthrough ordering. */
 export const SKILL_WEIGHT: Record<string, number> = {
+  'candidate-support': 1.20,
+  'replicas-domain': 1.00,
+  'match-feature': 1.00,
   // Tier 1: Trivial / direct local facts
   'fixed-wall': 0.05,
   'bridge-join': 0.05,
@@ -63,6 +66,14 @@ export const SKILL_WEIGHT: Record<string, number> = {
   'rose-bridge': 1.15,
   'solitude-owner': 1.20,
   'boxy-unique-owner': 1.20,
+  'compass-axis-balance': 1.1,
+  'compass-solitude': 1.2,
+  'material-budget': 1.2,
+  'calipers-owner': 1.15,
+  'calipers-span': 1.05,
+  'mismatch-census': 1.25,
+  'compass-complement': 1.15,
+  'watchtower-owner': 1.25,
   'area-budget': 1.25,
   'rose-narrow-exit': 1.35,
   // Lunar Lights DLC skills
@@ -104,6 +115,9 @@ export const SKILL_WEIGHT: Record<string, number> = {
 };
 
 export const INNER_CLASS: Record<string, 0 | 1 | 2> = {
+  'candidate-support': 2,
+  'replicas-domain': 2,
+  'match-feature': 1,
   // Light local
   'fixed-wall': 0,
   'bridge-join': 0,
@@ -181,6 +195,14 @@ export const INNER_CLASS: Record<string, 0 | 1 | 2> = {
   'match-cover': 2,
   'match-twins': 2,
   'owner-quota': 2,
+  'compass-axis-balance': 2,
+  'compass-solitude': 2,
+  'material-budget': 2,
+  'calipers-owner': 2,
+  'calipers-span': 2,
+  'mismatch-census': 2,
+  'compass-complement': 2,
+  'watchtower-owner': 2,
   'area-budget': 2,
   'solitude-owner': 2,
   'boxy-unique-owner': 2,
@@ -204,4 +226,13 @@ export const INNER_CLASS: Record<string, 0 | 1 | 2> = {
   'boundary-table': 0,
   'compass-paths': 0,
   'rose-paths': 0,
+};
+
+export type Cap = 0 | 1 | 2;
+export const V4_INNER_CLASS: Record<string, Cap> = {
+  ...INNER_CLASS,
+  'region-options': 1,
+  'poly-affinity-place': 1,
+  'replicas-place': 1,
+  'submatch-place': 1,
 };

@@ -1,10 +1,10 @@
-import { INNER_CLASS, SKILL_WEIGHT } from './skillWeights.ts';
+import { INNER_CLASS, SKILL_WEIGHT, V4_INNER_CLASS, type Cap } from './skillWeights.ts';
 import { branchScore, linkScore } from './difficultyFeatures.ts';
 import { puzzleGrid, type Grid } from './grid.ts';
 import { buildRules, type Deduction, type Rule } from './rules/index.ts';
 import { State, UNKNOWN } from './state.ts';
 import { regionOptions } from './rules/regionOptions.ts';
-import { matchTemplates } from './rules/matchTemplate.ts';
+import { hasMatch, matchTemplates } from './rules/matchTemplate.ts';
 import { ownerQuotas } from './rules/owners.ts';
 import type { Labels, Puzzle } from './types.ts';
 
@@ -109,6 +109,9 @@ export function combineInner(a: InnerComplexity, b: InnerComplexity): InnerCompl
 export interface DifficultyTelemetry {
   bifCog?: InnerComplexity;
   bothCog?: InnerComplexity;
+  choices?: { technique: string; edge: number; score: number }[][];
+  strips?: { maxW: number; avgW: number; score: number }[];
+  peakStrip?: { maxW: number; avgW: number; score: number };
   lookSubstantive?: boolean;
   linkDepth?: number;
   linkPasses?: number;
@@ -156,9 +159,13 @@ export function recordDifficulty(t: DifficultyTelemetry, d: Deduction): void {
 }
 
 export interface PropagateOptions {
+  maxClass?: Cap;
+  explicitSmall?: boolean;
+  deadlineMs?: number;
+  accepted?: (d: Deduction) => void;
   innerRef?: InnerComplexity;
   telemetry?: DifficultyTelemetry;
-  failure?: { rule?: string; cell?: number };
+  failure?: { rule?: string; cell?: number; technique?: string };
   /** Apply only the lowest available tier per round and record each round. */
   stepwise?: boolean;
   steps?: Step[];
@@ -187,6 +194,16 @@ export function initialState(engine: Engine, opts: PropagateOptions & { propagat
 export function apply(state: State, ds: Deduction[], opts: PropagateOptions, failure?: { technique?: string }): boolean {
   const len = ds.length;
   if (len === 0) return true;
+  if (opts.accepted && len > 1) {
+    // Prefer the cheapest duplicate from the same pre-round facts.
+    const best = new Map<number, Deduction>();
+    for (const d of ds) {
+      const k = d.edge * 3 + d.value, prev = best.get(k);
+      if (!prev || d.tier < prev.tier || (d.tier === prev.tier && SKILL_WEIGHT[d.technique] < SKILL_WEIGHT[prev.technique]))
+        best.set(k, d);
+    }
+    if (best.size < len) return apply(state, [...best.values()], opts, failure);
+  }
   let tier = Infinity;
   if (opts.stepwise) {
     for (let i = 0; i < len; i++) if (ds[i].tier < tier) tier = ds[i].tier;
@@ -208,6 +225,7 @@ export function apply(state: State, ds: Deduction[], opts: PropagateOptions, fai
       if (failure) failure.technique = d.technique;
       return false;
     }
+    opts.accepted?.(d);
     if (settledRef) settledRef.count++;
     if (inner) {
       inner.rawEdges++;
@@ -250,23 +268,96 @@ export function apply(state: State, ds: Deduction[], opts: PropagateOptions, fai
 }
 
 /** Run another direct pass if only facts changed. Returns the first failing rule. */
-export function directRound(engine: Engine, state: State, out: Deduction[], small = false, failure?: { cell?: number }): string | null {
+export function directRound(engine: Engine, state: State, out: Deduction[], small = false, failure?: { cell?: number }, maxClass?: Cap, deadlineMs?: number): string | null {
+  if (maxClass !== undefined) return cappedRound(engine, state, out, small, failure, maxClass, deadlineMs);
+  const prevDeadline = state.deadlineMs;
+  if (deadlineMs !== undefined) state.deadlineMs = deadlineMs;
+  try {
+    state.indexWalls();
+    for (;;) {
+      if (deadlineMs !== undefined && Date.now() >= deadlineMs) return null;
+      const version = state.version;
+      for (const r of engine.rules) {
+        if (!r.propagate(state, out, failure, small)) return r.kind;
+        if (failure) failure.cell = undefined;
+      }
+      if (out.length || state.isComplete()) return null;
+      if (state.version !== version) continue;
+      for (const r of engine.rules) {
+        if (r.refine && !r.refine(state, out, small)) return r.kind;
+        if (out.length || state.version !== version) break;
+      }
+      if (deadlineMs !== undefined && Date.now() >= deadlineMs) return null;
+      if (!out.length && state.version === version && !ownerQuotas(state, engine.rules, out)) return 'solitude';
+      if (!small && !out.length && state.version === version && hasMatch(state, engine.rules) && !matchTemplates(state, engine.rules)) return 'match';
+      if (!out.length && state.version === version && !regionOptions(state, engine.rules, out, small, undefined, undefined, deadlineMs)) return 'core';
+      if (out.length || state.version === version) return null;
+    }
+  } finally {
+    state.deadlineMs = prevDeadline;
+  }
+}
+
+function cappedRound(engine: Engine, state: State, out: Deduction[], small: boolean,
+  failure: { cell?: number } | undefined, maxClass: Cap, deadlineMs?: number): string | null {
+  const previous = state.proofCap, prevDeadline = state.deadlineMs;
+  state.proofCap = maxClass;
+  if (deadlineMs !== undefined) state.deadlineMs = deadlineMs;
+  try {
+    const result = runCappedRound(engine, state, out, small, failure, maxClass, deadlineMs);
+    for (const d of out) if (!(V4_INNER_CLASS[d.technique] <= maxClass))
+      throw Error('Unclassified or disabled direct producer: ' + d.technique);
+    return result;
+  } finally {
+    state.proofCap = previous;
+    state.deadlineMs = prevDeadline;
+  }
+}
+
+// Lowest class of each propagator, including fact-only and rejecting
+// producers. Mixed rules guard the more expensive parts internally.
+const producerFloor = new Map<string, Cap>();
+for (const kind of [
+  'walls', 'forcedBridges', 'areaNumber', 'range', 'shapeBank', 'polyomino', 'gemini', 'delta',
+  'sizeSeparation', 'boxy', 'nonBoxy', 'match', 'mismatch', 'mingle', 'palisade', 'inequality',
+  'bricky', 'loopy', 'fenceShape', 'compass', 'replicas', 'calipers', 'anchor', 'balloon',
+  'balance', 'sectioned', 'submatch', 'areaAffinity', 'polyominoAffinity', 'etchedPrecision',
+  'etchedRange', 'pristineRange', 'meticulous', 'crossbridge', 'etchedBoxy', 'etchedNonBoxy',
+  'pristineBoxy', 'pristineNonBoxy', 'core',
+]) producerFloor.set(kind, 0);
+for (const kind of ['difference', 'watchtower', 'twoRegion', 'rose', 'solitude']) producerFloor.set(kind, 1);
+const refinementFloor: Record<string, Cap> = {
+  difference: 1, match: 1, mismatch: 2, twoRegion: 2, rose: 2, solitude: 2,
+};
+
+function runCappedRound(engine: Engine, state: State, out: Deduction[], small: boolean,
+  failure: { cell?: number } | undefined, maxClass: Cap, deadlineMs?: number): string | null {
   state.indexWalls();
   for (;;) {
+    if (deadlineMs !== undefined && Date.now() >= deadlineMs) return null;
     const version = state.version;
     for (const r of engine.rules) {
+      const floor = producerFloor.get(r.kind);
+      if (floor === undefined) throw Error('Unclassified propagator: ' + r.kind);
+      if (floor > maxClass) continue;
       if (!r.propagate(state, out, failure, small)) return r.kind;
       if (failure) failure.cell = undefined;
     }
     if (out.length || state.isComplete()) return null;
     if (state.version !== version) continue;
     for (const r of engine.rules) {
+      if (r.refine) {
+        const floor = refinementFloor[r.kind];
+        if (floor === undefined) throw Error('Unclassified refinement: ' + r.kind);
+        if (floor > maxClass) continue;
+      }
       if (r.refine && !r.refine(state, out, small)) return r.kind;
       if (out.length || state.version !== version) break;
     }
-    if (!out.length && state.version === version && !ownerQuotas(state, engine.rules, out)) return 'solitude';
-    if (!small && !out.length && state.version === version && engine.rules.some(r => r.kind === 'match') && !matchTemplates(state, engine.rules)) return 'match';
-    if (!out.length && state.version === version && !regionOptions(state, engine.rules, out, small)) return 'core';
+    if (deadlineMs !== undefined && Date.now() >= deadlineMs) return null;
+    if (!out.length && state.version === version && maxClass === 2 && !ownerQuotas(state, engine.rules, out)) return 'solitude';
+    if (!small && !out.length && state.version === version && hasMatch(state, engine.rules) && maxClass === 2 && !matchTemplates(state, engine.rules)) return 'match';
+    if (!out.length && state.version === version && maxClass !== 0 && !regionOptions(state, engine.rules, out, small, undefined, undefined, deadlineMs)) return 'core';
     if (out.length || state.version === version) return null;
   }
 }
@@ -276,13 +367,15 @@ export function propagate(engine: Engine, state: State, opts: PropagateOptions =
   const out: Deduction[] = [];
   const maxEdges = opts.maxEdges;
   const settledRef = opts.settledRef;
+  const deadlineMs = opts.deadlineMs;
   for (;;) {
+    if (deadlineMs !== undefined && Date.now() >= deadlineMs) return true;
     out.length = 0;
     const v0 = state.version;
     const u0 = state.unknownCount;
-    const failed = directRound(engine, state, out, !!(opts.small || settledRef), opts.failure);
+    const failed = directRound(engine, state, out, opts.explicitSmall ?? !!(opts.small || settledRef), opts.failure, opts.maxClass, deadlineMs);
     if (failed) {
-      if (opts.failure) opts.failure.rule = failed;
+      if (opts.failure) opts.failure.rule = opts.failure.technique ?? failed;
       return false;
     }
     if (out.length && !apply(state, out, opts)) return false;

@@ -22,6 +22,7 @@ options (gen/batch):
   --bank 2            shape bank size (default: original game's 1-3 distribution)
   --decoys 1          extra unused shapes in the bank
   --rose 2            rose symbol kinds (1 = a one-symbol rose window)
+  --policy legacy|v4  proof and rating policy for gen, batch and solve (default legacy)
   --stars 2-5         accepted star range (1..7)
   --mask              irregular symmetric board (holes); --holes 0.15 fixes the fraction
   --symmetry lr|tb|both
@@ -53,6 +54,12 @@ function parseArgs(argv: string[]): { cmd: string; pos: string[]; flags: Record<
   return { cmd, pos, flags };
 }
 
+function policy(value: string | true | undefined) {
+  if (value === undefined || value === 'legacy') return 'legacy';
+  if (value === 'v4') return 'v4';
+  throw new Error('--policy must be legacy or v4');
+}
+
 function genOptions(flags: Record<string, string | true>): GenerateOptions {
   const num = (k: string, d: number) => (typeof flags[k] === 'string' ? Number(flags[k]) : d);
   const size = num('size', 6);
@@ -66,6 +73,7 @@ function genOptions(flags: Record<string, string | true>): GenerateOptions {
     stars = [a, b ?? a];
   }
   return {
+    proofPolicy: policy(flags.policy),
     width: num('w', size),
     height: num('h', size),
     rules,
@@ -96,6 +104,7 @@ function describe(p: Puzzle, r: ReturnType<typeof solveLogically>): string {
   const stars = '★'.repeat(r.stars) + '☆'.repeat(7 - r.stars);
   return [
     `clues: ${p.clues.length}   logical: ${r.solved ? 'yes' : r.broken ? 'BROKEN' : `no (${Math.round(r.progress * 100)}%)`}`,
+    `status: ${r.status ?? (r.solved ? 'solved' : r.broken ? 'broken' : 'stall')}  driver: ${r.driver ?? '-'}  stars: ${r.stars}  agreements: ${r.techniques['both-ways'] ?? 0}`,
     `difficulty: ${r.difficulty}  ${stars}  max tier ${r.maxTier} (${TIER_NAMES[r.maxTier] ?? '-'})  hypotheticals ${r.bifurcations}`,
     `steps: ${r.steps.length}  deductions: ${r.deductions}  [${techs}]`,
   ].join('\n');
@@ -111,13 +120,13 @@ function main(argv: string[]): void {
     const file = pos[0];
     if (!file) throw new Error('usage: pbp solve <puzzle.json>');
     const data = JSON.parse(readFileSync(file, 'utf8'));
-    const puzzles: Puzzle[] = Array.isArray(data) ? data : [data.puzzle ?? data];
+    const puzzles: Puzzle[] = (Array.isArray(data) ? data : [data]).map(row => row.puzzle ?? row);
     for (const p of puzzles) {
       console.log(render(p));
       const t = Date.now();
       const r = solve(p, { limit: 2 });
       console.log(`solutions: ${r.aborted ? '≥' : ''}${r.solutions.length}  (nodes ${r.nodes}, ${Date.now() - t} ms)`);
-      const lg = solveLogically(p);
+      const lg = solveLogically(p, { proofPolicy: policy(flags.policy) });
       console.log(describe(p, lg));
       const labels = lg.labels ?? r.solutions[0];
       if (labels) console.log(render(p, labels));
@@ -148,6 +157,8 @@ function main(argv: string[]): void {
         console.log('solution:');
         console.log(render(r.puzzle, r.solution));
         console.log();
+      } else if (flags.policy !== undefined) {
+        console.log(describe(r.puzzle, r.analysis));
       } else {
         process.stdout.write(`${r.analysis.stars}`);
       }
@@ -163,6 +174,9 @@ function main(argv: string[]): void {
     if (typeof flags.json === 'string') {
       const out = results.map((r) => ({
         seed: r.seed,
+        status: r.analysis.status ?? (r.analysis.solved ? 'solved' : 'stall'),
+        driver: r.analysis.driver ?? null,
+        agreements: r.analysis.techniques['both-ways'] ?? 0,
         stars: r.analysis.stars,
         difficulty: r.analysis.difficulty,
         puzzle: r.puzzle,

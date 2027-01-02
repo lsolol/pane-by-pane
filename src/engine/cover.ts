@@ -80,6 +80,7 @@ function majoritySupport(engine: Engine, state: State, deadline: number,
   const full = (1 << small.length) - 1;
   let layer: Placement[] = [{ cells: 0n, blocked: 0n, shape: 0, marks: 0 }];
   const support = new Uint8Array(g.edges);
+  let tableMaxWidth = 1;
   for (let spare = g.activeCount - large; spare >= 0 && layer.length; spare -= size) {
     const next: Placement[] = [];
     for (const row of layer) {
@@ -109,11 +110,12 @@ function majoritySupport(engine: Engine, state: State, deadline: number,
           marks: row.marks | t.marks, shape: row.shape | t.shape });
       }
     }
+    tableMaxWidth = Math.max(tableMaxWidth, next.length);
     layer = next;
   }
   const out: Deduction[] = [];
   for (const [edge, value] of support.entries()) if (!state.edge[edge] && (value === JOIN || value === WALL))
-    out.push({ edge, value, technique: 'cover-table', tier: 6 });
+    out.push({ edge, value, technique: 'cover-table', tier: 6, tableMaxWidth });
   return Date.now() >= deadline ? [] : out;
 }
 

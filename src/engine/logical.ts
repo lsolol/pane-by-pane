@@ -1,3 +1,4 @@
+import { solveV4 } from './v4.ts';
 import { SKILL_WEIGHT } from './skillWeights.ts';
 export { SKILL_WEIGHT };
 import { boundaryTable } from './boundaryTable.ts';
@@ -38,6 +39,10 @@ import type { Labels, Puzzle } from './types.ts';
  * An unresolved branch never counts as a contradiction.
  */
 export interface LogicalResult {
+  status?: 'solved' | 'broken' | 'timeout' | 'stall' | 'budget-exceeded' | 'incomplete-scan';
+  rateable?: boolean;
+  driver?: string;
+  proof?: Deduction[];
   solved: boolean;
   /** the puzzle is inconsistent (no solution) */
   broken: boolean;
@@ -77,6 +82,8 @@ function hypotheticalTier(inner: number): number {
 }
 
 export interface LogicalOptions {
+  proofPolicy?: 'legacy' | 'v4';
+  branchSupport?: boolean;
   /** allow one-move lookahead (tier 3, default true) */
   allowLookahead?: boolean;
   /** allow hypotheticals (tiers 4-6, default true) */
@@ -95,6 +102,7 @@ export interface LogicalOptions {
 
 export function solveLogically(puzzle: Puzzle | Engine, opts: LogicalOptions = {}): LogicalResult {
   const engine = 'rules' in puzzle ? puzzle : createEngine(puzzle);
+  if (opts.proofPolicy === 'v4') return solveV4(engine, opts, tableDeductions);
   const allowLook = opts.allowLookahead ?? true;
   const allowBif = opts.allowBifurcation ?? true;
   const maxBif = opts.maxBifurcations ?? Math.max(60, Math.round(engine.grid.activeCount * 0.9));
@@ -364,6 +372,9 @@ export const TECHNIQUE_LABELS: Record<string, string> = {
   'mismatch-partition': '남은 서로 다른 모양 둘 이상으로 이 공간을 채울 수 없어 한 구역으로 이어요.',
   'mismatch-cover': '다른 칸을 덮지 못하거나 모양이 겹치는 배치를 제외하면 이 변이 정해집니다.',
   'match-cover': '모든 칸을 같은 모양으로 덮어야 합니다. 다른 조각을 막는 배치를 빼면 이 변이 정해집니다.',
+  'candidate-support': '영역은 같거나 겹치지 않아야 합니다.',
+  'replicas-domain': '다른 복제가 후보 모양을 제한합니다.',
+  'match-feature': '모든 특징 배치에서 연결됩니다.',
   'match-twins': '두 구역을 옮기거나 돌리거나 뒤집어 맞춰 보세요. 기존 경계와 맞는 모든 대응에서 이 변이 같습니다.',
   'region-options': '단서에 맞는 모든 연결된 윤곽에서 이 변의 상태가 같습니다.',
   'owner-quota': '각 기호에 속해야 하는 칸을 넓이와 나침반 한도에 반영한 뒤 양쪽의 가능한 주인을 비교합니다.',
@@ -399,6 +410,14 @@ export const TECHNIQUE_LABELS: Record<string, string> = {
   'rose-bridge': '이 변을 막으면 필요한 기호에 닿을 수 없으므로 이어집니다',
   'rose-narrow-exit': '좁은 출구마다 서로 다른 기호 구역이 빠져나가야 합니다',
   'solitude-owner': '독거 칸이 도달할 수 있는 기호 주인이 하나뿐입니다',
+  'compass-axis-balance': "넓이에서 상하와 좌우의 합을 각각 빼면 행과 열의 칸 수가 정해집니다.",
+  'compass-solitude': "같은 줄에서 다른 기호의 몫을 빼면 이 구역에 배정할 수 있는 칸 수가 정해집니다.",
+  'material-budget': "두 유리 종류별로 필요한 칸 수와 가능한 칸 수를 비교하세요.",
+  'calipers-owner': "필요한 너비와 높이의 합에서 1을 뺀 값이 구역의 최대 넓이 이하여야 합니다.",
+  'calipers-span': "출구를 막고 남은 칸으로 필요한 길이에 도달할 수 있는지 확인하세요.",
+  'mismatch-census': "사용한 무늬를 제외하세요. 남은 무늬가 모두 필요하면 각각 들어갈 구역이 있어야 합니다.",
+  'compass-complement': '나침반이 가리키는 쪽과 나머지 칸의 넓이를 맞춥니다',
+  'watchtower-owner': '망루에 닿아야 하는 구역과 필수 경로를 확인합니다',
   'area-budget': '남은 총넓이가 딱 맞으므로 양립할 수 없는 구역 사이는 경계선입니다',
   'size-full': '이 구역은 이미 최대 넓이이므로 더 넓어질 수 없습니다',
   'merge-conflict': '양쪽을 합치면 규칙에 어긋나므로 경계선입니다',

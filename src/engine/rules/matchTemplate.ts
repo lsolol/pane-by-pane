@@ -3,6 +3,10 @@ import { JOIN, WALL, type State } from '../state.ts';
 import type { CompassRule } from './foreign.ts';
 import type { Rule } from './rule.ts';
 
+export function hasMatch(state: State, rules: Rule[]) {
+  return rules.some(r => r.kind === 'match' || (state.proofCap === 2 && !state.skipOwnerClosureOnce && r.isMatch?.()));
+}
+
 /** With k congruent regions, two of any k + 1 joined groups must share
  * one region. Its copies must carry both groups in the same relative
  * positions. Test that necessary condition without constructing a tiling. */

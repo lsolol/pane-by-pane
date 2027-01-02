@@ -190,7 +190,7 @@ export class RoseRule implements Rule {
       }
       if (!this.symbolBridges(state, compById[id]!, full & ~heldCache[id], out, failure)) return false;
     }
-    return this.k !== 1 || this.solitudeOwners(state, heldCache, out);
+    return (state.proofCap ?? 2) < 2 || this.k !== 1 || this.solitudeOwners(state, heldCache, out);
   }
 
   refine(state: State, out: Deduction[], small = false, deadline = Infinity, maxCandidates = Infinity): boolean {

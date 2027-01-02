@@ -165,7 +165,7 @@ export function featureSupport(state: State, out: Deduction[], area: number): bo
     if (!common) return false;
     for (const e of state.openEdges(base)) {
       if (common.has(state.compOf[g.edgeA[e]]) && common.has(state.compOf[g.edgeB[e]])) {
-        out.push({ edge: e, value: JOIN, technique: 'match-cover', tier: 3 });
+        out.push({ edge: e, value: JOIN, technique: state.proofCap === undefined ? 'match-cover' : 'match-feature', tier: 3 });
       }
     }
   }

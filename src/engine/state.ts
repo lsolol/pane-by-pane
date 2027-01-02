@@ -88,6 +88,10 @@ class ComponentView implements CompMapView {
 // including JOINs which change endpoint ownership. Clones never share a key.
 const wallIndices = new WeakMap<Grid, Int32Array>();
 export class State {
+  /** Defined only during a class-restricted propagation pass. */
+  declare skipOwnerClosureOnce?: boolean;
+  declare proofCap?: 0 | 1 | 2;
+  declare deadlineMs?: number;
   private wallIndex?: Int32Array;
   private indexedUnknown = -1;
 

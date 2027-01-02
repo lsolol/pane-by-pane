@@ -28,10 +28,12 @@ function roScratchFor(g: State['grid']): RoScratch {
 /** Enumerate connected regions by including/excluding the next frontier
  * component. No partial list is ever used as a complete list of options. */
 export function regionOptions(state: State, rules: Rule[], out: Deduction[], small: boolean, lists?: number[][][],
-  catalog?: { ids: Set<number>; skipPlcCache?: true; maxOptions?: number; visits?: number; deadline: number; target?: number; allow?: (cell: number) => boolean; reject?: (cells: number[], inside: Int32Array) => boolean },
+  catalog?: { ids: Set<number>; skipPlcCache?: true; meter?: { used: number }; maxOptions?: number; visits?: number; deadline: number; target?: number; allow?: (cell: number) => boolean; reject?: (cells: number[], inside: Int32Array) => boolean },
   deadline = catalog?.deadline): boolean {
   const g = state.grid;
+  const adj = g.adj, adjEdge = g.adjEdge, edge = state.edge, compOf = state.compOf, compById = state.compById;
   const hooks = rules.filter(r => r.placementConflict);
+  const hookLen = hooks.length;
   const compass = rules.find(r => r.kind === 'compass') as CompassRule | undefined;
   const conflicts = conflictList(rules);
   const sc = roScratchFor(g);
@@ -44,21 +46,31 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
   const possible = sc.possible;
   let total = catalog ? 900000 : lists ? 60000 : small ? 400 : 18000;
   const skipPlcCache = catalog?.skipPlcCache ?? !!catalog;
+  let anyAreaMask = false, anyShape = false;
   const ordered = [];
-  for (const base of state.comps.values()) {
+  for (let i = 0; i < state.compIds.length; i++) {
+    const base = compById[state.compIds[i]]!;
+    if (base.areaMask !== undefined) anyAreaMask = true;
+    if (base.shapes || base.notShapes.size) anyShape = true;
     if (catalog && !catalog.ids.has(base.id)) continue;
     if (!lists && (base.shapes || base.hi > 64 ||
       (small && base.hi > 5) || (base.hi > 8 && base.lo <= 1 && base.cells.length < 2))) continue;
     let exits = 0;
-    for (const cell of base.cells) for (const edge of g.adjEdge[cell]) {
-      if (!state.edge[edge]) exits++;
+    const bCells = base.cells;
+    for (let j = 0; j < bCells.length; j++) {
+      const es = adjEdge[bCells[j]];
+      for (let k = 0; k < es.length; k++) if (!edge[es[k]]) exits++;
     }
     if (!exits && !catalog) continue;
-    ordered.push({ base, slack: base.hi - base.cells.length, fixed: base.lo === base.hi, exits });
+    ordered.push({ base, slack: base.hi - bCells.length, fixed: base.lo === base.hi, exits });
   }
+  const hasCellConstraints = anyAreaMask || anyShape;
+  const catalogAllow = catalog?.allow;
+  const catalogReject = catalog?.reject;
+  const catalogMaxOptions = catalog?.maxOptions;
   ordered.sort((a, b) => a.slack - b.slack || Number(b.fixed) - Number(a.fixed) || a.exits - b.exits);
   for (const { base, exits } of ordered) {
-    if (deadline !== undefined && Date.now() >= deadline) return false;
+    if (deadline !== undefined && Date.now() >= deadline) return !lists;
     if (!exits) {
       lists!.push([base.cells.slice()]);
       continue;
@@ -68,7 +80,7 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
       continue;
     }
     const options: number[][] = [];
-    const limit = catalog?.maxOptions ?? (catalog ? 25000 : 64);
+    const limit = catalogMaxOptions ?? (catalog ? 25000 : 64);
     let budget = Math.min(total, catalog?.visits ?? Infinity, catalog?.target ? total : catalog ? 300000 : lists ? 2500 : small ? 48 : 800);
     const start = budget;
     let count = 0, min = Infinity, max = 0;
@@ -76,51 +88,62 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
     // State is unchanged during one base enumeration. Different frontier
     // paths test the same ordered pair, independently of the partial list.
     const conflict = sc.conflict.fill(0);
+    const baseId = base.id;
     const visit = (id: number, index: number, lo: number, hi: number): void => {
       if (--budget < 0) return;
       if (deadline !== undefined && (budget & 2047) === 0 && Date.now() >= deadline) { budget = -1; return; }
-      const comp = state.compById[id]!;
-      lo = Math.max(lo, comp.lo);
-      hi = Math.min(hi, comp.hi);
-      if (lo > hi || cells.length + comp.cells.length > hi) return;
-      if (id !== base.id) {
-        if (!conflict[id]) {
-          const bad = state.mergeConflict(base, comp) || hookConflict(state, base, comp, conflicts);
-          conflict[id] = bad ? -1 : 1;
+      const comp = compById[id]!;
+      if (comp.lo > lo) lo = comp.lo;
+      if (comp.hi < hi) hi = comp.hi;
+      const cc = comp.cells, ccLen = cc.length, prevLen = cells.length;
+      if (lo > hi || prevLen + ccLen > hi) return;
+      if (id !== baseId) {
+        let cf = conflict[id];
+        if (!cf) {
+          cf = (state.mergeConflict(base, comp) || hookConflict(state, base, comp, conflicts)) ? -1 : 1;
+          conflict[id] = cf;
         }
-        if (conflict[id] < 0) return;
-      }
-      if (catalog?.allow && comp.cells.some(c => !catalog.allow!(c))) return;
-      for (const c of comp.cells) {
-        for (let j = 0; j < g.adj[c].length; j++) {
-          if (state.edge[g.adjEdge[c][j]] === WALL && inside[g.adj[c][j]]) return;
+        if (cf < 0) return;
+        for (let k = 0; k < ccLen; k++) {
+          const c = cc[k], nbs = adj[c], es = adjEdge[c];
+          for (let j = 0; j < nbs.length; j++) {
+            if (edge[es[j]] === WALL && inside[nbs[j]]) return;
+          }
         }
       }
-      const len = frontier.length, previous = cells.length;
-      const canGrow = cells.length + comp.cells.length < hi;
-      for (const c of comp.cells) {
+      if (catalogAllow) {
+        for (let k = 0; k < ccLen; k++) if (!catalogAllow(cc[k])) return;
+      }
+      const len = frontier.length;
+      const canGrow = prevLen + ccLen < hi;
+      for (let k = 0; k < ccLen; k++) {
+        const c = cc[k];
         cells.push(c);
         inside[c] = 1;
-        if (!canGrow) continue;
-        for (let j = 0; j < g.adj[c].length; j++) {
-          if (state.edge[g.adjEdge[c][j]]) continue;
-          const other = state.compOf[g.adj[c][j]];
-          if (status[other]) continue;
-          status[other] = 1;
-          frontier.push(other);
+        if (canGrow) {
+          const nbs = adj[c], es = adjEdge[c];
+          for (let j = 0; j < nbs.length; j++) {
+            if (edge[es[j]]) continue;
+            const other = compOf[nbs[j]];
+            if (status[other]) continue;
+            status[other] = 1;
+            frontier.push(other);
+          }
         }
       }
-      const excess = catalog?.reject?.(cells, inside) || compass?.overQuota(cells, g.w);
-      if (!excess && cells.length >= lo) {
+      const curLen = cells.length;
+      const excess = (catalogReject !== undefined && catalogReject(cells, inside)) || (compass !== undefined && compass.overQuota(cells, g.w));
+      if (!excess && curLen >= lo) {
         let valid = true;
-        for (let k = 0; k < hooks.length; k++) {
+        for (let k = 0; k < hookLen; k++) {
           if (hooks[k].placementConflict!(state, base, cells, inside, 1)) { valid = false; break; }
         }
-        if (valid) {
+        if (valid && hasCellConstraints) {
           let key: string | undefined;
-          for (const c of cells) {
-            const m = state.comp(c);
-            if (m.areaMask !== undefined && !(m.areaMask & (1n << BigInt(cells.length)))) { valid = false; break; }
+          const areaBit = anyAreaMask ? 1n << BigInt(curLen) : 0n;
+          for (let k = 0; k < curLen; k++) {
+            const m = compById[compOf[cells[k]]]!;
+            if (m.areaMask !== undefined && !(m.areaMask & areaBit)) { valid = false; break; }
             if (m.shapes || m.notShapes.size) {
               key ??= regionKey(g.w, cells);
               if (m.notShapes.has(key) || (m.shapes && !m.shapes.has(key))) { valid = false; break; }
@@ -129,25 +152,30 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
         }
         if (valid) {
           if (lists && count < limit) options.push(cells.slice());
-          if (++count > limit && catalog?.maxOptions) budget = -1;
-          min = Math.min(min, cells.length);
-          max = Math.max(max, cells.length);
-          if (!lists) for (const c of cells) possible[c]++;
+          if (++count > limit && catalogMaxOptions) budget = -1;
+          if (curLen < min) min = curLen;
+          if (curLen > max) max = curLen;
+          if (!lists) for (let k = 0; k < curLen; k++) possible[cells[k]]++;
         }
       }
-      if (!excess && cells.length < hi) for (let i = index; i < frontier.length && budget >= 0; i++) {
-        visit(frontier[i], i + 1, lo, hi);
+      if (!excess && curLen < hi) {
+        for (let i = index; i < frontier.length && budget >= 0; i++) {
+          visit(frontier[i], i + 1, lo, hi);
+        }
       }
       while (frontier.length > len) status[frontier.pop()!] = 0;
-      for (const c of comp.cells) inside[c] = 0;
-      cells.length = previous;
+      for (let k = 0; k < ccLen; k++) inside[cc[k]] = 0;
+      while (cells.length > prevLen) cells.pop();
     };
     status[base.id] = 1;
     visit(base.id, 0, catalog?.target ?? base.lo, catalog?.target ?? base.hi);
     status[base.id] = 0;
     total -= start - budget;
+    if (catalog?.meter) catalog.meter.used += start - Math.max(0, budget);
     if (lists) {
-      if (budget >= 0 && count && count <= limit) lists.push(options);
+      // Metered v4 catalogs expose a certified empty domain. Legacy
+      // catalog callers retain their original undefined-on-empty contract.
+      if (budget >= 0 && (count || catalog?.meter) && count <= limit) lists.push(options);
       else if (catalog) return false;
       if (total <= 0) break;
       continue;
@@ -173,10 +201,10 @@ export function regionOptions(state: State, rules: Rule[], out: Deduction[], sma
 
 /** Explicit catalogs bypass base.plc. Never expose a prefix on cutoff. */
 export function completeRegions(state: State, rules: Rule[], id: number, deadline: number,
-  maxOptions: number, visits: number): number[][] | undefined {
+  maxOptions: number, visits: number, meter?: { used: number }): number[][] | undefined {
   const lists: number[][][] = [];
   if (!regionOptions(state, rules, [], false, lists, {
-    ids: new Set([id]), skipPlcCache: true, deadline, maxOptions, visits,
+    ids: new Set([id]), skipPlcCache: true, deadline, maxOptions, visits, meter,
   }) || Date.now() >= deadline) return;
   return lists[0];
 }

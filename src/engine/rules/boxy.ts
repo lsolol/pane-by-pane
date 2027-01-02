@@ -163,9 +163,9 @@ export class BoxyRule implements Rule {
         continue; // the box joins first; growth is judged next round
       }
       if (state.isClosed(comp) || comp.cells.length === comp.hi) continue;
-      if (!this.rectangles(state, comp, b, out)) return false;
+      if (state.proofCap !== 0 && !this.rectangles(state, comp, b, out)) return false;
     }
-    if (!this.uniqueOwner(state, out)) return false;
+    if ((state.proofCap ?? 2) >= 2 && !this.uniqueOwner(state, out)) return false;
     return true;
   }
 
@@ -599,7 +599,7 @@ export class NonBoxyRule implements Rule {
       if (exits === 1) out.push({ edge: last, value: JOIN, technique: 'forced-exit', tier: 2, source: comp.cells[0] });
     }
     if (failure) failure.cell = undefined;
-    return this.checkCavity(state, out);
+    return state.proofCap === 0 || this.checkCavity(state, out);
   }
 
   /**

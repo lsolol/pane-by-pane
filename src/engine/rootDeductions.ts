@@ -27,22 +27,46 @@ export function selectiveRoot(engine: Engine, state: State, end: number): boolea
   return !kinds.has('anchor') || state.unknownCount > 64 || run(200, 'anchor');
 }
 
+export function caseScoreV4({ technique: k, cases: n = 0 }: Deduction): number {
+  if (k === 'junction-cases') {
+    if (n <= 4) return 5.15;
+    if (n <= 16) return 5.20 + 0.25 * (n - 5) / 11;
+    return n >= 64 ? 6.15 : 5.60 + 0.55 * (n - 17) / 47;
+  }
+  const min = k === 'match-cases' ? 2 : 4;
+  if (n <= min) return min === 2 ? 5.20 : 5.15;
+  if (n <= 16) return 5.25 + 0.20 * (n - min - 1) / (15 - min);
+  return 5.60 + 0.65 * Math.min(1, (n - 17) / 47);
+}
+
 /** A single hypothetical round with a whole region as the alternative.
  * No recursive bifurcations. A timeout abandons the entire comparison. */
-export function regionCases(engine: Engine, state: State, deadline?: number, scope?: 'match' | 'region' | 'anchor', bounded = false): Deduction[] {
+export function regionCases(engine: Engine, state: State, deadline?: number, scope?: 'match' | 'region' | 'anchor', bounded = false, v4 = false, stopAtScore = Infinity): Deduction[] {
+  if (v4 && stopAtScore <= 5.15) return [];
   const g = state.grid;
   let budget = 160;
+  let best: Deduction[] = [];
+  const limit = () => Math.min(stopAtScore, best.length ? caseScoreV4(best[0]) : Infinity);
+  function keep(ds: Deduction[]) {
+    if (!v4) return true;
+    if (!best.length || caseScoreV4(ds[0]) < caseScoreV4(best[0])) best = ds;
+    return caseScoreV4(best[0]) === 5.15;
+  }
   function compare<T>(choices: T[], apply: (s: State, choice: T) => boolean, technique: string): Deduction[] {
     let common: Uint8Array | undefined;
     const areaCases: Deduction['areaCases'] = [];
     budget -= choices.length;
     if (budget < 0) return [];
+    const propOpts = technique === 'match-cases'
+      ? { failure: undefined as { rule?: string; cell?: number } | undefined, deadlineMs: deadline }
+      : { explicitSmall: v4 ? false : undefined, settledRef: { count: 0 }, deadlineMs: deadline };
     for (const choice of choices) {
       if (deadline !== undefined && Date.now() >= deadline) return [];
       const s = state.clone();
       const failure: { rule?: string; cell?: number } = {};
-      let viable = apply(s, choice) && propagate(engine, s, technique === 'match-cases' ? { failure } : { settledRef: { count: 0 } })
+      let viable = apply(s, choice) && propagate(engine, s, technique === 'match-cases' ? { failure, deadlineMs: deadline } : propOpts)
         && (!s.isComplete() || verify(engine, s.labels()));
+      if (deadline !== undefined && Date.now() >= deadline) return [];
       // Large divisors can have too many connected outlines to list.
       // Test local edge support at that fixed size. Each trial only runs
       // propagation, never another comparison or a recursive solve.
@@ -59,10 +83,15 @@ export function regionCases(engine: Engine, state: State, deadline?: number, sco
             if (deadline !== undefined && Date.now() >= deadline) return [];
             for (const v of [JOIN, WALL] as const) {
               const trial = s.clone();
-              if (trial.setEdge(e, v) && propagate(engine, trial, { settledRef: { count: 0 } })
-                  && (!trial.isComplete() || verify(engine, trial.labels()))) continue;
+              if (trial.setEdge(e, v) && propagate(engine, trial, { explicitSmall: v4 ? false : undefined, settledRef: { count: 0 }, deadlineMs: deadline })
+                  && (!trial.isComplete() || verify(engine, trial.labels()))) {
+                if (deadline !== undefined && Date.now() >= deadline) return [];
+                continue;
+              }
+              if (deadline !== undefined && Date.now() >= deadline) return [];
               viable = s.setEdge(e, v === JOIN ? WALL : JOIN) &&
-                propagate(engine, s, { settledRef: { count: 0 }, failure });
+                propagate(engine, s, { explicitSmall: v4 ? false : undefined, settledRef: { count: 0 }, failure, deadlineMs: deadline });
+              if (deadline !== undefined && Date.now() >= deadline) return [];
               break;
             }
             if (!viable) break;
@@ -104,42 +133,52 @@ export function regionCases(engine: Engine, state: State, deadline?: number, sco
     }
     return ids.size ? junctionCases(ids) : [];
   }
+  const meticulous = engine.rules.find(r => r instanceof MeticulousRule) as MeticulousRule | undefined;
   if (!scope) for (const q of engine.puzzle.clues) if (q.type === 'gemini' && g.activeCount <= 64) {
+    if (deadline !== undefined && Date.now() >= deadline) return [];
     const { a, b } = q.edge;
-    if (state.isClosed(state.comp(a)) || state.comp(a).cells.length + state.comp(b).cells.length < 5) continue;
-    const pairs = pairedOutlines(state, a, b, Math.min(deadline ?? Infinity, Date.now() + 100));
+    if ((state.isClosed(state.comp(a)) && state.isClosed(state.comp(b))) ||
+        (!meticulous && (state.isClosed(state.comp(a)) || state.comp(a).cells.length + state.comp(b).cells.length < 5))) continue;
+    const pairs = pairedOutlines(state, a, b, Math.min(deadline ?? Infinity, Date.now() + 100), meticulous?.etchedMask());
     if (!pairs?.length || pairs.length > budget) continue;
+    if (v4 && caseScoreV4({ technique: 'region-cases', cases: pairs.length } as Deduction) >= limit()) continue;
     const ds = compare(pairs, (s, pair) => {
       for (const cells of pair) for (const c of cells) for (let j = 0; j < g.adj[c].length; j++) {
         if (!s.setEdge(g.adjEdge[c][j], cells.includes(g.adj[c][j]) ? JOIN : WALL)) return false;
       }
       return true;
     }, 'region-cases');
-    if (ds.length) return ds;
+    if (deadline !== undefined && Date.now() >= deadline) return [];
+    if (ds.length && keep(ds)) return ds;
   }
   if (scope !== 'region' && engine.rules.some(r => r.kind === 'match' || (r instanceof MeticulousRule && r.isMatch()))) {
     const c = state.compById[state.compIds[0]]!;
     const sizes = [];
     for (let i = c.lo; i <= c.hi; i++) if (g.activeCount % i === 0) sizes.push(i);
-    if (sizes.length > 1) {
+    if (sizes.length > 1 && (!v4 || caseScoreV4({ technique: 'match-cases', cases: sizes.length } as Deduction) < limit())) {
       const ds = compare(sizes, (s, n) => s.narrow(c, n, n), 'match-cases');
-      if (ds.length) return ds;
+      if (deadline !== undefined && Date.now() >= deadline) return [];
+      if (ds.length && keep(ds)) return ds;
     }
   }
-  if (scope === 'match') return [];
+  if (scope === 'match') return best;
   // If the remaining edges fit one junction, try the local explanation first.
   if (!scope && state.unknownCount <= 4) {
     const local = junctionCases();
-    if (local.length) return local;
+    if (deadline !== undefined && Date.now() >= deadline) return [];
+    if (local.length && keep(local)) return local;
     budget = 160;
   }
   const lists: number[][][] = [];
   regionOptions(state, engine.rules, [], false, lists, undefined, scope || bounded ? deadline : undefined);
+  if (deadline !== undefined && Date.now() >= deadline) return [];
   lists.sort((a, b) => a.length - b.length);
   const inside = new Int32Array(g.cells);
   let stamp = 0;
   for (const options of lists) {
+    if (deadline !== undefined && Date.now() >= deadline) return [];
     if (options.length > budget) break;
+    if (v4 && caseScoreV4({ technique: 'region-cases', cases: options.length } as Deduction) >= limit()) break;
     const ds = compare(options, (s, cells) => {
       stamp++;
       for (const c of cells) inside[c] = stamp;
@@ -148,9 +187,14 @@ export function regionCases(engine: Engine, state: State, deadline?: number, sco
       }
       return true;
     }, 'region-cases');
-    if (ds.length) return ds;
+    if (deadline !== undefined && Date.now() >= deadline) return [];
+    if (ds.length && keep(ds)) return ds;
   }
-  return scope || state.unknownCount <= 4 ? [] : junctionCases();
+  if (v4 && 5.15 >= limit()) return best;
+  const local = scope || state.unknownCount <= 4 ? [] : junctionCases();
+  if (deadline !== undefined && Date.now() >= deadline) return [];
+  if (local.length && keep(local)) return local;
+  return best;
 
   function junctionCases(ids?: Set<number>): Deduction[] {
     // One junction or two adjacent junctions. The largest patch has seven
@@ -160,6 +204,7 @@ export function regionCases(engine: Engine, state: State, deadline?: number, sco
       if (w === 2 && h === 2) budget = 420;
       if (w === 3) budget = 1800;
       for (let y = 0; y <= g.h - h; y++) for (let x = 0; x <= g.w - w; x++) {
+        if (deadline !== undefined && Date.now() >= deadline) return [];
         const edges: number[] = [];
         for (let row = y; row < y + h; row++) for (let col = x; col < x + w; col++) {
           const c = row * g.w + col;
@@ -171,10 +216,13 @@ export function regionCases(engine: Engine, state: State, deadline?: number, sco
         if (ids && (!edges.some(e => ids.has(state.compOf[g.edgeA[e]]) || ids.has(state.compOf[g.edgeB[e]])) ||
             edges.length > 7)) continue;
         if (edges.length < w * h - 2) continue;
-        if (budget < (1 << edges.length) || (deadline !== undefined && Date.now() >= deadline)) return [];
-        const ds = compare(Array.from({ length: 1 << edges.length }, (_, i) => i),
+        const count = 1 << edges.length;
+        if (v4 && caseScoreV4({ technique: 'junction-cases', cases: count } as Deduction) >= limit()) continue;
+        if (budget < count || (deadline !== undefined && Date.now() >= deadline)) return [];
+        const ds = compare(Array.from({ length: count }, (_, i) => i),
           (s, mask) => edges.every((e, i) => s.setEdge(e, mask & (1 << i) ? WALL : JOIN)), 'junction-cases');
-        if (ds.length) return ds;
+        if (deadline !== undefined && Date.now() >= deadline) return [];
+        if (ds.length && keep(ds)) return ds;
       }
     }
     return [];

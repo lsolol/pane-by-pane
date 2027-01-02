@@ -163,7 +163,7 @@ export class BrickyRule implements Rule {
       if (walls === 4) return false;
       if (walls === 3 && unknown >= 0) {
         out.push({ edge: unknown, value: JOIN, technique: 'bricky', tier: 1, vertex: v });
-      } else if (twoSizeLoopy) {
+      } else if (twoSizeLoopy && state.proofCap !== 0) {
         // With SizeSeparation + 2 globally allowed sizes, 3-way T-junctions are also impossible: degree is 0 or 2 only.
         if (walls >= 3) return false;
         if (walls === 2 && unknowns > 0) {
@@ -469,7 +469,7 @@ export class LoopyRule implements Rule {
       }
     }
     const cornerSet = new Set<number>();
-    for (let ci = 0; ci < pre.concaveCorners.length; ci++) {
+    if (state.proofCap !== 0) for (let ci = 0; ci < pre.concaveCorners.length; ci++) {
       const [a, b] = pre.concaveCorners[ci];
       const [ra, pa] = this.find(a);
       const [rb, pb] = this.find(b);
@@ -490,7 +490,7 @@ export class LoopyRule implements Rule {
 
     const fenceDerived = new Set<number>();
     const noCrossDerived = new Set<number>();
-    const quads = this.noCross ? activeQuads(g) : null;
+    const quads = this.noCross && state.proofCap !== 0 ? activeQuads(g) : null;
 
     let changed = true;
     let rounds = 0;
@@ -528,7 +528,7 @@ export class LoopyRule implements Rule {
       }
 
       // Fence-parity coupling
-      for (let fi = 0; fi < this.prepFences.length; fi++) {
+      if (state.proofCap !== 0) for (let fi = 0; fi < this.prepFences.length; fi++) {
         const f = this.prepFences[fi];
         const validRots: number[] = [];
         for (let ri = 0; ri < f.rots.length; ri++) {
@@ -683,6 +683,7 @@ export class WatchtowerRule implements Rule {
   private seenTower: Int32Array;
   private towerStamp = 0;
   private towers: PreparedTower[];
+  get ownerTowers(): readonly { readonly cells: readonly number[]; readonly count: number }[] { return this.towers; }
   private towersAtCell: PreparedTower[][];
   private conflictRules: Rule[] = [];
 

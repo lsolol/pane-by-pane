@@ -342,10 +342,17 @@ test('immediate Compass contradictions take precedence over an owner table', () 
   assert.deepEqual(solveLogically(puzzle, { deadlineMs: Date.now() + 5000 }), immediate);
 });
 
-test('inner classes cover exactly the 96 weighted techniques', () => {
-  assert.equal(Object.keys(INNER_CLASS).length, 96);
+test('inner classes cover all 96 legacy techniques and all v4 producers', () => {
+  const additions = ['compass-complement', 'watchtower-owner', 'candidate-support', 'replicas-domain', 'match-feature'];
+  assert.deepEqual(additions.map(k => [INNER_CLASS[k], SKILL_WEIGHT[k]]), [[2, 1.15], [2, 1.25], [2, 1.2], [2, 1], [1, 1]]);
+  for (const [key, weight] of [["compass-axis-balance",1.1],["compass-solitude",1.2],["material-budget",1.2],["calipers-owner",1.15],["calipers-span",1.05],["mismatch-census",1.25]] as const) {
+    assert.deepEqual([INNER_CLASS[key], SKILL_WEIGHT[key]], [2, weight]);
+    additions.push(key);
+  }
+  const legacy = Object.keys(INNER_CLASS).filter(k => !additions.includes(k));
+  assert.equal(legacy.length, 96);
   assert.deepEqual(Object.keys(INNER_CLASS).sort(), Object.keys(SKILL_WEIGHT).sort());
-  assert.deepEqual([0, 1, 2].map(c => Object.values(INNER_CLASS).filter(v => v === c).length), [57, 24, 15]);
+  assert.deepEqual([0, 1, 2].map(c => legacy.filter(k => INNER_CLASS[k] === c).length), [57, 24, 15]);
 });
 
 test('repeated reach checks stay routine and both branches contribute their own class', () => {

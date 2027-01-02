@@ -1,3 +1,4 @@
+import { conflictList, hookConflict } from './rule.ts';
 import type { Rule, Deduction } from './rule.ts';
 import type { CompassRule } from './foreign.ts';
 import type { DifferenceRule } from './compare.ts';
@@ -14,6 +15,7 @@ export function ownerQuotas(state: State, rules: Rule[], out: Deduction[]): bool
 }
 
 export function runOwnerQuotas(state: State, rules: readonly Rule[], owners: Comp[], technique: string, out: Deduction[]): boolean {
+  const hooks = state.proofCap === 2 && !state.skipOwnerClosureOnce ? conflictList(rules) : undefined;
   const compass = rules.find(r => r.kind === 'compass') as CompassRule | undefined;
   const g = state.grid;
   if (!owners.length) return false;
@@ -50,7 +52,7 @@ export function runOwnerQuotas(state: State, rules: readonly Rule[], owners: Com
           seen[other.id] = 2;
           if (masks[other.id] !== bit && (cells.length + other.cells.length > Math.min(max, other.hi) ||
             (useManhattan && other.cells.some(tooFar)) ||
-            fixed.some(m => state.mergeConflict(m, other)) || compass?.overQuota(cells, g.w, other.cells))) continue;
+            fixed.some(m => state.mergeConflict(m, other) || hooks && hookConflict(state, m, other, hooks)) || compass?.overQuota(cells, g.w, other.cells))) continue;
           seen[other.id] = 1;
           queue.push(other.id);
         }

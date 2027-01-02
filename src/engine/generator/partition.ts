@@ -345,6 +345,7 @@ function acceptable(g: Grid, labels: Labels, opt: PartitionOptions): boolean {
 // Twin pairs for hard marker-only puzzles.
 
 export interface PairPartitionOptions {
+  maxRegions?: number;
   /** number of congruent pairs to place (all of them, unless `minPairs` allows fewer on a crowded board) */
   pairs: number;
   translated?: boolean;
@@ -429,13 +430,14 @@ export function pairPartition(g: Grid, rng: Rng, opt: PairPartitionOptions, atte
     for (let c = 0; c < g.cells; c++) if (!free[c]) holes.push(c);
     if (holes.length === g.cells) {
       const out = relabel(labels);
-      if (!noCross || !hasCross(g, out)) return out;
+      if ((!opt.maxRegions || id <= opt.maxRegions) && (!noCross || !hasCross(g, out))) return out;
       continue;
     }
     const rest = growPartition(makeGrid(g.w, g.h, holes), rng, { ...opt.rest, minSize: opt.restLo, maxSize: opt.restHi }, 50);
     if (!rest) continue;
     for (let c = 0; c < g.cells; c++) if (rest[c] >= 0) labels[c] = id + rest[c];
     const out = relabel(labels);
+    if (opt.maxRegions && Math.max(...out) >= opt.maxRegions) continue;
     if (noCross && hasCross(g, out)) continue;
     if (opt.rest && !acceptable(g, out, { minSize: Math.min(opt.sizeLo, opt.restLo), maxSize: Math.max(opt.sizeHi, opt.restHi), noRectangles: opt.rest.noRectangles, noCross: opt.rest.noCross, maxTips: opt.rest.maxTips })) continue;
     return out;
@@ -936,6 +938,7 @@ export function loopMosaic(g: Grid, rng: Rng): Labels {
 }
 
 export interface LoopyPartitionOptions {
+  maxRegions?: number;
   deadlineMs?: number;
   minSize: number;
   maxSize: number;
@@ -1029,7 +1032,7 @@ export function loopyPartition(g: Grid, rng: Rng, opt: LoopyPartitionOptions, at
     for (let c = 0; c < g.cells; c++) if (g.active[c] && labels[c] < 0) labels[c] = 0;
     // the outer region must be connected (an island ring could cut it)
     const outer = allActive.filter((c) => labels[c] === 0);
-    if (!outer.length) continue;
+    if (!outer.length || (opt.maxRegions && (placed < 3 || placed+1 > opt.maxRegions || outer.length > Math.floor(.65*g.activeCount)))) continue;
     const seen = new Set<number>([outer[0]]);
     const stack = [outer[0]];
     while (stack.length) {

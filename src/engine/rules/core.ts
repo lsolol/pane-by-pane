@@ -1,3 +1,8 @@
+import { RoseRule } from './rose.ts';
+import type { CalipersRule } from './dlc.ts';
+interface Owner { id: number; anchor?: Comp; lo: number; hi: number }
+import { CompassRule } from './foreign.ts';
+import { WatchtowerRule } from './topo.ts';
 import { conflictList, hookConflict } from './rule.ts';
 import type { Grid } from '../grid.ts';
 import { otherCell } from '../grid.ts';
@@ -45,6 +50,7 @@ export class CoreRule implements Rule {
   private placementRules: Rule[] | null = null;
   /** Temporary flag set by logical.ts during JOIN lookahead (pockets only reads WALL edges). */
   skipPocketsOnce = false;
+  skipOwnerClosureOnce = false;
   /** Optional subset of component IDs to inspect during fixpoint lookahead. */
   dirtyCompIdsOnce: readonly number[] | null = null;
   constructor(rules: Rule[]) {
@@ -439,10 +445,12 @@ export class CoreRule implements Rule {
     return c;
   }
 
-  propagate(state: State, out: Deduction[], failure?: { cell?: number; reachable?: number; budget?: number[] }): boolean {
+  propagate(state: State, out: Deduction[], failure?: { cell?: number; reachable?: number; budget?: number[]; technique?: string }): boolean {
     this.ensureRuleHooks();
     const skipPockets = this.skipPocketsOnce;
     this.skipPocketsOnce = false;
+    const skipOwner = this.skipOwnerClosureOnce;
+    this.skipOwnerClosureOnce = false;
     const dirtyIds = this.dirtyCompIdsOnce;
     this.dirtyCompIdsOnce = null;
     const g = state.grid;
@@ -579,6 +587,7 @@ export class CoreRule implements Rule {
         }
       }
 
+      if (state.proofCap === 0) return true;
       // Reachability: how many cells could this component possibly absorb?
       // If non-conflicting immediate neighbours already exceed `comp.lo`, skip Dijkstra.
       const checkBridges = size < comp.lo && !dirtyIds && exits >= 2 && exits <= 6 && compatNeighborCount >= 2;
@@ -673,11 +682,25 @@ export class CoreRule implements Rule {
       }
       if (failure) failure.cell = undefined;
       source = undefined;
-      if (!this.areaBudget(state, push, scratch, cStamp, failure)) return false;
+      if ((state.proofCap ?? 2) >= 2 && !this.areaBudget(state, push, scratch, cStamp, failure, skipOwner)) return false;
     }
     if (failure) failure.cell = undefined;
     source = undefined;
     return skipPockets ? true : this.pockets(state, push);
+  }
+
+  // The cap-1 fixpoint already indexed walls and settled the local checks.
+  budgetDelta(state: State, out: Deduction[], failure?: { technique?: string }): boolean {
+    this.ensureRuleHooks();
+    if (state.proofCap !== 2 || state.skipOwnerClosureOnce) return true;
+    const scratch = scratchFor(state.grid, this.scratchCache);
+    if (scratch.cStamp >= 0x3fffffff) {
+      scratch.conflictStamp.fill(0);
+      scratch.cStamp = 0;
+    }
+    return this.areaBudget(state, (edge, value, technique, tier, count) => {
+      out.push({ edge, value, technique, tier, count });
+    }, scratch, ++scratch.cStamp, failure);
   }
 
   /**
@@ -686,20 +709,334 @@ export class CoreRule implements Rule {
    * to `hi = lo`, and any remaining component `u` can only merge into clique members
    * compatible with it within remaining capacity.
    */
+  private ownerClosure(state: State, owners: Owner[], conflict: (m: Comp, u: Comp) => boolean,
+    push: (e: number, v: 1 | 2, t: string, tier: number) => void, failure?: { technique?: string }): boolean {
+    const g = state.grid, ids = state.compIds, by = state.compById, at = state.compOf;
+    const domains: Set<number>[] = [];
+    const records = new Map(owners.map(m => [m.id, m]));
+    const ownerIds = new Set(records.keys());
+    const glass = this.rules.filter(r => r.materialBounds);
+    const mask = glass[0]?.glassMask?.();
+    const calipers = this.rules.find(r => r.kind === 'calipers') as CalipersRule | undefined;
+    const solitude = this.rules.some(r => r instanceof RoseRule && r.k === 1);
+    let technique = 'area-budget', changed = false;
+    const fail = () => { if (failure) failure.technique = technique; return false; };
+    for (const id of ids) {
+      const u = by[id]!;
+      const d = domains[id] = new Set<number>();
+      if (ownerIds.has(id)) d.add(id);
+      else for (const m of owners) if (u.lo <= m.hi && u.hi >= m.lo &&
+          (!m.anchor || (m.anchor.cells.length + u.cells.length <= m.hi && !conflict(m.anchor, u)))) d.add(m.id);
+      if (!d.size) return fail();
+    }
+    const remove = (id: number, m: number) => {
+      if (domains[id].delete(m)) changed = true;
+      return domains[id].size > 0;
+    };
+    const force = (id: number, m: number) => {
+      if (!domains[id].has(m)) return false;
+      for (const j of domains[id]) if (j !== m) remove(id, j);
+      return true;
+    };
+    const size = (i: number) => by[i]!.cells.length;
+    function quota(m: number, target: number, weight: (i: number) => number) {
+      return intervalQuota(m, target, target, weight);
+    }
+    function intervalQuota(m: number, lo: number, hi: number, weight: (i: number) => number) {
+      let forced = 0, possible = 0;
+      for (const i of ids) if (domains[i].has(m)) {
+        possible += weight(i);
+        if (domains[i].size === 1) forced += weight(i);
+      }
+      if (lo > hi || forced > hi || possible < lo) return false;
+      for (const i of ids) if (domains[i].size > 1 && domains[i].has(m)) {
+        const w = weight(i);
+        if (forced + w > hi && !remove(i, m)) return false;
+        if (possible - w < lo && !force(i, m)) return false;
+      }
+      return true;
+    }
+
+    // Singletons are already paid for, even when reached via another singleton.
+    // Keep physical edges in the predecessor tree (including parallel strips).
+    function paths(m: number, blocked = -1) {
+      let budget = records.get(m)!.hi;
+      for (const id of ids) if (domains[id].size === 1 && domains[id].has(m)) budget -= size(id);
+      if (budget < 0) return null;
+      const dist = new Int32Array(g.cells).fill(budget + 1);
+      const parent = new Int32Array(g.cells).fill(-1), edge = new Int32Array(g.cells);
+      const buckets: number[][] = [[m]];
+      dist[m] = 0;
+      for (let d = 0; d <= budget; d++) {
+        if (!buckets[d]) continue;
+        for (const i of buckets[d]) {
+          if (dist[i] !== d) continue;
+          for (const c of by[i]!.cells) for (const e of g.adjEdge[c]) {
+            if (e === blocked || state.edge[e] === WALL) continue;
+            const j = at[otherCell(g, e, c)];
+            if (!domains[j].has(m)) continue;
+            const next = d + (domains[j].size === 1 ? 0 : size(j));
+            if (next >= dist[j]) continue;
+            dist[j] = next;
+            parent[j] = i;
+            edge[j] = e;
+            (buckets[next] ??= []).push(j);
+          }
+        }
+      }
+      return { parent, edge, reaches: (i: number) => dist[i] <= budget };
+    }
+    const compasses = this.rules.flatMap(r => r instanceof CompassRule ? r.clues : []);
+    const towers = this.rules.flatMap(r => r instanceof WatchtowerRule ? r.ownerTowers : []);
+    const emitted = new Set<number>();
+    const mark = (e: number, value: 1 | 2) => {
+      if (!state.edge[e] && !emitted.has(e)) {
+        emitted.add(e);
+        push(e, value, technique, 3);
+      }
+    };
+    const lineClues = compasses.filter(c => Math.min(c.left, c.right, c.up, c.down) >= 0);
+    const bounds = (m: number, weight: (id: number) => number) => {
+      let lo = 0, hi = 0;
+      for (const i of ids) if (domains[i].has(m)) {
+        hi += weight(i);
+        if (domains[i].size === 1) lo += weight(i);
+      }
+      return { lo, hi };
+    };
+    const tighten = (o: { lo: number; hi: number }, lo: number, hi: number) => {
+      if (lo > o.lo || hi < o.hi) changed = true;
+      o.lo = Math.max(o.lo, lo); o.hi = Math.min(o.hi, hi);
+      return o.lo <= o.hi;
+    };
+    function distribute(rows: { lo: number; hi: number }[], total: number) {
+      const lo = rows.reduce((a,b) => a + b.lo, 0), hi = rows.reduce((a,b) => a + b.hi, 0);
+      if (lo > total || hi < total) return false;
+      for (const r of rows) {
+        const oldLo = r.lo;
+        r.lo = Math.max(oldLo, total - hi + r.hi);
+        r.hi = Math.min(r.hi, total - lo + oldLo);
+      }
+      return true;
+    }
+    for (let phase = 0; phase <= 5; phase++) {
+      if (phase === 1 && !compasses.length || phase === 2 && !towers.length ||
+          phase === 3 && !lineClues.length || phase === 4 && !mask || phase === 5 && !calipers) continue;
+      technique = ['area-budget', 'compass-complement', 'watchtower-owner', solitude ? 'compass-solitude' : 'compass-axis-balance',
+        'material-budget', 'calipers-owner'][phase];
+      do {
+        changed = false;
+        const targets = new Map<number, number[][]>();
+        const areas = owners.map(o => bounds(o.id, size));
+        for (const [j,o] of owners.entries()) {
+          const a = areas[j];
+          a.lo = Math.max(a.lo, o.lo); a.hi = Math.min(a.hi, o.hi);
+          for (const i of ids) if (domains[i].size === 1 && domains[i].has(o.id)) {
+            a.lo = Math.max(a.lo, by[i]!.lo); a.hi = Math.min(a.hi, by[i]!.hi);
+          }
+        }
+        if (!distribute(areas, g.activeCount)) return fail();
+        for (const [j,o] of owners.entries()) {
+          if (!tighten(o, areas[j].lo, areas[j].hi)) return fail();
+          const { id: m, lo, hi } = o;
+          if (!(lo === hi ? quota(m, lo, size) : intervalQuota(m, lo, hi, size))) return fail();
+          for (const i of ids) if (domains[i].has(m) && (by[i]!.hi < lo || by[i]!.lo > hi) && !remove(i,m)) return fail();
+          if (!o.anchor) continue;
+          const tree = paths(m);
+          if (!tree) return fail();
+          for (const i of ids) if (domains[i].has(m) && !tree.reaches(i) && !remove(i, m)) return fail();
+        }
+        if (phase >= 1) for (const c of compasses) {
+          const d = domains[at[c.cell]];
+          if (d.size !== 1) continue;
+          const m = d.values().next().value!, { lo, hi } = records.get(m)!;
+          const x = c.cell % g.w, y = Math.floor(c.cell / g.w);
+          const halves: [number, (i: number) => boolean][] = [
+            [c.up, i => i < y * g.w], [c.down, i => i >= (y + 1) * g.w],
+            [c.left, i => i % g.w < x], [c.right, i => i % g.w > x],
+          ];
+          for (const [n, inside] of halves) if (n >= 0) {
+            const w = new Int32Array(g.cells);
+            for (const i of ids) for (const cell of by[i]!.cells) if (inside(cell)) w[i]++;
+            if (n > hi || !quota(m, n, i => w[i]) || !intervalQuota(m, lo - n, hi - n, i => size(i) - w[i])) return fail();
+          }
+        }
+        if (phase >= 3) for (const clue of lineClues) {
+          const d = domains[at[clue.cell]];
+          if (d.size !== 1) continue;
+          const m = d.values().next().value!, o = records.get(m)!;
+          for (const vertical of [false, true]) {
+            const target = vertical ? clue.cell % g.w : Math.floor(clue.cell / g.w);
+            const off = vertical ? clue.left + clue.right : clue.up + clue.down;
+            const counts = new Int32Array(g.cells);
+            let lineTotal = 0;
+            for (const i of ids) {
+              let cnt = 0;
+              for (const c of by[i]!.cells) if ((vertical ? c % g.w : Math.floor(c / g.w)) === target) cnt++;
+              counts[i] = cnt;
+              lineTotal += cnt;
+            }
+            const w = (i: number) => counts[i];
+            const lines = owners.map(a => bounds(a.id, w)), line = lines[owners.indexOf(o)];
+            line.lo = Math.max(line.lo, o.lo - off); line.hi = Math.min(line.hi, o.hi - off);
+            if (solitude && !distribute(lines, lineTotal)) return fail();
+            if (!tighten(o, off + line.lo, off + line.hi)) return fail();
+            for (const [j,a] of owners.entries())
+              if (!intervalQuota(a.id, lines[j].lo, lines[j].hi, w)) return fail();
+          }
+        }
+        if (phase >= 4 && mask) {
+          const e = (i: number) => by[i]!.cells.reduce((n,c) => n + mask[c], 0);
+          const p = (i: number) => size(i) - e(i);
+          const es = owners.map(o => bounds(o.id, e)), ps = owners.map(o => bounds(o.id, p));
+          const total = ids.reduce((n,i) => n + e(i), 0);
+          for (let pass = 0; pass < 3; pass++) {
+            for (const [j,o] of owners.entries()) {
+              const cells = ids.flatMap(i => domains[i].size === 1 && domains[i].has(o.id) ? by[i]!.cells : []);
+              const E = es[j], P = ps[j];
+              for (const r of glass) {
+                const b = r.materialBounds!(state, cells, o.lo, o.hi);
+                E.lo = Math.max(E.lo,b.eLo); E.hi = Math.min(E.hi,b.eHi);
+                P.lo = Math.max(P.lo,b.pLo); P.hi = Math.min(P.hi,b.pHi);
+              }
+              E.lo = Math.max(E.lo,o.lo-P.hi); E.hi = Math.min(E.hi,o.hi-P.lo);
+              P.lo = Math.max(P.lo,o.lo-E.hi); P.hi = Math.min(P.hi,o.hi-E.lo);
+              if (!tighten(o,E.lo+P.lo,E.hi+P.hi)) return fail();
+            }
+            if (!distribute(es,total) || !distribute(ps,g.activeCount-total)) return fail();
+          }
+          for (const [j,o] of owners.entries()) {
+            const E = es[j], P = ps[j];
+            if (!intervalQuota(o.id,E.lo,E.hi,e) || !intervalQuota(o.id,P.lo,P.hi,p)) return fail();
+            for (const i of ids) if (domains[i].size > 1 && domains[i].has(o.id))
+              for (const r of glass) {
+                const b = r.materialBounds!(state, by[i]!.cells, o.lo, o.hi);
+                if ((b.eLo > E.hi || b.eHi < E.lo || b.pLo > P.hi || b.pHi < P.lo) && !remove(i,o.id)) return fail();
+              }
+          }
+        }
+        if (phase === 5 && calipers && !g.extraEdges?.length) for (const i of ids) {
+          const aspect = calipers.componentAspect(by[i]!);
+          if (!aspect) continue;
+          for (const m of domains[i]) {
+            const o = records.get(m)!;
+            const cells = [...by[i]!.cells, ...o.anchor?.cells ?? []];
+            const x = cells.map(c => c % g.w), y = cells.map(c => Math.floor(c/g.w));
+            let w = Math.max(...x)-Math.min(...x)+1, h = Math.max(...y)-Math.min(...y)+1;
+            if (aspect === 'equal') w = h = Math.max(w,h);
+            else if (aspect === 'wide') w = Math.max(w,h+1);
+            else h = Math.max(h,w+1);
+            if (w+h-1 > o.hi && !remove(i,m)) return fail();
+          }
+        }
+        if (phase >= 2) for (const t of towers) {
+          const q = [...new Set(t.cells.map(c => at[c]))];
+          const fixed = new Set(q.flatMap(i => domains[i].size === 1 ? [...domains[i]] : []));
+          if (fixed.size > t.count) return fail();
+          if (fixed.size === t.count) for (const i of q) for (const m of domains[i])
+            if (!fixed.has(m) && !remove(i, m)) return fail();
+          const union = new Set(q.flatMap(i => [...domains[i]]));
+          if (union.size < t.count) return fail();
+          if (union.size === t.count) for (const m of union) {
+            const options = q.filter(i => domains[i].has(m));
+            if (options.length === 1 && !force(options[0], m)) return fail();
+            if (!targets.has(m)) targets.set(m, []);
+            targets.get(m)!.push(options);
+          }
+        }
+        if (changed) continue;
+        for (const { id: m, anchor } of owners) {
+          if (!anchor) continue;
+          const groups = targets.get(m) ?? [];
+          for (const i of ids) if (i !== m && domains[i].size === 1 && domains[i].has(m)) groups.push([i]);
+          if (!groups.length) continue;
+          const tree = paths(m)!;
+          const cuts = new Map<number, ReturnType<typeof paths>>();
+          for (const group of groups) {
+            let i = group.find(tree.reaches);
+            if (i === undefined) return fail();
+            while (i !== m) {
+              const e = tree.edge[i];
+              i = tree.parent[i];
+              if (state.edge[e] || emitted.has(e)) continue;
+              if (!cuts.has(e)) cuts.set(e, paths(m, e));
+              if (!group.some(cuts.get(e)!.reaches)) mark(e, JOIN);
+            }
+          }
+        }
+      } while (changed);
+      for (let e = 0; e < g.edges; e++) if (!state.edge[e]) {
+        const a = domains[at[g.edgeA[e]]], b = domains[at[g.edgeB[e]]];
+        if (![...a].some(m => b.has(m))) mark(e, WALL);
+        else if (a.size === 1 && b.size === 1) mark(e, JOIN);
+      }
+    }
+
+    technique = 'area-budget';
+    for (const i of ids) {
+      const possible = [...domains[i]].map(m => records.get(m)!);
+      if (!state.narrow(by[i]!, Math.min(...possible.map(o => o.lo)), Math.max(...possible.map(o => o.hi)))) return fail();
+    }
+    return true;
+  }
+
   private areaBudget(
     state: State,
     push: (e: number, v: 1 | 2, t: string, tier: number, count?: number) => void,
     scratch: Scratch,
     cStamp: number,
-    failure?: { cell?: number; budget?: number[] },
+    failure?: { cell?: number; budget?: number[]; technique?: string },
+    skipOwner = false,
   ): boolean {
     const g = state.grid;
+    const enhanced = state.proofCap === 2 && !skipOwner && !state.skipOwnerClosureOnce;
+    const rose = enhanced && this.rules.find(r => r instanceof RoseRule && r.k === 1) as RoseRule | undefined;
+    const glass = enhanced ? this.rules.filter(r => r.materialBounds) : [];
+    const mask = glass[0]?.glassMask?.();
+    const N = g.activeCount;
+    let min = 1, max = N, kLo = 1, kHi = N;
+    if (enhanced) {
+      for (const r of this.rules) {
+        const b = r.regionSizes?.();
+        min = Math.max(min, b?.lo ?? 1);
+        max = Math.min(max, b?.hi ?? N);
+      }
+      kLo = Math.ceil(N/max); kHi = Math.floor(N/min);
+      if (mask) {
+        const total = state.compIds.reduce((n,i) => n + state.compById[i]!.cells.reduce((a,c) => a + mask[c],0),0);
+        for (const r of glass) {
+          const b = r.materialBounds!(state, [], min, max);
+          for (const [n,l,h] of [[total,b.eLo,b.eHi],[N-total,b.pLo,b.pHi]]) {
+            if (h) kLo = Math.max(kLo, Math.ceil(n/h));
+            else if (n) { if (failure) failure.technique = 'material-budget'; return false; }
+            if (l) kHi = Math.min(kHi, Math.floor(n/l));
+          }
+        }
+        if (kLo > kHi) { if (failure) failure.technique = 'material-budget'; return false; }
+        for (const id of state.compIds) {
+          const u = state.compById[id]!;
+          let lo = u.lo, hi = Math.min(u.hi,N-(kLo-1)*min);
+          let el = u.cells.reduce((n,c) => n+mask[c],0), pl = u.cells.length-el, eh = hi, ph = hi;
+          for (const r of glass) {
+            const b = r.materialBounds!(state,u.cells,lo,hi);
+            el = Math.max(el,b.eLo); pl = Math.max(pl,b.pLo);
+            eh = Math.min(eh,b.eHi); ph = Math.min(ph,b.pHi);
+          }
+          if (el > eh || pl > ph || !state.narrow(u,Math.max(lo,el+pl),Math.min(hi,eh+ph))) {
+            if (failure) failure.technique = 'material-budget';
+            return false;
+          }
+        }
+        if (scratch.cStamp >= 0x3fffffff) { scratch.conflictStamp.fill(0); scratch.cStamp = 0; }
+        cStamp = ++scratch.cStamp;
+      }
+    }
     const comps = scratch.comps;
     comps.length = 0;
     for (const comp of state.comps.values()) {
-      if (comp.lo >= 2 || comp.hi === 1) comps.push(comp);
+      if (rose ? comp.cells.some(c => rose.symbolOf[c] === 0) : comp.lo >= 2 || comp.hi === 1) comps.push(comp);
     }
-    if (comps.length < 2) return true;
+    if (comps.length < 2 && !enhanced) return true;
     comps.sort((a, b) => ((b.lo === b.hi ? 1000 : 0) + b.lo) - ((a.lo === a.hi ? 1000 : 0) + a.lo));
 
     const clique = scratch.clique;
@@ -720,8 +1057,37 @@ export class CoreRule implements Rule {
         }
       }
     }
+    if (enhanced && clique.length && sumLo < N) {
+      const owners: Owner[] = clique.map(anchor => ({ anchor, id: anchor.id, lo: anchor.lo, hi: anchor.hi }));
+      const k = rose ? rose.symbolOf.reduce((a,s) => a + Number(s === 0),0) : kLo === kHi ? kLo : undefined;
+      if (k !== clique.length) {
+        if (!clique.every(c => c.lo === c.hi)) return true;
+        const r = N - sumLo;
+        if (r < min || (r >= 2*min && k !== clique.length+1)) return true;
+        if (this.composable === undefined) this.buildComposable(N);
+        if (this.rules.some(rule => rule.regionSizes?.().sizes) && this.canSplit?.[r]) return true;
+        if (r > max) return false;
+        owners.push({ id: g.cells, lo: r, hi: r });
+      }
+      return this.ownerClosure(state, owners, (a,b) => this.conflict(state,a,b,scratch,cStamp,false), push, failure);
+    }
     if (clique.length < 2 || sumLo !== g.activeCount) return true;
 
+    if (enhanced) {
+      for (const m of clique) {
+        if (m.hi > m.lo && !state.narrow(m, m.lo, m.lo)) {
+          if (failure) failure.technique = 'area-budget';
+          return false;
+        }
+      }
+      if (scratch.cStamp >= 0x3fffffff) {
+        scratch.conflictStamp.fill(0);
+        scratch.cStamp = 0;
+      }
+      cStamp = ++scratch.cStamp;
+      return this.ownerClosure(state, clique.map(m => ({ id: m.id, anchor: state.compById[m.id]!, lo: m.lo, hi: m.lo })),
+        (m, u) => this.conflict(state, m, u, scratch, cStamp, false), push, failure);
+    }
     const inClique = scratch.inClique;
     inClique.fill(0);
     for (let i = 0; i < clique.length; i++) {

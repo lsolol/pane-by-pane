@@ -18,9 +18,9 @@ export class EdgeLinks {
   }
   private base: State;
 
-  record(e: number, value: number, s: State): void {
+  record(e: number, value: number, s: Pick<State, 'edge'>, v4 = false): void {
     const key = e * 2 + value - 1;
-    this.snapshots.set(key, s.edge);
+    this.snapshots.set(key, v4 ? s.edge.slice() : s.edge);
     for (let i = 0; i < s.edge.length; i++) {
       if (!s.edge[i] || this.base.edge[i] || i === e) continue;
       const mark = i * 2 + s.edge[i] - 1;
@@ -29,7 +29,79 @@ export class EdgeLinks {
     }
   }
 
-  refine(engine: Engine, deadline?: number): Deduction[] {
+  // Freeze each pass so an implication derived on this pass cannot be
+  // used as a free premise later in the same pass. BFS prefixes are
+  // replayed in increasing distance, stopping at the first useful depth.
+  private refineFull(engine: Engine, end: number): Deduction[] {
+    const base = this.base;
+    const found: Deduction[] = [];
+    // A consequence obtained on pass p is usable by the opposite side
+    // on the same pass, but enters the graph only on p+1.
+    const proofs = new Map<number, Map<number, { depth: number; paths: number[][] }>>();
+    let hasMinFloor = false;
+    for (let pass = 1; pass <= 5; pass++) {
+      const updates = new Map<number, Uint8Array>();
+      for (const [key, old] of this.snapshots) {
+        const parent = new Map([[key, -1]]);
+        let layer = [key];
+        const trail = (m: number) => {
+          const path = [];
+          for (; m >= 0; m = parent.get(m)!) path.push(m);
+          return path.reverse();
+        };
+        const pivot = key >> 1;
+        const s = base.clone();
+        for (let i = 0; i < old.length; i++) if (old[i]) s.setEdge(i, old[i] as 1 | 2);
+        const links: number[][] = [];
+        for (let depth = 2; layer.length; depth++) {
+          if (Date.now() >= end) return [];
+          if (hasMinFloor && depth > 2) break;
+          const next: number[] = [];
+          let conflict = false;
+          for (const from of layer) for (const m of this.rows[from]) {
+            if (parent.has(m)) continue;
+            parent.set(m, from);
+            next.push(m);
+            if (old[m >> 1] !== (m & 1 ? WALL : JOIN)) links.push(trail(m));
+            if (!s.setEdge(m >> 1, m & 1 ? WALL : JOIN)) conflict = true;
+          }
+          layer = next;
+          if (!conflict && !links.length) continue;
+          const evidence = { pivot, links: links.slice(), technique: 'edge-links', tier: 6, linkDepth: depth, linkPasses: pass };
+          if (conflict || !propagate(engine, s, { explicitSmall: false, deadlineMs: end })) {
+            if (Date.now() >= end) return [];
+            found.push({ ...evidence, edge: pivot, value: key & 1 ? JOIN : WALL });
+            if (pass === 1 && depth <= 2) hasMinFloor = true;
+            break;
+          }
+          if (Date.now() >= end) return [];
+          const other = updates.get(key ^ 1) ?? this.snapshots.get(key ^ 1)!;
+          const byTarget = proofs.get(key) ?? new Map<number, { depth: number; paths: number[][] }>();
+          proofs.set(key, byTarget);
+          for (let i = 0; i < s.edge.length; i++) {
+            if (base.edge[i] || !s.edge[i]) continue;
+            if (!old[i] && !byTarget.has(i)) byTarget.set(i, { depth, paths: evidence.links });
+            if (!other || s.edge[i] !== other[i]) continue;
+            const first = byTarget.get(i), second = proofs.get(key ^ 1)?.get(i);
+            if (!first && !second) continue;
+            const linkDepth = Math.max(first?.depth ?? 1, second?.depth ?? 1);
+            found.push({ ...evidence, edge: i, value: s.edge[i] as 1 | 2,
+              linkDepth,
+              links: [...(first?.paths ?? []), ...(second?.paths ?? [])] });
+            if (pass === 1 && linkDepth <= 2) hasMinFloor = true;
+          }
+          updates.set(key, s.edge.slice());
+          if (!next.length) break;
+        }
+      }
+      if (!updates.size || found.length) break;
+      for (const [key, edge] of updates) this.record(key >> 1, 1 + (key & 1), { edge }, true);
+    }
+    return found;
+  }
+
+  refine(engine: Engine, deadline?: number, v4 = false): Deduction[] {
+    if (v4) return this.refineFull(engine, deadline ?? Infinity);
     const forced = new Map<number, Deduction>();
     const seen = new Int32Array(this.rows.length);
     const queue: number[] = [];

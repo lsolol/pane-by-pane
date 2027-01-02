@@ -1,3 +1,4 @@
+import { symbolCells } from './solitude.ts';
 import type { Grid } from '../grid.ts';
 import { edgeBetween, neighbourInDirection, otherCell, vertexCells } from '../grid.ts';
 import { JOIN, UNKNOWN, WALL, type State } from '../state.ts';
@@ -25,13 +26,9 @@ export function detectTwoRegionPair(clues: Clue[], grid: Grid, state?: State): [
     }
   }
   if (clues.some((c) => c.type === 'solitude')) {
-    const syms = new Set<number>();
-    for (const c of clues) {
-      if (c.type === 'areaNumber' || c.type === 'polyomino' || c.type === 'palisade' || c.type === 'fenceShape' || c.type === 'compass') syms.add(c.cell);
-      else if (c.type === 'rose') for (const s of c.symbols) syms.add(s.cell);
-    }
-    if (syms.size === 2) {
-      const [a, b] = [...syms];
+    const syms = symbolCells(clues);
+    if (syms.length === 2) {
+      const [a, b] = syms;
       return [a, b];
     }
   }
@@ -352,6 +349,7 @@ export class TwoRegionRule implements Rule {
         }
       }
       if (changed) continue;
+      if (state.proofCap === 1) break;
 
       // A required color must stay connected even when it has no path
       // drawn yet. An articulation that separates two of its cells is forced.

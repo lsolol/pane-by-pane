@@ -16,7 +16,7 @@ import { readLevelProgress, saveLevelProgress, completeLevel, chapterProgress } 
 import { encodeBoard, decodeBoard } from './sharedBoard.ts';
 import { restoredPuzzleArgs, type LastPuzzle } from './lastPuzzle.ts';
 import { formatDifficultyBadge, formatStars } from './difficultyStars.ts';
-import { buildDlcRandomOptions, retryDlc, buildTrueRandomOptions, RandomRuleCycle, type RandomSize } from './randomGenerator.ts';
+import { coupledLane, buildDlcRandomOptions, retryDlc, buildTrueRandomOptions, RandomRuleCycle, type RandomSize } from './randomGenerator.ts';
 import { uniqueRuleClues } from './ruleHelp.ts';
 import { renderBeginnerTips } from './beginnerTips.ts';
 import { createWalkthroughController } from './walkthroughUi.ts';
@@ -584,14 +584,15 @@ function startGenerate(
   const raceManualSeeds = !explicitSeed && !raceTrueRandom && (starLo >= 4 || opts.width * opts.height >= 64);
   // Give the selected family the full first race, even on a 6–7 range.
   const raceSameRules = raceTrueRandom && (randomMode === 'dlc' || starLo >= 6 || (opts.preferStar ?? 0) >= 6);
-  const lanes = raceTrueRandom
+  const coupled = raceTrueRandom && opts.retryFamilies && opts.proofPolicy === 'v4';
+  const lanes = coupled && starLo === 5 ? 1 : raceTrueRandom
     ? Math.min(pool, trueRandomRetries)
     : raceManualSeeds
       ? Math.min(pool, 3)
       : 1;
 
   let pending = lanes;
-  let remainingRandom = raceTrueRandom ? Math.max(0, trueRandomRetries + 1 - lanes) : 0;
+  let remainingRandom = raceTrueRandom && !coupled ? Math.max(0, trueRandomRetries + 1 - lanes) : 0;
   let bestFallback: { opts: GenerateOptions; msg: DoneWorkerMsg; dist: number } | null = null;
   let lastError: string | null = null;
 
@@ -629,7 +630,7 @@ function startGenerate(
       if (runId !== genRunId) return;
       if (remainingRandom > 0) {
         remainingRandom--;
-        launchLane(randomMode === 'dlc' ? retryDlc(opts, Math.random) : randomOptions(opts.stars ?? [1, 7], Math.random, size, remainingRandom === 0));
+        launchLane(randomMode === 'dlc' ? retryDlc(opts, Math.random) : randomOptions(opts.stars ?? [1, 7], Math.random, size, remainingRandom === 0, undefined, opts.proofPolicy));
         return;
       }
       pending--;
@@ -649,6 +650,8 @@ function startGenerate(
         return;
       }
       if (m.type === 'result' && !m.missed) {
+        if (coupled) (randomMode === 'dlc' ? dlcCycle : randomCycle).recordWinner(
+          randomMode === 'dlc', m.puzzle.clues.map(c => c.type));
         // Exact hit! Keep the winning worker warm and abort all slower sibling racers.
         releaseWorker(w, false);
         stopActiveWorkers();
@@ -686,7 +689,7 @@ function startGenerate(
 
   for (let i = 0; i < lanes; i++) {
     if (raceTrueRandom) {
-      launchLane(i === 0 || raceSameRules ? opts : randomOptions(opts.stars ?? [1, 7], Math.random, size));
+      launchLane(coupled ? coupledLane(opts, i) : i === 0 || raceSameRules ? opts : randomOptions(opts.stars ?? [1, 7], Math.random, size, false, undefined, opts.proofPolicy));
     } else if (raceManualSeeds && lanes > 1) {
       const baseAttempts = opts.attempts ?? (opts.width * opts.height >= 144 ? 120 : 300);
       launchLane({
@@ -1692,8 +1695,8 @@ function generateRandom(mode: 'base' | 'dlc'): void {
   const stars = normalizeStars(num('starLo'), num('starHi'));
   const size = randomSize.value as RandomSize;
   const o = mode === 'dlc'
-    ? buildDlcRandomOptions(stars, Math.random, size, false, dlcCycle)
-    : buildTrueRandomOptions(stars, Math.random, size, false, randomCycle);
+    ? buildDlcRandomOptions(stars, Math.random, size, false, dlcCycle, 'v4')
+    : buildTrueRandomOptions(stars, Math.random, size, false, randomCycle, 'v4');
   if (generatorDialog.open) generatorDialog.close();
   if (settingsDialog.open) settingsDialog.close();
   startGenerate(o, true, mode, size);

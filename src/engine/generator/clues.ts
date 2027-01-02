@@ -2,7 +2,7 @@ import type { Grid } from '../grid.ts';
 import type { Rng } from '../random.ts';
 import { isRectangleKey, regionKey, type ShapeKey } from '../shape.ts';
 import type { Clue, Labels, RuleKind, Side } from '../types.ts';
-import { buildEtchedMask, materialSections, regionAspect, touchesFrameSide, translationKey } from '../rules/dlc.ts';
+import { buildEtchedMask, materialSections, meticulousFreeKey, regionAspect, touchesFrameSide, translationKey } from '../rules/dlc.ts';
 import { isRectangle } from '../rules/boxy.ts';
 import { neighbourInDirection, vertexCells } from '../grid.ts';
 import { canonicalFenceSides } from '../rules/foreign.ts';
@@ -48,6 +48,8 @@ export interface ClueOptions {
   towersPerRegion?: number;
   /** Etched glass cells for Lunar Lights DLC rules. */
   etched?: readonly number[];
+  /** Prefer polyomino/polyominoAffinity outlines up to this cell count. */
+  maxOutline?: number;
 }
 
 /** The Palisade tile of a cell in a solution: which of its sides are borders (N=1, E=2, S=4, W=8). */
@@ -301,9 +303,13 @@ export function deriveClueUnits(g: Grid, labels: Labels, rng: Rng, opt: ClueOpti
     for (const r of regions.keys()) {
       const eCells = regions[r].filter((c) => etched[c] === 1);
       const pCells = regions[r].filter((c) => etched[c] === 0);
-      const choices: { mat: 'etched' | 'pristine'; cells: number[] }[] = [];
+      let choices: { mat: 'etched' | 'pristine'; cells: number[] }[] = [];
       if (eCells.length) choices.push({ mat: 'etched', cells: eCells });
       if (pCells.length) choices.push({ mat: 'pristine', cells: pCells });
+      if (opt.maxOutline !== undefined) {
+        const small = choices.filter((ch) => ch.cells.length <= opt.maxOutline!);
+        if (small.length) choices = small;
+      }
       if (!choices.length) continue;
       const pick = rng.pick(choices);
       const [cell] = someCells(r, 1);
@@ -469,17 +475,18 @@ export function deriveClueUnits(g: Grid, labels: Labels, rng: Rng, opt: ClueOpti
       if (ok) units.push({ kind: 'sizeSeparation', clues: [{ type: 'sizeSeparation' }], required: true });
     }
 
+    const shapeKeys = has('meticulous') ? regions.map((r) => meticulousFreeKey(g.w, r, etched)) : keys;
     if (has('mingle')) {
       let ok = true;
       for (const key of pairs.keys()) {
         const [a, b] = key.split('-').map(Number);
-        if (keys[a] === keys[b]) { ok = false; break; }
+        if (shapeKeys[a] === shapeKeys[b]) { ok = false; break; }
       }
       if (ok) units.push({ kind: 'mingle', clues: [{ type: 'mingle' }], required: true });
     }
 
-    if (has('match') && keys.every((k) => k === keys[0])) units.push({ kind: 'match', clues: [{ type: 'match' }], required: true });
-    if (has('mismatch') && new Set(keys).size === keys.length) units.push({ kind: 'mismatch', clues: [{ type: 'mismatch' }], required: true });
+    if (has('match') && shapeKeys.every((k) => k === shapeKeys[0])) units.push({ kind: 'match', clues: [{ type: 'match' }], required: true });
+    if (has('mismatch') && new Set(shapeKeys).size === shapeKeys.length) units.push({ kind: 'mismatch', clues: [{ type: 'mismatch' }], required: true });
     if (has('bricky') && !hasCross(g, labels)) units.push({ kind: 'bricky', clues: [{ type: 'bricky' }], required: true });
     if (has('loopy') && isLoopy(g, labels)) units.push({ kind: 'loopy', clues: [{ type: 'loopy' }], required: true });
 

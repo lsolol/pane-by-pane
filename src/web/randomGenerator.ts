@@ -80,6 +80,100 @@ function recipe(target: number, size: RandomSize, rule: RuleKind): RuleKind[] {
   return [...base, rule];
 }
 
+// The first recipe is bagged. A miss rotates the other families locally,
+// without consuming another player draw or racing faster families first.
+const originalCoupled: RuleKind[][] = [
+  ['areaNumber'], ['compass', 'solitude'], ['rose', 'range'], ['mismatch', 'range'],
+  ['boxy', 'mismatch'], ['fenceShape', 'areaNumber'], ['bricky', 'range'],
+  ['loopy', 'range'], ['gemini', 'areaNumber'], ['watchtower', 'areaNumber'],
+];
+const glassCoupled: RuleKind[][] = [
+  ['crossbridge', 'areaNumber'], ['anchor', 'areaNumber'], ['replicas', 'areaNumber'],
+  ['balloon', 'areaNumber'], ['calipers', 'areaNumber'], ['areaAffinity', 'areaNumber'],
+  ['balance', 'areaNumber'], ['etchedBoxy', 'range'], ['sectioned', 'range'],
+  ['submatch', 'range'], ['polyominoAffinity', 'range'], ['meticulous', 'mismatch', 'range'],
+  ['etchedRange', 'range'], ['pristineRange', 'range'], ['etchedPrecision', 'range'],
+  ['etchedNonBoxy', 'range'], ['pristineNonBoxy', 'range'],
+];
+
+const companions: Partial<Record<RuleKind,RuleKind>> = {
+  rose: 'fenceShape', bricky: 'fenceShape', mismatch: 'difference', loopy: 'compass', boxy: 'inequality',
+  submatch: 'balance', etchedBoxy: 'calipers', sectioned: 'balance', etchedPrecision: 'balance',
+  meticulous: 'calipers', etchedRange: 'areaAffinity', pristineRange: 'areaAffinity',
+  etchedNonBoxy: 'compass', pristineNonBoxy: 'compass',
+};
+
+function coupledOptions(dlc: boolean, lo: number, hi: number, rand: () => number, cycle = new RandomRuleCycle()): GenerateOptions {
+  const list = cycle.queue(dlc, rand);
+  // Keep eight of seventeen DLC primaries number-free. Rotate the two
+  // extra number variants so every range recipe remains in the bag.
+  const variants = dlc && !cycle.limits(dlc).preferUnnumbered
+    ? shuffled<RuleKind>(['etchedRange', 'pristineRange', 'etchedNonBoxy', 'pristineNonBoxy'], rand).slice(0, 2) : [];
+  const [rules, ...retryFamilies] = list.map(r => {
+    if (variants.includes(r[0])) return [r[0], 'areaNumber'] as RuleKind[];
+    if (r[0] === 'crossbridge' && rand() < 0.5) return ['crossbridge', 'solitude', 'areaNumber'] as RuleKind[];
+    return r.slice();
+  });
+  if (dlc) {
+    for (const k of variants) retryFamilies.push([k, 'range']);
+    retryFamilies.push(
+      ['meticulous', 'mismatch', 'range'],
+      ['calipers', 'meticulous', 'mismatch', 'range'],
+      ['submatch', 'balance'],
+      ['crossbridge', 'match', 'range'],
+      ['balance', 'submatch'],
+      ['crossbridge', 'sectioned', 'submatch'],
+      ['sectioned', 'balance'],
+      ['etchedBoxy', 'areaNumber'],
+      ['sectioned', 'areaNumber'],
+    );
+  } else {
+    // Interleave high-yield official 6-7★ variants (both unnumbered and numbered) early in the fallback queue.
+    const extraOrig: RuleKind[][] = [
+      ['gemini', 'delta', 'range'],
+      ['boxy', 'mismatch', 'inequality'],
+      ['gemini', 'range', 'areaNumber'],
+      ['fenceShape', 'compass'],
+      ['rose', 'mismatch', 'range'],
+      ['compass', 'areaNumber'],
+      ['areaNumber', 'sizeSeparation'],
+      ['bricky', 'sizeSeparation', 'range'],
+    ];
+    retryFamilies.splice(Math.min(3, retryFamilies.length), 0, ...extraOrig);
+  }
+  for (const family of [rules, ...retryFamilies]) {
+    const extra = companions[family[0]];
+    if (extra && !family.includes(extra) && (family.includes('range') || family[0] === 'boxy')) {
+      if (family[0] === 'meticulous' && family.includes('mismatch')) {
+        // Keep the pure meticulous+mismatch+range variant clean; calipers+meticulous+mismatch+range is separate.
+        continue;
+      }
+      family.push(extra);
+    }
+  }
+  return { proofPolicy: 'v4', width: 6, height: 6, autoDimensions: true, mask: 'symmetric', walls: true,
+    stars: [lo, hi], rules, retryFamilies, ...cycle.limits(dlc),
+    attempts: 5000, maxMs: lo === 7 ? 25000 : lo === 6 ? 15000 : 8000 };
+}
+
+/** Rotate a single request without charging a second draw or resetting its caps. */
+export function coupledLane(first: GenerateOptions, lane: number): GenerateOptions {
+  if (!first.retryFamilies) return first;
+  const list = [first.rules, ...first.retryFamilies].sort((a,b) =>
+    first.allowNumber === false ? Number(a.includes('areaNumber')) - Number(b.includes('areaNumber')) : 0);
+  for (let j = 1; j < Math.min(3,list.length); j++) {
+    const distinct = (r: RuleKind[]) => !list.slice(0,j).some(a => a[0] === r[0]);
+    const wantNumber = j === 1 && first.allowNumber !== false && !list[0].includes('areaNumber');
+    let i = list.findIndex((r,k) => k >= j && distinct(r) &&
+      (j === 2 ? !r.includes('areaNumber') : wantNumber ? r.includes('areaNumber') : true));
+    if (i < 0) i = list.findIndex((r,k) => k >= j && distinct(r) && (j !== 2 || !r.includes('areaNumber')));
+    if (i < 0) i = list.findIndex((r,k) => k >= j && distinct(r));
+    if (i >= 0) [list[j],list[i]] = [list[i],list[j]];
+  }
+  const [rules, ...retryFamilies] = [...list.slice(lane), ...list.slice(0, lane)];
+  return { ...first, rules, retryFamilies, lane };
+}
+
 /** Build True Random generation options for Lunar Lights DLC rules. */
 export function buildDlcRandomOptions(
   stars: readonly [number, number] = [1, 7],
@@ -87,11 +181,13 @@ export function buildDlcRandomOptions(
   size: RandomSize = 'auto',
   lastRetry = false,
   cycle?: RandomRuleCycle,
+  proofPolicy: GenerateOptions['proofPolicy'] = 'legacy',
 ): GenerateOptions {
   const a = Math.min(7, Math.max(1, Math.round(stars[0])));
   const b = Math.min(7, Math.max(1, Math.round(stars[1])));
   const lo = Math.min(a, b);
   const hi = Math.max(a, b);
+  if (proofPolicy === 'v4' && size === 'auto' && lo >= 5) return coupledOptions(true, lo, hi, rand, cycle);
   const target = cycle && !lastRetry && lo < hi
     ? lo + cycle.draw('dlc/star/' + lo + '-' + hi, hi - lo + 1, rand) : randInt(rand, lo, hi);
   const side = Number(size);
@@ -145,6 +241,9 @@ export function buildDlcRandomOptions(
     ...(sparse ? { numbersPerRegion: 1, minSize: 2, maxSize: 4 } : {}),
     ...(preciseRange ? { minSize: 3, maxSize: 3 } : {}),
     ...dims, autoDimensions: !exact, rules, stars: [lo, hi],
+    ...(proofPolicy === 'v4' ? { primary: rules.at(-1) } : {}),
+    ...(proofPolicy === 'v4' ? { proofPolicy } : {}),
+    ...(proofPolicy === 'v4' && size === 'auto' && lo === 1 && hi === 7 ? { width: pockets ? 4 : 5, height: pockets ? 4 : 5 } : {}),
     ...(size === 'auto' || exact ? {} : { dimensionBounds: band }),
     ...(lo < hi ? { preferStar: target } : {}),
     ...(!pockets && target < 5 && (rules.includes('polyomino') || rules.includes('polyominoAffinity')) ? { maxSize: 6 } : {}),
@@ -156,6 +255,7 @@ export function buildDlcRandomOptions(
 
 /** Retry only the backbone. The same DLC feature, size limits and target survive. */
 export function retryDlc(first: GenerateOptions, rand: () => number = Math.random): GenerateOptions {
+  if (first.retryFamilies) return { ...first, retryFamilies: shuffled(first.retryFamilies, rand) };
   const target = first.preferStar ?? first.stars?.[0] ?? 1;
   const features = first.rules.filter(k => DLC_GENERATOR_RULES.includes(k));
   const outline = first.rules.includes('polyomino');
@@ -299,6 +399,45 @@ const wide: readonly Family[] = [
 
 /** Session-local shuffle bags. Retries do not consume the next requested draw. */
 export class RandomRuleCycle {
+  private results = [new Map<RuleKind, number>(), new Map<RuleKind, number>()];
+  private numbered = [0, 0];
+
+  limits(dlc: boolean) {
+    const i = Number(dlc), results = this.results[i];
+    const total = [...results.values()].reduce((a, b) => a + b, 0);
+    const next = 1 + total;
+    const cap = Math.max(3, Math.ceil(total / 3));
+    const overused = total >= 6
+      ? [...results.entries()].filter(([, w]) => w >= cap).map(([k]) => k)
+      : [];
+    return { allowNumber: this.numbered[i] < Math.ceil(.68 * next), allowTower: (results.get('watchtower') ?? 0) < Math.floor(next / 5),
+      preferUnnumbered: 5 * this.numbered[i] > 3 * (next - 1), ...(overused.length ? { overused } : {}) };
+  }
+
+  recordWinner(dlc: boolean, kinds: RuleKind[], primary?: RuleKind) {
+    const i = Number(dlc), results = this.results[i];
+    // Coupled winners place the primary first, including retry families.
+    primary ??= kinds[0] !== 'areaNumber' ? kinds[0] : undefined;
+    const recipe = primary ? [primary] : (dlc ? glassCoupled : originalCoupled)
+      .filter(r => kinds.includes(r[0]))
+      .sort((a, b) => Number(b[0] === 'boxy') - Number(a[0] === 'boxy') || b.length - a.length)[0];
+    if (!recipe) return;
+    results.set(recipe[0], (results.get(recipe[0]) ?? 0) + 1);
+    if (kinds.includes('areaNumber')) this.numbered[i]++;
+  }
+
+  queue(dlc: boolean, rand: () => number) {
+    const { allowTower, preferUnnumbered } = this.limits(dlc);
+    const recipes = dlc ? glassCoupled : originalCoupled;
+    const wins = this.results[Number(dlc)];
+    const draw = () => this.draw('coupled/' + dlc + '/' + allowTower, recipes.length, rand);
+    let index = draw();
+    while (!allowTower && recipes[index].includes('watchtower')) index = draw();
+    const shuffledList = [recipes[index], ...shuffled(recipes.filter((_, i) => i !== index), rand)].filter(r => allowTower || !r.includes('watchtower'));
+    if (preferUnnumbered) shuffledList.sort((a, b) => Number(a.includes('areaNumber')) - Number(b.includes('areaNumber')));
+    return shuffledList.sort((a, b) => (wins.get(a[0]) ?? 0) - (wins.get(b[0]) ?? 0));
+  }
+
   private bags = new Map<string, number[]>();
 
   draw(key: string, count: number, rand: () => number): number {
@@ -390,11 +529,16 @@ export function buildTrueRandomOptions(
   size: RandomSize = 'auto',
   lastRetry = false,
   cycle?: RandomRuleCycle,
+  proofPolicy: GenerateOptions['proofPolicy'] = 'legacy',
 ): GenerateOptions {
   const a = Math.min(7, Math.max(1, Math.round(stars[0])));
   const b = Math.min(7, Math.max(1, Math.round(stars[1])));
   const lo = Math.min(a, b);
   const hi = Math.max(a, b);
+  if (proofPolicy === 'v4') {
+    if (size === 'auto' && lo >= 5) return coupledOptions(false, lo, hi, rand, cycle);
+    return { ...buildTrueRandomOptions(stars, rand, size, lastRetry, cycle), proofPolicy };
+  }
   const target = randInt(rand, lo, hi);
   const side = Number(size);
   const exact = Number.isInteger(side) && side >= 4 && side <= 20;

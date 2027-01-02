@@ -305,11 +305,11 @@ function effectiveMaxClass(c: InnerComplexity): 0 | 1 | 2 {
   return c.cogRounds > 0 ? 1 : 0;
 }
 
-export function branchScore(k: string, c: InnerComplexity): number {
+export function branchScore(k: string, c: InnerComplexity, v4 = false): number {
   const maxC = effectiveMaxClass(c);
   if (k === 'both-ways') {
     const minC = c.minClass ?? 0;
-    if (minC >= 2) return 6.55;
+    if (minC >= 2) return v4 ? 6.20 : 6.55;
     if (minC >= 1 && maxC >= 2) return 5.95;
     if (minC >= 1) return 5.65;
     if (maxC >= 2) return 5.10;
@@ -322,7 +322,9 @@ export function branchScore(k: string, c: InnerComplexity): number {
   return 3.75;
 }
 
-export function linkScore(depth: number, passes = 1): number {
+export function linkScore(depth: number, passes = 1, v4 = false): number {
+  if (v4 && passes >= 3) return Math.max(linkScore(depth, passes),
+    Math.min(6.80, 6.35 + .20 * Math.min(2, Math.max(0, depth - 1)) + .10 * (passes - 3)));
   if (depth >= 4 && passes >= 2) return 6.60;
   if (depth <= 2 && passes < 2) return 4.95;
   return 5.65 + 0.40 * Math.min(1, Math.max(0, depth - 3) / 3);

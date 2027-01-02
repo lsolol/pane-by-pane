@@ -309,7 +309,7 @@ export class CompassRule implements Rule {
     return false;
   }
   readonly kind = 'compass';
-  private readonly clues: CompassClue[];
+  readonly clues: readonly Readonly<CompassClue>[];
   private preparedGrid: Grid | null = null;
   private prepared: PreparedCompass[] = [];
   private clueAtCell: Int32Array = new Int32Array(0);
@@ -319,7 +319,7 @@ export class CompassRule implements Rule {
   private conflictRules: Rule[] = [];
 
   constructor(clues: CompassClue[]) {
-    this.clues = clues;
+    this.clues = Object.freeze(clues.map(c => Object.freeze({ ...c })));
   }
 
   setConflictRules(rules: Rule[]): void {
@@ -372,9 +372,9 @@ export class CompassRule implements Rule {
       const comp = state.comp(c.cell);
       const minV = (c.up > 0 ? c.up : 0) + (c.down > 0 ? c.down : 0);
       const minH = (c.left > 0 ? c.left : 0) + (c.right > 0 ? c.right : 0);
-      // The first step away from the clue stays on one axis. If both
+      // Without extra edges the first step away from the clue stays on one axis. If both
       // axes need N off-axis cells, N other cells cannot suffice.
-      const minArea = 1 + Math.max(minV, minH) + Number(minV > 0 && minV === minH);
+      const minArea = 1 + Math.max(minV, minH) + Number(!g.extraEdges?.length && minV > 0 && minV === minH);
       // A region fits inside the two half-plane quotas plus the cells on
       // the dividing line. Missing quotas use the entire active half-plane.
       let up = 0, down = 0, left = 0, right = 0;
@@ -661,6 +661,39 @@ export class CompassRule implements Rule {
         comp = compById[comp.id]!;
       }
 
+      if (state.proofCap === 2 && !state.skipOwnerClosureOnce && Math.min(c.up,c.down,c.left,c.right) >= 0) {
+        const vertical = c.up+c.down, horizontal = c.left+c.right;
+        const row = (i: number) => Math.floor(i/w) === cy;
+        const col = (i: number) => i%w === cx;
+        const axes = [[row,vertical],[col,horizontal]] as const;
+        const reach = (blocked: number) => {
+          const ids = new Set([comp.id]);
+          for (const id of ids) for (const cell of compById[id]!.cells) for (const e of g.adjEdge[cell]) {
+            if (e === blocked || edge[e] === WALL) continue;
+            const nb = state.comp(otherCell(g,e,cell));
+            if (!ids.has(nb.id) && !this.hasMergeConflict(state,comp,nb)) ids.add(nb.id);
+          }
+          return [...ids].map(id => compById[id]!);
+        };
+        const possible = reach(-1);
+        for (const [line,off] of axes) {
+          const lo = off + comp.cells.filter(line).length;
+          const hi = off + possible.reduce((n,u) => n + u.cells.filter(line).length,0);
+          if (!state.narrow(comp,lo,hi)) return false;
+          comp = compById[comp.id]!;
+        }
+        for (const e of state.openEdges(comp)) {
+          const nb = state.comp(compOf[g.edgeA[e]] === comp.id ? g.edgeB[e] : g.edgeA[e]);
+          if (axes.some(([line,off]) => off + comp.cells.filter(line).length + nb.cells.filter(line).length > comp.hi)) {
+            out.push({ edge: e, value: WALL, tier: 3, technique: 'compass-axis-balance', source: c.cell });
+            continue;
+          }
+          if (!axes.some(([line,off]) => off + comp.cells.filter(line).length < comp.lo)) continue;
+          const cut = reach(e);
+          if (axes.some(([line,off]) => off + cut.reduce((n,u) => n + u.cells.filter(line).length,0) < comp.lo))
+            out.push({ edge: e, value: JOIN, tier: 3, technique: 'compass-axis-balance', source: c.cell });
+        }
+      }
       // Emit walls on open edges whose neighbour would overflow any saturated/zero direction.
       const satUp = c.up >= 0 && curUp === c.up;
       const satDown = c.down >= 0 && curDown === c.down;
@@ -688,6 +721,7 @@ export class CompassRule implements Rule {
       if (needUp > 0 || needDown > 0 || needLeft > 0 || needRight > 0) {
         if (this.compatible.length < g.cells) this.compatible = new Int8Array(g.cells);
         else this.compatible.fill(0);
+        if (state.proofCap === 0) continue;
         const fullReach = this.reachableDirs(
           state, comp, c, curUp, curDown, curLeft, curRight, -1,
           false, needUp, needDown, needLeft, needRight,

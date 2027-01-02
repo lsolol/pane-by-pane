@@ -1,11 +1,13 @@
 import { propagate, verify, type Engine } from './engine.ts';
+import { caseScoreV4 } from './rootDeductions.ts';
 import type { Deduction } from './rules/rule.ts';
 import { JOIN, WALL, type State } from './state.ts';
 
 // Compare the complete boundary patterns of one existing component.
 // Parallel contacts encode the same equality. Each alternative is a
 // single local pattern followed by direct propagation, with no branching.
-export function boundaryCases(engine: Engine, state: State, end: number, links?: Set<number>[]): Deduction[] {
+export function boundaryCases(engine: Engine, state: State, end: number, links?: Set<number>[], v4 = false, stopAtScore = Infinity): Deduction[] {
+  if (v4 && stopAtScore <= 5.15) return [];
   const g = state.grid;
   const clues = new Uint8Array(g.cells);
   for (const c of engine.puzzle.clues) {
@@ -40,16 +42,20 @@ export function boundaryCases(engine: Engine, state: State, end: number, links?:
         if (row) for (const m of row) if (!s.setEdge(m >> 1, m & 1 ? WALL : JOIN)) return false;
       }
       if (s.unknownCount === before && settled) return true;
-      if (!propagate(engine, s, { small: true })) return false;
+      if (!propagate(engine, s, v4 ? { explicitSmall: false, deadlineMs: end } : { small: true, deadlineMs: end })) return false;
+      if (Date.now() >= end) return true;
       if (s.isComplete()) return verify(engine, s.labels());
       if (!links || s.unknownCount === before) return true;
       settled = true;
     }
   }
   let budget = 144;
+  let best: Deduction[] = [];
   for (const { edges } of groups.sort((a,b) => b.score - a.score)) {
     const count = 1 << edges.length;
     if ((budget -= count) < 0) break;
+    if (v4 && (caseScoreV4({ technique: 'junction-cases', cases: count } as Deduction) >= stopAtScore ||
+        (best.length && count >= best[0].cases!))) continue;
     let common: Uint8Array | undefined;
     for (let i = 0; i < count; i++) {
       if (Date.now() >= end) return [];
@@ -57,6 +63,7 @@ export function boundaryCases(engine: Engine, state: State, end: number, links?:
       const mask = i ^ (i >> 1);
       if (!edges.every((e,j) => s.setEdge(e, mask & (1 << j) ? JOIN : WALL))) continue;
       if (!settle(s)) continue;
+      if (Date.now() >= end) return [];
       if (!common) common = s.edge.slice();
       else {
         let any = false;
@@ -71,7 +78,8 @@ export function boundaryCases(engine: Engine, state: State, end: number, links?:
     if (common) for (let e = 0; e < g.edges; e++) {
       if (common[e] && !state.edge[e]) out.push({ edge: e, value: common[e] as 1 | 2, tier: 6, technique: 'junction-cases', cases: count });
     }
-    if (out.length) return out;
+    if (out.length && (!v4 || count <= 4)) return out;
+    if (out.length && (!best.length || count < best[0].cases!)) best = out;
   }
-  return [];
+  return best;
 }

@@ -6,7 +6,7 @@ import { JOIN, WALL, type State } from './state.ts';
 // the root: every row sees the same group of contacts, in the same order.
 // A live row represents *all* completions of the boundary patterns so far.
 // Never project a partially computed product or infer anything from a cap.
-export function boundaryTable(engine: Engine, root: State, end: number, links?: Set<number>[]): Deduction[] {
+export function boundaryTable(engine: Engine, root: State, end: number, links?: Set<number>[], v4 = false): Deduction[] {
   const g = root.grid;
   const clue = new Uint8Array(g.cells);
   for (const c of engine.puzzle.clues) {
@@ -66,7 +66,9 @@ export function boundaryTable(engine: Engine, root: State, end: number, links?: 
           const implied = links?.[2 * e + value - 1];
           if (implied) for (const m of implied) if (!s.setEdge(m >> 1, m & 1 ? WALL : JOIN)) continue patterns;
         }
-        if (!propagate(engine, s, { small: true }) || (s.isComplete() && !verify(engine, s.labels()))) continue;
+        if (!propagate(engine, s, v4 ? { explicitSmall: false, deadlineMs: end } : { small: true, deadlineMs: end })) continue;
+        if (Date.now() >= end) return project();
+        if (s.isComplete() && !verify(engine, s.labels())) continue;
         next.push(s);
         if (next.length > widthLimit) return project();
       }

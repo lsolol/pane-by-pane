@@ -11,6 +11,8 @@ import type { Labels } from '../types.ts';
  * first, so the recorded max tier reflects what a careful human would need.
  */
 export interface Deduction {
+  blockers?: { anchor: number; mask: string; blocker: number }[];
+  failureRule?: string;
   source?: number;
   count?: number;
   vertex?: { x: number; y: number };
@@ -42,7 +44,11 @@ export interface Deduction {
   tier: number;
 }
 
+export interface MaterialBounds { eLo: number; eHi: number; pLo: number; pHi: number }
 export interface Rule {
+  materialBounds?(state: State, cells: readonly number[], lo: number, hi: number): MaterialBounds;
+  glassMask?(): Uint8Array;
+  isMatch?(): boolean;
   readonly kind: string;
 
   /** Apply initial facts (bounds, forced walls). Return false on contradiction. */
@@ -93,7 +99,7 @@ export interface RegionSizes {
 const localHooks = new Set(['crossbridge', 'shapeBank', 'replicas', 'calipers', 'anchor', 'balloon', 'balance',
   'sectioned', 'submatch', 'areaAffinity', 'polyominoAffinity', 'etchedPrecision',
   'etchedRange', 'pristineRange', 'meticulous', 'rose', 'solitude', 'compass']);
-type Pair = { a: number[]; b: number[]; hi: number; conflict: boolean };
+type Pair = { aLo: number; bLo: number; cap: State["proofCap"]; skip?: boolean; a: number[]; b: number[]; hi: number; conflict: boolean };
 export type ConflictList = Rule[] & { pairs?: Pair[] };
 const byRules = new WeakMap<readonly Rule[], ConflictList>();
 export function conflictList(rules: readonly Rule[]): ConflictList {
@@ -116,14 +122,16 @@ export function hookConflict(state: State, a: Comp, b: Comp, rules: readonly Rul
   const first = a.id < b.id ? a : b, second = first === a ? b : a;
   const index = first.id * state.grid.cells + second.id;
   const prior = pairs[index], hi = Math.min(a.hi, b.hi);
-  if (prior && prior.a === first.cells && prior.b === second.cells && prior.hi === hi) return prior.conflict;
+  if (prior && prior.a === first.cells && prior.b === second.cells && prior.hi === hi &&
+      prior.aLo === first.lo && prior.bLo === second.lo && prior.cap === state.proofCap && prior.skip === state.skipOwnerClosureOnce) return prior.conflict;
   let conflict = false;
   for (let i = 0; i < rules.length; i++) if (rules[i].mergeConflict!(state, a, b)) { conflict = true; break; }
   if (prior) {
     prior.a = first.cells;
     prior.b = second.cells;
     prior.hi = hi;
+    prior.aLo = first.lo; prior.bLo = second.lo; prior.cap = state.proofCap; prior.skip = state.skipOwnerClosureOnce;
     prior.conflict = conflict;
-  } else pairs[index] = { a: first.cells, b: second.cells, hi, conflict };
+  } else pairs[index] = { a: first.cells, b: second.cells, hi, conflict, aLo: first.lo, bLo: second.lo, cap: state.proofCap, skip: state.skipOwnerClosureOnce };
   return conflict;
 }

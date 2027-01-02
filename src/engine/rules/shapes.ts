@@ -366,6 +366,11 @@ export class PairShapeRule implements Rule {
       if (isGemini) {
         const lo = A.lo > B.lo ? A.lo : B.lo;
         const hi = Math.min(A.hi, B.hi, maxTwinArea);
+        if (state.proofCap === 2 && !state.skipOwnerClosureOnce && (A.areaMask !== undefined || B.areaMask !== undefined)) {
+          const mask = (A.areaMask ?? -1n) & (B.areaMask ?? -1n);
+          if (!state.restrictAreas(A, mask) || !state.restrictAreas(B, mask)) return false;
+          A = compById[A.id]!; B = compById[B.id]!;
+        }
         if (!state.narrow(A, lo, hi) || !state.narrow(B, lo, hi)) return false;
         A = compById[A.id]!;
         B = compById[B.id]!;
@@ -591,15 +596,16 @@ export class MatchRule implements Rule {
     this.count = count;
   }
 
-  refine(state: State, out: Deduction[]): boolean {
+  refine(state: State, out: Deduction[], _small = false, deltaOnly = false): boolean {
     if (this.exactSize && this.exactSize * 2 === state.grid.activeCount) {
+      if (state.proofCap === 1) return true;
       if (!twinSupport(state, out)) return false;
       if (out.length) return true;
-    } else if (this.exactSize && this.exactSize > 6 && !this.cachedSingle) {
+    } else if (!deltaOnly && this.exactSize && this.exactSize > 6 && !this.cachedSingle) {
       if (!featureSupport(state, out, this.exactSize)) return false;
       if (out.length) return true;
     }
-    return shapeSupport(state, out, true);
+    return state.proofCap === 1 || shapeSupport(state, out, true);
   }
   private exactSize: number | null = null;
   private cachedOwner = -1;
@@ -698,7 +704,7 @@ export class MatchRule implements Rule {
 
     // Pairwise incompatible components require distinct copies. A greedy
     // clique suffices for a lower bound, even if it misses a larger one.
-    if (hi > lo && state.edge.includes(WALL)) {
+    if ((state.proofCap ?? 2) >= 2 && hi > lo && state.edge.includes(WALL)) {
       const clique: Comp[] = [];
       for (let e = 0; e < g.edges; e++) {
         if (state.edge[e] !== WALL) continue;
@@ -997,7 +1003,7 @@ export class MismatchRule implements Rule {
           uniformExact = false;
         }
       }
-      if (uniformExact && commonExact !== null && commonExact >= 2 && commonExact <= 5) {
+      if ((state.proofCap ?? 2) >= 2 && uniformExact && commonExact !== null && commonExact >= 2 && commonExact <= 5) {
         const bank = allPolyominoes(commonExact).filter((k) => !this.nonBoxy || !isRectangleKey(k));
         if (state.grid.activeCount === commonExact * bank.length) {
           // mismatch-census: every allowed shape of size commonExact must appear once.
@@ -1051,6 +1057,13 @@ export class MismatchRule implements Rule {
       }
     }
 
+    if ((state.proofCap ?? 2) >= 2 && !this.reservePairs(state, pocketOf)) return false;
+
+    if (pinned.size === 0 || (state.grid.extraEdges?.length && !this.rectangles)) return true;
+    return this.countPockets(pinned, state, pocketOf, sizes, minLos, inner, out);
+  }
+
+  private reservePairs(state: State, pocketOf: Int32Array): boolean {
     // Slot reservation across mutually non-mergeable components (naked pairs of size-2 shape sets).
     const pairBuckets = new Map<string, { comp: Comp; pk: number; keys: ShapeKey[] }[]>();
     for (const comp of state.comps.values()) {
@@ -1091,8 +1104,11 @@ export class MismatchRule implements Rule {
       }
     }
 
-    if (pinned.size === 0 || (state.grid.extraEdges?.length && !this.rectangles)) return true;
+    return true;
+  }
 
+  private countPockets(pinned: Map<number, ShapeKey>, state: State, pocketOf: Int32Array,
+    sizes: number[], minLos: number[], inner: number[][], out: Deduction[]): boolean {
     // counting: a pocket cannot be cut when every shape a piece could take is already taken elsewhere
     const pinnedPocket = new Map<number, ShapeKey[]>();
     for (const [id, k] of pinned) {
